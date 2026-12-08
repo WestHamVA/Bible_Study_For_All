@@ -1,0 +1,10 @@
+{
+  "name": "Bible Study For All",
+  "short_name": "Bible Study",
+  "description": "Korean (KM) and English (EM) Family Worship & Scripture Guides",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#1d4ed8",
+  "icons": []
+}

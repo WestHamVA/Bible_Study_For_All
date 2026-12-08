@@ -1,0 +1,113 @@
+{
+  "rootFolderId": "1gesIVYSsOpSf-9SXpeZeaUBDYhjEL3ec",
+  "studies": [
+    {
+      "id": "km-full-genesis",
+      "lang": "km",
+      "mode": "full",
+      "bookOrder": 1,
+      "book": "창세기",
+      "bookEn": "Genesis",
+      "chapter": 0,
+      "verseRange": "",
+      "label": "창세기 전체 개요",
+      "subtitle": "언약의 시작과 여자의 후손을 향한 구속의 여정"
+    },
+    {
+      "id": "km-ch-mark-2",
+      "lang": "km",
+      "mode": "chapter",
+      "bookOrder": 41,
+      "book": "마가복음",
+      "bookEn": "Mark",
+      "chapter": 2,
+      "verseRange": "",
+      "label": "마가복음 2장",
+      "subtitle": "새 부대에 담긴 새 포도주, 죄인을 부르러 오신 주님"
+    },
+    {
+      "id": "km-ch-mark-3",
+      "lang": "km",
+      "mode": "chapter",
+      "bookOrder": 41,
+      "book": "마가복음",
+      "bookEn": "Mark",
+      "chapter": 3,
+      "verseRange": "",
+      "label": "마가복음 3장",
+      "subtitle": "새로운 이스라엘, 참된 가족의 탄생"
+    },
+    {
+      "id": "km-disect-mark-10-1-12",
+      "lang": "km",
+      "mode": "disect",
+      "bookOrder": 41,
+      "book": "마가복음",
+      "bookEn": "Mark",
+      "chapter": 10,
+      "verseRange": "10:1–12",
+      "label": "마가복음 10:1–12",
+      "subtitle": "창조 질서의 회복: 하나님이 짝지어 주신 언약"
+    },
+    {
+      "id": "km-disect-mark-10-13-31",
+      "lang": "km",
+      "mode": "disect",
+      "bookOrder": 41,
+      "book": "마가복음",
+      "bookEn": "Mark",
+      "chapter": 10,
+      "verseRange": "10:13–31",
+      "label": "마가복음 10:13–31",
+      "subtitle": "하나님 나라의 입국 조건: 전적인 무능력과 전적인 은혜"
+    },
+    {
+      "id": "em-ch-genesis-2",
+      "lang": "em",
+      "mode": "chapter",
+      "bookOrder": 1,
+      "book": "Genesis",
+      "bookEn": "Genesis",
+      "chapter": 2,
+      "verseRange": "",
+      "label": "Genesis Chapter 2",
+      "subtitle": "The First Covenant: Life in God’s Sanctuary"
+    },
+    {
+      "id": "em-ch-genesis-44",
+      "lang": "em",
+      "mode": "chapter",
+      "bookOrder": 1,
+      "book": "Genesis",
+      "bookEn": "Genesis",
+      "chapter": 44,
+      "verseRange": "",
+      "label": "Genesis Chapter 44",
+      "subtitle": "The Shadow of the Cross: Substitution and Reconciliation"
+    },
+    {
+      "id": "em-disect-ruth-1-1-5",
+      "lang": "em",
+      "mode": "disect",
+      "bookOrder": 8,
+      "book": "Ruth",
+      "bookEn": "Ruth",
+      "chapter": 1,
+      "verseRange": "1:1–5",
+      "label": "Ruth 1:1–5",
+      "subtitle": "Leaving the House of Bread for the Grave"
+    },
+    {
+      "id": "em-disect-ruth-1-6-14",
+      "lang": "em",
+      "mode": "disect",
+      "bookOrder": 8,
+      "book": "Ruth",
+      "bookEn": "Ruth",
+      "chapter": 1,
+      "verseRange": "1:6–14",
+      "label": "Ruth 1:6–14",
+      "subtitle": "Returning to the Promised Land"
+    }
+  ]
+}

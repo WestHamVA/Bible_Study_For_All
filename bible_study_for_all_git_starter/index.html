@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bible Study For All — Family Worship &amp; Scripture Guide</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-color: #e2e8f0;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --leader-bg: #fffbeb;
+      --leader-border: #f59e0b;
+      --leader-text: #78350f;
+    }
+    [data-theme="sepia"] {
+      --bg-app: #f4efe6;
+      --bg-surface: #fbf8f1;
+      --bg-subtle: #ece4d5;
+      --text-main: #2c241b;
+      --text-muted: #5c4f40;
+      --border-color: #dfd5c3;
+      --accent: #9a3412;
+      --accent-soft: #ffedd5;
+      --leader-bg: #fef3c7;
+      --leader-border: #d97706;
+      --leader-text: #78350f;
+    }
+    [data-theme="dark"] {
+      --bg-app: #0f172a;
+      --bg-surface: #1e293b;
+      --bg-subtle: #0b1220;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --accent: #60a5fa;
+      --accent-soft: #1e3a5f;
+      --leader-bg: #272013;
+      --leader-border: #d97706;
+      --leader-text: #fde68a;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .surface {
+      background-color: var(--bg-surface);
+      border-color: var(--border-color);
+    }
+    .subtle-bg {
+      background-color: var(--bg-subtle);
+    }
+    .muted-text {
+      color: var(--text-muted);
+    }
+
+    /* Scoped study guide typography */
+    .study-prose {
+      line-height: 1.8;
+      word-break: keep-all;
+    }
+    .study-prose.fs-sm { font-size: 0.94rem; }
+    .study-prose.fs-md { font-size: 1.05rem; }
+    .study-prose.fs-lg { font-size: 1.2rem; }
+    .study-prose.fs-xl { font-size: 1.35rem; }
+
+    .study-prose h1 {
+      font-size: 1.45em;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 1rem;
+      color: var(--text-main);
+    }
+    .study-prose h2 {
+      font-size: 1.18em;
+      font-weight: 700;
+      margin-top: 1.75rem;
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--accent);
+    }
+    .study-prose h3 {
+      font-size: 1.05em;
+      font-weight: 600;
+      margin-top: 1.25rem;
+      margin-bottom: 0.5rem;
+      color: var(--text-main);
+    }
+    .study-prose p {
+      margin-bottom: 0.9rem;
+    }
+    .study-prose ul, .study-prose ol {
+      margin: 0.75rem 0 1rem 1.35rem;
+    }
+    .study-prose ul { list-style-type: disc; }
+    .study-prose ol { list-style-type: decimal; }
+    .study-prose li {
+      margin-bottom: 0.5rem;
+    }
+    .study-prose strong, .study-prose b {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .study-prose blockquote {
+      border-left: 4px solid var(--accent);
+      background: var(--bg-subtle);
+      padding: 0.75rem 1rem;
+      margin: 1rem 0;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    .study-prose hr {
+      border: 0;
+      border-top: 1px solid var(--border-color);
+      margin: 1.5rem 0;
+    }
+    .study-prose table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .study-prose th, .study-prose td {
+      border: 1px solid var(--border-color);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+    }
+
+    .leader-box {
+      background-color: var(--leader-bg);
+      border: 1px solid var(--leader-border);
+      border-left-width: 5px;
+    }
+    .leader-box h2 {
+      color: var(--leader-text);
+      border-bottom-color: rgba(217, 119, 6, 0.25);
+      margin-top: 0;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top App Bar -->
+  <header class="surface sticky top-0 z-30 border-b backdrop-blur-md bg-opacity-95">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Left: Mobile Drawer Button + Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="btnMobileMenu" type="button" aria-label="Open navigation"
+          class="lg:hidden p-2 rounded-lg border surface hover:opacity-80 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold text-sm shrink-0"
+               style="background: linear-gradient(135deg, #1d4ed8, #0f766e);">
+            B
+          </div>
+          <div class="truncate">
+            <div class="font-bold text-sm sm:text-base leading-tight truncate">Bible Study For All</div>
+            <div id="brandSubtitle" class="text-[11px] muted-text hidden sm:block truncate">Family Worship &amp; Scripture Guide</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center/Right Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <!-- Language Toggle -->
+        <div class="flex rounded-lg p-0.5 subtle-bg border" style="border-color: var(--border-color);" role="group" aria-label="Language">
+          <button id="btnLangKm" type="button" class="px-2.5 py-1 text-xs sm:text-sm font-semibold rounded-md transition">한국어</button>
+          <button id="btnLangEm" type="button" class="px-2.5 py-1 text-xs sm:text-sm font-semibold rounded-md transition">EN</button>
+        </div>
+
+        <!-- Leader Mode Toggle -->
+        <button id="btnLeaderToggle" type="button"
+          class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border transition">
+          <span id="leaderIcon" aria-hidden="true">🔒</span>
+          <span id="leaderLabel" class="hidden sm:inline">Leader Mode</span>
+        </button>
+
+        <!-- Font Size Controls -->
+        <div class="hidden md:flex items-center rounded-lg border surface overflow-hidden">
+          <button id="btnFontDown" type="button" title="Decrease font size" class="px-2 py-1 text-xs font-semibold hover:opacity-75 transition">A-</button>
+          <button id="btnFontUp" type="button" title="Increase font size" class="px-2 py-1 text-xs font-semibold border-l hover:opacity-75 transition" style="border-color: var(--border-color);">A+</button>
+        </div>
+
+        <!-- Theme Cycle -->
+        <button id="btnTheme" type="button" title="Switch reading theme"
+          class="p-2 rounded-lg border surface text-xs font-semibold hover:opacity-80 transition">
+          <span id="themeIcon">☀️</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mode Bar -->
+    <div class="border-t subtle-bg" style="border-color: var(--border-color);">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2 overflow-x-auto">
+        <div id="modeTabs" class="flex items-center gap-1.5"></div>
+        <div id="syncBadge" class="text-[11px] muted-text whitespace-nowrap hidden sm:flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+          <span id="syncText">Live Drive Sample Synced</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Backdrop -->
+  <div id="mobileBackdrop" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden"></div>
+
+  <!-- Main Workspace -->
+  <div class="max-w-7xl w-full mx-auto flex-1 flex relative">
+    <!-- Sidebar / Mobile Drawer -->
+    <aside id="sidebarDrawer"
+      class="fixed lg:static inset-y-0 left-0 z-50 w-72 sm:w-80 lg:w-72 xl:w-80 surface border-r transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col shrink-0">
+      <div class="p-3 border-b flex items-center justify-between lg:hidden" style="border-color: var(--border-color);">
+        <span id="drawerTitle" class="font-bold text-sm">Browse Scripture</span>
+        <button id="btnCloseDrawer" type="button" class="p-1.5 rounded-lg subtle-bg text-sm font-semibold">✕</button>
+      </div>
+
+      <!-- Search -->
+      <div class="p-3 border-b" style="border-color: var(--border-color);">
+        <input id="searchInput" type="search" placeholder="Search books or titles..."
+          class="w-full px-3 py-2 text-sm rounded-lg border subtle-bg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          style="border-color: var(--border-color); color: var(--text-main);" />
+      </div>
+
+      <!-- Mobile-only Font Controls -->
+      <div class="px-3 py-2 border-b flex items-center justify-between md:hidden" style="border-color: var(--border-color);">
+        <span id="mobileFontLabel" class="text-xs muted-text font-medium">Text Size</span>
+        <div class="flex items-center gap-1">
+          <button id="btnFontDownMobile" type="button" class="px-2.5 py-1 text-xs font-semibold rounded border surface">A-</button>
+          <button id="btnFontUpMobile" type="button" class="px-2.5 py-1 text-xs font-semibold rounded border surface">A+</button>
+        </div>
+      </div>
+
+      <!-- Book & Passage Tree -->
+      <div id="navList" class="flex-1 overflow-y-auto p-3 space-y-3"></div>
+
+      <!-- Footer note inside sidebar -->
+      <div class="p-3 border-t text-[11px] muted-text" style="border-color: var(--border-color);">
+        <div id="sidebarFooter">Canonical 66-book order · Google Drive Sync</div>
+      </div>
+    </aside>
+
+    <!-- Reader Pane -->
+    <main class="flex-1 min-w-0 px-4 sm:px-8 py-6 sm:py-8">
+      <div class="max-w-3xl mx-auto">
+        <!-- Breadcrumb & Meta -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div id="studyBreadcrumb" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold"
+               style="background-color: var(--accent-soft); color: var(--accent);"></div>
+          <span id="hygieneBadge" class="text-[11px] muted-text"></span>
+        </div>
+
+        <!-- Study Card -->
+        <article class="surface border rounded-2xl shadow-sm p-5 sm:p-8">
+          <div id="studyMainContent" class="study-prose fs-md"></div>
+
+          <!-- Leader Commentary & Answers Section -->
+          <div id="leaderSectionWrapper" class="mt-8 pt-6 border-t" style="border-color: var(--border-color);">
+            <!-- Collapsed State -->
+            <div id="leaderLockedCard" class="rounded-xl p-5 text-center border border-dashed"
+                 style="border-color: var(--leader-border); background-color: var(--leader-bg);">
+              <div class="text-2xl mb-1.5">💡</div>
+              <h3 id="lockedTitle" class="font-bold text-base mb-1" style="color: var(--leader-text);"></h3>
+              <p id="lockedDesc" class="text-sm muted-text mb-4"></p>
+              <button id="btnRevealLeader" type="button"
+                class="px-4 py-2 rounded-lg text-sm font-semibold text-white shadow-sm hover:opacity-90 transition"
+                style="background-color: #d97706;">
+              </button>
+            </div>
+
+            <!-- Expanded State -->
+            <div id="leaderUnlockedCard" class="hidden rounded-xl p-5 sm:p-6 leader-box">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span id="leaderActivePill" class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full"
+                      style="background-color: rgba(217, 119, 6, 0.16); color: var(--leader-text);"></span>
+                <button id="btnHideLeader" type="button"
+                  class="text-xs font-semibold underline hover:opacity-75 transition"
+                  style="color: var(--leader-text);"></button>
+              </div>
+              <div id="studyLeaderContent" class="study-prose fs-md"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Prev / Next Navigation -->
+        <div class="mt-6 flex items-center justify-between gap-3">
+          <button id="btnPrev" type="button"
+            class="px-4 py-2.5 rounded-xl border surface text-sm font-semibold hover:opacity-80 transition disabled:opacity-35 disabled:cursor-not-allowed">
+          </button>
+          <button id="btnNext" type="button"
+            class="px-4 py-2.5 rounded-xl border surface text-sm font-semibold hover:opacity-80 transition disabled:opacity-35 disabled:cursor-not-allowed">
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const EMBEDDED_STUDIES = [{"id": "km-full-genesis", "file": "km_full_genesis.html", "lang": "km", "mode": "full", "bookOrder": 1, "book": "창세기", "bookEn": "Genesis", "chapter": 0, "verseRange": "", "label": "창세기 전체 개요", "subtitle": "언약의 시작과 여자의 후손을 향한 구속의 여정", "title": "가족예배 - 언약의 시작과 여자의 후손을 향한 구속의 여정", "mainHtml": "<h2>Today's Worship - <strong>창세기 전체 개요<\/strong><\/h2>\n<h1>가족예배 - 언약의 시작과 여자의 후손을 향한 구속의 여정<\/h1>\n<h2>가족 기도문<\/h2>\n<p>태초에 말씀으로 천지만물을 창조하시고 역사의 주관자가 되시는 하나님 아버지, 흑암과 혼돈 속에서도 우리를 사랑하사 생명의 빛을 비추어 주시니 감사드립니다. 첫 사람 아담의 범죄로 인해 잃어버렸던 생명과 안식을 예수 그리스도의 십자가 대속과 의의 옷으로 다시 회복시켜 주셨음을 고백합니다. 아브라함과 이삭과 야곱의 걸음 속에서 신실하게 언약을 이루어가셨듯이, 오늘 우리 가정의 모든 삶도 하나님의 선하신 섭리 안에서 온전히 인도하여 주옵소서. 세상의 헛된 이름을 내거나 썩어질 것을 구하지 않고, 오직 약속의 말씀만을 굳게 붙들며 하나님 나라와 영생을 소망하는 거룩한 언약 백성으로 살아가게 하옵소서. 우리 구주 예수 그리스도의 이름으로 기도드립니다. 아멘.<\/p>\n<hr/>\n<h2>서사 연결<\/h2>\n<p>1) <strong>기록 배경:<\/strong> 창세기는 모세가 성령의 감동으로 기록한 정확무오한 하나님의 말씀입니다. 출애굽 광야 여정에 있던 이스라엘 백성들에게 만물의 기원(우주, 인간, 가정, 죄, 언어, 민족 등)과 구속사의 출발점을 알리고, 스스로 계시는 유일신 여호와 하나님께서 어떻게 세상을 지으시고 자기 백성을 선택하여 언약을 맺으셨는지를 가르치기 위해 기록되었습니다.\n2) <strong>전체 구조:<\/strong> 본서는 크게 두 부분으로 구분됩니다.\n   * <strong>제1부 원역사 (1:1-11:32):<\/strong> 우주 만물의 창조(1-2장), 인간의 타락과 원복음 선포(3-5장), 노아 홍수 심판과 보존의 언약(6-9장), 민족들의 기원과 바벨탑 사건(10-11장).\n   * <strong>제2부 족장 역사 (12:1-50:26):<\/strong> 아브라함의 부르심과 믿음의 언약(12-25장), 이삭의 순종과 계승(21-27장), 야곱의 연단과 열두 지파의 형성(28-36장), 요셉을 통한 섭리적 보존과 구원(37-50장).\n3) <strong>구속사의 위치:<\/strong> 창세기는 성경 전체 구속 계시의 여명이자 기초 석판입니다. 타락 직후 선포된 ‘여자의 후손’(창 3:15)에 대한 약속(원복음, Proto-evangelion)을 기점으로, 사단의 머리를 상하게 하고 인류를 구원하실 메시아 예수 그리스도의 계보(셋-노아-셈-아브라함-이삭-야곱-유다)를 추적하며, 오직 은혜의 언약과 믿음으로 말미암는 칭의(창 15:6)를 통해 성취될 그리스도의 구속 사역을 예표합니다.<\/p>\n<hr/>\n<h2>핵심 주제<\/h2>\n<ol>\n<li><strong>말씀에 의한 무(無)에서의 창조(Creatio Ex Nihilo)와 하나님의 절대 주권:<\/strong> 온 우주는 스스로 계신 인격적 하나님의 자유로운 의지와 말씀으로 무에서 창조되었으며, 만물의 소유권과 통치권은 오직 창조주 하나님께 있습니다.<\/li>\n<li><strong>인간의 존엄성과 하나님의 형상(Imago Dei):<\/strong> 인간은 삼위 하나님의 협력과 사랑 안에서 하나님의 형상과 모양대로 창조된 영적 존재로서, 만물을 다스리고 하나님과 교제하는 거룩한 청지기로 세움 받았습니다.<\/li>\n<li><strong>타락의 비극과 원복음(Proto-evangelion, 창 3:15):<\/strong> 불순종으로 인해 인류와 피조 세계 전체에 죽음과 저주가 임했으나, 하나님께서는 즉시 ‘여자의 후손’ 예수 그리스도를 통해 사단을 멸하고 구원을 완성하실 은혜의 복음을 선포하셨습니다.<\/li>\n<li><strong>선택과 구속 언약의 일방적 신실성:<\/strong> 실패와 패역을 거듭하는 인간 역사 속에서도 하나님께서는 거룩한 씨를 보존하시고, 아브라함과 맺으신 은혜 언약을 신실하게 성취해 가십니다.<\/li>\n<li><strong>이신칭의(以信稱義)와 믿음의 본질:<\/strong> 율법의 행위나 인간의 노력이 아닌, 하나님의 약속과 대속의 은혜를 전폭적으로 신뢰하는 자를 하나님께서 ‘의’로 인정하십니다(창 15:6).<\/li>\n<li><strong>합력하여 선을 이루시는 섭리와 보존:<\/strong> 고난과 인간의 악행 속에서도 하나님께서는 생명을 구원하시기 위해 모든 사건을 주관하시며 역사를 통치하십니다.<\/li>\n<\/ol>\n<hr/>\n<h2>말씀질문 (리더가 선택해서 사용하세요)<\/h2><p><hr/><\/p><p><strong>1. [창조의 주체와 시작] (창 1:1)<\/strong> \n‘태초에 하나님이 천지를 창조하시니라’는 선언이 이교 신화나 현대의 무신론적 진화론과 근본적으로 구별되는 신학적 진리는 무엇입니까?<\/p><p><strong>2. [무에서의 창조] (창 1:1)<\/strong> \n히브리어 ‘바라’(bara)가 기존 물질의 가공을 뜻하는 ‘아사’나 ‘야찰’과 구분되어 오직 하나님의 신적 행위에만 쓰이는 구속사적 의미는 무엇입니까?<\/p><p><strong>3. [혼돈과 성령의 운행] (창 1:2)<\/strong> \n지구가 ‘혼돈하고 공허하며 흑암이 깊음 위에 있을 때’ 하나님의 신(성령)이 수면 위에 ‘운행’하셨다는 묘사는 영적으로 어떤 은혜를 상징합니까?<\/p><p><strong>4. [말씀으로 창조된 세계] (창 1:3)<\/strong> \n하나님께서 ‘빛이 있으라 하시매 빛이 있었던’ 사건은 기독교가 왜 ‘말씀의 종교’이며, 성육신하신 그리스도(요 1:1-3, 14)와 어떻게 연결됩니까?<\/p><p><strong>5. [창조의 분리와 질서] (창 1:4-5)<\/strong> \n하나님께서 빛과 어두움을 나누시고 낮과 밤이라 칭하신 행위는 세상에 대한 어떤 주권적 선언이며, 사도 바울은 이를 어떻게 영적으로 적용합니까?<\/p><p><strong>6. [종류대로의 창조] (창 1:11-12, 21, 24-25)<\/strong> \n식물과 동물을 ‘각기 종류대로’ 창조하셨다는 반복적 선언이 진화론적 세계관을 어떻게 반박하며, 피조 세계의 완전성을 어떻게 보여줍니까?<\/p><p><strong>7. [삼위일체의 협력과 인간 창조] (창 1:26-27)<\/strong> \n하나님께서 ‘우리가 우리의 형상을 따라’ 사람을 만들자고 하신 삼위 하나님 간의 거룩한 상의는 인간의 가치를 어떻게 입증합니까?<\/p><p><strong>8. [하나님의 형상과 목적] (창 1:26-28)<\/strong> \n인간이 하나님의 형상(Imago Dei)대로 지음받아 피조 세계를 다스리게 하신 원목적은 무엇이며, 이것이 왜 인간 존중의 근거가 됩니까?<\/p><p><strong>9. [창조 평가와 안식] (창 1:31-2:3)<\/strong> \n창조를 마치시고 ‘보시기에 심히 좋았더라’고 선언하시며 제칠일에 ‘안식’하신 하나님의 행위는 물질 세계에 대한 바른 시각과 성도의 미래 안식에 대해 무엇을 가르칩니까?<\/p><p><strong>10. [흙과 생기] (창 2:7)<\/strong> \n여호와 하나님께서 땅의 흙으로 사람을 지으시고 ‘생명의 호흡’(생기)을 코에 불어넣어 ‘생령’이 되게 하신 것은 인간의 본질에 대해 무엇을 밝혀줍니까?<\/p><p><strong>11. [에덴동산의 두 나무] (창 2:9, 16-17)<\/strong> \n동산 가운데 있는 ‘생명나무’와 ‘선악을 알게 하는 나무’는 하나님과 인간 사이의 어떤 근본적인 언약 관계와 질서를 나타냅니까?<\/p><p><strong>12. [최초의 결혼 제도] (창 2:18, 21-25)<\/strong> \n하나님께서 아담을 위하여 돕는 배필로 하와를 지으시고 ‘둘이 한 몸을 이룰지로다’라고 명하신 결혼의 3대 원리와 영적 예표는 무엇입니까?<\/p><p><strong>13. [뱀의 유혹과 죄의 본질] (창 3:1-6)<\/strong> \n간교한 뱀(사단)이 하나님의 말씀을 의심하게 만들고 ‘너희 눈이 밝아 하나님과 같이 되리라’고 유혹했을 때 드러난 죄의 뿌리는 무엇입니까?<\/p><p><strong>14. [타락의 결과와 수치심] (창 3:7-10)<\/strong> \n범죄 직후 아담과 하와가 눈이 밝아져 벗은 줄을 알고 무화과나무 잎을 엮어 치마를 만들고 나무 사이에 숨은 것은 인간의 실존에 대해 무엇을 고발합니까?<\/p><p><strong>15. [원복음의 선포] (창 3:15)<\/strong> \n하나님께서 뱀에게 선고하신 ‘여자의 후손은 네 머리를 상하게 할 것이요 너는 그의 발꿈치를 상하게 할 것이니라’는 말씀이 복음의 핵심인 이유는 무엇입니까?<\/p><p><strong>16. [타락의 형벌과 해산의 고통] (창 3:16-19)<\/strong> \n여자의 해산 고통과 남자의 종신토록 하는 노동, ‘흙이니 흙으로 돌아갈 것이라’는 선고는 왜 단순한 형벌을 넘어 구속의 소망을 품게 합니까?<\/p><p><strong>17. [가죽옷의 은혜] (창 3:21)<\/strong> \n여호와 하나님이 아담과 하와를 위하여 짐승을 잡아 가죽옷을 지어 입히신 사건은 그리스도의 구속 사역과 어떤 연관이 있습니까?<\/p><p><strong>18. [동산 추방과 그룹들] (창 3:22-24)<\/strong> \n인간이 생명나무 길로 나아가지 못하도록 그룹들과 두루 도는 화염검으로 막으신 하나님의 조치는 공의와 사랑의 측면에서 어떤 의미를 지닙니까?<\/p><p><strong>19. [가인과 아벨의 제사] (창 4:1-7)<\/strong> \n하나님께서 아벨과 그의 제물은 받으시고 가인과 그의 제물은 열납하지 않으신 근본적인 영적 이유는 무엇입니까?<\/p><p><strong>20. [인류 최초의 살인과 놋 땅] (창 4:8-16)<\/strong> \n동생을 죽인 가인이 ‘여호와의 앞을 떠나 에덴 동편 놋 땅에 거하였다’는 기록은 하나님을 떠난 인간의 삶이 어떤 상태로 전락하는지를 보여줍니까?<\/p><p><strong>21. [가인의 문명과 라멕의 오만] (창 4:17-24)<\/strong> \n가인의 후예들이 도시를 건설하고 음악과 기술을 발전시켰으나 라멕의 잔혹한 살인과 일부다처로 귀결된 것은 인간 중심적 세속 문명의 한계를 어떻게 보여줍니까?<\/p><p><strong>22. [셋의 출생과 예배의 회복] (창 4:25-26)<\/strong> \n하와가 ‘아벨 대신 다른 씨’를 주셨음을 고백하고, 셋의 아들 에노스 때에 ‘비로소 여호와의 이름을 불렀다’는 것은 구속사에서 무엇을 의미합니까?<\/p><p><strong>23. [아담의 족보와 죽음의 행진] (창 5:1-20)<\/strong> \n5장의 족보에서 ‘낳고... 죽었더라’가 반복되는 비극 속에서도 20회 이상 삽입된 ‘낳았으며’의 기록은 하나님의 어떤 구속적 의지를 드러냅니까?<\/p><p><strong>24. [에녹의 동행과 승천] (창 5:21-24)<\/strong> \n에녹이 300년 동안 ‘하나님과 동행하더니 하나님이 그를 데려가시므로 세상에 있지 아니하였더라’는 사건은 성도에게 어떤 내세의 소망을 줍니까?<\/p><p><strong>25. [노아라는 이름의 예언적 의미] (창 5:28-32)<\/strong> \n라멕이 아들의 이름을 ‘노아’(안식, 안위)라 지으며 ‘여호와께서 땅을 저주하시므로 수고로이 일하는 우리를 이 아들이 안위하리라’고 고백한 구속사적 의미는 무엇입니까?<\/p><p><strong>26. [하나님의 아들들과 사람의 딸들] (창 6:1-4)<\/strong> \n경건한 셋 계통(하나님의 아들들)이 불경건한 가인 계통(사람의 딸들)의 아름다움에 취해 육체적 욕망대로 혼합 결혼을 행했을 때 임한 하나님의 진노는 무엇입니까?<\/p><p><strong>27. [인간의 전적 부패와 하나님의 근심] (창 6:5-7)<\/strong> \n‘사람의 죄악이 세상에 가득함과 그 마음으로 생각하는 모든 계획이 항상 악할 뿐임을 보시고 땅 위에 사람 지으셨음을 한탄하사 마음에 근심하신’ 하나님의 공의는 어떻게 나타납니까?<\/p><p><strong>28. [은혜를 입은 의인 노아] (창 6:8-10)<\/strong> \n모든 육체가 타락한 시대에 노아가 ‘여호와께 은혜를 입었고 당대에 완전한 자라 하나님과 동행하였다’는 기록은 구원의 주도권이 어디에 있음을 보여줍니까?<\/p><p><strong>29. [방주 건조 명령과 성막의 예표] (창 6:13-22)<\/strong> \n하나님께서 노아에게 방주의 식양을 구체적으로 지시하시고 노아가 ‘다 준행한’ 사건은 출애굽기의 성막 건축 및 순종과 어떤 구속사적 유사성을 지닙니까?<\/p><p><strong>30. [홍수 심판의 철저성과 방주 구원] (창 7:1-16)<\/strong> \n‘깊음의 샘들이 터지고 하늘의 창들이 열려’ 온 지면이 물에 잠길 때, 여호와께서 노아와 생물들을 방주에 넣으시고 ‘친히 문을 닫으신’ 행위는 무엇을 확증합니까?<\/p><p><strong>31. [기억하사 바람을 불게 하심] (창 8:1-5)<\/strong> \n‘하나님이 노아와 그와 함께 방주에 있는 모든 들짐승과 가축을 기억하사 바람을 땅 위에 불게 하시매 물이 줄어들었다’는 사건은 출애굽 구원과 어떻게 평행을 이룹니까?<\/p><p><strong>32. [노아의 번제와 하나님의 흠향] (창 8:20-22)<\/strong> \n방주에서 나온 노아가 정결한 짐승으로 드린 자발적인 ‘번제’와 그 ‘유화의 향기’를 흠향하신 하나님의 언약적 반응은 무엇입니까?<\/p><p><strong>33. [재창조의 복과 생명 존중] (창 9:1-7)<\/strong> \n홍수 후 하나님께서 노아에게 ‘생육하고 번성하라’는 복을 새롭게 하시며, 육식을 허락하시되 ‘피째 먹지 말 것’과 살인 금지를 명하신 이유는 무엇입니까?<\/p><p><strong>34. [무지개 언약의 영원성] (창 9:8-17)<\/strong> \n하나님께서 구름 속에 두신 ‘무지개’(활)를 언약의 증표로 삼으시고 다시는 물로 모든 육체를 멸하지 않겠다고 하신 약속은 성도에게 어떤 위로를 줍니까?<\/p><p><strong>35. [노아의 포도원과 아들들의 태도] (창 9:20-27)<\/strong> \n포도주에 취해 벌거벗은 노아의 허물을 대하는 함의 태도와 셈·야벳의 태도 차이는 인류 역사와 영적 계보에 어떤 결정적 분기를 가져왔습니까?<\/p><p><strong>36. [열국 족보와 구속사의 선택] (창 10:1-32)<\/strong> \n노아의 세 아들(야벳, 함, 셈)로부터 70개 열국 백성이 갈라져 나간 목록(톨레도트)에서 셈의 계보를 마지막에 배치한 구속사적 의도는 무엇입니까?<\/p><p><strong>37. [바벨탑의 교만과 도시 건설] (창 11:1-4)<\/strong> \n시날 평지에 모인 인류가 ‘벽돌을 견고히 굽고 역청을 대신하여 성읍과 탑을 건설하여 우리 이름을 내고 흩어짐을 면하자’고 한 죄의 본질은 무엇입니까?<\/p><p><strong>38. [언어의 혼잡과 하나님의 흩으심] (창 11:5-9)<\/strong> \n여호와께서 강림하사 언어를 혼잡하게 하시고 온 지면에 흩으신 심판은 인간의 자율적 연합과 세속적 야망을 어떻게 심판하셨습니까?<\/p><p><strong>39. [셈의 계보와 아브람의 등장] (창 11:10-32)<\/strong> \n바벨탑의 심판 직후에 셈에서 데라, 아브람으로 이어지는 10대의 족보를 다시 기록한 것은 어두워진 세상 속에 하나님 나라가 어떻게 준비되고 있음을 보여줍니까?<\/p><p><strong>40. [아브람의 소명과 분리] (창 12:1)<\/strong> \n여호와께서 아브람에게 ‘너는 너의 고향과 친척과 아버지의 집을 떠나 내가 네게 보여 줄 땅으로 가라’고 명령하신 것은 거룩한 언약 백성의 어떤 삶을 요구합니까?<\/p><p><strong>41. [아브라함 언약의 7대 약속] (창 12:2-3)<\/strong> \n하나님께서 아브람에게 주신 복의 약속(‘땅의 모든 족속이 너로 말미암아 복을 얻을 것이라’)은 신약의 예수 그리스도 복음과 어떻게 직결됩니까?<\/p><p><strong>42. [약속의 땅에서의 제단과 예배] (창 12:4-9)<\/strong> \n세겜과 벧엘 사이에서 아브람이 가는 곳마다 ‘여호와를 위하여 제단을 쌓고 여호와의 이름을 불렀다’는 것은 성도의 신앙적 정체성을 어떻게 드러냅니까?<\/p><p><strong>43. [애굽으로의 피신과 하나님의 개입] (창 12:10-20)<\/strong> \n기근으로 인해 애굽으로 내려가 아내를 누이라 속인 아브람의 불신앙적 연약함에도 불구하고, 바로에게 재앙을 내리사 사라를 구출하신 하나님의 신실성은 무엇을 교훈합니까?<\/p><p><strong>44. [롯과의 분리와 믿음의 양보] (창 13:1-13)<\/strong> \n목자들의 다툼 앞에서 아브람이 롯에게 선택권을 양보하고, 롯이 눈을 들어 죄악의 도성 소돔을 택해 ‘동쪽’으로 떠난 사건은 어떤 영적 대조를 이룹니까?<\/p><p><strong>45. [동서남북을 바라보라] (창 13:14-18)<\/strong> \n롯이 떠난 후 하나님께서 아브람에게 나타나사 ‘눈을 들어 동서남북을 바라보라... 종과 횡으로 걸어보라’고 하신 약속의 재확인은 어떤 믿음의 위로를 줍니까?<\/p><p><strong>46. [롯의 구출과 멜기세덱의 축복] (창 14:1-24)<\/strong> \n318명의 가신으로 연합군을 격파하고 롯을 구출한 아브람이 살렘 왕 멜기세덱에게 십일조를 바치고 소돔 왕의 재물을 거절한 이유는 무엇입니까?<\/p><p><strong>47. [두려워하는 아브람과 방패 되시는 하나님] (창 15:1)<\/strong> \n승리 후 찾아온 보복의 두려움과 무자(無子)함의 곤경 속에 있던 아브람에게 ‘두려워하지 말라 나는 네 방패요 너의 지극히 큰 상급이니라’고 하신 말씀의 뜻은 무엇입니까?<\/p><p><strong>48. [하늘의 뭇별과 이신칭의] (창 15:2-6)<\/strong> \n엘리에셀을 상속자로 생각하던 아브람에게 친자식을 약속하시며 하늘의 별을 보여주셨을 때, ‘아브람이 여호와를 믿으니 여호와께서 이를 그의 의로 여기셨다’는 칭의의 본질은 무엇입니까?<\/p><p><strong>49. [쪼갠 고기 사이로 지나신 횃불 언약] (창 15:7-21)<\/strong> \n하나님께서 쪼갠 제물 사이로 홀로 지나가시며 400년간의 이방 객 생활 후 가나안 땅을 주시겠다고 하신 ‘횃불 언약’은 하나님의 어떤 무조건적 은혜를 나타냅니까?<\/p><p><strong>50. [하갈과 이스마엘, 인간적 수단의 실패] (창 16:1-6)<\/strong> \n사래의 권유로 여종 하갈을 취하여 이스마엘을 낳으려 했던 아브람의 행동은 에덴동산의 타락 구조와 어떻게 닮아 있으며, 왜 불신앙적 실패입니까?<\/p><p><strong>51. [전능한 하나님과 할례 언약] (창 17:1-14)<\/strong> \n99세에 나타나신 하나님께서 ‘나는 전능한 하나님이라 너는 내 앞에서 행하여 완전하라’고 명하시며, ‘영원한 언약’의 표징으로 주신 ‘할례’의 영적 의미는 무엇입니까?<\/p><p><strong>52. [사라의 웃음과 약속의 아들 이삭] (창 17:15-22, 18:9-15)<\/strong> \n도저히 출산할 수 없는 늙은 사라를 통해 ‘이삭’(웃음)을 낳게 하실 것을 선포하시며 ‘여호와께 능치 못한 일이 있겠느냐’고 반문하신 하나님의 전능성은 무엇을 확증합니까?<\/p><p><strong>53. [마므레의 세 방문객과 하나님의 성육신적 현현] (창 18:1-8)<\/strong> \n한낮에 마므레 상수리나무 아래 장막 문에 앉아 있던 아브라함에게 찾아오신 세 사람(여호와와 두 천사)을 극진히 대접한 사건이 보여주는 하나님의 인격적 다가오심은 무엇입니까?<\/p><p><strong>54. [소돔을 위한 아브라함의 중보 기도] (창 18:16-33)<\/strong> \n소돔의 멸망 계획을 미리 알리신 하나님 앞에서 ‘의인 50명에서 10명에 이르기까지’ 간절히 긍휼을 구한 아브라함의 중보 기도는 구속사에서 어떤 모형이 됩니까?<\/p><p><strong>55. [소돔의 타락과 유황불 심판] (창 19:1-29)<\/strong> \n극도의 음란과 동성애로 가득 찬 소돔 성이 유황불로 멸망당하고 롯의 처가 소금기둥이 된 사건은 종말론적으로 세상에 어떤 경고를 줍니까?<\/p><p><strong>56. [그랄에서의 실수와 아비멜렉의 책망] (창 20:1-18)<\/strong> \n그랄 왕 아비멜렉 앞에서 또다시 사라를 누이라 속인 아브라함의 연약함에도 불구하고, 하나님께서 꿈에 개입하사 아브라함을 ‘선지자’라 칭하시며 중보케 하신 은혜는 무엇입니까?<\/p><p><strong>57. [약속대로 태어난 이삭과 이스마엘의 추방] (창 21:1-21)<\/strong> \n하나님께서 말씀하신 기한에 이삭이 태어남으로 사라에게 참된 웃음을 주시고, 이삭을 조롱하는 이스마엘을 내보내게 하신 사건을 사도 바울은 어떻게 영적으로 해석합니까?<\/p><p><strong>58. [브엘세바 언약과 영원하신 하나님] (창 21:22-34)<\/strong> \n아비멜렉이 찾아와 아브라함에게 ‘네가 무슨 일을 하든지 하나님이 너와 함께 계시도다’라고 고백하며 언약을 맺고, 아브라함이 에셀나무를 심고 ‘영생하시는 여호와의 이름’을 부른 의미는 무엇입니까?<\/p><p><strong>59. [모리아 산의 시험과 독자 이삭 번제] (창 22:1-10)<\/strong> \n하나님께서 백세에 얻은 독자 이삭을 번제로 바치라고 시험하셨을 때, 아브라함이 지체 없이 순종할 수 있었던 부활 신앙(롬 4:17, 히 11:17-19)의 근거는 무엇입니까?<\/p><p><strong>60. [여호와 이레와 숫양의 대속] (창 22:11-19)<\/strong> \n이삭 대신 수풀에 걸린 ‘숫양’을 번제로 드리게 하신 ‘여호와 이레’의 은혜와, 하나님께서 자기 이름을 걸고 맹세하신 ‘네 씨로 말미암아 천하 만민이 복을 얻으리라’는 약속의 성취는 누구를 가리킵니까?<\/p><p><strong>61. [이삭의 배필을 구하는 아브라함의 종] (창 24:1-67)<\/strong> \n가나안 족속이 아닌 고향 친족 중에서 신부 리브가를 구하기 위해 파송된 아브라함 종의 철저한 기도와 순종, 그리고 하나님의 형통한 인도하심은 언약의 계승에 대해 무엇을 교훈합니까?<\/p><p><strong>62. [에서와 야곱의 출생과 하나님의 주권적 선택] (창 25:19-26)<\/strong> \n리브가의 복중에서 두 민족이 다툴 때 ‘큰 자가 어린 자를 섬기리라’고 하신 하나님의 계시는 사도 바울의 무조건적 선택 교리(롬 9:10-13)와 어떻게 연결됩니까?<\/p><p><strong>63. [팥죽 한 그릇에 장자권을 판 에서] (창 25:27-34)<\/strong> \n사냥 후 심히 곤비하여 붉은 죽 한 그릇에 영적인 ‘장자의 명분’을 가볍게 팔아버린 에서의 망령된 행동(히 12:16)은 어떤 영적 경고를 줍니까?<\/p><p><strong>64. [그랄에서의 이삭과 백 배의 축복] (창 26:1-33)<\/strong> \n흉년 속에서도 애굽으로 내려가지 않고 하나님의 언약을 붙들며 순종한 이삭에게 그해 백 배의 결실을 주시고, 우물을 양보할 때마다 르호봇의 지경을 넓혀주신 섭리는 무엇입니까?<\/p><p><strong>65. [야곱과 리브가의 인간적 권모술수] (창 27:1-45)<\/strong> \n눈먼 이삭을 속여 장자의 축복을 가로챈 리브가와 야곱의 인간적 열심과 속임수가 가져온 가정의 비극과 도피 생활은 무엇을 깨닫게 합니까?<\/p><p><strong>66. [벧엘의 사닥다리 환상과 언약의 확인] (창 28:10-22)<\/strong> \n홀로 도망하던 벧엘 광야에서 돌을 베개 삼아 자던 야곱에게 나타난 ‘하늘과 땅을 잇는 사닥다리’와 천사들의 오르내림은 예수 그리스도의 중보 사역(요 1:51)과 어떻게 연결됩니까?<\/p><p><strong>67. [라반의 집에서의 20년 연단] (창 29-31장)<\/strong> \n외삼촌 라반의 속임수와 열 번이나 품삯이 바뀌는 혹독한 고난 속에서도 야곱의 가정을 번성케 하시고 마침내 가나안으로 돌아오게 하신 하나님의 보존 섭리는 무엇입니까?<\/p><p><strong>68. [얍복 나루의 씨름과 ‘이스라엘’] (창 32:22-32)<\/strong> \n형 에서를 앞두고 홀로 남아 하나님의 사자와 밤새 씨름하며 환도뼈가 위골되기까지 축복을 매달린 야곱에게 ‘이스라엘’(하나님과 겨루어 이김)이라는 새 이름을 주신 영적 전복은 무엇입니까?<\/p><p><strong>69. [에서와의 극적인 화해] (창 33:1-11)<\/strong> \n군사 400명을 이끌고 오던 에서의 굳은 마음이 녹아내려 눈물로 야곱을 포옹하게 하신 하나님의 불가항력적 은혜는 성도에게 무엇을 가르쳐줍니까?<\/p><p><strong>70. [벧엘로 다시 올라가라] (창 35:1-15)<\/strong> \n세겜의 비극 이후 하나님께서 야곱에게 ‘일어나 벧엘로 올라가라’ 명하셨을 때, 모든 이방 신상을 버리고 자신을 정결케 하며 의복을 바꾸어 제단을 쌓은 영적 결단의 의미는 무엇입니까?<\/p><p><strong>71. [유다와 다말의 사건과 은혜의 계보] (창 38:1-30)<\/strong> \n요셉 이야기 사이에 삽입된 유다와 다말의 수치스러운 사건 속에서도, 하나님께서 자기 의를 버리고 회개한 유다의 가문을 통해 다윗과 메시아 그리스도의 계보(마 1:3)를 잇게 하신 절대 은혜는 무엇입니까?<\/p><p><strong>72. [요셉의 꿈과 형들의 시기] (창 37:1-36)<\/strong> \n곡식 단과 해와 달과 별들이 절하는 꿈으로 인해 형들에게 은 20에 팔려 애굽으로 끌려간 요셉의 생애는 구주 예수 그리스도의 수난과 어떻게 예표론적으로 일치합니까?<\/p><p><strong>73. [감옥에서의 요셉과 꿈 해석] (창 39-40장)<\/strong> \n보디발의 집과 억울한 감옥 속에서도 ‘여호와께서 요셉과 함께하시므로 형통케 하셨고’, 관원장들의 꿈을 해석하며 ‘해석은 하나님께 있지 아니하니이까’ 고백한 신앙의 본질은 무엇입니까?<\/p><p><strong>74. [바로의 꿈 해석과 총리로의 승귀] (창 41:1-57)<\/strong> \n7년 풍년과 7년 흉년을 예견하고 지혜로운 대책을 제시하여 애굽의 총리가 된 요셉의 높여지심은, 낮아지심 후 만왕의 왕으로 높임 받으신 그리스도의 영광과 어떻게 닮아 있습니까?<\/p><p><strong>75. [형들의 회개와 베냐민을 위한 유다의 대속적 자원] (창 42-44장)<\/strong> \n요셉의 시험 앞에서 과거의 죄를 뉘우치며, 특히 유다가 막내 베냐민을 대신하여 ‘내가 영원히 죄짐을 지겠나이다’라며 종이 되기를 자청한 변화는 구속사에서 어떤 의미를 가집니까?<\/p><p><strong>76. [요셉의 신앙고백과 화해] (창 45:1-8)<\/strong> \n형들 앞에서 방성대곡하며 ‘당신들이 나를 이곳에 팔았다고 해서 근심하지 마소서 하나님이 생명을 구원하시려고 나를 당신들보다 먼저 보내셨나이다’라고 선포한 섭리 신앙의 정점은 무엇입니까?<\/p><p><strong>77. [야곱의 애굽 이주와 브엘세바의 확증] (창 46:1-4)<\/strong> \n70명의 가족을 이끌고 애굽으로 내려가기를 주저하던 노년의 야곱에게 밤의 이상 중에 ‘애굽으로 내려가기를 두려워하지 말라 내가 거기서 너로 큰 민족을 이루게 하리라’고 약속하신 하나님의 신실하심은 무엇입니까?<\/p><p><strong>78. [고센 땅의 정착과 구별된 보존] (창 46:31-47:12)<\/strong> \n애굽인들이 가증히 여기는 목축업을 이유로 비옥한 고센 땅에 구별되어 정착하게 하신 배후의 하나님의 섭리는 언약 백성을 세속으로부터 어떻게 순수하게 보존하셨습니까?<\/p><p><strong>79. [에브라임과 므낫세의 축복과 은혜의 차서] (창 48:1-22)<\/strong> \n임종을 앞둔 야곱이 손을 어긋맞겨 얹어 차자 에브라임을 장자 므낫세보다 앞세워 축복한 것은 하나님의 구원 역사가 혈통적 공로가 아닌 은혜의 선택에 있음을 어떻게 보여줍니까?<\/p><p><strong>80. [야곱의 열두 아들 유언과 유다의 사자] (창 49:1-28)<\/strong> \n야곱이 장차 일어날 일들을 예언하며 유다를 향해 ‘홀이 유다를 떠나지 아니하며 치리자의 지팡이가 그 발 사이에서 떠나지 아니하기를 실로가 오시기까지 미치리라’고 선언한 메시아 예언의 핵심은 무엇입니까?<\/p><p><strong>81. [요셉의 유언과 약속의 땅을 향한 신앙] (창 50:15-26)<\/strong> \n형들의 두려움을 위로하며 ‘하나님은 그것을 선으로 바꾸사 만민의 생명을 구원하셨나이다’ 고백하고, 임종 시에 ‘하나님이 반드시 당신들을 돌보시리니 내 해골을 메고 올라가라’고 명한 요셉의 믿음(히 11:22)은 창세기 전체를 어떻게 마무리합니까?<\/p><h2>Critical Thinking (리더가 선택해서 사용하세요)<\/h2>\n<p><strong>Q1. [창조 신앙과 현대의 물질주의적 과학주의]<\/strong>\n창세기 1장은 세상이 우연이나 맹목적인 물질의 진화로 발생한 것이 아니라, 인격적이신 하나님의 주권적 말씀으로 창조되었음을 엄숙히 선포합니다. 오늘날 과학적 지식과 물질주의가 하나님의 자리를 대신하려는 세상 속에서, ‘창조주 하나님 앞에서’(Coram Deo) 살아가는 그리스도인의 실존적 태도는 어떠해야 합니까?<\/p>\n<p><strong>Q2. [하나님의 형상과 현대 사회의 생명 경시 풍조]<\/strong>\n성경은 모든 인간이 하나님의 형상(Imago Dei)대로 지음받아 온 천하보다 귀한 존엄성을 지녔다고 선언합니다. 물질의 유용성과 효율성으로 사람의 가치를 매기고 생명을 경시하는 현대 사회 속에서, 우리 가정은 하나님의 형상으로서의 정체성과 타인의 인격을 어떻게 존중하고 지켜내야 하겠습니까?<\/p>\n<p><strong>Q3. [선악과의 본질과 현대인의 자율적 도덕주의]<\/strong>\n아담과 하와가 범죄한 근본 원인은 스스로 선악의 기준이 되어 하나님처럼 독립하려 했던 교만이었습니다. 오늘날 절대적 진리를 거부하고 각자가 자기 소견에 옳은 대로 선과 악을 규정하는 포스트모더니즘적 문화 속에서, 하나님의 말씀에 전적으로 순복하는 성도의 거룩함은 어떻게 지켜질 수 있습니까?<\/p>\n<p><strong>Q4. [바벨탑의 야망과 하나님 없는 자아실현]<\/strong>\n바벨의 사람들은 탑을 높이 쌓아 ‘우리 이름을 내고 흩어짐을 면하자’며 하나님을 배제한 인본주의적 일치와 성공을 꾀했습니다. 오늘날 세상이 강요하는 성공주의, 스펙 쌓기, 자기 PR 문화 속에서, 하나님 나라와 그분의 영광을 위해 살아가는 진정한 성도의 삶은 무엇입니까?<\/p>\n<p><strong>Q5. [아브라함의 본토 친척 아비 집을 떠남과 거룩한 구별]<\/strong>\n하나님께서는 아브라함에게 안락한 고향과 우상의 땅을 떠나 믿음의 순례길을 걸으라고 명하셨습니다. 세상의 타락한 풍조와 가치관에 깊이 젖어 있는 현대 사회 속에서, 우리 가정이 죄악된 문화와 단절하고 ‘떠나야 할 자리’는 어디이며, ‘믿음으로 순종해야 할 지향점’은 무엇입니까?<\/p>\n<p><strong>Q6. [이신칭의와 인간의 자기 의로움에 대한 경계]<\/strong>\n창세기 15:6은 아브라함이 아무런 공로가 없을 때 오직 여호와의 약속을 믿음으로써 의롭다 함을 받았다고 선언합니다. 종교적 열심이나 도덕적 행위로 자신의 의를 쌓으려 하는 바리새적 종교성을 버리고, 오직 십자가 예수 그리스도의 의의 옷만을 의지하는 참된 복음적 신앙은 어떻게 표현되어야 합니까?<\/p>\n<p><strong>Q7. [사라의 인간적 조급함과 하나님의 때를 기다리는 인내]<\/strong>\n사라는 약속의 성취가 더디다고 느껴지자 인간적 방법으로 하갈을 취하여 이스마엘을 낳음으로써 가정의 큰 분란과 고통을 초래했습니다. 우리 삶에 기도의 응답이 지체되고 고난이 길어질 때, 인간적인 수단과 타협하지 않고 하나님의 전능하심과 신실하신 때를 끝까지 인내하며 기다리는 영적 원리는 무엇입니까?<\/p>\n<p><strong>Q8. [모리아 산의 헌신과 현대의 우상 숭배 극복]<\/strong>\n아브라함은 백세에 얻은 가장 사랑하는 독자 이삭조차 아끼지 않고 하나님께 온전히 바쳤습니다. 오늘날 자녀, 재물, 명예, 안락함 등 하나님보다 더 사랑하여 내 마음의 중심을 차지하고 있는 ‘나만의 이삭’은 무엇이며, 그것을 믿음으로 제단 위에 올려놓는 결단은 어떻게 가능합니까?<\/p>\n<p><strong>Q9. [에서의 세속적 가치관과 영적 장자권의 존중]<\/strong>\n에서는 당장의 육체적 허기를 채우기 위해 눈에 보이지 않는 영원한 영적 축복(장자권)을 팥죽 한 그릇에 가볍게 팔아넘겼습니다. 눈앞의 즉각적인 쾌락과 물질적 유익을 위해 영생과 예배, 거룩한 성도의 특권을 소홀히 여기는 현대 세속주의의 위험을 우리는 어떻게 분별하고 경계해야 합니까?<\/p>\n<p><strong>Q10. [요셉의 섭리 신앙과 상처의 복음적 치유 및 용서]<\/strong>\n요셉은 형들의 배신과 오랜 억울한 옥살이 속에서도 원망과 복수심에 갇히지 않고, ‘하나님이 생명을 구원하시려고 나를 앞서 보내셨다’는 구속사적 섭리 안에서 형들을 온전히 용서하고 품었습니다. 우리 가정과 이웃 관계 속에 존재하는 상처와 갈등을 세상적 원한이 아닌, 하나님의 선하신 구속적 섭리의 시각으로 해석하고 치유하는 길은 무엇입니까?<\/p>", "leaderHtml": "<h2>[리더용 해설]<\/h2>\n<h3>[말씀질문 해설]<\/h3>\n<p><strong>1. 창조의 주체와 시작 (창 1:1)<\/strong><\/p>\n<blockquote>\n<p>히브리어 ‘베레쉬트’(태초에)는 영원 전 사건이 아니라 하나님께서 천지 창조를 개시하심으로써 시작된 역사적 ‘시간의 출발점’을 가리킵니다. 창조주를 뜻하는 ‘엘로힘’은 ‘두려워하다’(알라) 혹은 ‘강하다’(울)에서 파생된 명칭으로, 하나님의 절대적 주권과 능력을 나타냅니다. 또한 엘로힘은 형태상 복수형이나 단수 동사 ‘바라’와 결합하여 삼위일체 하나님의 존재 양식과 장엄 복수형의 위엄을 암시합니다. 성경은 인간이나 우주가 신화적 우연이나 다신론적 갈등, 혹은 진화론적 물질의 내재적 힘으로 발생한 것이 아니라, 영원 전부터 자존하시는 유일하신 창조주 하나님의 절대 주권적 결의에 의해 창조되었음을 선포함으로써 인간 구원의 첫 이정표를 확실히 세웁니다.<\/p>\n<\/blockquote>\n<p><strong>2. 무에서의 창조 (창 1:1)<\/strong><\/p>\n<blockquote>\n<p>구약에서 창조를 뜻하는 단어 중 ‘바라’(bara)는 어떠한 선행 물질도 없이 완전한 무에서 유를 창조하시는 신적 창조(Creatio Ex Nihilo)에만 독점적으로 사용됩니다. 기존 물질을 다듬거나 개조하는 ‘아사’(asa)나 완벽히 조성하는 ‘야찰’(yatsar)과 달리, ‘바라’는 1장 1절의 우주 존재 창조, 21절의 동물 생명 창조, 27절의 영적 존재인 인간 창조에 엄밀히 구별되어 사용되었습니다. 이는 성경의 기록이 정확무오하며, 우주의 창조자이신 하나님께서 죄인을 중생케 하시는 구속 사역의 주도권을 가지신 새 창조의 근원(고후 5:17)이심을 밝혀줍니다.<\/p>\n<\/blockquote>\n<p><strong>3. 혼돈과 성령의 운행 (창 1:2)<\/strong><\/p>\n<blockquote>\n<p>‘혼돈’(토후)과 ‘공허’(보후)는 지구가 아직 생명체가 살기에 정돈되지 않은 원초적 무질서 상태를 의미합니다. ‘하나님의 신’(루아흐 엘로힘)은 바람이 아니라 제3위 하나님이신 성령을 가리키며, ‘운행하시니라’는 어미 새가 알을 품고 새 생명의 탄생을 소중히 감싸 안는 모습을 뜻합니다. 이는 성령 하나님께서 인간의 거처를 포근히 돌보셨음을 보여주며, 복음적으로는 죄로 인해 혼돈과 흑암 가운데 죽어 있던 우리 영혼에 성령께서 찾아오셔서 질서와 생명과 구원의 역사를 시작하심을 상징합니다.<\/p>\n<\/blockquote>\n<p><strong>4. 말씀으로 창조된 세계 (창 1:3)<\/strong><\/p>\n<blockquote>\n<p>창세기 1장에서 ‘하나님이 가라사대’(와요메르 엘로힘)는 10회나 반복됩니다. 하나님의 말씀(아마르)은 선포된 것을 온전히 성취하는 역동적인 신적 권능(Action)입니다. 무언(無言) 창조였다면 범신론이나 유출설에 빠졌을 것이나, 말씀하시는 하나님은 살아 계신 인격체이십니다. 이 말씀은 요한복음 1장에서 천지를 창조하시고 육신을 입어 우리 가운데 오신 성자 예수 그리스도(요 1:1-3, 14)를 가리키며, 기독교가 기록된 계시의 말씀에 온전히 순종해야 하는 말씀의 종교임을 선포합니다.<\/p>\n<\/blockquote>\n<p><strong>5. 창조의 분리와 질서 (창 1:4-5)<\/strong><\/p>\n<blockquote>\n<p>하나님께서는 창조 사역에서 (1) 빛과 어두움, (2) 물과 궁창, (3) 바다와 땅을 3차에 걸쳐 분리하셨습니다. 이름을 지어 부르시는 ‘칭하시고’(카라)는 피조물에 대한 하나님의 주권과 소유권(등기 문서) 행사를 의미합니다. 사도 바울은 이 창조의 분리 사역을 영적으로 적용하여, 믿는 자와 믿지 않는 자, 의와 불법, 빛과 어둠의 구별을 통해 성도의 도덕적·종교적 성결(고후 6:14)을 이루어야 함을 역설합니다.<\/p>\n<\/blockquote>\n<p><strong>6. 종류대로의 창조 (창 1:11-12, 21, 24-25)<\/strong><\/p>\n<blockquote>\n<p>‘각기 종류대로’(레미노)는 1장에서 10회나 강조되며, 생물들이 진화나 변이를 거칠 필요가 없이 처음부터 성숙하고 독립된 고유의 종(species)으로 완벽하게 창조되었음을 선포합니다. 이는 종과 종 사이의 상태 변이를 주장하는 진화론의 허구성을 일소하고, 하나님의 창조가 질서와 지혜 가운데 이루어진 지고의 역사임을 확증합니다.<\/p>\n<\/blockquote>\n<p><strong>7. 삼위일체의 협력과 인간 창조 (창 1:26-27)<\/strong><\/p>\n<blockquote>\n<p>‘우리가 우리의 형상을 따라 사람을 만들고’라는 신적 결의 표명은 성부, 성자, 성령 삼위 하나님 간의 깊은 상의를 반영합니다. 다른 피조물들과 달리 인간 창조는 삼위 하나님께서 신중하고 독특한 사랑과 관심으로 친히 행하신 사역의 면류관이며, 인간 한 생명이 천하보다 귀하다는 복음적 선언(마 16:26)의 신학적 기초가 됩니다.<\/p>\n<\/blockquote>\n<p><strong>8. 하나님의 형상과 목적 (창 1:26-28)<\/strong><\/p>\n<blockquote>\n<p>인간이 하나님의 ‘형상’(첼렘, 구체적 닮은꼴)과 ‘모양’(데무트, 추상적 유사성)대로 창조되었다는 것은 지적·인격적·자유의지를 지닌 영적 존재로서 하나님과 거룩한 교제를 나누고, 하나님의 대리자로서 만물을 통치하고 관리하는 청지기로 세움 받았음을 뜻합니다. 비록 타락으로 인해 이 형상이 심히 훼손되었으나, 마지막 아담이신 예수 그리스도(골 1:15)를 믿음으로 우리는 그 형상을 새롭게 회복해 나갑니다(골 3:10, 롬 8:29).<\/p>\n<\/blockquote>\n<p><strong>9. 창조 평가와 안식 (창 1:31-2:3)<\/strong><\/p>\n<blockquote>\n<p>창조를 완성하신 후 ‘보시기에 심히 좋았더라’(토브 메오드)고 인준하신 것은 창조물이 하나님의 뜻에 완전히 부합하는 완벽한 상태였음을 뜻하며, 물질 자체가 본래 악하다는 물질개악설을 배격합니다. 제칠일에 하나님께서 ‘안식’(샤바트)하신 것은 창조 사역의 완성을 기뻐하시고 유지하시는 신성한 쉼이며, 성도들에게는 하나님을 예배하며 그리스도 안에서 누릴 영원한 구원의 안식(히 4:9-11)을 예표합니다.<\/p>\n<\/blockquote>\n<p><strong>10. 흙과 생기 (창 2:7)<\/strong><\/p>\n<blockquote>\n<p>여호와 하나님께서 땅의 ‘흙’(아파르)으로 사람의 몸을 빚으시고 그 코에 ‘생명의 호흡’(니쉬마트 카이임, 복수형으로 충만한 생명)을 불어넣으심으로 사람이 ‘생령’(네페쉬 하이야, 산 자)이 되었습니다. 인간은 물질적 몸과 하나님께로부터 온 영의 결합체로서, 흙에서 온 피조물임을 겸손히 인정하는 동시에 하나님과의 영적 교제를 통해서만 참 생명을 누리는 존엄한 존재입니다.<\/p>\n<\/blockquote>\n<p><strong>11. 에덴동산의 두 나무 (창 2:9, 16-17)<\/strong><\/p>\n<blockquote>\n<p>생명나무는 순종을 통해 누리는 영생을 상징하고, 선악을 알게 하는 나무는 창조주 하나님만이 선악의 절대 기준이심을 인정해야 하는 ‘행위 언약’의 시험대였습니다. 하나님께서는 모든 실과를 임의로 먹을 자유를 주시되 오직 한 가지만을 금하심으로써, 피조물인 인간이 자발적인 순종과 사랑으로 창조주의 주권 아래 거하도록 명하셨습니다.<\/p>\n<\/blockquote>\n<p><strong>12. 최초의 결혼 제도 (창 2:18, 21-25)<\/strong><\/p>\n<blockquote>\n<p>여자는 남자를 돕는 배필(짝)로 창조되었으며, 아담의 갈비뼈로 지어져 인격적으로 동등한 동반자입니다. 결혼의 3대 원리는 부모를 떠나는 ‘독립성’, 아내와 합하는 ‘연합성’, 둘이 하나 되는 ‘합일성’(일부일처)입니다. 사도 바울은 이 신비로운 연합이 곧 신랑 되신 예수 그리스도와 신부 된 교회의 구속적 연합(엡 5:31-32)을 예표한다고 밝힙니다.<\/p>\n<\/blockquote>\n<p><strong>13. 뱀의 유혹과 죄의 본질 (창 3:1-6)<\/strong><\/p>\n<blockquote>\n<p>사단이 이용한 옛 뱀은 하나님의 말씀(‘결코 죽지 아니하리라’, ‘하나님과 같이 되리라’)을 왜곡하고 불신앙을 심었습니다. 죄의 본질은 육신의 정욕, 안목의 정욕, 이생의 자랑(요일 2:16)에 이끌려 하나님을 거역하고 인간 스스로가 하나님처럼 주인 노릇 하려는 교만과 불순종입니다.<\/p>\n<\/blockquote>\n<p><strong>14. 타락의 결과와 수치심 (창 3:7-10)<\/strong><\/p>\n<blockquote>\n<p>범죄 후 영적 순결을 잃어버린 인간은 수치심과 죄책감에 사로잡혀 무화과나무 잎(인간의 불완전한 자기 의)으로 몸을 가리고, 동산에 임재하신 하나님의 낯을 피해 나무 사이에 숨었습니다. 죄는 하나님과의 거룩한 교제를 단절시키고 인간을 공포와 소외로 몰아넣었습니다.<\/p>\n<\/blockquote>\n<p><strong>15. 원복음의 선포 (창 3:15)<\/strong><\/p>\n<blockquote>\n<p>‘내가 너로 여자와 원수가 되게 하고 네 후손도 여자의 후손과 원수가 되게 하리니 여자의 후손은 네 머리를 상하게 할 것이요 너는 그의 발꿈치를 상하게 할 것이니라.’ 이 말씀은 인류 최초의 복음(Proto-evangelion)입니다. 동정녀 마리아에게서 나실 ‘여자의 후손’ 예수 그리스도께서 십자가 수난(발꿈치 상함)을 통해 사단의 권세와 죄와 사망(머리 상함)을 완전히 파하시고 승리하실 것을 예언한 구속사의 중심축입니다.<\/p>\n<\/blockquote>\n<p><strong>16. 타락의 형벌과 해산의 고통 (창 3:16-19)<\/strong><\/p>\n<blockquote>\n<p>여자의 임신과 해산의 고통, 남자의 땀 흘리는 노동과 땅의 가시덤불은 죄로 인한 징벌입니다. 그러나 여인의 해산의 고통은 매 출산마다 ‘여자의 후손’을 통한 메시아의 도래와 탄식하는 피조물의 구속(롬 8:22-24)을 바라보게 하는 소망의 징표가 됩니다. ‘흙이니 흙으로 돌아갈 것이라’는 육체적 사망 선고는 언약 파기에 따른 형벌의 엄중함을 선포합니다.<\/p>\n<\/blockquote>\n<p><strong>17. 가죽옷의 은혜 (창 3:21)<\/strong><\/p>\n<blockquote>\n<p>하나님께서 아담과 하와를 위해 짐승을 잡아 피를 흘리시고 ‘가죽옷’(코토네트 오르)을 지어 입히신 것은 무화과 잎 치마로 가릴 수 없던 인간의 수치를 가려주신 은혜입니다. 이는 흠 없는 제물의 희생을 통해 죄인을 덮으시는 예수 그리스도의 완전한 ‘의의 옷’(롬 10:4, 고전 1:30)을 예표합니다.<\/p>\n<\/blockquote>\n<p><strong>18. 동산 추방과 그룹들 (창 3:22-24)<\/strong><\/p>\n<blockquote>\n<p>죄인이 생명나무 열매를 먹고 죄악된 상태로 영원히 고통받지 않도록 에덴동산에서 추방하시고, 그룹(Cherubim)들과 화염검으로 생명나무 길을 지키게 하신 것은 공의의 형벌인 동시에 또 다른 은혜의 조치입니다. 이 길은 장차 성막의 지성소 그룹 사이 속죄소에서, 그리고 예수 그리스도의 찢겨진 육체(성소 휘장)를 통해서만 다시 열리게 됩니다.<\/p>\n<\/blockquote>\n<p><strong>19. 가인과 아벨의 제사 (창 4:1-7)<\/strong><\/p>\n<blockquote>\n<p>아벨은 믿음으로 양의 첫 새끼와 기름을 드림으로써 피 흘림의 대속 신앙과 하나님을 향한 진실한 중심을 드려 의롭다 하심을 얻었습니다(히 11:4). 반면 가인은 믿음과 회개 없이 형식적인 제물을 드렸으며, 분노와 시기심을 다스리지 못하여 죄의 소원에 사로잡혔습니다. 하나님께서는 제물 이전에 제사자의 인격과 중심을 보십니다.<\/p>\n<\/blockquote>\n<p><strong>20. 인류 최초의 살인과 놋 땅 (창 4:8-16)<\/strong><\/p>\n<blockquote>\n<p>동생을 살해한 가인은 ‘여호와의 앞을 떠나’ 에덴 동편 ‘놋’(방랑, 유리함) 땅에 거했습니다. 하나님과의 교제가 끊어진 인간은 아무리 성을 쌓고 보호막을 쳐도 영원한 불안과 안식 없는 방황에 빠질 수밖에 없음을 보여줍니다.<\/p>\n<\/blockquote>\n<p><strong>21. 가인의 문명과 라멕의 오만 (창 4:17-24)<\/strong><\/p>\n<blockquote>\n<p>가인의 후예들은 성을 쌓고 목축, 악기, 철기 문화를 발전시켰으나(에녹 성, 유발, 두발가인), 라멕에 이르러 일부다처와 잔인한 살인, 폭력적 자기 자랑(라멕의 노래)으로 치달았습니다. 하나님을 떠난 인본주의적 문명은 필연적으로 도덕적 파멸과 죄의 팽창을 가져옵니다.<\/p>\n<\/blockquote>\n<p><strong>22. 셋의 출생과 예배의 회복 (창 4:25-26)<\/strong><\/p>\n<blockquote>\n<p>하나님께서는 죽은 아벨 대신 ‘셋’을 다른 씨로 주셨습니다. 셋의 아들 에노스 때에 비로소 ‘여호와의 이름을 부르기 시작’했다는 것은 타락한 세상 한가운데서 언약의 하나님을 공적으로 예배하고 찬양하는 거룩한 언약 공동체의 회복을 알리는 구속사적 전환점입니다.<\/p>\n<\/blockquote>\n<p><strong>23. 아담의 족보와 죽음의 행진 (창 5:1-20)<\/strong><\/p>\n<blockquote>\n<p>창세기 5장은 ‘죽었더라’(8회)를 반복하여 아담의 원죄로 인한 사망의 권세를 웅변적으로 고발합니다. 그러나 그 틈새에서 ‘자녀를 낳았으며’(20회)를 지속적으로 기록한 것은, 죄의 지배 아래서도 ‘여자의 후손’을 낳게 하사 구속사를 이끌어가시는 하나님의 생명 보존과 은혜의 승리를 증거합니다.<\/p>\n<\/blockquote>\n<p><strong>24. 에녹의 동행과 승천 (창 5:21-24)<\/strong><\/p>\n<blockquote>\n<p>에녹은 타락한 세대 속에서 300년간 ‘하나님과 동행’(할라크, 인격적이고 친밀한 교제)하다가 죽음을 보지 않고 하나님께로 올리움을 받았습니다. 이는 물질주의와 죽음의 절망 속에 갇힌 인류에게 내세의 영생과 부활의 실재를 확증해 주는 강력한 계시적 사건입니다.<\/p>\n<\/blockquote>\n<p><strong>25. 노아라는 이름의 예언적 의미 (창 5:28-32)<\/strong><\/p>\n<blockquote>\n<p>라멕은 아들의 이름을 ‘노아’(안식, 쉼)라 지으며 땅의 저주와 수고로부터 참된 안위를 얻기를 소망했습니다. 이는 10대에 걸친 고통의 종지부를 찍고, 장차 심판 속에서 구원을 베푸시며 인류에게 참된 안식을 주실 예수 그리스도를 대망하는 예언적 고백입니다.<\/p>\n<\/blockquote>\n<p><strong>26. 하나님의 아들들과 사람의 딸들 (창 6:1-4)<\/strong><\/p>\n<blockquote>\n<p>‘하나님의 아들들’은 경건한 셋 계열의 자손들이며, ‘사람의 딸들’은 불경건한 가인 계열의 후손들입니다. 영적 구별됨을 버리고 육체적 매력만을 좇아 자행한 무분별한 혼합 결혼은 온 세상을 육체(바사르)로 전락시켰고, 이에 하나님께서는 자신의 영을 거두시며 120년의 유예 기간을 선포하셨습니다.<\/p>\n<\/blockquote>\n<p><strong>27. 인간의 전적 부패와 하나님의 근심 (창 6:5-7)<\/strong><\/p>\n<blockquote>\n<p>사람의 생각과 계획이 ‘항상 악할 뿐’임을 보신 하나님께서 ‘한탄하시고 마음에 근심하셨다’는 표현은 하나님의 불변적 속성을 훼손하는 것이 아니라, 인간의 죄악에 대해 거룩하신 공의와 사랑의 하나님께서 섭리적 방식을 심판으로 전환하심을 나타내는 신인동형론적(Anthropomorphic) 묘사입니다.<\/p>\n<\/blockquote>\n<p><strong>28. 은혜를 입은 의인 노아 (창 6:8-10)<\/strong><\/p>\n<blockquote>\n<p>노아가 의인이요 완전한 자로 하나님과 동행할 수 있었던 근본 원인은 먼저 ‘여호와의 눈에서 은혜(헨)를 입었기’ 때문입니다. 인간의 의는 스스로 만든 공로가 아니라, 하나님께서 거저 베푸시는 언약적 은혜의 결과입니다.<\/p>\n<\/blockquote>\n<p><strong>29. 방주 건조 명령과 성막의 예표 (창 6:13-22)<\/strong><\/p>\n<blockquote>\n<p>하나님께서 방주의 치수와 3층 구조(상·중·하), 문과 창의 위치를 세밀히 지시하시고 노아가 온전히 순종한 것은, 출애굽기에서 모세가 하나님의 식양대로 성막을 지은 것과 일치합니다. 방주는 멸망의 물 위에서 교회를 보존하시고 그리스도 안에서 성도를 구원하시는 하나님의 은혜의 집을 예표합니다.<\/p>\n<\/blockquote>\n<p><strong>30. 홍수 심판의 철저성과 방주 구원 (창 7:1-16)<\/strong><\/p>\n<blockquote>\n<p>홍수는 지구 전체를 덮은 완전한 심판이었습니다. 노아와 가족, 정결한 짐승(7쌍)과 부정한 짐승(1쌍)이 방주에 들어가자 ‘여호와께서 그를 닫아 넣으셨습니다.’ 구원의 문을 열고 닫으시는 분은 오직 하나님이시며, 하나님께서 닫으신 은혜의 방주 안은 완전한 안전과 생명을 보장받았습니다.<\/p>\n<\/blockquote>\n<p><strong>31. 기억하사 바람을 불게 하심 (창 8:1-5)<\/strong><\/p>\n<blockquote>\n<p>‘하나님이 노아를 기억하사’ 바람(루아흐)을 불게 하여 물을 물러가게 하신 사건은, 출애굽 때 하나님께서 언약을 기억하시고 동풍으로 홍해를 가르사 마른 땅을 건너게 하신 구원 역사와 직결됩니다. 하나님은 고난의 심연 속에서도 자기 백성을 결코 잊지 않으십니다.<\/p>\n<\/blockquote>\n<p><strong>32. 노아의 번제와 하나님의 흠향 (창 8:20-22)<\/strong><\/p>\n<blockquote>\n<p>방주에서 나온 노아가 가장 먼저 정결한 짐승으로 단을 쌓고 드린 ‘번제’는 대속 제물의 피를 통한 속죄와 전적인 헌신을 의미합니다. 하나님께서 그 ‘유화의 향기’(레아흐 한니호아흐)를 흠향하시고 다시는 땅을 저주하지 않겠다고 선언하신 것은, 장차 십자가에서 자신을 향기로운 제물로 드리실 그리스도의 대속(엡 5:2)을 예표합니다.<\/p>\n<\/blockquote>\n<p><strong>33. 재창조의 복과 생명 존중 (창 9:1-7)<\/strong><\/p>\n<blockquote>\n<p>하나님께서는 노아에게 창세기 1:28의 ‘생육하고 번성하라’는 문화 명령을 새롭게 갱신하셨습니다. 육식을 허락하시되 생명의 근원인 ‘피째 먹지 말 것’과 인간 생명을 침해하지 말 것을 엄명하신 것은, 인간이 여전히 ‘하나님의 형상’으로 지음받은 존엄한 존재임을 천명하신 것입니다.<\/p>\n<\/blockquote>\n<p><strong>34. 무지개 언약의 영원성 (창 9:8-17)<\/strong><\/p>\n<blockquote>\n<p>구름 속에 두신 ‘무지개’(케셰트, 본래 ‘전쟁용 활’을 의미)는 화살이 장전되지 않은 채 하늘을 향해 걸려 있는 평화와 은혜의 증표입니다. 하나님께서는 자연의 위협과 심판의 공포 앞에서 성도들에게 영원한 언약적 자비와 보존을 약속하셨습니다.<\/p>\n<\/blockquote>\n<p><strong>35. 노아의 포도원과 아들들의 태도 (창 9:20-27)<\/strong><\/p>\n<blockquote>\n<p>노아가 포도주를 마시고 취하여 장막에서 벌거벗었을 때, 아버지의 수치를 들추어 떠벌린 함(가나안의 아비)은 저주를 받았고, 옷을 어깨에 메고 뒷걸음질 쳐 수치를 가려준 셈과 야벳은 축복을 받았습니다. 이는 하나님의 권위와 질서를 존중하는 태도가 구속사의 분기점이 됨을 보여주며, 영적 축복이 셈의 장막에 머물게 됨을 선언합니다.<\/p>\n<\/blockquote>\n<p><strong>36. 열국 족보와 구속사의 선택 (창 10:1-32)<\/strong><\/p>\n<blockquote>\n<p>10장은 노아의 아들들로부터 번성한 70개 열국의 기원을 밝히는 민족들의 족보(톨레도트)입니다. 저자는 함의 강력한 영걸 니므롯과 세상 바벨론 제국을 언급한 후, 셈의 계보(에벨과 벨렉)를 마지막에 위치시킴으로써 세속 권세가 아닌 하나님의 은혜 언약을 계승할 선민 계열에 구속사의 시선을 집중시킵니다.<\/p>\n<\/blockquote>\n<p><strong>37. 바벨탑의 교만과 도시 건설 (창 11:1-4)<\/strong><\/p>\n<blockquote>\n<p>인류가 시날 평지에 모여 돌 대신 ‘벽돌을 굽고’ 진흙 대신 ‘역청’을 접착제로 사용하여 도시와 탑을 쌓은 것은 하나님을 의지하지 않는 인간 기술의 오만입니다. 그들의 목적은 ‘우리 이름을 내고 온 지면에 흩어짐을 면하자’는 것으로, 하나님의 문화 명령(온 땅에 충만하라)을 거역하고 자율적 신성화를 꾀한 실제적 무신론이었습니다.<\/p>\n<\/blockquote>\n<p><strong>38. 언어의 혼잡과 하나님의 흩으심 (창 11:5-9)<\/strong><\/p>\n<blockquote>\n<p>‘자, 우리가 내려가서’라는 삼위 하나님의 심판으로 인간의 단일 언어는 혼잡하게 찢겼고 온 지면에 흩어졌습니다. 스스로 이름을 내려던 탑은 ‘바벨’(혼잡)이라는 수치의 이름으로 남았으며, 하나님 없는 인간의 교만한 연합은 반드시 와해된다는 종말론적 진리를 보여줍니다.<\/p>\n<\/blockquote>\n<p><strong>39. 셈의 계보와 아브람의 등장 (창 11:10-32)<\/strong><\/p>\n<blockquote>\n<p>11장 후반부는 바벨의 어두운 혼돈 속에서 셈으로부터 데라와 아브람에 이르는 거룩한 10대의 계보를 다시 연결합니다. 이는 세상 나라가 흩어지고 붕괴할지라도 하나님께서는 약속의 씨를 통해 하나님 나라를 건설하시기 위해 한 사람 아브람을 주권적으로 예비하고 계셨음을 보여줍니다.<\/p>\n<\/blockquote>\n<p><strong>40. 아브람의 소명과 분리 (창 12:1)<\/strong><\/p>\n<blockquote>\n<p>여호와께서는 우상 숭배의 땅 갈대아 우르와 하란에 거하던 75세의 아브람을 일방적인 은혜로 부르셨습니다. 본토 친척 아비 집을 떠나라는 명령은 죄악된 옛 세상과의 철저한 영적 ‘분리와 성별’을 요구하는 거룩한 순례자로의 부르심입니다.<\/p>\n<\/blockquote>\n<p><strong>41. 아브라함 언약의 7대 약속 (창 12:2-3)<\/strong><\/p>\n<blockquote>\n<p>하나님께서는 아브람에게 큰 민족을 이루고, 이름을 창대케 하며, 복의 근원이 되게 하시겠다고 약속하셨습니다. ‘땅의 모든 족속이 너를 인하여 복을 얻을 것이라’는 언약은 아브라함의 혈통적 후손으로 오실 예수 그리스도를 통해 만민이 죄 사함과 영생의 복을 얻게 될 메시아 복음(갈 3:8, 16)의 장엄한 선포입니다.<\/p>\n<\/blockquote>\n<p><strong>42. 약속의 땅에서의 제단과 예배 (창 12:4-9)<\/strong><\/p>\n<blockquote>\n<p>가나안 땅에 들어간 아브람은 세겜과 벧엘에서 여호와를 위해 ‘제단’(미즈베아흐, 희생 제사를 드리는 곳)을 쌓고 ‘여호와의 이름을 불렀습니다.’ 이는 약속의 땅이 하나님의 것임을 선포하는 믿음의 등기 행위이자, 속죄의 피와 예배를 통해 하나님과 동행하는 언약 백성의 삶을 보여줍니다.<\/p>\n<\/blockquote>\n<p><strong>43. 애굽으로의 피신과 하나님의 개입 (창 12:10-20)<\/strong><\/p>\n<blockquote>\n<p>가나안에 기근이 들자 아브람은 애굽으로 내려가 목숨을 부지하려 아내 사라를 누이라 속이는 치명적인 불신앙을 범했습니다. 그러나 하나님께서는 바로의 집에 재앙을 내리사 사라의 순결과 언약의 씨를 직접 보호하셨습니다. 언약의 성취는 인간의 신실함이 아니라 하나님의 전적인 은혜와 신실하심에 기초합니다.<\/p>\n<\/blockquote>\n<p><strong>44. 롯과의 분리와 믿음의 양보 (창 13:1-13)<\/strong><\/p>\n<blockquote>\n<p>재산이 많아져 목자들 간에 다툼이 일어나자, 아브람은 조카 롯에게 ‘네가 좌하면 내가 우하리라’며 기득권을 양보했습니다. 롯은 육신의 눈으로 보기에 물이 넉넉하고 에덴동산 같아 보이는 요단 온 들을 택해 ‘동쪽’으로 옮겨가 마침내 죄악의 도성 소돔에 이르렀습니다. 눈에 보이는 정욕을 따른 선택은 멸망의 길이며, 믿음의 양보는 축복의 길입니다.<\/p>\n<\/blockquote>\n<p><strong>45. 동서남북을 바라보라 (창 13:14-18)<\/strong><\/p>\n<blockquote>\n<p>롯이 떠난 후 홀로 남은 아브람에게 하나님이 찾아오셔서 ‘동서남북을 바라보라 보이는 땅을 내가 너와 네 자손에게 주리니 영원히 이르리라’고 약속을 갱신하셨습니다. 세상적 소유를 양보한 자에게 하나님은 당신 자신과 온전한 기업을 상급으로 주십니다. 아브람은 헤브론 마므레 상수리 수풀에서 다시 단을 쌓았습니다.<\/p>\n<\/blockquote>\n<p><strong>46. 롯의 구출과 멜기세덱의 축복 (창 14:1-24)<\/strong><\/p>\n<blockquote>\n<p>아브람은 가신 318명을 이끌고 북방 4개국 연합군을 격파하여 포로로 잡혀간 롯과 재물을 구출했습니다. 돌아오는 길에 ‘지극히 높으신 하나님의 제사장’인 살렘 왕 멜기세덱으로부터 떡과 포도주로 축복을 받자 전리품의 십분의 일을 바쳤습니다. 멜기세덱은 영원한 대제사장이신 예수 그리스도의 모형(히 7:1-3)이며, 아브람은 소돔 왕의 재물을 일절 거절함으로 오직 하나님만이 자신의 부요의 근원이심을 고백했습니다.<\/p>\n<\/blockquote>\n<p><strong>47. 두려워하는 아브람과 방패 되시는 하나님 (창 15:1)<\/strong><\/p>\n<blockquote>\n<p>전쟁 후 보복의 두려움과 여전히 자식이 없는 현실 앞에 낙심해 있던 아브람에게 말씀이 임하셨습니다. ‘아브람아 두려워하지 말라 나는 네 방패(보호자)요 너의 지극히 큰 상급(가장 위대한 보상)이니라.’ 성도의 진정한 안전과 보상은 세상의 조건이 아니라 하나님 자신입니다.<\/p>\n<\/blockquote>\n<p><strong>48. 하늘의 뭇별과 이신칭의 (창 15:2-6)<\/strong><\/p>\n<blockquote>\n<p>하나님께서는 다메섹 엘리에셀을 양자로 삼으려던 아브람을 밖으로 이끄사 밤하늘의 뭇별을 세어보게 하시며 ‘네 자손이 이와 같으리라’ 하셨습니다. 아브람이 불가능한 현실 속에서도 전능하신 ‘여호와를 믿으니 여호와께서 이를 그의 의로 여기셨습니다’(하샤브, 칭의). 인간의 행위나 율법적 공로가 아닌 오직 믿음으로 의롭다 함을 얻는 복음의 대원칙(롬 4:1-5)이 확립되었습니다.<\/p>\n<\/blockquote>\n<p><strong>49. 쪼갠 고기 사이로 지나신 횃불 언약 (창 15:7-21)<\/strong><\/p>\n<blockquote>\n<p>아브람이 쪼개놓은 제물 사이로 타는 횃불(하나님의 임재)이 홀로 지나갔습니다. 고대 언약 체결 시 쪼갠 제물 사이로 걷는 것은 언약을 어길 시 제물처럼 쪼개지겠다는 사형 맹세입니다. 하나님께서 홀로 그 사이를 지나가신 것은, 인간의 실패에도 불구하고 자신의 목숨을 담보로 언약을 반드시 성취하시겠다는 일방적이며 무조건적인 은혜의 계약입니다.<\/p>\n<\/blockquote>\n<p><strong>50. 하갈과 이스마엘, 인간적 수단의 실패 (창 16:1-6)<\/strong><\/p>\n<blockquote>\n<p>가나안 정착 10년이 지나도 아이가 없자, 사래의 말을 듣고 애굽 여종 하갈을 첩으로 취하여 이스마엘을 낳은 사건은 ‘아담이 하와의 말을 듣고 선악과를 취한’ 타락의 구조와 정확히 평행합니다. 하나님의 약속을 인간적 수단과 육신의 힘으로 이루려는 시도는 결국 가정의 불화와 갈등이라는 비극을 낳았습니다.<\/p>\n<\/blockquote>\n<p><strong>51. 전능한 하나님과 할례 언약 (창 17:1-14)<\/strong><\/p>\n<blockquote>\n<p>13년의 침묵 끝에 99세의 아브람에게 나타나신 ‘엘 샤다이’(전능한 하나님)는 아브람의 이름을 ‘아브라함’(열국의 아비), 사래를 ‘사라’(열국의 어미)로 바꾸셨습니다. 몸의 양피를 베는 ‘할례’는 육체의 교만과 옛 생명을 부인하고, 오직 하나님의 언약에 의해서만 새 생명이 태어남을 증거하는 ‘언약의 표징과 인침’(롬 4:11)입니다.<\/p>\n<\/blockquote>\n<p><strong>52. 사라의 웃음과 약속의 아들 이삭 (창 17:15-22, 18:9-15)<\/strong><\/p>\n<blockquote>\n<p>경수가 끊어진 노년의 사라를 통해 내년 명년에 아들이 있으리라 하셨을 때 아브라함과 사라는 속으로 웃었습니다. 하나님께서는 그 불신앙의 웃음을 참된 기쁨의 웃음으로 바꾸시며 아이의 이름을 ‘이삭’(웃음)이라 명하셨습니다. 하나님의 구속사는 인간의 불가능의 끝에서 전능하신 하나님의 능력으로 시작됩니다.<\/p>\n<\/blockquote>\n<p><strong>53. 마므레의 세 방문객과 하나님의 성육신적 현현 (창 18:1-8)<\/strong><\/p>\n<blockquote>\n<p>아브라함은 뜨거운 한낮에 장막 문 앞을 지나가던 나그네 세 사람을 극진한 겸손과 사랑으로 영접했습니다. 이 만남은 하나님께서 성육신 이전에 사람의 모양으로 인간 역사 속에 인격적으로 찾아오신 신적 현현(Theophany)이었으며, 하나님과 벗처럼 교제하는 언약 백성의 친밀함을 보여줍니다.<\/p>\n<\/blockquote>\n<p><strong>54. 소돔을 위한 아브라함의 중보 기도 (창 18:16-33)<\/strong><\/p>\n<blockquote>\n<p>하나님께서는 소돔 심판의 비밀을 언약의 벗인 아브라함에게 숨기지 않으셨습니다. 아브라함은 공의의 주관자이신 하나님 앞에서 ‘티끌과 같은 나’임을 고백하며, 의인 50명에서 10명에 이르기까지 끈질긴 긍휼의 중보 기도를 드렸습니다. 이는 성도의 기도가 하나님의 심판 가운데서 생명을 구원하는 통로가 됨을 보여주는 중보자 그리스도의 모형입니다.<\/p>\n<\/blockquote>\n<p><strong>55. 소돔의 타락과 유황불 심판 (창 19:1-29)<\/strong><\/p>\n<blockquote>\n<p>소돔 성의 사람들은 남녀노소를 막론하고 천사들을 향해 동성애적 폭력을 행사하려 했습니다. 하나님께서는 아브라함을 생각하사 롯과 두 딸을 강권적으로 이끌어내어 구원하셨으나, 뒤를 돌아본 롯의 처는 소금기둥이 되었고 소돔과 고모라는 유황불로 완전한 영구 심판을 받았습니다. 이는 세상의 쾌락에 미련을 두는 자에게 임할 종말론적 불심판의 엄중한 경고입니다.<\/p>\n<\/blockquote>\n<p><strong>56. 그랄에서의 실수와 아비멜렉의 책망 (창 20:1-18)<\/strong><\/p>\n<blockquote>\n<p>남방 그랄로 이주한 아브라함이 두려움 때문에 사라를 누이라 속였으나, 하나님께서는 아비멜렉의 꿈에 나타나 그를 막으시고 사라를 보호하셨습니다. 아비멜렉에게 ‘그는 선지자라 그가 너를 위하여 기도하리니 네가 살리라’고 선언하신 것은, 성도의 연약함에도 불구하고 성도를 구속사의 존귀한 중보자로 세우시는 하나님의 주권적 은혜입니다.<\/p>\n<\/blockquote>\n<p><strong>57. 약속대로 태어난 이삭과 이스마엘의 추방 (창 21:1-21)<\/strong><\/p>\n<blockquote>\n<p>약속의 말씀대로 사라가 잉태하여 이삭을 낳았고, 이삭이 젖을 떼는 날 이스마엘이 그를 희롱하고 핍박했습니다. 사도 바울은 갈라디아서 4장에서 이를 율법 아래서 육체를 따라 난 자(하갈-이스마엘)가 성령을 따라 난 약속의 자녀(사라-이삭)를 핍박하는 모형으로 해석하며, 오직 은혜의 자녀만이 하나님 나라의 기업을 상속받는다고 선언합니다.<\/p>\n<\/blockquote>\n<p><strong>58. 브엘세바 언약과 영원하신 하나님 (창 21:22-34)<\/strong><\/p>\n<blockquote>\n<p>이방 왕 아비멜렉은 아브라함과 함께하시는 하나님의 권능을 목도하고 평화의 불가침 조약을 맺기를 청했습니다. 아브라함은 암양 새끼 일곱을 주어 우물 소유권을 확정하고, 그곳을 ‘브엘세바’(맹세의 우물, 일곱의 우물)라 부르며 에셀나무를 심고 ‘영원하신 하나님 여호와의 이름’(엘 올람)을 불렀습니다.<\/p>\n<\/blockquote>\n<p><strong>59. 모리아 산의 시험과 독자 이삭 번제 (창 22:1-10)<\/strong><\/p>\n<blockquote>\n<p>하나님께서 아브라함의 믿음을 증험(테스트)하시기 위해 독자 이삭을 번제로 바치라 명하셨습니다. 아브라함은 하나님의 약속(이삭을 통해 씨가 번성하리라)과 능력을 절대 신뢰하여, 하나님이 죽은 자 가운데서도 이삭을 다시 살리실 것을 믿고(히 11:17-19) 사흘 길을 걸어 모리아 산에서 칼을 잡았습니다.<\/p>\n<\/blockquote>\n<p><strong>60. 여호와 이레와 숫양의 대속 (창 22:11-19)<\/strong><\/p>\n<blockquote>\n<p>아브라함이 칼을 들어 이삭을 치려 할 때 여호와의 사자가 막으셨고, 수풀에 뿔이 걸린 ‘숫양’을 대신 번제로 드리게 하셨습니다. 하나님께서는 친히 제물을 준비하셨으므로 그 땅 이름을 ‘여호와 이레’라 불렀습니다. 이는 독생자 예수 그리스도를 갈보리 언덕에서 대속 제물로 내어주신 하나님의 궁극적 사랑을 가장 완벽하게 계시한 구속사의 절정입니다.<\/p>\n<\/blockquote>\n<p><strong>61. 이삭의 배필을 구하는 아브라함의 종 (창 24:1-67)<\/strong><\/p>\n<blockquote>\n<p>아브라함은 언약의 순수성을 보존하기 위해 늙은 종에게 우상 숭배지인 가나안 여자가 아닌 고향 친족에게서 이삭의 아내를 택할 것을 맹세시켰습니다. 종은 나홀 성 우물가에서 하나님의 섭리적 인도(순조로운 만남)를 구하며 기도했고, 순결하고 자원하는 심령을 가진 리브가를 만났습니다. 이는 교회를 신부로 맞이하시는 그리스도의 구속적 배려를 예표합니다.<\/p>\n<\/blockquote>\n<p><strong>62. 에서와 야곱의 출생과 하나님의 주권적 선택 (창 25:19-26)<\/strong><\/p>\n<blockquote>\n<p>리브가가 20년간 무자하여 이삭이 간구하매 쌍둥이를 잉태했습니다. 복중에서 아이들이 싸울 때 하나님께서는 ‘큰 자가 어린 자를 섬기리라’고 선언하셨습니다. 사도 바울은 로마서 9장에서 아이들이 아직 나지도 아니하고 무슨 선이나 악을 행하지도 아니한 때에 야곱을 택하신 것은, 구원이 인간의 행위나 혈통이 아닌 부르시는 하나님의 주권적 선택(은혜)에 달렸음을 증명합니다.<\/p>\n<\/blockquote>\n<p><strong>63. 팥죽 한 그릇에 장자권을 판 에서 (창 25:27-34)<\/strong><\/p>\n<blockquote>\n<p>에서는 사냥 후 극심한 허기를 참지 못하고 붉은 죽(에돔) 한 그릇에 장자의 명분을 맹세로 팔아넘겼습니다. 성경은 에서가 ‘장자의 명분을 가볍게 여겼다’(멸시했다)고 고발합니다. 영원한 신령한 복을 당장의 육체적 욕망과 바꾼 에서는 망령된 세속주의자의 전형입니다(히 12:16).<\/p>\n<\/blockquote>\n<p><strong>64. 그랄에서의 이삭과 백 배의 축복 (창 26:1-33)<\/strong><\/p>\n<blockquote>\n<p>흉년 중에 애굽으로 내려가지 않고 하나님의 명령에 순종하여 그랄에 머문 이삭에게, 하나님은 아브라함의 언약을 확증하시고 그해에 농사하여 ‘백 배나 얻었고 창대하고 왕성하여 마침내 거부’가 되게 하셨습니다. 블레셋 사람들의 시기로 우물을 빼앗길 때마다 다투지 않고 양보하자, 하나님은 ‘르호봇’(장소가 넓다)의 지경을 열어주셨습니다.<\/p>\n<\/blockquote>\n<p><strong>65. 야곱과 리브가의 인간적 권모술수 (창 27:1-45)<\/strong><\/p>\n<blockquote>\n<p>야곱과 리브가는 염소 가죽으로 변장하여 눈먼 이삭을 속이고 장자의 축복을 가로챘습니다. 비록 하나님의 예언(큰 자가 어린 자를 섬기리라)은 성취되었으나, 불신앙적 수단과 속임수의 대가로 야곱은 20년의 혹독한 타향살이와 형의 살해 위협에 시달려야 했습니다. 거룩한 목적은 반드시 거룩한 수단으로 추구되어야 합니다.<\/p>\n<\/blockquote>\n<p><strong>66. 벧엘의 사닥다리 환상과 언약의 확인 (창 28:10-22)<\/strong><\/p>\n<blockquote>\n<p>브엘세바를 떠나 하란으로 가던 야곱이 벧엘 광야에서 돌베개를 베고 잘 때, 땅에서 하늘에 닿은 사닥다리 위에 여호와께서 서서 ‘나는 아브라함의 하나님이요 이삭의 하나님이라... 내가 너와 함께 있어 네가 어디로 가든지 너를 지키며 너를 이 땅으로 돌아오게 하리라’ 약속하셨습니다. 예수님께서는 자신이 하늘과 땅을 잇는 참된 사닥다리이자 중보자(요 1:51)이심을 선포하셨습니다.<\/p>\n<\/blockquote>\n<p><strong>67. 라반의 집에서의 20년 연단 (창 29-31장)<\/strong><\/p>\n<blockquote>\n<p>야곱은 밧단아람에서 외삼촌 라반에게 속아 레아와 라헬을 위해 14년을 일하고, 품삯이 10번이나 바뀌는 혹독한 착취 속에서 6년을 더 섬겼습니다. 그러나 하나님께서는 얼룩무늬 양들의 번식을 섭리하사 야곱을 부요케 하셨고, 마침내 ‘벧엘의 하나님’(31:13)으로서 그를 고향으로 안전하게 돌아오게 하셨습니다.<\/p>\n<\/blockquote>\n<p><strong>68. 얍복 나루의 씨름과 ‘이스라엘’ (창 32:22-32)<\/strong><\/p>\n<blockquote>\n<p>에서의 400명 군사를 앞두고 절대 절망에 빠진 야곱은 얍복 나루에서 하나님의 사자와 밤이 맞도록 씨름했습니다. 환도뼈가 위골되는 극심한 고통 속에서도 ‘내게 축복하지 아니하면 가지 못하게 하겠나이다’ 매달린 야곱에게, 하나님은 간교한 사기꾼 ‘야곱’을 버리고 ‘이스라엘’(하나님과 겨루어 이긴 자, 하나님의 통치를 받는 자)이라는 새 이름을 주셨습니다. 자기 힘이 꺾이고 하나님만을 전폭적으로 의지하는 자가 진정한 승리자입니다.<\/p>\n<\/blockquote>\n<p><strong>69. 에서와의 극적인 화해 (창 33:1-11)<\/strong><\/p>\n<blockquote>\n<p>야곱이 몸을 일곱 번 땅에 굽히며 나아갈 때, 살기등등했던 에서의 마음이 녹아내려 달려와 목을 어긋맞겨 안고 입맞추며 함께 울었습니다. 야곱은 ‘내가 형님의 얼굴을 뵈온즉 하나님의 얼굴을 본 것 같사오며’라고 고백했습니다. 인간의 모든 적대감을 무너뜨리고 화해를 이루시는 분은 하나님의 주권적인 은혜입니다.<\/p>\n<\/blockquote>\n<p><strong>70. 벧엘로 다시 올라가라 (창 35:1-15)<\/strong><\/p>\n<blockquote>\n<p>세겜에서 딸 디나의 사건과 아들들의 잔혹한 학살로 인해 사면초가의 위기에 처한 야곱에게 하나님은 ‘일어나 벧엘로 올라가서 거기 거하며 단을 쌓으라’ 명하셨습니다. 야곱은 가족들에게 모든 이방 신상을 버리고 자신을 정결케 하며 의복을 바꾸게 한 후 벧엘로 나아갔습니다. 언약의 자리로 돌이키는 회개만이 파국에 직면한 성도를 살리는 유일한 길입니다.<\/p>\n<\/blockquote>\n<p><strong>71. 유다와 다말의 사건과 은혜의 계보 (창 38:1-30)<\/strong><\/p>\n<blockquote>\n<p>유다는 가나안 여자와 결혼하고 며느리 다말과의 부끄러운 관계를 통해 베레스와 세라를 낳았습니다. 그러나 다말의 행동을 통해 자신의 불의를 깨닫고 ‘그는 나보다 옳도다’라고 참회한 유다의 가문을 통해 하나님께서는 다윗 왕과 예수 그리스도의 메시아 계보(마 1:3)를 이어가셨습니다. 구속사는 인간의 완벽함이 아니라 하나님의 불가항력적 긍휼로 완성됩니다.<\/p>\n<\/blockquote>\n<p><strong>72. 요셉의 꿈과 형들의 시기 (창 37:1-36)<\/strong><\/p>\n<blockquote>\n<p>아버지의 편애와 하나님이 주신 계시적 꿈(곡식 단, 일월성신)으로 인해 요셉은 형들의 이유 없는 미움을 받아 구덩이에 던져지고 은 20에 애굽의 노예로 팔렸습니다. 이는 자기 백성에게 배척당하시고 은 30에 팔려 십자가에 넘겨지신 수난의 종 예수 그리스도(요 1:11, 마 26:15)를 생생하게 예표합니다.<\/p>\n<\/blockquote>\n<p><strong>73. 감옥에서의 요셉과 꿈 해석 (창 39-40장)<\/strong><\/p>\n<blockquote>\n<p>보디발의 아내의 유혹을 ‘내가 어찌 이 큰 악을 행하여 하나님께 죄를 지으리이까’라며 뿌리치고 억울하게 감옥에 갇힌 요셉이었으나, ‘여호와께서 요셉과 함께하시므로’ 형통했습니다. 감옥에서 술 맡은 관원장과 떡 굽는 관원장의 꿈을 명쾌히 해석하며 ‘해석은 하나님께 있지 아니하니이까’ 고백한 것은 모든 지혜와 계시의 주관자가 하나님이심을 선포한 것입니다.<\/p>\n<\/blockquote>\n<p><strong>74. 바로의 꿈 해석과 총리로의 승귀 (창 41:1-57)<\/strong><\/p>\n<blockquote>\n<p>요셉은 바로의 꿈(7년 풍년과 흉년)을 해석하고 탁월한 곡물 관리 대책을 제시하여 30세에 애굽 온 땅의 총리로 발탁되었습니다. 깊은 구덩이(노예, 감옥)에서 벗어나 최고의 보좌에 앉아 만민의 생명을 기근에서 구원한 요셉의 승귀는, 십자가의 낮아지심 후에 부활·승천하사 만유의 주가 되신 그리스도의 영화로운 통치를 예표합니다.<\/p>\n<\/blockquote>\n<p><strong>75. 형들의 회개와 베냐민을 위한 유다의 대속적 자원 (창 42-44장)<\/strong><\/p>\n<blockquote>\n<p>양식을 구하러 온 형들을 시험하며 은잔을 베냐민의 자루에 넣었을 때, 형들은 과거 요셉을 팔았던 죄를 뼈저리게 회개했습니다. 특히 유다는 늙은 아버지를 위해 ‘베냐민 대신 내가 내 주의 종이 되어 머물러 있겠나이다’라며 대속적 희생을 자처했습니다. 이는 유다 지파를 통해 오실 대속자 예수 그리스도의 자기희생적 사랑을 강력히 반영합니다.<\/p>\n<\/blockquote>\n<p><strong>76. 요셉의 신앙고백과 화해 (창 45:1-8)<\/strong><\/p>\n<blockquote>\n<p>정체를 밝힌 요셉은 복수 대신 통곡하며 형들을 위로했습니다. ‘나를 이리로 보낸 이는 당신들이 아니요 하나님이시라 하나님이 큰 구원으로 당신들의 생명을 보존하고 당신들의 후손을 세상에 두시려고 나를 당신들보다 먼저 보내셨나이다.’ 인간의 악행까지도 선으로 바꾸어 구원을 이루시는 하나님의 절대 주권적 섭리(롬 8:28)에 대한 위대한 신앙고백입니다.<\/p>\n<\/blockquote>\n<p><strong>77. 야곱의 애굽 이주와 브엘세바의 확증 (창 46:1-4)<\/strong><\/p>\n<blockquote>\n<p>요셉의 수레를 보고 애굽으로 내려가기를 결단한 야곱이 브엘세바에서 희생 제사를 드렸을 때, 하나님은 ‘애굽으로 내려가기를 두려워하지 말라 내가 거기서 너로 큰 민족을 이루게 하겠고 내가 너와 함께 내려가겠고 반드시 너를 인도하여 다시 올라올 것이라’고 확증하셨습니다. 하나님의 언약 백성은 이방 땅에 거할 때에도 하나님의 동행과 약속 안에 보호받습니다.<\/p>\n<\/blockquote>\n<p><strong>78. 고센 땅의 정착과 구별된 보존 (창 46:31-47:12)<\/strong><\/p>\n<blockquote>\n<p>요셉은 바로에게 가족들의 직업이 ‘목자’임을 정직하게 고하게 하여 애굽인들의 멸시를 받는 목축업의 특성을 이용해 비옥한 ‘고센 땅’에 정착하게 했습니다. 이는 이스라엘이 애굽의 세속적 우상 문화에 동화되지 않고, 거룩한 언약 민족으로 급속히 번성할 수 있도록 배려하신 하나님의 거룩한 구별과 보존의 섭리였습니다.<\/p>\n<\/blockquote>\n<p><strong>79. 에브라임과 므낫세의 축복과 은혜의 차서 (창 48:1-22)<\/strong><\/p>\n<blockquote>\n<p>야곱이 요셉의 두 아들을 축복할 때 오른손을 차자 에브라임의 머리에, 왼손을 장자 므낫세의 머리에 어긋맞겨 얹었습니다. 요셉의 만류에도 불구하고 야곱이 그리한 것은 하나님의 구원과 축복이 인간의 육정이나 서열이 아니라, 오직 하나님의 주권적이고 값없는 은혜의 선택에 의해 주어진다는 구속사의 대원리를 계시한 것입니다.<\/p>\n<\/blockquote>\n<p><strong>80. 야곱의 열두 아들 유언과 유다의 사자 (창 49:1-28)<\/strong><\/p>\n<blockquote>\n<p>야곱의 임종 유언은 단순한 덕담이 아니라 열두 지파의 미래를 결정하는 성령의 예언이었습니다. 장자 르우벤은 침상을 더럽혀 명분을 잃었고, 시므온과 레위는 잔해하는 칼로 분산되었습니다. 그러나 유다에게는 ‘유다는 사자 새끼로다... 규(홀)가 유다를 떠나지 아니하며 치리자의 지팡이가 그 발 사이에서 떠나지 아니하기를 실로(평화를 가져오는 자)가 오시기까지 미치리니 그에게 모든 백성이 복종하리로다’라는 메시아의 왕권 예언이 주어졌습니다.<\/p>\n<\/blockquote>\n<p><strong>81. 요셉의 유언과 약속의 땅을 향한 신앙 (창 50:15-26)<\/strong><\/p>\n<blockquote>\n<p>아버지가 죽은 후 두려워하는 형들에게 요셉은 ‘두려워하지 마소서 내가 하나님을 대신하리이까 당신들은 나를 해하려 하였으나 하나님은 그것을 선으로 바꾸사 오늘과 같이 많은 백성의 생명을 구원하게 하셨나이다’라며 끝까지 용서와 사랑을 베풀었습니다. 그리고 임종 시에 ‘하나님이 반드시 당신들을 돌보시리니 당신들은 여기서 내 해골을 메고 올라가겠다 하라’는 유언을 남김으로써, 애굽의 부귀영화에 안주하지 않고 가나안 땅과 영원한 하나님 나라를 온전히 바라본 믿음의 종장(히 11:22)을 장식했습니다.<\/p>\n<\/blockquote>\n<hr/>\n<h3>[Critical Thinking 가이드]<\/h3>\n<p><strong>Q1 가이드:<\/strong>\n현대의 물질주의와 진화론은 세상을 목적 없는 우연의 산물로 보며 인간을 단순한 고등 동물로 격하합니다. 그러나 창세기 1장은 하나님께서 절대 주권과 목적을 가지고 말씀으로 천지를 창조하셨음을 선포합니다. 그리스도인은 세상의 기원과 소유권이 오직 하나님께 있음을 인정하고, 자연과 물질을 숭배하거나 남용하지 않으며, 삶의 모든 순간을 ‘하나님 앞에서’(Coram Deo) 청지기로서 거룩하고 책임 있게 살아가야 합니다.<\/p>\n<p><strong>Q2 가이드:<\/strong>\n세상은 외모, 능력, 재산, 생산성으로 인간의 가치를 차별하지만, 성경은 모든 인간이 삼위 하나님의 형상(Imago Dei)을 따라 지음받은 존엄한 존재임을 천명합니다. 그리스도인 가정은 태아로부터 노년에 이르기까지 모든 생명을 하나님의 선물로 경외하고, 가정 안에서 서로를 그리스도의 피로 사신 고귀한 인격체로 대우하며, 사회적 약자와 소외된 이웃을 차별 없이 사랑하고 섬기는 생명 존중 문화를 실천해야 합니다.<\/p>\n<p><strong>Q3 가이드:<\/strong>\n선악과 금령의 핵심은 피조물이 창조주 하나님의 절대 주권과 말씀의 권위 아래 머물러야 한다는 것입니다. 현대의 상대주의와 포스트모더니즘은 ‘내가 곧 신이며 내 판단이 기준’이라는 원초적 선악과 유혹의 연속입니다. 성도는 세상의 문화적 압력 속에서도 타협하지 않고, 오직 기록된 성경 말씀만을 신앙과 행위의 최종 규범으로 삼아 자기를 부인하고 말씀에 온전히 복종하는 훈련을 계속해야 합니다.<\/p>\n<p><strong>Q4 가이드:<\/strong>\n바벨탑 사건은 하나님을 배제한 인간의 연합과 명예 추구가 얼마나 허망한 파멸로 끝나는지를 보여줍니다. 현대 사회의 무한 경쟁과 성공 지향적 삶은 또 다른 형태의 바벨탑 쌓기입니다. 성도는 ‘자신의 이름을 내는 삶’을 버리고, 오직 ‘하나님의 이름을 영화롭게 하는 삶’을 목표로 삼아야 하며, 세상의 바벨론적 시스템에 소망을 두지 않고 영원히 흔들리지 않는 하나님 나라를 구해야 합니다.<\/p>\n<p><strong>Q5 가이드:<\/strong>\n아브라함의 떠남은 안주하던 우상 숭배의 땅과 기득권을 버리고 오직 보이지 않는 하나님의 약속만을 바라보며 나아간 믿음의 모험이었습니다. 현대 그리스도인도 세속적 가치관, 탐욕, 음란, 게으름의 안락한 자리를 과감히 떠나야 합니다. 익숙한 죄의 습관과 인간적 의존을 끊어내고, 날마다 말씀이 지시하는 좁은 길을 걷는 거룩한 구별됨이 가정 안에 나타나야 합니다.<\/p>\n<p><strong>Q6 가이드:<\/strong>\n창세기 15:6은 구원이 인간의 선행이나 자격이 아니라, 약속을 주신 하나님을 전폭적으로 신뢰하는 믿음(이신칭의)으로 주어진다는 복음의 기초를 놓습니다. 우리는 도덕적 우월감이나 종교적 행위로 하나님 앞에 서려는 율법주의적 교만을 철저히 경계해야 합니다. 오직 죄인을 위해 십자가에서 흘리신 그리스도의 보혈과 의로움만을 의지하며, 날마다 값없는 은혜에 감사하는 겸손한 예배자로 살아가야 합니다.<\/p>\n<p><strong>Q7 가이드:<\/strong>\n사라와 아브라함이 하갈을 취한 것은 하나님의 약속을 믿지 못한 것이 아니라, 하나님의 때를 기다리지 못하고 ‘인간적인 수단’으로 성취하려 했던 조급함 때문이었습니다. 기도의 응답이 더딜 때 내 생각과 세상적 방법을 앞세우면 반드시 이스마엘과 같은 영적 갈등과 상처가 발생합니다. 하나님의 약속은 인간의 불가능의 끝에서 하나님의 방법으로 성취되므로, 우리는 말씀의 약속을 붙들고 인내하며 하나님의 때를 잠잠히 기다려야 합니다.<\/p>\n<p><strong>Q8 가이드:<\/strong>\n모리아 산의 시험은 아브라함에게 있어 하나님이 주신 은혜의 선물(이삭)이 선물 주신 하나님 자신보다 더 커지지 않았는가를 증험하는 시험이었습니다. 현대인에게는 자녀의 성공, 재정적 안정, 사회적 지위가 ‘이삭’이라는 우상이 될 수 있습니다. 하나님께 가장 소중한 것을 아낌없이 내어드릴 때, 하나님께서는 ‘여호와 이레’의 숫양(그리스도의 대속)을 예비하시며 참된 복의 근원으로 우리를 세우십니다.<\/p>\n<p><strong>Q9 가이드:<\/strong>\n에서는 눈앞의 붉은 팥죽 한 그릇 때문에 영원한 언약의 상속권(장자권)을 가볍게 여겨 영구히 상실했습니다. 현대 세속주의는 즉각적인 감각적 만족과 물질적 번영을 위해 주일 성수, 예배, 기도, 거룩한 성도의 명분을 팽개치도록 유혹합니다. 우리는 에서의 망령된 길을 경계하고, 썩어질 세상의 떡보다 영원한 생명의 떡이신 그리스도와 영적 기업의 가치를 가장 존귀히 여기는 영적 우선순위를 확립해야 합니다.<\/p>\n<p><strong>Q10 가이드:<\/strong>\n요셉은 인생의 극심한 억울함과 상처 속에서도 사람을 원망하지 않고, ‘하나님이 생명을 구원하시려고 나를 앞서 보내셨다’는 구속사적 섭리의 눈으로 모든 사건을 재해석했습니다. 복음적 용서는 상대방의 죄를 묵인하는 것이 아니라, 하나님의 선하신 주권과 통치를 신뢰하기에 가능한 은혜의 결단입니다. 우리 가정과 이웃 간의 얽힌 상처도 하나님의 구속사적 섭리의 관점에서 바라볼 때, 참된 용서와 화해, 그리고 생명의 회복이 일어납니다.<\/p>\n<div class=\"footer\">본 자료는 창세기 전체 개요 주석 자료를 바탕으로 생성되었습니다.<\/div>", "snippet": "Today's Worship - 창세기 전체 개요 가족예배 - 언약의 시작과 여자의 후손을 향한 구속의 여정 가족 기도문 태초에 말씀으로 천지만물을 창조하시고 역사의 주관자가 되시는 하나님 아버지, 흑암과 혼돈 속에서도 우리를 사랑하사 생명의 빛을 비추어 주시니 감사드립니다. 첫 사람 아담의 범죄로 인해 잃어버렸던 생명과 안식을 예수 그리스도의 십자가 대속과 의의 옷으로 다시 회복시켜 주셨음을 고백합니다. 아브라함과 이삭과 야"}, {"id": "km-ch-mark-2", "file": "km_ch_mark_2.html", "lang": "km", "mode": "chapter", "bookOrder": 41, "book": "마가복음", "bookEn": "Mark", "chapter": 2, "verseRange": "", "label": "마가복음 2장", "subtitle": "새 부대에 담긴 새 포도주, 죄인을 부르러 오신 주님", "title": "가족예배 – 새 부대에 담긴 새 포도주, 죄인을 부르러 오신 주님", "mainHtml": "<p>마가복음 2장<\/p><p>마가복음 2장 가족 예배 가이드<\/p>\n<h1>가족예배 – 새 부대에 담긴 새 포도주, 죄인을 부르러 오신 주님<\/h1>\n<h2>가족 기도문<\/h2>\n<p>사랑과 은혜가 풍성하신 하나님 아버지, 병든 자와 죄인을 부르러 오신 주님의 은혜에 감사합니다. 우리는 때로 눈앞의 문제 해결과 육신의 평안만을 구하지만, 주님께서는 우리 영혼의 가장 깊은 죄의 문제를 먼저 해결해주셨음을 고백합니다. 오늘 말씀을 통해, 낡은 율법과 습관에 얽매인 우리의 마음이 예수 그리스도라는 새 포도주로 인해 기쁨과 생명으로 가득 차게 하옵소서. 우리 가정이 종교적 형식이 아닌, 살아계신 주님과 동행하는 기쁨을 누리게 하소서. 예수님의 이름으로 기도합니다. 아멘.<\/p>\n<h2>서사 연결<\/h2>\n<p>1) <strong>이전 장 요약:<\/strong> 마가복음 1장에서는 예수님께서 하나님 나라의 복음을 선포하시며, 귀신을 쫓아내시고 병자를 고치심으로 당신의 신적 권위를 드러내셨습니다.\n2) <strong>전체 흐름:<\/strong> 마가복음은 '하나님의 아들 예수 그리스도'가 이 땅에 오셔서 고난받는 종으로서 십자가를 향해 나아가는 여정을 보여줍니다. 1장에서 권능을 보여주셨다면, 2장부터는 기존 종교 기득권층(바리새인, 서기관)과의 충돌이 본격화됩니다.\n3) <strong>본문의 위치:<\/strong> 오늘 본문(2장)은 예수님이 단순한 기적 행위자가 아니라, <strong>'죄를 사하는 권세'<\/strong>를 가진 하나님이시며, 율법의 완성이자 <strong>'안식일의 주인'<\/strong>이심을 선포하는 중요한 전환점입니다.<\/p>\n<h2>말씀질문 (리더가 선택해서 사용하세요 / 총 8~10개)<\/h2>\n<p><strong>1. [믿음] (2:1-5)<\/strong>\n사람들이 지붕을 뜯어 중풍병자를 달아 내렸을 때, 예수님은 그들의 '행동'이 아닌 '무엇'을 보셨다고 말씀하십니까? 예수님이 보신 이것은 구체적으로 어떤 확신을 의미합니까?<\/p>\n<p><strong>2. [우선순위] (2:5)<\/strong>\n예수님은 병을 고쳐달라고 온 사람에게 \"네 병이 낫았다\"고 하지 않으시고, 뜬금없이 \"네 죄 사함을 받았느니라\"고 먼저 선포하십니다. 왜 육체의 질병보다 죄의 문제를 먼저 다루셨을까요?<\/p>\n<p><strong>3. [권위] (2:8-11)<\/strong>\n서기관들은 예수님의 죄 사함 선포를 신성모독이라 생각했습니다. 예수님은 \"죄 사함을 받으라\"는 말과 \"일어나 걸어가라\"는 말 중 무엇이 더 쉽다고 하시며, 병을 고치신 진짜 목적이 무엇이라고 말씀하십니까?<\/p>\n<p><strong>4. [부르심] (2:13-14)<\/strong>\n당시 세리는 매국노이자 죄인 취급을 받았습니다. 예수님께서 세관에 앉아 있는 레위(마태)를 부르신 사건은, 예수님의 제자가 되는 조건이 세상의 기준과 어떻게 다름을 보여줍니까?<\/p>\n<p><strong>5. [은혜] (2:15-17)<\/strong>\n바리새인들은 예수님이 죄인들과 식사하는 것을 비난했습니다. 이에 대해 예수님은 '의사'와 '병자'의 비유를 드십니다. 이 비유에 따르면, 예수님을 만날 수 없는 사람은 누구이며, 만날 수 있는 사람은 누구입니까?<\/p>\n<p><strong>6. [기쁨] (2:18-20)<\/strong>\n요한의 제자들과 바리새인들은 '금식'이라는 종교적 의무에 집중했습니다. 그러나 예수님은 자신을 '신랑'에 비유하십니다. 복음 안에 있는 성도들이 금식(슬픔)보다 축제(기쁨)를 누려야 하는 이유는 무엇입니까?<\/p>\n<p><strong>7. [새로움] (2:21-22)<\/strong>\n예수님은 생베 조각을 낡은 옷에 붙이거나, 새 포도주를 낡은 가죽 부대에 넣지 않는다고 하셨습니다. 여기서 '새 포도주'와 '낡은 부대'는 각각 무엇을 상징하며, 이 둘이 섞일 수 없는 이유는 무엇입니까?<\/p>\n<p><strong>8. [안식] (2:23-28)<\/strong>\n안식일에 제자들이 밀 이삭을 잘라 먹자 바리새인들이 정죄합니다. 예수님은 다윗의 예시를 들며 \"안식일이 사람을 위하여 있는 것\"이라고 하십니다. 안식일의 진정한 주인은 누구이며, 참된 안식의 의미는 무엇입니까?<\/p>\n<h2>Critical Thinking (삶을 성찰하는 질문 2개)<\/h2>\n<p><strong>Q1. [주제: 문제 해결 vs 죄 사함]<\/strong>\n우리는 종종 경제적 어려움이나 건강 문제(중풍병)가 해결되기를 간절히 원하여 기도합니다. 하지만 주님은 그 문제 해결보다 먼저 우리와의 관계 회복(죄 사함)을 말씀하십니다. 만약 내 기도가 당장 응답되지 않더라도, 이미 받은 '구원의 은혜'만으로 충분히 감사할 수 있습니까?<\/p>\n<p><strong>Q2. [주제: 낡은 부대 vs 새 포도주]<\/strong>\n나는 예수님의 복음(새 포도주)을 나의 옛 가치관이나 습관(낡은 부대)에 억지로 끼워 맞추려 하고 있지 않습니까? (예: 세상적 성공을 위해 신앙을 이용함, 형식적인 예배 습관 등) 내가 버려야 할 '낡은 가죽 부대'는 무엇입니까?<\/p>", "leaderHtml": "<h2>💡 리더용 해설 및 정답<\/h2>\n<p><strong>[말씀질문 해설]<\/strong><\/p>\n<p><strong>1. (정답: 그들의 믿음)<\/strong><\/p>\n<blockquote>\n<p>예수님은 지붕을 뜯는 행위 이면에 있는 <strong>'믿음'<\/strong>을 보셨습니다. 이 믿음은 장애물에도 굴하지 않고 예수님께만 가면 해결받을 수 있다는 확신입니다. 특히 '저희의 믿음'(친구들의 믿음)을 보셨다는 점은 공동체의 중보와 연합된 믿음이 한 영혼을 구원하는 데 얼마나 중요한지를 보여줍니다.<\/p>\n<\/blockquote>\n<p><strong>2. (정답: 죄가 모든 고통의 근원이며, 영혼의 구원이 가장 시급하기 때문)<\/strong><\/p>\n<blockquote>\n<p>주석에 따르면, 병의 치유는 한시적이지만 죄 사함은 영원한 것입니다. 인간의 모든 고통(질병 포함)은 근본적으로 하나님을 떠난 죄에서 기인했습니다. 예수님은 단순히 육체적 불편을 해소하는 해결사가 아니라, 우리를 하나님과 화해시키는 <strong>구원자<\/strong>로 오셨음을 보여주십니다.<\/p>\n<\/blockquote>\n<p><strong>3. (정답: 말로만 하는 죄 사함이 더 쉽지만, 인자가 땅에서 죄를 사하는 권세가 있음을 증명하기 위해 병을 고치심)<\/strong><\/p>\n<blockquote>\n<p>인간의 눈에는 병을 고치는 것이 어렵게 보이지만, 실제로는 보이지 않는 '죄 사함'이 신적 권위가 필요한 더 위대한 일입니다. 예수님은 눈에 보이는 기적(병 고침)을 통해 눈에 보이지 않는 신적 권위(죄 사함)를 입증하셨습니다. 이는 예수님이 곧 하나님이심을 선포하는 사건입니다.<\/p>\n<\/blockquote>\n<p><strong>4. (정답: 자격 없는 자를 부르시는 은혜)<\/strong><\/p>\n<blockquote>\n<p>레위는 당시 로마의 앞잡이로 동족의 혈세를 착취하여 멸시받던 죄인이었습니다. 그러나 예수님은 그의 과거를 묻지 않고 \"나를 쫓으라\"고 하셨습니다. 이는 제자 됨의 조건이 인간의 도덕적 성취가 아니라, 예수님의 <strong>주권적인 부르심과 그에 대한 즉각적인 순종<\/strong>에 있음을 보여줍니다.<\/p>\n<\/blockquote>\n<p><strong>5. (정답: 스스로 건강하다(의롭다)고 여기는 자는 못 만나고, 죄인임을 인정하는 자만 만날 수 있다)<\/strong><\/p>\n<blockquote>\n<p>'건강한 자'는 종교적 교만에 빠진 바리새인을, '병든 자'는 자신의 죄를 깨닫고 은혜를 구하는 세리와 죄인을 의미합니다. 주석에 따르면 자신의 병을 부인하는 자는 의사의 도움을 받을 수 없듯, 스스로 의롭다 여기는 자는 예수님의 십자가 은혜를 경험할 수 없습니다.<\/p>\n<\/blockquote>\n<p><strong>6. (정답: 예수님(신랑)이 함께 계신 동안은 구원의 기쁨을 누려야 할 때이기 때문)<\/strong><\/p>\n<blockquote>\n<p>금식은 본래 죄를 슬퍼하거나 간절함을 표현하는 것입니다. 하지만 구원자이신 예수님이 오셨다는 것은 잔치가 시작되었다는 뜻입니다. 복음의 핵심은 율법적 의무(금식)가 아니라, 예수님과 함께하는 <strong>기쁨과 축제<\/strong>입니다. (단, 신랑을 빼앗길 날, 즉 십자가 고난 이후에는 금식할 것이라 예고하셨습니다.)<\/p>\n<\/blockquote>\n<p><strong>7. (정답: 새 포도주는 '복음/예수님', 낡은 부대는 '유대교 율법주의/형식')<\/strong><\/p>\n<blockquote>\n<p>생명력 넘치고 폭발적인 예수님의 복음(새 포도주)은 딱딱하게 굳어버린 율법주의의 형식(낡은 부대)에 담길 수 없습니다. 복음을 받아들이려면 옛 자아와 형식을 버리고, 예수님에 맞는 새로운 삶의 방식(새 부대)으로 변화되어야 합니다. 복음은 옛 생활을 조금 수선하는 것이 아니라 완전히 새롭게 하는 능력입니다.<\/p>\n<\/blockquote>\n<p><strong>8. (정답: 안식일의 주인은 예수님, 안식일은 사람을 살리고 자유케 하기 위해 있는 것)<\/strong><\/p>\n<blockquote>\n<p>바리새인들은 안식일의 규정을 지키는 데 목숨을 걸었지만, 정작 안식일의 제정 목적(생명과 쉼)은 잊었습니다. 다윗이 진설병을 먹은 예화처럼, 형식보다 생명이 우선입니다. 예수님은 자신이 안식일의 주인임을 선포하시며, 참된 안식은 율법 준수가 아니라 <strong>예수님 안에서 누리는 자유<\/strong>임을 가르치십니다.<\/p>\n<\/blockquote>\n<p><strong>[Critical Thinking 가이드]<\/strong><\/p>\n<blockquote>\n<p>리더는 이 질문을 통해 가족들이 현재 가지고 있는 고민(돈, 건강, 진로)을 무시하지 않으면서도, 그보다 더 본질적인 <strong>'영적 필요'<\/strong>로 시선을 옮기도록 도와야 합니다. 또한, 우리의 신앙생활이 습관적인 종교 행위(낡은 부대)에 머물러 있는지, 날마다 예수님으로 인해 새로워지는 감격(새 포도주) 속에 있는지 점검하도록 이끌어 주십시오.<\/p>\n<\/blockquote>", "snippet": "마가복음 2장 마가복음 2장 가족 예배 가이드 가족예배 – 새 부대에 담긴 새 포도주, 죄인을 부르러 오신 주님 가족 기도문 사랑과 은혜가 풍성하신 하나님 아버지, 병든 자와 죄인을 부르러 오신 주님의 은혜에 감사합니다. 우리는 때로 눈앞의 문제 해결과 육신의 평안만을 구하지만, 주님께서는 우리 영혼의 가장 깊은 죄의 문제를 먼저 해결해주셨음을 고백합니다. 오늘 말씀을 통해, 낡은 율법과 습관에 얽매인 우리의 마음이 예수 그리"}, {"id": "km-ch-mark-3", "file": "km_ch_mark_3.html", "lang": "km", "mode": "chapter", "bookOrder": 41, "book": "마가복음", "bookEn": "Mark", "chapter": 3, "verseRange": "", "label": "마가복음 3장", "subtitle": "새로운 이스라엘, 참된 가족의 탄생", "title": "가족예배 – [새로운 이스라엘, 참된 가족의 탄생]", "mainHtml": "<p>마가복음 3장<\/p><p>마가복음 3장 가족 예배 가이드<\/p>\n<h1>가족예배 – [새로운 이스라엘, 참된 가족의 탄생]<\/h1>\n<h2>가족 기도문<\/h2>\n<p>사랑과 은혜가 풍성하신 하나님 아버지, 죄로 인해 영혼의 손이 말라버린 저희를 찾아오셔서 고쳐주시고, 당신의 자녀로 불러 주시니 감사합니다. 오늘 마가복음 3장 말씀을 통해, 우리를 옭아매던 사탄의 세력을 결박하시고 참된 자유를 주신 예수님의 권능을 깨닫게 하옵소서. 세상의 시선이나 혈연을 넘어, 하나님의 뜻대로 행하는 자들이 예수님의 진정한 가족임을 기억하며, 우리 가정이 먼저 주님 안에서 믿음의 공동체로 굳게 서게 하옵소서. 예수님의 이름으로 기도합니다. 아멘.<\/p>\n<h2>서사 연결<\/h2>\n<p>1) <strong>이전 장 요약:<\/strong> 마가복음 2장에서 예수님은 중풍병자의 죄를 사하시고, 세리 마태를 부르시며, 금식 논쟁과 안식일 밀 이삭 사건을 통해 자신이 '죄를 사하는 권세'와 '안식일의 주인'이심을 드러내셨습니다.\n2) <strong>전체 흐름:<\/strong> 마가복음은 '하나님의 아들 예수 그리스도'가 이 땅에 하나님 나라를 가져오심으로 발생하는 기존 질서와의 충돌과 승리를 보여줍니다. 예수님의 권위가 드러날수록, 종교 지도자들의 적대감은 더욱 커져 십자가를 향해 치닫게 됩니다.\n3) <strong>본문의 위치:<\/strong> 오늘 본문(3장)은 안식일 논쟁이 '예수 살해 음모'로 구체화되는 위기의 순간이자, 이에 맞서 예수님께서 '열두 제자'를 세워 새로운 이스라엘(교회)을 조직하시고 참된 가족의 의미를 재정립하시는 중요한 전환점입니다.<\/p>\n<h2>말씀질문 (리더가 선택해서 사용하세요 / 총 9개)<\/h2>\n<p><strong>1. [생명과 율법] (3장 1~4절)<\/strong>\n예수님은 안식일에 손 마른 사람을 고치시기 전에, 바리새인들에게 \"안식일에 선을 행하는 것과 악을 행하는 것, 생명을 구하는 것과 죽이는 것 어느 것이 옳으냐\"고 물으셨습니다. 이 질문은 안식일을 지킨다는 명목으로 예수님을 고발하려던 바리새인들의 마음속에 숨겨진 어떤 모순을 지적하신 것입니까?<\/p>\n<p><strong>2. [예수님의 감정] (3장 5절)<\/strong>\n예수님은 바리새인들의 반응을 보시고 노하심과 동시에 근심(탄식)하셨습니다. 예수님께서 분노하시고 슬퍼하신 근본적인 원인은 그들의 어떤 마음 상태 때문이었습니까?<\/p>\n<p><strong>3. [적과의 동침] (3장 6절)<\/strong>\n평소에는 정치적, 종교적 견해가 달라 서로 원수처럼 지내던 '바리새인'과 '헤롯당'이 손을 잡게 됩니다. 이들이 어색한 동맹을 맺으면서까지 도모한 일은 무엇이며, 이를 통해 세상이 진리(예수님)를 대하는 태도에 대해 무엇을 알 수 있습니까?<\/p>\n<p><strong>4. [군중의 오해] (3장 9~12절)<\/strong>\n수많은 무리가 예수님께 몰려들었지만, 예수님은 오히려 제자들에게 배를 준비시켜 무리와 거리를 두려 하셨고, 귀신들이 \"당신은 하나님의 아들이니이다\"라고 외칠 때 엄히 경계하며 입을 막으셨습니다. 예수님께서 자신의 정체가 이렇게 알려지는 것을 원치 않으신 이유는 무엇입니까? (마가복음의 전체 흐름과 주석 참조)<\/p>\n<p><strong>5. [제자의 목적] (3장 13~15절)<\/strong>\n예수님께서 자기가 원하시는 자들을 부르셔서 '열두 제자'를 세우셨습니다. 본문이 말하는 예수님께서 제자를 세우신 가장 일차적이고 중요한 두 가지 목적은 무엇입니까?<\/p>\n<p><strong>6. [강한 자 결박] (3장 23~27절)<\/strong>\n서기관들은 예수님이 귀신의 왕(바알세불)을 힘입어 귀신을 쫓아낸다고 비난했습니다. 이에 대해 예수님은 '강한 자를 결박하는 비유'로 반박하십니다. 이 비유에서 '강한 자'는 누구이며, 그를 결박하고 세간을 늑탈(강탈)하는 분은 누구를 의미합니까?<\/p>\n<p><strong>7. [영적 전쟁] (3장 22~27절)<\/strong>\n예수님의 논리에 따르면, 사탄이 사탄을 쫓아내는 것은 불가능합니다. 그렇다면 예수님께서 귀신을 쫓아내시는 행위는, 현재 하나님 나라와 사탄의 나라 사이에서 어떤 일이 벌어지고 있음을 보여주는 증거입니까?<\/p>\n<p><strong>8. [용서받지 못하는 죄] (3장 28~30절)<\/strong>\n예수님께서는 모든 죄는 사하심을 얻되, '성령을 모독하는 죄'는 영원히 사하심을 얻지 못한다고 경고하셨습니다. 본문의 문맥(서기관들의 주장)을 볼 때, 여기서 말하는 '성령 모독'이란 구체적으로 어떤 태도를 말하는 것입니까?<\/p>\n<p><strong>9. [참된 가족] (3장 31~35절)<\/strong>\n예수님의 육신의 어머니와 동생들이 찾아왔을 때, 예수님은 둘러앉은 제자들을 보시며 \"내 어머니와 동생들을 보라\"고 하셨습니다. 예수님께서 새롭게 정의하신 '예수님의 가족'이 되는 유일한 조건은 무엇입니까?<\/p>\n<h2>Critical Thinking (삶을 성찰하는 질문 2개)<\/h2>\n<p><strong>Q1. [주제: 종교적 습관 vs 생명 사랑]<\/strong>\n바리새인들은 안식일이라는 '종교적 규칙'을 지키기 위해, 눈앞에서 고통받는 사람을 외면하고 오히려 생명을 살리시는 예수님을 미워했습니다. 혹시 우리 가족의 신앙생활에도 형식이나 습관(예배 시간, 봉사 활동 등)이 너무 중요해져서, 정작 지치고 힘든 가족이나 이웃의 마음을 살피는 일(생명을 구하는 일)을 소홀히 하고 있지는 않은지 나눠봅시다.<\/p>\n<p><strong>Q2. [주제: 혈연을 넘어서는 영적 가족]<\/strong>\n예수님은 \"하나님의 뜻대로 행하는 자\"가 진짜 형제요 자매라고 하셨습니다. 이는 교회가 단순한 친목 모임이 아니라, 예수님의 피로 맺어진 '새로운 가족'임을 의미합니다. 우리 가족은 교회 공동체(구역, 셀, 목장 등)의 지체들을 육신의 친척만큼이나 소중하게 여기고 있습니까? 우리가 그들을 '진짜 가족'으로 대하기 위해 실천할 수 있는 작은 일은 무엇일까요?<\/p>", "leaderHtml": "<h2>💡 리더용 해설 및 정답<\/h2>\n<p><strong>[말씀질문 해설]<\/strong><\/p>\n<p><strong>1. (정답 키워드: 악을 행하는 것, 살인)<\/strong><\/p>\n<blockquote>\n<p>안식일의 본질은 생명을 살리고 안식을 주는 것입니다. 예수님의 질문은 \"도움이 필요한 자를 방치하는 것(선을 행하지 않는 것)은 곧 악을 행하는 것이며, 죽도록 내버려 두는 것은 곧 살인하는 것\"이라는 의미를 내포합니다. 바리새인들은 안식일 규정을 지킨다면서 예수님을 죽일 음모를 꾸미고 있었으니, 예수님은 그들의 위선과 살인적인 의도를 폭로하신 것입니다.<\/p>\n<\/blockquote>\n<p><strong>2. (정답 키워드: 마음의 완악함)<\/strong><\/p>\n<blockquote>\n<p>'완악함'(포로세이)은 대리석처럼 굳어버린 마음 상태를 뜻합니다. 그들은 병자의 고통에 공감하지 못했고, 눈앞에서 펼쳐지는 하나님의 능력(기적)을 보고도 인정하지 않으려는 고집불통의 상태였습니다. 예수님의 분노는 죄에 대한 거룩한 의분이었고, 근심은 그들의 멸망을 안타까워하는 사랑의 탄식이었습니다.<\/p>\n<\/blockquote>\n<p><strong>3. (정답 키워드: 예수님을 죽이기 위해)<\/strong><\/p>\n<blockquote>\n<p>바리새파(반로마, 민족주의)와 헤롯당(친로마, 세속주의)은 물과 기름 같은 사이였습니다. 그러나 자신들의 기득권을 위협하는 '예수'라는 진리 앞에서는 손을 잡았습니다. 이는 세상이 진리를 대적할 때, 서로 다른 이해관계도 초월하여 '악한 연합'을 이룬다는 것을 보여줍니다.<\/p>\n<\/blockquote>\n<p><strong>4. (정답 키워드: 정치적 오해 방지, 십자가의 때)<\/strong><\/p>\n<blockquote>\n<p>귀신들은 영적 존재이기에 예수님이 하나님의 아들임을 알았습니다. 그러나 예수님은 아직 십자가와 부활을 통해 구원을 완성하지 않으셨습니다. 이 시점에 자신이 '메시아'임이 잘못 알려지면, 군중들은 예수님을 로마를 물리칠 '정치적 해방자'로만 오해하여 왕으로 삼으려 했을 것입니다. 예수님은 군중의 인기 영합이 아닌, 십자가의 길을 가셔야 했기에 침묵을 명하셨습니다.<\/p>\n<\/blockquote>\n<p><strong>5. (정답 키워드: 자기와 함께 있게 하시고, 전도하며 귀신을 쫓게 하심)<\/strong><\/p>\n<blockquote>\n<p>제자도의 첫 번째 핵심은 사역 이전에 '예수님과의 교제(함께 있음)'입니다. 예수님과 함께 거하며 그분의 인격과 삶을 배우는 것이 우선입니다. 그 후에야 비로소 세상으로 보냄 받아(사도) 하나님 나라를 선포하고 어둠의 권세(귀신)를 몰아내는 권능을 행할 수 있습니다. 이것이 '새로운 이스라엘'의 설립 목적입니다.<\/p>\n<\/blockquote>\n<p><strong>6. (정답 키워드: 사탄, 예수님)<\/strong><\/p>\n<blockquote>\n<p>이 비유에서 '강한 자'는 사탄(마귀)을 의미하고, '강한 자의 집'은 사탄이 지배하는 세상(혹은 귀신 들린 사람)을 뜻합니다. 예수님은 더 강한 분으로서 오셔서, 사탄을 결박(무력화)하시고 그에게 사로잡혀 있던 영혼들(세간)을 구출해 내시는 분이십니다.<\/p>\n<\/blockquote>\n<p><strong>7. (정답 키워드: 하나님 나라의 도래, 사탄 왕국의 파괴)<\/strong><\/p>\n<blockquote>\n<p>예수님의 축귀 사역은 사탄과 내통한 결과가 아니라, 오히려 사탄의 왕국을 공격하여 무너뜨리고 있다는 증거입니다. 예수님이 귀신을 쫓아내시는 것은 하나님 나라가 이미 침투하여 사탄의 세력을 몰아내고 있음을 보여주는 실제적인 전쟁이자 승리의 선포입니다.<\/p>\n<\/blockquote>\n<p><strong>8. (정답 키워드: 성령의 역사를 사탄의 역사로 고의적으로 왜곡하는 것)<\/strong><\/p>\n<blockquote>\n<p>'성령 모독 죄'는 말실수나 우발적인 죄를 뜻하지 않습니다. 서기관들처럼 예수님의 사역이 성령의 능력임을 뻔히 알면서도, 혹은 알 수 있는 충분한 증거가 있음에도 불구하고, 악의적으로 그것을 '귀신의 역사'라고 매도하며 끝까지 회개를 거부하는 완악한 마음 상태를 말합니다. (주석 참조: 마음의 가책을 느끼는 사람은 이 죄를 범하지 않은 것입니다.)<\/p>\n<\/blockquote>\n<p><strong>9. (정답 키워드: 하나님의 뜻대로 행하는 자)<\/strong><\/p>\n<blockquote>\n<p>혈연관계가 구원을 보장하지 않습니다. 예수님 안에서 맺어지는 새로운 가족(교회)은 인종, 신분, 혈통을 초월하여 오직 '예수 그리스도를 믿고 하나님의 뜻에 순종하는 믿음'으로만 형성됩니다. 이것이 바로 '영적 가족'의 탄생입니다.<\/p>\n<\/blockquote>\n<p><strong>[Critical Thinking 가이드]<\/strong><\/p>\n<blockquote>\n<p><strong>Q1:<\/strong> 이 질문은 율법주의에 대한 성찰입니다. 주일 성수, 헌금, 봉사 자체가 나쁜 것은 아니지만, 그것이 가족이나 이웃의 아픔을 외면하는 핑계가 되어서는 안 됨을 강조해 주십시오. 하나님은 제사보다 자비를 원하신다는 말씀을 기억하게 하십시오.\n<strong>Q2:<\/strong> 현대 사회에서 약화된 '영적 공동체성'을 회복하기 위한 질문입니다. 교회를 단순히 주일에만 만나는 사람들이 아니라, 영원히 함께할 가족으로 인식하고 있는지 점검하게 하십시오. 구체적인 실천(예: 구역 식구의 어려움을 위해 매일 기도하기, 식사 대접하기 등)을 결단하도록 이끌어 주십시오.<\/p>\n<\/blockquote>", "snippet": "마가복음 3장 마가복음 3장 가족 예배 가이드 가족예배 – [새로운 이스라엘, 참된 가족의 탄생] 가족 기도문 사랑과 은혜가 풍성하신 하나님 아버지, 죄로 인해 영혼의 손이 말라버린 저희를 찾아오셔서 고쳐주시고, 당신의 자녀로 불러 주시니 감사합니다. 오늘 마가복음 3장 말씀을 통해, 우리를 옭아매던 사탄의 세력을 결박하시고 참된 자유를 주신 예수님의 권능을 깨닫게 하옵소서. 세상의 시선이나 혈연을 넘어, 하나님의 뜻대로 행하"}, {"id": "km-disect-mark-10-1-12", "file": "km_disect_mark_10_1_12.html", "lang": "km", "mode": "disect", "bookOrder": 41, "book": "마가복음", "bookEn": "Mark", "chapter": 10, "verseRange": "10:1–12", "label": "마가복음 10:1–12", "subtitle": "창조 질서의 회복: 하나님이 짝지어 주신 언약", "title": "가족예배 – [창조 질서의 회복: 하나님이 짝지어 주신 언약]", "mainHtml": "<h1>마가복음 10장 (10:1 ~ 10:12)<\/h1>\n<h1>가족예배 – [창조 질서의 회복: 하나님이 짝지어 주신 언약]<\/h1>\n<h2>가족 기도문<\/h2>\n<p>사랑과 은혜가 풍성하신 하나님 아버지, 죄로 인해 깨어지고 뒤틀린 이 세상 속에서도 변치 않는 하나님 나라의 거룩한 질서를 우리에게 보여주시니 감사합니다. 우리의 마음은 때로 완악하여 주님의 뜻보다 우리의 편의와 욕심을 앞세울 때가 많았음을 고백합니다. 오늘 주신 말씀을 통해 결혼과 가정이 단순히 사람의 약속이 아니라, 하나님께서 친히 짝지어 주신 신비로운 연합임을 깨닫게 하옵소서. 십자가로 우리를 신부 삼아주신 예수 그리스도의 사랑을 본받아, 우리 가정이 서로의 연약함을 덮어주고 끝까지 사랑하는 복음의 공동체가 되게 하옵소서. 예수님의 이름으로 기도합니다. 아멘.<\/p>\n<h2>서사 연결<\/h2>\n<p>1) <strong>전체 흐름:<\/strong> 마가복음은 '하나님의 아들 예수 그리스도'가 이 땅에 오셔서 죄와 사망의 권세를 깨뜨리고 하나님 나라를 회복해 가시는 과정을 보여줍니다. 예수님은 이제 갈릴리 사역을 마치고, 십자가를 지시기 위해 예루살렘으로 향하는 비장한 여정(The Way) 중에 계십니다.\n2) <strong>이전 장 요약:<\/strong> 앞선 9장에서는 제자들의 '누가 크냐'는 다툼에 맞서, 예수님께서 어린아이 하나를 세우시고 '섬기는 자가 큰 자'라는 하나님 나라의 윤리를 가르치셨습니다.\n3) <strong>본문의 위치:<\/strong> 오늘 본문(10:1-12)은 예루살렘으로 가는 길목인 유대 지경에서, 당시 만연했던 이혼과 음란의 문제에 대해 인간의 타협안이 아닌 '태초의 창조 원리'를 선포하시며 가정의 회복을 명하시는 장면입니다.<\/p>\n<h2>말씀질문 (리더가 선택해서 사용하세요 / 총 4개)<\/h2>\n<p><strong>1. [시험의 의도] (2절)<\/strong>\n바리새인들은 예수님께 \"아내를 버리는 것이 옳으니이까?\"라고 묻습니다. 이 질문은 진리를 배우기 위함이 아니라 예수님을 '시험'하기 위함이었습니다. 그들은 왜 이 질문이 예수님을 곤경에 빠뜨릴 것이라고 생각했을까요?<\/p>\n<p><strong>2. [완악함과 율법] (3-5절)<\/strong>\n예수님은 모세가 이혼 증서를 써주라고 허락한 이유가 인간의 '마음의 완악함' 때문이라고 말씀하십니다. 하나님이 주신 율법의 기능과 인간의 죄성은 어떤 관계가 있는지 본문을 통해 묵상해 봅시다.<\/p>\n<p><strong>3. [창조의 원형] (6-9절)<\/strong>\n예수님은 모세의 율법(신명기)을 넘어 태초의 창조 기사(창세기)로 거슬러 올라가십니다. 남녀가 부모를 떠나 '한 몸'이 된다는 것은, 결혼이 단순한 계약이 아니라 하나님이 개입하신 사건임을 보여줍니다. 여기서 '하나님이 짝지어 주셨다'는 말의 무게는 무엇입니까?<\/p>\n<p><strong>4. [제자도와 가정] (10-12절)<\/strong>\n무리들이 떠나고 제자들이 집에서 다시 물었을 때, 예수님은 이혼과 재혼에 대해 매우 엄격한 기준(간음)을 제시하십니다. 세상의 문화와 타협하지 않는 이 말씀은 오늘날 제자로 살아가는 우리에게 가정에 대한 어떤 태도를 요구합니까?<\/p>\n<h2>Critical Thinking (삶을 성찰하는 질문 / 총 2개)<\/h2>\n<p><strong>Q1. [주제: 계약인가 언약인가]<\/strong>\n오늘날 세상은 결혼을 '서로의 행복을 위한 계약(Contract)'으로 보기에, 행복하지 않으면 언제든 파기할 수 있다고 가르칩니다. 그러나 예수님은 이를 하나님이 짝지어 주신 '언약(Covenant)'으로 보십니다. 우리 가족은 갈등이 생겼을 때, '성격 차이'나 '불편함'을 이유로 관계를 포기하고 싶은 유혹을 어떻게 복음(끝까지 사랑하심)으로 이겨내야 할까요?<\/p>\n<p><strong>Q2. [주제: 완악함을 넘어서]<\/strong>\n예수님은 이혼 허용의 원인을 '마음의 완악함(굳어진 마음)'이라고 지적하셨습니다. 혹시 내 마음속에도 가족이나 배우자를 향해 딱딱하게 굳어버린 부분은 없습니까? 우리의 완악한 마음을 부드러운 살같이 바꾸시는 성령님의 도우심을 구하며 나눠봅시다.<\/p>", "leaderHtml": "<h2>💡 리더용 해설 및 정답<\/h2>\n<p><strong>[말씀질문 해설]<\/strong><\/p>\n<p><strong>1. (정답 키워드: 율법 논쟁과 정치적 함정)<\/strong><\/p>\n<blockquote>\n<p>바리새인들의 질문은 함정이었습니다. 당시 유대 사회는 이혼 사유에 대해 보수적인 '샴마이 학파'(음행한 연고만 가능)와 개방적인 '힐렐 학파'(사소한 이유로도 가능)로 나뉘어 논쟁 중이었습니다. 예수님이 어느 한쪽을 들면 반대파의 공격을 받게 됩니다. 더 나아가, 이 지역(베뢰아)을 다스리는 헤롯 안디바는 이혼과 재혼 문제로 세례 요한을 죽인 바 있습니다. 예수님이 이혼을 반대하면 헤롯의 정치적 위협을 받게 하려는 의도도 숨어 있었습니다.<\/p>\n<\/blockquote>\n<p><strong>2. (정답 키워드: 차선책, 죄의 억제)<\/strong><\/p>\n<blockquote>\n<p>예수님은 모세의 율법(신 24:1)이 하나님의 '본심'이 아니라, 죄인들의 '완악함' 때문에 주어진 '차선책(concession)'임을 밝히십니다. 인간이 너무 악하여 아내를 함부로 버리거나 학대하는 것을 막기 위해, 최소한의 법적 절차(이혼 증서)를 두어 약자를 보호하려 했던 것입니다. 이는 율법이 죄를 해결하는 것이 아니라, 죄의 파괴력을 억제하는 기능을 함을 보여줍니다. 진정한 회복은 율법 준수가 아니라 창조 질서의 회복에 있습니다.<\/p>\n<\/blockquote>\n<p><strong>3. (정답 키워드: 신적 기원, 불가해한 연합)<\/strong><\/p>\n<blockquote>\n<p>'짝지어 주셨다(synezeuxen)'는 단어는 '함께 멍에를 메다'라는 뜻입니다. 결혼의 주체는 사람(남편과 아내)이 아니라 <strong>하나님<\/strong>이십니다. 예수님은 결혼을 사회적 계약이 아니라, 창조주가 친히 개입하여 둘을 하나의 유기체로 만드신 '신비로운 연합'으로 정의하십니다. 사람이 만든 계약은 사람이 깰 수 있지만, 하나님이 만드신 연합은 피조물이 임의로 나눌 권한이 없습니다. 이것은 그리스도와 교회의 나눌 수 없는 연합을 예표합니다.<\/p>\n<\/blockquote>\n<p><strong>4. (정답 키워드: 신본주의 가정관, 십자가의 사랑)<\/strong><\/p>\n<blockquote>\n<p>예수님은 당시 남성 중심의 유대 사회에서 파격적으로 남편과 아내 모두에게 동등한 정절의 의무를 부과하십니다. 이는 가정이 내 욕구를 채우는 곳이 아니라, 하나님 앞에서 거룩을 이루어가는 곳임을 선포하신 것입니다. 제자는 세상의 풍조(쉽게 만나고 헤어짐)를 따르지 않고, 배우자를 끝까지 책임지시는 그리스도의 십자가 사랑을 가정 안에서 실현해야 합니다.<\/p>\n<\/blockquote>\n<p><strong>[Critical Thinking 가이드]<\/strong><\/p>\n<blockquote>\n<p>리더는 이 시간이 정죄의 시간이 되지 않도록 주의해야 합니다. 이혼의 아픔이 있는 가정이 있다면, 이 본문이 과거를 향한 비난이 아니라 <strong>'하나님 나라의 원형이 얼마나 거룩하고 아름다운가'<\/strong>를 보여주는 소망의 메시지로 다가가게 해야 합니다. 우리의 완악함에도 불구하고 우리를 버리지 않으시는 예수님의 사랑이, 우리 가정 회복의 유일한 근거임을 강조해 주십시오.<\/p>\n<\/blockquote>", "snippet": "마가복음 10장 (10:1 ~ 10:12) 가족예배 – [창조 질서의 회복: 하나님이 짝지어 주신 언약] 가족 기도문 사랑과 은혜가 풍성하신 하나님 아버지, 죄로 인해 깨어지고 뒤틀린 이 세상 속에서도 변치 않는 하나님 나라의 거룩한 질서를 우리에게 보여주시니 감사합니다. 우리의 마음은 때로 완악하여 주님의 뜻보다 우리의 편의와 욕심을 앞세울 때가 많았음을 고백합니다. 오늘 주신 말씀을 통해 결혼과 가정이 단순히 사람의 약속이"}, {"id": "km-disect-mark-10-13-31", "file": "km_disect_mark_10_13_31.html", "lang": "km", "mode": "disect", "bookOrder": 41, "book": "마가복음", "bookEn": "Mark", "chapter": 10, "verseRange": "10:13–31", "label": "마가복음 10:13–31", "subtitle": "하나님 나라의 입국 조건: 전적인 무능력과 전적인 은혜", "title": "가족예배 – 하나님 나라의 입국 조건: 전적인 무능력과 전적인 은혜", "mainHtml": "<h1>마가복음 10장 (10:13 ~ 10:31)<\/h1>\n<h1>가족예배 – 하나님 나라의 입국 조건: 전적인 무능력과 전적인 은혜<\/h1>\n<h2>가족 기도문<\/h2>\n<p>하나님 아버지, 우리는 스스로의 힘과 노력으로 하나님 앞에 설 수 있다고 착각할 때가 많습니다. 부자 청년처럼 나의 성취와 소유를 의지하며 주님 앞에 당당하려 했던 우리의 교만을 용서하여 주시옵소서. 오늘 말씀을 통해, 어린아이와 같이 전적으로 주님께 의존하는 믿음을 배우게 하소서. 사람으로는 할 수 없으되 오직 하나님만이 하실 수 있는 구원의 은혜에 감사하며, 세상의 헛된 안정을 버리고 예수를 따르는 가정이 되게 하옵소서. 예수님의 이름으로 기도합니다. 아멘.<\/p>\n<h2>서사 연결<\/h2>\n<p>1) <strong>전체 흐름:<\/strong> 마가복음은 '고난받는 종'으로 오신 예수님이 십자가를 향해 예루살렘으로 올라가시는 여정을 그리고 있습니다. 제자들은 여전히 영광의 자리를 탐하지만, 예수님은 계속해서 십자가의 죽음과 부활을 예고하십니다.\n2) <strong>이전 장 요약:<\/strong> 바로 앞 단락(10:1-12)에서 예수님은 이혼에 관한 바리새인들의 질문에 답하시며, 인간의 완악함과 대조되는 하나님의 변치 않는 언약과 창조 질서를 가르치셨습니다.\n3) <strong>본문의 위치:<\/strong> 이제 예수님은 <strong>누가 하나님 나라에 들어갈 수 있는가<\/strong>라는 본질적인 질문에 대해, '어린아이'와 '부자 청년'이라는 두 극단적인 대조를 통해 구원은 인간의 자격이 아닌 전적인 은혜임을 선포하십니다.<\/p>\n<h2>말씀질문 (리더가 선택해서 사용하세요 / 총 4개)<\/h2>\n<p><strong>1. [어린아이의 수용성] 예수님은 하나님 나라를 '어린아이'와 같이 받들지 않는 자는 결단코 들어갈 수 없다고 하셨습니다. 여기서 '어린아이와 같이' 된다는 것은 구체적으로 어떤 태도를 의미합니까? (15절)<\/strong><\/p>\n<p><strong>2. [선의 기준] 한 사람이 예수님께 달려와 \"선한 선생님이여\"라고 부르며 영생을 얻는 방법을 묻습니다. 예수님은 왜 그에게 \"어찌하여 나를 선하다 일컫느냐\"라고 반문하시며 하나님 한 분 외에는 선한 이가 없다고 하셨을까요? (17-18절)<\/strong><\/p>\n<p><strong>3. [한 가지 부족한 것] 이 사람은 계명을 다 지켰다고 자부했지만, 예수님은 그에게 \"한 가지 부족한 것\"이 있다고 하셨습니다. 그 부족한 것은 무엇이었으며, 예수님의 요구(재물을 팔아 가난한 자에게 주고 나를 따르라)는 그의 어떤 문제를 드러냈습니까? (21-22절)<\/strong><\/p>\n<p><strong>4. [구원의 주체] 약대가 바늘귀로 나가는 것이 부자가 천국에 들어가는 것보다 쉽다는 말씀에 제자들은 절망합니다. 이에 대해 예수님은 구원이 어떻게 가능하다고 선언하십니까? (25-27절)<\/strong><\/p>\n<h2>Critical Thinking (삶을 성찰하는 질문 / 총 2개)<\/h2>\n<p><strong>Q1. [자격 vs 은혜]<\/strong>\n부자 청년은 <strong>\"무엇을 하여야(doing)\"<\/strong> 영생을 얻을까 고민했고, 예수님은 어린아이처럼 하나님 나라를 <strong>\"받들어야(receiving)\"<\/strong> 한다고 하셨습니다. 나는 하나님 앞에 나갈 때 나의 '경건한 습관, 직분, 도덕적 삶'이라는 이력서를 내밀고 있습니까, 아니면 부모 없이는 살 수 없는 아이처럼 빈손으로 은혜를 구하고 있습니까?<\/p>\n<p><strong>Q2. [나의 한 가지 부족함]<\/strong>\n예수님은 부자 청년에게 그가 가장 의지하던 '재물'을 포기하라고 하셨습니다. 오늘 예수님께서 나를 보시고 \"네게 아직 한 가지 부족한 것이 있다\"라고 하신다면, 내가 예수님을 온전히 따르는 것을 방해하는 나의 '재물(가장 의지하는 안전장치)'은 무엇입니까?<\/p>", "leaderHtml": "<h2>💡 리더용 해설 및 정답<\/h2>\n<p><strong>[말씀질문 해설]<\/strong><\/p>\n<p><strong>1. (정답 키워드: 전적인 의존, 받아들임)<\/strong><\/p>\n<blockquote>\n<p>예수님께서 말씀하신 '어린아이'의 특성은 도덕적 순수함이나 무죄함이 아닙니다. 당시 사회에서 어린아이는 법적 권리가 없고, 스스로 생존할 능력이 없으며, 오직 부모에게 <strong>전적으로 의존해야만 하는 존재<\/strong>였습니다. 즉, 하나님 나라는 자신의 공로를 주장하는 자가 아니라, 자신이 아무것도 할 수 없는 무력한 존재임을 인정하고 하나님의 통치를 선물로 '받아들이는(receive)' 자들의 것입니다.<\/p>\n<\/blockquote>\n<p><strong>2. (정답 키워드: 절대적 선이신 하나님, 인간의 상대적 의로움 타파)<\/strong><\/p>\n<blockquote>\n<p>예수님의 반문은 당신이 선하지 않다는 뜻이 아닙니다. 이는 청년이 가진 <strong>'인간적인 선(善)의 개념'을 깨뜨리기 위함<\/strong>입니다. 청년은 자신이 율법을 잘 지켰으므로 '선하다'고 생각했고, 예수님도 그런 인간적인 차원의 훌륭한 선생으로 보았습니다. 예수님은 구원의 기준이 되는 '선'은 인간의 도덕적 성취가 아니라, 오직 하나님께만 속한 절대적인 것임을 상기시키며 청년의 교만을 지적하셨습니다.<\/p>\n<\/blockquote>\n<p><strong>3. (정답 키워드: 재물에 대한 애착, 우상숭배, 1계명 위반)<\/strong><\/p>\n<blockquote>\n<p>청년은 \"살인, 간음, 도적질\" 등 대인 계명은 지켰다고 자부했으나, 사실상 가장 중요한 제1계명(나 외에 다른 신을 두지 말라)을 어기고 있었습니다. 그에게 <strong>재물은 하나님보다 더 의지하는 우상<\/strong>이었습니다. 예수님이 \"네 있는 것을 다 팔아라\"고 하신 것은 모든 기독교인이 거지가 되어야 한다는 뜻이 아니라, 이 청년의 마음을 지배하고 있는 <strong>탐심과 세상에 대한 안전장치<\/strong>를 제거하지 않고는 결코 예수를 따를 수 없음을 꿰뚫어 보신 것입니다.<\/p>\n<\/blockquote>\n<p><strong>4. (정답 키워드: 하나님의 전능하심, 은혜)<\/strong><\/p>\n<blockquote>\n<p>\"사람으로는 할 수 없으되 하나님으로서는 다 하실 수 있느니라\"는 말씀은 <strong>기독교 구원론의 대강령<\/strong>입니다. 부자(스스로 의롭다 하는 자, 가진 것이 많은 자)가 자기 힘으로 천국에 가는 것은 불가능합니다. 구원은 인간의 노력, 수양, 성취로 얻어내는 것이 아니라, 불가능한 것을 가능케 하시는 <strong>하나님의 주권적인 능력과 은혜<\/strong>로만 주어진다는 것을 선포하신 것입니다.<\/p>\n<\/blockquote>\n<p><strong>[Critical Thinking 가이드]<\/strong><\/p>\n<blockquote>\n<p>Q1에서는 우리가 무의식적으로 '내가 교회에서 이만큼 봉사했으니 하나님이 복 주시겠지'라고 생각하는 보상 심리를 점검하도록 이끌어주세요.\nQ2에서는 '돈' 뿐만 아니라, 자녀의 성공, 나의 커리어, 사람들의 평판 등 내가 하나님보다 더 든든하게 여기는 것이 무엇인지 솔직하게 나누도록 격려해 주십시오. 부자 청년이 '슬픈 기색을 띠고 근심하며 떠난' 이유가 바로 그것을 놓지 못했기 때문임을 상기시켜 주십시오.<\/p>\n<\/blockquote>", "snippet": "마가복음 10장 (10:13 ~ 10:31) 가족예배 – 하나님 나라의 입국 조건: 전적인 무능력과 전적인 은혜 가족 기도문 하나님 아버지, 우리는 스스로의 힘과 노력으로 하나님 앞에 설 수 있다고 착각할 때가 많습니다. 부자 청년처럼 나의 성취와 소유를 의지하며 주님 앞에 당당하려 했던 우리의 교만을 용서하여 주시옵소서. 오늘 말씀을 통해, 어린아이와 같이 전적으로 주님께 의존하는 믿음을 배우게 하소서. 사람으로는 할 수 없"}, {"id": "em-ch-genesis-2", "file": "em_ch_genesis_2.html", "lang": "em", "mode": "chapter", "bookOrder": 1, "book": "Genesis", "bookEn": "Genesis", "chapter": 2, "verseRange": "", "label": "Genesis Chapter 2", "subtitle": "The First Covenant: Life in God’s Sanctuary", "title": "Family Worship – [The First Covenant: Life in God’s Sanctuary]", "mainHtml": "<h2>Today's Text - <strong>Genesis 2<\/strong><\/h2>\n<h1>Family Worship – [The First Covenant: Life in God’s Sanctuary]<\/h1>\n<h2>Family Prayer<\/h2>\n<p>Heavenly Father, You are the Lord God who formed us from the dust and breathed into us the breath of life. We thank You that You did not leave us to wander in a chaotic world but placed us in Your presence to walk with You. We confess that, unlike the first man, we often seek to define good and evil on our own terms, rejecting Your gracious rule. We thank You for the Second Adam, Jesus Christ, who obeyed where we failed and who now invites us into His eternal rest. Help us to view our work as worship and our families as a reflection of Your love. In Jesus’ name, Amen.<\/p>\n<h2>Narrative Connection<\/h2>\n<ol>\n<li><strong>The Big Picture:<\/strong> The book of Genesis reveals God not only as the Almighty Creator of the universe but as the Covenant Lord who desires a relationship with His people, tracing the history of redemption from the very beginning.<\/li>\n<li><strong>Previous Chapter:<\/strong> In Genesis 1, we witnessed the majestic, cosmic creation where God formed the heavens and the earth in six days, bringing order out of chaos and declaring everything \"very good.\"<\/li>\n<li><strong>Position of This Chapter:<\/strong> Genesis 2 zooms in from the cosmic perspective to a relational one, shifting from God as <em>Elohim<\/em> (Creator) to <em>Yahweh Elohim<\/em> (Covenant Lord), establishing the first covenant with man in the sanctuary of Eden.<\/li>\n<\/ol>\n<h2>Bible Questions (Select 1~5 for your time)<\/h2>\n<p><strong>1. [Sabbath] (Genesis 2:1-3)<\/strong>\nThe text says God \"rested\" on the seventh day, not because He was tired, but because He had \"finished\" His work. What does God’s act of resting (sanctifying the seventh day) teach us about the goal of all creation?<\/p>\n<p><strong>2. [Nature of Man] (Genesis 2:7)<\/strong>\nUnlike the animals formed from the ground, God formed man from the dust and then performed a unique, intimate act—breathing into his nostrils. What does this dual nature (dust and divine breath) tell us about our humility and our special dignity before God?<\/p>\n<p><strong>3. [Work as Worship] (Genesis 2:15)<\/strong>\nGod put the man in the Garden to \"work it\" and \"keep it.\" Considering that sin had not yet entered the world, what does this tell us about the original purpose and nature of human labor?<\/p>\n<p><strong>4. [The Command] (Genesis 2:16-17)<\/strong>\nGod gave Adam vast freedom to eat from every tree except one: the tree of the knowledge of good and evil. Why was this single prohibition necessary for Adam’s relationship with God, and what did the tree represent regarding who has the ultimate authority?<\/p>\n<p><strong>5. [Marriage &amp; Union] (Genesis 2:21-24)<\/strong>\nGod created the woman from the man’s rib to be a \"helper fit for him.\" Why did God choose to build the woman from Adam’s side rather than creating her separately from the ground, and what does this reveal about the nature of marriage?<\/p>\n<h2>Critical Thinking (Reflection on Life)<\/h2>\n<p><strong>Q1. [Topic: Vocation &amp; Purpose]<\/strong>\nIn Genesis 2, work is portrayed not as a burden, but as a priestly service in God’s garden. How does this reshape the way you view your current job, schoolwork, or household chores? Do you see them as secular duties or as acts of worship?<\/p>\n<p><strong>Q2. [Topic: True Community]<\/strong>\nGod declared, \"It is not good that the man should be alone.\" This goes beyond just marriage; it speaks to our design for community. In an age of individualism and isolation, how does the Gospel restore the deep connection and \"oneness\" that was intended in Eden?<\/p>", "leaderHtml": "<h2>💡 Leader’s Commentary &amp; Answers<\/h2>\n<p><strong>[Bible Questions Commentary]<\/strong><\/p>\n<p><strong>1. (Rest / Enthronement)<\/strong><\/p>\n<blockquote>\n<p>God’s rest was not the recovery from exhaustion, but the satisfaction of completion. It signifies a King taking His seat on the throne after establishing His Kingdom. By sanctifying the seventh day, God built the structure of time itself to point toward \"Sabbath rest\"—a state of perfect communion with Him. This anticipates the eternal rest we have in Christ (Hebrews 4), who finished the work of redemption and sat down at the right hand of the Father.<\/p>\n<\/blockquote>\n<p><strong>2. (Dependence &amp; Dignity)<\/strong><\/p>\n<blockquote>\n<p>Man is composed of \"dust of the ground\" (<em>adamah<\/em>) and the \"breath of life\" (<em>neshamah<\/em>). The dust reminds us of our frailty and connection to the earth—we are creatures, not gods. However, the divine breath makes man a \"living creature\" (or living soul) with the capacity for a relationship with God. We are dignified royal image-bearers, yet utterly dependent on God for every breath.<\/p>\n<\/blockquote>\n<p><strong>3. (Priestly Service)<\/strong><\/p>\n<blockquote>\n<p>The Hebrew words for \"work\" (<em>abad<\/em>) and \"keep\" (<em>shamar<\/em>) are the same words used later for the priests serving in the Tabernacle (Numbers 3:7-8). This suggests that Eden was the first sanctuary or temple, and Adam was the first priest. Work was not a result of the Fall; it was a glorious calling to cultivate God’s creation and guard His holiness. Our daily work is meant to be an extension of this priestly service.<\/p>\n<\/blockquote>\n<p><strong>4. (Lordship &amp; Trust)<\/strong><\/p>\n<blockquote>\n<p>The prohibition was a test of covenant loyalty. By forbidding one tree, God reminded Adam that while he was lord over creation, he was still a servant under God. The \"knowledge of good and evil\" here likely refers to the autonomy to <em>decide<\/em> what is right and wrong. By abstaining, Adam would have acknowledged that God alone determines moral reality. It was a call to live by faith in God's word rather than by human autonomy.<\/p>\n<\/blockquote>\n<p><strong>5. (Unity &amp; The Gospel)<\/strong><\/p>\n<blockquote>\n<p>God built the woman from Adam’s rib (side) to show that she is of the same substance and nature—equal in dignity and worth. Adam recognized her as \"bone of my bones,\" meaning she was not a separate creation but part of himself. This \"one flesh\" union is the foundation of marriage. Ultimately, the New Testament reveals this as a \"great mystery\" pointing to Christ and the Church (Ephesians 5). Just as Eve was formed from the side of the sleeping Adam, the Church was formed from the side of Christ, who slept in death to give us life.<\/p>\n<\/blockquote>\n<p><strong>[Critical Thinking Guide]<\/strong><\/p>\n<blockquote>\n<p><strong>Q1 Guide:<\/strong> Help the family realize that the secular/sacred divide is false. Just as Adam served God by gardening, we serve God through coding, studying, cleaning, or managing. The Gospel redeems our work from being \"toil\" (the result of the curse) back to being a way to glorify God and serve our neighbor.<\/p>\n<p><strong>Q2 Guide:<\/strong> Discuss how sin alienates us (leading to shame and hiding, which we will see in Ch. 3), but the Gospel reconciles us. The \"oneness\" Adam felt is fully restored in the body of Christ. We are not designed to live the Christian life in isolation; we need the covenant community just as a hand needs the body.<\/p>\n<\/blockquote>", "snippet": "Today's Text - Genesis 2 Family Worship – [The First Covenant: Life in God’s Sanctuary] Family Prayer Heavenly Father, You are the Lord God who formed us from the dust and breathed into us the breath of life. We thank You that You did not l"}, {"id": "em-ch-genesis-44", "file": "em_ch_genesis_44.html", "lang": "em", "mode": "chapter", "bookOrder": 1, "book": "Genesis", "bookEn": "Genesis", "chapter": 44, "verseRange": "", "label": "Genesis Chapter 44", "subtitle": "The Shadow of the Cross: Substitution and Reconciliation", "title": "Family Worship – [The Shadow of the Cross: Substitution and True Repentance]", "mainHtml": "<h2>Today's Worship - <strong>Genesis 44<\/strong><\/h2>\n<h1>Family Worship – [The Shadow of the Cross: Substitution and True Repentance]<\/h1>\n<h2>Family Prayer<\/h2>\n<p>Heavenly Father, we thank You that You do not leave us in our sins but pursue us to bring about true repentance. Just as You used Joseph to test his brothers to reveal their hearts, search our hearts today and expose any hidden sin that hinders our relationship with You. We praise You for Jesus Christ, the Lion of Judah, who did not just offer to be a slave but became the curse for us to set us free. Help us to understand the depth of Your sacrificial love through today's Word. In Jesus' name, Amen.<\/p>\n<h2>Narrative Connection<\/h2>\n<p>1) <strong>The Big Picture:<\/strong> The book of Genesis traces God's covenant to build a holy nation through the line of Abraham, Isaac, and Jacob, preserving the \"seed\" of the woman who will crush the serpent's head.\n2) <strong>Previous Chapter:<\/strong> In Chapter 43, the brothers returned to Egypt with Benjamin, and instead of being punished, they were graciously feasted at Joseph's table, though they did not yet recognize him.\n3) <strong>The Role of This Chapter:<\/strong> Chapter 44 is the climax of Joseph's testing, designed not to punish the brothers, but to force them to choose between self-preservation and sacrificial love, ultimately revealing whether their hearts have changed since they sold Joseph.<\/p>\n<h2>Bible Questions (Select 1~3 questions for your family)<\/h2>\n<p><strong>1. [The Purpose of the Test] (The Hidden Cup - Verses 1-2, 10-12)<\/strong>\nJoseph commands his steward to hide his silver cup in Benjamin's sack and then arrest them. Considering Joseph's goal is not revenge but restoration, what is he trying to verify about his brothers' hearts through this specific crisis involving Rachel's <em>other<\/em> son?<\/p>\n<p><strong>2. [Confession of Sin] (God's Finding - Verse 16)<\/strong>\nWhen the cup is found, the brothers know they are innocent of theft, yet Judah confesses, \"God has found out the iniquity of your servants.\" Since they didn't steal the cup, what \"iniquity\" is Judah actually confessing, and how does this show their spiritual state?<\/p>\n<p><strong>3. [The Gospel of Substitution] (Judah’s Intercession - Verses 33-34)<\/strong>\nIn the past, Judah suggested selling Joseph into slavery to save his own skin (Gen 37). In verse 33, what radical offer does Judah make to the Egyptian ruler for the sake of Benjamin and his father, and who does this act foreshadow in the New Testament?<\/p>\n<h2>Critical Thinking (Reflection on Life)<\/h2>\n<p><strong>Q1. [Topic: Survival vs. Sacrifice]<\/strong>\nIn our modern society, the logic of \"survival of the fittest\" teaches us to prioritize our own safety and success, often at the expense of others. Judah, however, chose to become a slave to set his brother free. How does this \"logic of substitution\" contradict the world's values, and in what specific relationship or situation is God calling you to lose something (time, pride, or rights) for the sake of another person this week?<\/p>", "leaderHtml": "<h2>💡 Leader's Commentary &amp; Answers<\/h2>\n<p><strong>[Scripture Question Commentary]<\/strong><\/p>\n<p><strong>1. (Testing Brotherhood and Jealousy)<\/strong><\/p>\n<blockquote>\n<p>Joseph’s test was a recreation of the past. Years ago, the brothers hated Rachel's son (Joseph) because of their father's favoritism and sold him to be rid of him. Now, Joseph sets up a scenario where Rachel's <em>other<\/em> son (Benjamin) is the cause of their trouble. The test was to see if they would abandon Benjamin to save themselves—repeating their past sin—or if they would stand with him. Joseph needed to know if they were truly repentant and united before he could reveal himself and bring them into the land of Goshen. The silver cup was merely the instrument to force this spiritual crisis.<\/p>\n<\/blockquote>\n<p><strong>2. (The Guilt of the Past)<\/strong><\/p>\n<blockquote>\n<p>Judah’s statement, \"God has found out the iniquity of your servants,\" is a profound confession. He is not admitting to stealing the cup (which he knows they didn't do), but he views this calamity as God’s just punishment for their terrible sin of selling Joseph into slavery 22 years prior. This indicates that their consciences have been awakened. They are no longer hiding their sin but acknowledging God’s sovereignty and judgment over their lives. True repentance begins when we stop making excuses and acknowledge that we stand guilty before a holy God.<\/p>\n<\/blockquote>\n<p><strong>3. (Substitutionary Atonement)<\/strong><\/p>\n<blockquote>\n<p>Judah offers himself as a substitute: \"Let your servant remain instead of the boy as a servant to my lord.\" This is the climax of the story and the turning point of Redemptive History. The man who once sold a brother into slavery now offers himself into slavery to save a brother. This act of \"substitution\" (taking the place of another) vividly foreshadows Jesus Christ, the descendant of Judah. Jesus took the penalty of sin that we deserved, becoming a \"slave\" and suffering death so that we (the guilty ones) could go free and return to the Father. Judah here reflects the heart of the Gospel.<\/p>\n<\/blockquote>\n<p><strong>[Critical Thinking Guide]<\/strong><\/p>\n<blockquote>\n<p>Lead the family to understand that \"Substitution\" is the core of Christianity. We live in a culture that says, \"Protect yourself,\" but the Gospel says, \"Die to yourself to give life to others.\" Discuss practical ways this looks in family life—perhaps apologizing first when you are right, doing a chore for a tired sibling, or giving up personal time to listen to someone in distress. Emphasize that we can only do this because Christ first did it for us.<\/p>\n<\/blockquote>", "snippet": "Today's Worship - Genesis 44 Family Worship – [The Shadow of the Cross: Substitution and True Repentance] Family Prayer Heavenly Father, we thank You that You do not leave us in our sins but pursue us to bring about true repentance. Just as"}, {"id": "em-disect-ruth-1-1-5", "file": "em_disect_ruth_1_1_5.html", "lang": "em", "mode": "disect", "bookOrder": 8, "book": "Ruth", "bookEn": "Ruth", "chapter": 1, "verseRange": "1:1–5", "label": "Ruth 1:1–5", "subtitle": "Leaving the House of Bread for the Grave", "title": "Family Worship – [Leaving the House of Bread for the Grave: The Failure of Human Calculation]", "mainHtml": "<h1>Ruth Chapter 1 (1:1–1:5)<\/h1>\n<h1>Family Worship – [Leaving the House of Bread for the Grave: The Failure of Human Calculation]<\/h1>\n<h2>Family Prayer<\/h2>\n<p>God of love and justice, we thank You for sending us Jesus Christ, the Bread of Life, and for allowing us to live as citizens of Your kingdom. Yet, whenever we encounter the famines of life, we often find ourselves tempted to leave the Promised Land in pursuit of visible abundance. Through today’s Word, help us realize the futility of human calculation and wisdom, and lead us to believe that even in times of famine, the safest place is wherever You are. Grant that our family may not seek the Moab of this world, but remain a family of faith that keeps the Bethlehem of the covenant. We pray in the name of Jesus. Amen.<\/p>\n<h2>Narrative Connection<\/h2>\n<p>1) <strong>Overall Flow:<\/strong> The Book of Judges ends in a period of spiritual darkness, stating, \"In those days there was no king in Israel; everyone did what was right in his own eyes.\" Set against this dark backdrop, the Book of Ruth shines like a morning star in redemptive history, showing how God was preparing the Davidic dynasty and the genealogy of Jesus Christ.\n2) <strong>Summary of Previous Chapter:<\/strong> (As Ruth Chapter 1 is the beginning of the book, there is no previous chapter. Instead, we refer to the background of the period of the Judges.) It was a time of spiritual chaos where Israel had turned away from God to worship idols, repeatedly experiencing God’s discipline through oppression and famine.\n3) <strong>Context of the Text:<\/strong> Today’s passage (1:1-5) serves as a prologue, illustrating how the corruption of the Judges' era leads to tragedy through the wrong choices of one family (Elimelech’s), and paradoxically showing how human failure opens the door to the necessity of God’s grace.<\/p>\n<h2>Scripture Questions (To be selected by the leader / 3 total)<\/h2>\n<p><strong>1. [The Contradiction Between Name and Reality] (Verses 1-2)<\/strong>\nVerse 1 records that there was a famine in \"Bethlehem in Judah.\" The name \"Bethlehem\" means \"House of Bread,\" and the name of the head of the household, \"Elimelech,\" means \"My God is King.\" What contradiction exists between the meaning of their names and the action they chose (migrating to Moab)?<\/p>\n<p><strong>2. [Human Calculation and Its Consequences] (Verses 1, 3-5)<\/strong>\nThe purpose of Elimelech’s family leaving the Promised Land for Moab was \"to survive (survival).\" However, looking at verses 3 and 5, what was the ultimate result they faced in the place they went to live?<\/p>\n<p><strong>3. [Gradual Compromise] (Verse 4)<\/strong>\nThis family, who initially went \"to sojourn (stay for a while)\" (verse 1), eventually married Moabite women and lived there for \"ten years\" (verse 4). How does this act of violating the spirit of the Law by intermarrying with foreigners and settling in that land show the deterioration of their spiritual state?<\/p>\n<h2>Critical Thinking (Questions for Reflection / 2 total)<\/h2>\n<p><strong>Q1. [Theme: Economic Crisis and the Priority of Faith]<\/strong>\nWhen faced with an economic crisis (famine), Elimelech chose \"immediate survival (the food of Moab)\" over \"God’s promise (the land).\" When economic difficulties or practical deficiencies come upon our family today, what is the \"Bethlehem\" (worship, the Word, holiness) that we are most tempted to compromise or give up first?<\/p>\n<p><strong>Q2. [Theme: A Life Assimilated into the World]<\/strong>\nNaomi’s family initially went to escape for a short time, but ended up marrying into the culture and staying for ten years. Is there a \"culture of Moab\"—worldly values or habits—that our family accepted thinking \"it’s just for a moment,\" but has now naturally become soaked into?<\/p>", "leaderHtml": "<h2>💡 Leader's Commentary and Answers<\/h2>\n<p><strong>[Scripture Question Commentary]<\/strong><\/p>\n<p><strong>1. (Answer Keywords: Unbelief, Leaving God who is King)<\/strong><\/p>\n<blockquote>\n<p><strong>Commentary:<\/strong> \"Bethlehem\" means \"House of Bread,\" and \"Elimelech\" means \"My God is King.\" Since famine was a form of God’s covenantal discipline (Leviticus 26, Deuteronomy 28), they should have prostrated themselves in repentance before God their King. However, for a man whose name confessed \"God is King\" to abandon the House of Bread (the Promised Land) and flee to a land of idols (Moab) to escape God’s discipline was a serious covenantal contradiction and an act of unbelief.<\/p>\n<\/blockquote>\n<p><strong>2. (Answer Keywords: Death, Empty-handed, Ruin)<\/strong><\/p>\n<blockquote>\n<p><strong>Commentary:<\/strong> They left to preserve their physical lives and maintain abundance, but the result was the exact opposite. Elimelech, the head of the house, died, and even his two sons (Mahlon and Chilion), who were to carry on the lineage, died without children. They left seeking a way to live through human wisdom and calculation, but in that place away from God, only \"death\" and \"severance\" awaited them. This paradoxically demonstrates the truth of the Word: \"Apart from me you can do nothing\" (John 15:5).<\/p>\n<\/blockquote>\n<p><strong>3. (Answer Keywords: Spiritual Insensitivity, Assimilation into the World)<\/strong><\/p>\n<blockquote>\n<p><strong>Commentary:<\/strong> Deuteronomy 23:3 forbade Moabites from entering the assembly of the Lord. While the prohibition of marrying Moabite women might have had room for interpretation compared to the explicit ban on marrying Canaanite women, marrying into a culture of extreme idolatry was an act of abandoning their identity as a \"holy people\" (violating the spirit of the Law). The plan to \"sojourn for a while\" degenerated into \"complete settlement (marriage, 10-year residence).\" This shows that once one begins to compromise with sin, they eventually become fully assimilated into the world and lose their spiritual sensitivity.<\/p>\n<\/blockquote>\n<p><strong>[Critical Thinking Guide]<\/strong><\/p>\n<blockquote>\n<p><strong>Q1 Advice:<\/strong> Famine can strike anyone. What matters is the attitude toward that famine. This is not about condemning moving or changing jobs simply to earn money. The key is to guide the family to examine the \"reversal of priorities\" where one pursues worldly security even at the cost of their relationship with God (worship, the Word).<\/p>\n<p><strong>Q2 Advice:<\/strong> Sin does not swallow us all at once; it seeps in gradually. Just as Elimelech’s family slowly became \"Moabized\" over ten years, encourage the family to honestly share if there are worldly success-driven mindsets, materialism, or a sense of comparison that has crept into the home.<\/p>\n<\/blockquote>", "snippet": "Ruth Chapter 1 (1:1–1:5) Family Worship – [Leaving the House of Bread for the Grave: The Failure of Human Calculation] Family Prayer God of love and justice, we thank You for sending us Jesus Christ, the Bread of Life, and for allowing us t"}, {"id": "em-disect-ruth-1-6-14", "file": "em_disect_ruth_1_6_14.html", "lang": "em", "mode": "disect", "bookOrder": 8, "book": "Ruth", "bookEn": "Ruth", "chapter": 1, "verseRange": "1:6–14", "label": "Ruth 1:6–14", "subtitle": "Returning to the Promised Land", "title": "Family Worship – [Returning to the Promised Land: Calculated Reality and the Choice of Faith]", "mainHtml": "<h1>Ruth Chapter 1 (1:6–1:14)<\/h1>\n<h1>Family Worship – [Returning to the Promised Land: Calculated Reality and the Choice of Faith]<\/h1>\n<h2>Family Prayer<\/h2>\n<p>Heavenly Father, full of love and mercy, we confess our foolishness in leaving the Promised Land to pursue the world's abundance according to our own greed and calculations. Yet, we thank You for not abandoning us, but for making us long for Your embrace once again, even through discipline and hardship. Through today’s Word, let us realize Your grace that fills our empty hearts, and grant us the faith to choose the unseen eternal inheritance over visible worldly gain. We pray in the name of Jesus Christ. Amen.<\/p>\n<h2>Narrative Connection<\/h2>\n<p>1) <strong>Overall Flow:<\/strong> Even in the spiritual dark ages of the period of the Judges, God was preparing a 'remnant' to continue His redemptive history. Set against the backdrop of the failed era of the Judges, the Book of Ruth is a history of restoration showing how Ruth, a Gentile woman, came to be included in the Davidic dynasty and the genealogy of Jesus Christ.\n2) <strong>Summary of the Previous Chapter:<\/strong> When a famine struck Bethlehem, Elimelech’s family abandoned the Promised Land and migrated to Moab. However, they experienced devastating failure and loss there, as Elimelech, the head of the household, and both his sons died, leaving only Naomi and her two daughters-in-law.\n3) <strong>Context of the Passage:<\/strong> At the end of despair after losing everything, Naomi hears the good news that God has attended to His people. This scene depicts her decision to 'Return' and her urging of her daughters-in-law to make a practical choice.<\/p>\n<h2>Scripture Questions (Leaders may select from the 4 questions below)<\/h2>\n<p><strong>1. [Visitation] What was the decisive factor that led Naomi to wrap up her life in Moab and resolve to return to the land of Judah? (1:6)<\/strong><\/p>\n<p><strong>2. [Hesed] As Naomi urges her two daughters-in-law to return to their mothers' homes, what does she pray for the Lord to bestow upon them? (1:8-9)<\/strong><\/p>\n<p><strong>3. [Despair] What was the practical reason regarding the 'marriage system' that Naomi used to strongly persuade her daughters-in-law, saying, \"There is no hope even if you go with me\"? (1:11-13)<\/strong><\/p>\n<p><strong>4. [Choice] How did the reactions of the two daughters-in-law differ in the face of Naomi’s practical persuasion? (1:14)<\/strong><\/p>\n<h2>Critical Thinking (Reflective Questions / Total of 2)<\/h2>\n<p><strong>Q1. [Theme: Bread and the Word]<\/strong>\nNaomi left Bethlehem because the 'bread (food)' had run out, but she returned upon hearing that God had given 'bread' once again.\n* What is the primary criterion for the major transitions in your life (moving, changing jobs, career path, etc.)? Is it 'economic abundance (bread)' or is it the place where 'God’s presence (the Word)' dwells?<\/p>\n<p><strong>Q2. [Theme: Gain and Loss in Faith]<\/strong>\nOrpah loved her mother-in-law, but in the face of the practical calculation that she would 'have no husband,' she eventually left.\n* Even if following Jesus brings immediate economic loss or an uncertain future to your life, are you prepared to give up visible stability (Moab) to follow the Lord (Bethlehem)?<\/p>", "leaderHtml": "<h2>💡 Leader’s Commentary and Answers<\/h2>\n<p><strong>[Scripture Question Commentary]<\/strong><\/p>\n<p><strong>1. (Answer Keyword: Hearing that the Lord had attended to His people by giving them food)<\/strong><\/p>\n<blockquote>\n<p><strong>Commentary:<\/strong> Naomi’s return begins with God’s gracious intervention rather than her own will. The word <strong>'attended to' (paqad)<\/strong> in verse 6 refers to a sovereign visitation where God comes to care for His people. While the famine was a discipline for the people who broke the covenant, God did not abandon them completely but visited them again to provide food. Just as the prodigal son remembered his father’s house in his hunger, a believer’s restoration begins with hearing the news of the grace God provides.<\/p>\n<\/blockquote>\n<p><strong>2. (Answer Keyword: Kindness (Hesed), Rest (Menuha))<\/strong><\/p>\n<blockquote>\n<p><strong>Commentary:<\/strong> Naomi blesses her daughters-in-law, asking that the Lord deal <strong>'kindly' (Hesed)<\/strong> with them for the love they showed to her and her deceased sons. She also wishes for them to find <strong>'rest' (Menuha)<\/strong>, meaning security under the protection of a husband through remarriage. While Naomi blesses them in the name of the Lord, paradoxically, she tries to send them back to Moab, where there is no inheritance from the Lord. This shows that Naomi is more concerned with their physical comfort and stability than their spiritual well-being.<\/p>\n<\/blockquote>\n<p><strong>3. (Answer Keyword: No sons in her womb to become their husbands / Impossibility of Levirate marriage)<\/strong><\/p>\n<blockquote>\n<p><strong>Commentary:<\/strong> Naomi’s logic is based on the <strong>'Levirate Marriage'<\/strong> system found in Deuteronomy 25. If a man died without children, his brother was to marry the widow to carry on the deceased brother’s line. Naomi asks, \"Do I still have sons in my womb who could become your husbands?\" Even if she were to remarry and bear sons now, they could not wait for them to grow up. She forced them to face the bleak reality that by going to Israel, they would have no 'husband,' no 'inheritance,' and no 'future.' From a human perspective, her logic was perfectly sound.<\/p>\n<\/blockquote>\n<p><strong>4. (Answer Keyword: Orpah kissed her and left, but Ruth clung to her)<\/strong><\/p>\n<blockquote>\n<p><strong>Commentary:<\/strong> Naomi’s logical persuasion became a tool to test the two daughters-in-law. Orpah loved Naomi, but because she could not accept the miserable reality of a 'life without a husband,' she followed common sense and returned to her people and her gods (with a kiss). On the other hand, in the place where physical hope was cut off, Ruth <strong>'clung' (dabaq)<\/strong> to Naomi. This word signifies a powerful bond, often used to describe the union between God and a believer. Orpah chose 'visible reality,' while Ruth chose the 'invisible covenant.'<\/p>\n<\/blockquote>\n<p><strong>[Critical Thinking Guide]<\/strong><\/p>\n<blockquote>\n<p><strong>Q1 Guide:<\/strong> The reason we often go to Moab (the world) is usually because of 'bread' (economic issues). However, restoration is not about wandering in search of bread, but returning to the God who governs the bread. Lead the family to examine whether the criteria for important decisions in the home are based on 'abundance of possessions' or 'spiritual benefit.'<\/p>\n<p><strong>Q2 Guide:<\/strong> It is easy to criticize Orpah, but in fact, her choice was very rational and perfectly normal. Christian faith is not about following 'profit' but following 'truth.' Encourage a deep sharing on whether one can hold onto their identity as God’s people even at the cost of immediate loss (no husband, no inheritance).<\/p>\n<\/blockquote>", "snippet": "Ruth Chapter 1 (1:6–1:14) Family Worship – [Returning to the Promised Land: Calculated Reality and the Choice of Faith] Family Prayer Heavenly Father, full of love and mercy, we confess our foolishness in leaving the Promised Land to pursue"}];
+
+    const I18N = {
+      km: {
+        brandSubtitle: "온 가족을 위한 성경 묵상 & 예배 가이드",
+        modes: [
+          { id: "full", label: "전체 개요 (Full)" },
+          { id: "chapter", label: "장별 (Chapter)" },
+          { id: "disect", label: "구절별 (Disect)" }
+        ],
+        searchPlaceholder: "성경 책 이름 또는 제목 검색...",
+        drawerTitle: "성경 목차",
+        mobileFontLabel: "글자 크기",
+        sidebarFooter: "성경 66권 정경 순서 · Google Drive 자동 동기화",
+        syncText: "실제 Google Drive 샘플 연동됨",
+        leaderOn: "리더 모드 ON",
+        leaderOff: "리더 해설 숨김",
+        lockedTitle: "리더용 해설 및 정답이 숨겨져 있습니다",
+        lockedDesc: "가족들과 먼저 말씀 질문을 나눈 뒤, 필요할 때 해설을 열어보세요.",
+        revealBtn: "리더용 해설 및 정답 보기",
+        hideBtn: "해설 숨기기",
+        leaderPill: "리더용 해설 & 정답",
+        prev: "← 이전 말씀",
+        next: "다음 말씀 →",
+        noResults: "검색 결과가 없습니다.",
+        hygieneNote: "자동 정제 완료 (UTF-8 · 모바일 반응형)"
+      },
+      em: {
+        brandSubtitle: "Family Worship & Scripture Guide",
+        // Full mode is hidden on EM until Bible_sharing_em/Full is added
+        modes: [
+          { id: "chapter", label: "Chapter" },
+          { id: "disect", label: "Disect (Verses)" }
+        ],
+        searchPlaceholder: "Search books or titles...",
+        drawerTitle: "Browse Scripture",
+        mobileFontLabel: "Text Size",
+        sidebarFooter: "Canonical 66-book order · Google Drive Auto-Sync",
+        syncText: "Live Google Drive Sample Synced",
+        leaderOn: "Leader Mode ON",
+        leaderOff: "Answers Hidden",
+        lockedTitle: "Leader's Commentary & Answers Hidden",
+        lockedDesc: "Discuss the scripture questions together first, then reveal the leader's guide when ready.",
+        revealBtn: "Reveal Leader's Commentary",
+        hideBtn: "Hide Answers",
+        leaderPill: "Leader's Commentary & Answers",
+        prev: "← Previous",
+        next: "Next →",
+        noResults: "No matching studies found.",
+        hygieneNote: "Auto-normalized (EN metadata · Responsive)"
+      }
+    };
+
+    const FONT_SIZES = ["fs-sm", "fs-md", "fs-lg", "fs-xl"];
+    const THEMES = [
+      { id: "light", icon: "☀️" },
+      { id: "sepia", icon: "📜" },
+      { id: "dark", icon: "🌙" }
+    ];
+
+    const state = {
+      studies: EMBEDDED_STUDIES,
+      lang: "km",
+      mode: "chapter",
+      studyId: "km-ch-mark-2",
+      leaderMode: false,
+      themeIdx: 0,
+      fontIdx: 1,
+      search: ""
+    };
+
+    function loadPrefs() {
+      try {
+        const savedTheme = localStorage.getItem("bsfa_theme");
+        if (savedTheme !== null) {
+          const idx = THEMES.findIndex(t => t.id === savedTheme);
+          if (idx >= 0) state.themeIdx = idx;
+        }
+        const savedFont = localStorage.getItem("bsfa_font");
+        if (savedFont !== null) {
+          const f = parseInt(savedFont, 10);
+          if (f >= 0 && f < FONT_SIZES.length) state.fontIdx = f;
+        }
+      } catch (e) {}
+    }
+
+    function savePrefs() {
+      try {
+        localStorage.setItem("bsfa_theme", THEMES[state.themeIdx].id);
+        localStorage.setItem("bsfa_font", String(state.fontIdx));
+      } catch (e) {}
+    }
+
+    function getFilteredStudies() {
+      const q = state.search.trim().toLowerCase();
+      return state.studies
+        .filter(s => s.lang === state.lang && s.mode === state.mode)
+        .filter(s => {
+          if (!q) return true;
+          return (
+            s.book.toLowerCase().includes(q) ||
+            s.bookEn.toLowerCase().includes(q) ||
+            s.label.toLowerCase().includes(q) ||
+            s.title.toLowerCase().includes(q)
+          );
+        })
+        .sort((a, b) => a.bookOrder - b.bookOrder || a.chapter - b.chapter || a.label.localeCompare(b.label, undefined, { numeric: true }));
+    }
+
+    function ensureValidSelection() {
+      const availableModes = I18N[state.lang].modes.map(m => m.id);
+      if (!availableModes.includes(state.mode)) {
+        state.mode = availableModes[0];
+      }
+      const list = getFilteredStudies();
+      if (list.length > 0 && !list.some(s => s.id === state.studyId)) {
+        state.studyId = list[0].id;
+      }
+    }
+
+    function applyThemeAndFont() {
+      const theme = THEMES[state.themeIdx];
+      document.documentElement.setAttribute("data-theme", theme.id);
+      document.getElementById("themeIcon").textContent = theme.icon;
+
+      const fsClass = FONT_SIZES[state.fontIdx];
+      ["studyMainContent", "studyLeaderContent"].forEach(id => {
+        const el = document.getElementById(id);
+        FONT_SIZES.forEach(c => el.classList.remove(c));
+        el.classList.add(fsClass);
+      });
+    }
+
+    function setDrawerOpen(open) {
+      const drawer = document.getElementById("sidebarDrawer");
+      const backdrop = document.getElementById("mobileBackdrop");
+      if (open) {
+        drawer.classList.remove("-translate-x-full");
+        backdrop.classList.remove("hidden");
+      } else {
+        drawer.classList.add("-translate-x-full");
+        backdrop.classList.add("hidden");
+      }
+    }
+
+    function render() {
+      ensureValidSelection();
+      applyThemeAndFont();
+
+      const t = I18N[state.lang];
+      document.documentElement.lang = state.lang === "km" ? "ko" : "en";
+      document.getElementById("brandSubtitle").textContent = t.brandSubtitle;
+      document.getElementById("searchInput").placeholder = t.searchPlaceholder;
+      document.getElementById("drawerTitle").textContent = t.drawerTitle;
+      document.getElementById("mobileFontLabel").textContent = t.mobileFontLabel;
+      document.getElementById("sidebarFooter").textContent = t.sidebarFooter;
+      document.getElementById("syncText").textContent = t.syncText;
+      document.getElementById("hygieneBadge").textContent = t.hygieneNote;
+
+      // Language buttons
+      const kmBtn = document.getElementById("btnLangKm");
+      const emBtn = document.getElementById("btnLangEm");
+      const activeLangCls = "bg-blue-600 text-white shadow-sm";
+      const idleLangCls = "muted-text hover:opacity-80";
+      kmBtn.className = "px-2.5 py-1 text-xs sm:text-sm font-semibold rounded-md transition " + (state.lang === "km" ? activeLangCls : idleLangCls);
+      emBtn.className = "px-2.5 py-1 text-xs sm:text-sm font-semibold rounded-md transition " + (state.lang === "em" ? activeLangCls : idleLangCls);
+
+      // Leader mode button
+      const leaderBtn = document.getElementById("btnLeaderToggle");
+      document.getElementById("leaderIcon").textContent = state.leaderMode ? "💡" : "🔒";
+      document.getElementById("leaderLabel").textContent = state.leaderMode ? t.leaderOn : t.leaderOff;
+      if (state.leaderMode) {
+        leaderBtn.style.backgroundColor = "#d97706";
+        leaderBtn.style.borderColor = "#d97706";
+        leaderBtn.style.color = "#ffffff";
+      } else {
+        leaderBtn.style.backgroundColor = "var(--bg-surface)";
+        leaderBtn.style.borderColor = "var(--border-color)";
+        leaderBtn.style.color = "var(--text-main)";
+      }
+
+      // Mode tabs
+      const modeTabs = document.getElementById("modeTabs");
+      modeTabs.innerHTML = "";
+      t.modes.forEach(m => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = m.label;
+        const active = state.mode === m.id;
+        btn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition " +
+          (active ? "bg-blue-600 text-white shadow-sm" : "surface border hover:opacity-80");
+        btn.addEventListener("click", () => {
+          state.mode = m.id;
+          state.search = "";
+          document.getElementById("searchInput").value = "";
+          render();
+        });
+        modeTabs.appendChild(btn);
+      });
+
+      // Sidebar navigation grouped by book
+      const list = getFilteredStudies();
+      const navList = document.getElementById("navList");
+      navList.innerHTML = "";
+
+      if (list.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "text-sm muted-text text-center py-8";
+        empty.textContent = t.noResults;
+        navList.appendChild(empty);
+      } else {
+        const groups = {};
+        list.forEach(item => {
+          if (!groups[item.book]) groups[item.book] = [];
+          groups[item.book].push(item);
+        });
+
+        Object.keys(groups).forEach(bookName => {
+          const groupDiv = document.createElement("div");
+          const heading = document.createElement("div");
+          heading.className = "text-xs font-bold uppercase tracking-wider muted-text px-2 mb-1.5";
+          heading.textContent = bookName;
+          groupDiv.appendChild(heading);
+
+          const ul = document.createElement("div");
+          ul.className = "space-y-1";
+          groups[bookName].forEach(item => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            const isActive = item.id === state.studyId;
+            btn.className = "w-full text-left px-3 py-2.5 rounded-xl transition border " +
+              (isActive ? "border-blue-500 shadow-sm" : "border-transparent hover:opacity-85");
+            if (isActive) {
+              btn.style.backgroundColor = "var(--accent-soft)";
+            }
+            btn.innerHTML = `
+              <div class="text-sm font-semibold leading-snug" style="color: ${isActive ? "var(--accent)" : "var(--text-main)"}">${item.label}</div>
+              <div class="text-xs muted-text truncate mt-0.5">${item.subtitle}</div>
+            `;
+            btn.addEventListener("click", () => {
+              state.studyId = item.id;
+              setDrawerOpen(false);
+              render();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            });
+            ul.appendChild(btn);
+          });
+          groupDiv.appendChild(ul);
+          navList.appendChild(groupDiv);
+        });
+      }
+
+      // Active study content
+      const activeIdx = list.findIndex(s => s.id === state.studyId);
+      const activeStudy = activeIdx >= 0 ? list[activeIdx] : state.studies.find(s => s.id === state.studyId) || state.studies[0];
+
+      const modeObj = t.modes.find(m => m.id === activeStudy.mode);
+      document.getElementById("studyBreadcrumb").textContent =
+        `${state.lang.toUpperCase()} · ${modeObj ? modeObj.label : activeStudy.mode} · ${activeStudy.label}`;
+
+      document.getElementById("studyMainContent").innerHTML = activeStudy.mainHtml;
+
+      // Leader section
+      const leaderWrap = document.getElementById("leaderSectionWrapper");
+      const lockedCard = document.getElementById("leaderLockedCard");
+      const unlockedCard = document.getElementById("leaderUnlockedCard");
+
+      if (activeStudy.leaderHtml && activeStudy.leaderHtml.trim().length > 0) {
+        leaderWrap.classList.remove("hidden");
+        document.getElementById("lockedTitle").textContent = t.lockedTitle;
+        document.getElementById("lockedDesc").textContent = t.lockedDesc;
+        document.getElementById("btnRevealLeader").textContent = t.revealBtn;
+        document.getElementById("leaderActivePill").textContent = t.leaderPill;
+        document.getElementById("btnHideLeader").textContent = t.hideBtn;
+        document.getElementById("studyLeaderContent").innerHTML = activeStudy.leaderHtml;
+
+        if (state.leaderMode) {
+          lockedCard.classList.add("hidden");
+          unlockedCard.classList.remove("hidden");
+        } else {
+          lockedCard.classList.remove("hidden");
+          unlockedCard.classList.add("hidden");
+        }
+      } else {
+        leaderWrap.classList.add("hidden");
+      }
+
+      // Prev / Next buttons
+      const btnPrev = document.getElementById("btnPrev");
+      const btnNext = document.getElementById("btnNext");
+      btnPrev.textContent = t.prev;
+      btnNext.textContent = t.next;
+      btnPrev.disabled = activeIdx <= 0;
+      btnNext.disabled = activeIdx < 0 || activeIdx >= list.length - 1;
+    }
+
+    // Event wiring
+    document.getElementById("btnLangKm").addEventListener("click", () => {
+      state.lang = "km";
+      state.search = "";
+      document.getElementById("searchInput").value = "";
+      render();
+    });
+    document.getElementById("btnLangEm").addEventListener("click", () => {
+      state.lang = "em";
+      state.search = "";
+      document.getElementById("searchInput").value = "";
+      render();
+    });
+    document.getElementById("btnLeaderToggle").addEventListener("click", () => {
+      state.leaderMode = !state.leaderMode;
+      render();
+    });
+    document.getElementById("btnRevealLeader").addEventListener("click", () => {
+      state.leaderMode = true;
+      render();
+    });
+    document.getElementById("btnHideLeader").addEventListener("click", () => {
+      state.leaderMode = false;
+      render();
+    });
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      state.themeIdx = (state.themeIdx + 1) % THEMES.length;
+      savePrefs();
+      applyThemeAndFont();
+    });
+
+    function changeFont(delta) {
+      state.fontIdx = Math.max(0, Math.min(FONT_SIZES.length - 1, state.fontIdx + delta));
+      savePrefs();
+      applyThemeAndFont();
+    }
+    document.getElementById("btnFontDown").addEventListener("click", () => changeFont(-1));
+    document.getElementById("btnFontUp").addEventListener("click", () => changeFont(1));
+    document.getElementById("btnFontDownMobile").addEventListener("click", () => changeFont(-1));
+    document.getElementById("btnFontUpMobile").addEventListener("click", () => changeFont(1));
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      render();
+    });
+
+    document.getElementById("btnMobileMenu").addEventListener("click", () => setDrawerOpen(true));
+    document.getElementById("btnCloseDrawer").addEventListener("click", () => setDrawerOpen(false));
+    document.getElementById("mobileBackdrop").addEventListener("click", () => setDrawerOpen(false));
+
+    document.getElementById("btnPrev").addEventListener("click", () => {
+      const list = getFilteredStudies();
+      const idx = list.findIndex(s => s.id === state.studyId);
+      if (idx > 0) {
+        state.studyId = list[idx - 1].id;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+    document.getElementById("btnNext").addEventListener("click", () => {
+      const list = getFilteredStudies();
+      const idx = list.findIndex(s => s.id === state.studyId);
+      if (idx >= 0 && idx < list.length - 1) {
+        state.studyId = list[idx + 1].id;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    async function hydrateFromHostedManifest() {
+      try {
+        const res = await fetch('./data/manifest.json', { cache: 'no-cache' });
+        if (!res.ok) return;
+        const manifest = await res.json();
+        if (Array.isArray(manifest.studies) && manifest.studies.length > 0) {
+          const loaded = await Promise.all(manifest.studies.map(async (entry) => {
+            try {
+              const r = await fetch('./data/studies/' + entry.id + '.json');
+              if (!r.ok) return null;
+              return await r.json();
+            } catch (_) { return null; }
+          }));
+          const valid = loaded.filter(Boolean);
+          if (valid.length > 0) {
+            state.studies = valid;
+            render();
+          }
+        }
+      } catch (_) {
+        // Fallback to embedded sample studies when opened locally
+      }
+    }
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+    loadPrefs();
+    render();
+    hydrateFromHostedManifest();
+  </script>
+</body>
+</html>
