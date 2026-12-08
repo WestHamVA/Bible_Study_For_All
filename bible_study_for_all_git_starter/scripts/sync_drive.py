@@ -1,10 +1,10 @@
-
 #!/usr/bin/env python3
 """
-Bible Study For All — Incremental, Rate-Limit-Safe Google Drive Sync Script
+Bible Study For All — Authenticated Incremental Google Drive Sync Script
+- Uses Google Service Account OAuth2 (GOOGLE_SERVICE_ACCOUNT_JSON) for full Drive API quota with zero CAPTCHA blocks
+- Falls back to GOOGLE_DRIVE_API_KEY if no Service Account is configured
 - Unwraps intermediate for_sharing_* wrapper folders dynamically
-- Incremental caching via Drive file id + modifiedTime (skips unchanged files)
-- Global cooldown + exponential backoff on Google Drive 403/429/5xx throttling
+- Incremental caching via Drive file id + modifiedTime
 - Strict canonical 66-book ordering & natural numeric (chapter, startVerse, endVerse) sorting
 """
 import concurrent.futures
@@ -15,19 +15,17 @@ import re
 import sys
 import threading
 import time
-import urllib.error
-import urllib.parse
-import urllib.request
 from collections import Counter
 from pathlib import Path
+import requests
 from bs4 import BeautifulSoup
 
 ROOT_FOLDER_ID = os.environ.get("DRIVE_ROOT_ID", "1gesIVYSsOpSf-9SXpeZeaUBDYhjEL3ec")
-API_KEY = os.environ.get("GOOGLE_DRIVE_API_KEY", "")
+SERVICE_ACCOUNT_JSON = os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON", "").strip()
+API_KEY = os.environ.get("GOOGLE_DRIVE_API_KEY", "").strip()
 OUT_DIR = Path(__file__).resolve().parent.parent / "data"
 STUDIES_DIR = OUT_DIR / "studies"
-MAX_WORKERS = int(os.environ.get("SYNC_WORKERS", "4"))
-REQUEST_DELAY = float(os.environ.get("SYNC_DELAY", "0.12"))
+MAX_WORKERS = int(os.environ.get("SYNC_WORKERS", "8"))
 
 CANONICAL_BOOKS = [
     ("창세기", "Genesis"), ("출애굽기", "Exodus"), ("레위기", "Leviticus"), ("민수기", "Numbers"),
@@ -57,62 +55,78 @@ for idx, (ko, en) in enumerate(CANONICAL_BOOKS, start=1):
 
 MODE_PRIORITY = {"full": 0, "chapter": 1, "disect": 2}
 
-_cooldown_lock = threading.Lock()
-_cooldown_until = 0.0
+_auth_lock = threading.Lock()
+_credentials = None
+_auth_request = None
+_session = requests.Session()
+_adapter = requests.adapters.HTTPAdapter(pool_connections=MAX_WORKERS * 2, pool_maxsize=MAX_WORKERS * 2)
+_session.mount("https://", _adapter)
 
 
-def wait_for_cooldown():
-    now = time.monotonic()
-    with _cooldown_lock:
-        target = _cooldown_until
-    if target > now:
-        time.sleep(target - now)
+def init_auth():
+    global _credentials, _auth_request
+    if SERVICE_ACCOUNT_JSON:
+        from google.oauth2 import service_account
+        from google.auth.transport.requests import Request as GoogleAuthRequest
+
+        info = json.loads(SERVICE_ACCOUNT_JSON)
+        _credentials = service_account.Credentials.from_service_account_info(
+            info, scopes=["https://www.googleapis.com/auth/drive.readonly"]
+        )
+        _auth_request = GoogleAuthRequest()
+        _credentials.refresh(_auth_request)
+        email = info.get("client_email", "service-account")
+        print(f"Auth mode: Google Service Account OAuth2 ({email})", flush=True)
+        return "oauth"
+    if API_KEY:
+        print("Auth mode: Public API Key (consider setting GOOGLE_SERVICE_ACCOUNT_JSON for large libraries)", flush=True)
+        return "apikey"
+    print("Neither GOOGLE_SERVICE_ACCOUNT_JSON nor GOOGLE_DRIVE_API_KEY is set.", file=sys.stderr)
+    sys.exit(1)
 
 
-def trigger_global_cooldown(seconds: float):
-    global _cooldown_until
-    with _cooldown_lock:
-        _cooldown_until = max(_cooldown_until, time.monotonic() + seconds)
+def get_auth_headers_and_params(params=None):
+    headers = {"User-Agent": "BibleStudyForAll-Sync/3.0"}
+    p = dict(params or {})
+    if _credentials is not None:
+        with _auth_lock:
+            if not _credentials.valid or _credentials.expired:
+                _credentials.refresh(_auth_request)
+            token = _credentials.token
+        headers["Authorization"] = f"Bearer {token}"
+    else:
+        p["key"] = API_KEY
+    return headers, p
 
 
-def http_get_text(url: str, label: str = "", retries: int = 7):
+def http_get_text(url: str, params=None, label: str = "", retries: int = 6):
     for attempt in range(retries):
-        wait_for_cooldown()
-        if REQUEST_DELAY > 0:
-            time.sleep(REQUEST_DELAY)
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "BibleStudyForAll-Sync/2.0"})
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                return resp.read().decode("utf-8", errors="replace")
-        except urllib.error.HTTPError as e:
-            body = ""
-            try:
-                body = e.read().decode("utf-8", errors="replace")[:2000]
-            except Exception:
-                pass
+            headers, q = get_auth_headers_and_params(params)
+            resp = _session.get(url, headers=headers, params=q, timeout=30)
+            if resp.status_code == 200:
+                resp.encoding = "utf-8"
+                return resp.text
+            if resp.status_code == 401 and _credentials is not None and attempt < retries - 1:
+                with _auth_lock:
+                    _credentials.refresh(_auth_request)
+                continue
+            body = resp.text[:1000]
             low = body.lower()
-            is_not_found_or_private = e.code == 404 or (
-                e.code == 403 and any(k in low for k in ("cannotdownloadfile", "forbidden", "insufficientfilepermissions"))
-                and not any(k in low for k in ("ratelimit", "quota", "userratelimit", "too many", "automated"))
-            )
-            retryable = (
-                e.code in (429, 500, 502, 503, 504)
-                or (e.code == 403 and not is_not_found_or_private)
+            retryable = resp.status_code in (429, 500, 502, 503, 504) or (
+                resp.status_code == 403 and any(k in low for k in ("ratelimit", "quota", "userratelimit", "sorry"))
             )
             if retryable and attempt < retries - 1:
-                wait = min(60.0, (2 ** (attempt + 1)) + random.uniform(0.5, 2.5))
-                if e.code in (403, 429):
-                    trigger_global_cooldown(min(20.0, wait * 0.6))
-                print(f"  [retry {attempt+1}/{retries}] {label} HTTP {e.code}, cooling down {wait:.1f}s...", flush=True)
+                wait = min(30.0, (2 ** attempt) + random.uniform(0.3, 1.2))
+                print(f"  [retry {attempt+1}/{retries}] {label} HTTP {resp.status_code}, waiting {wait:.1f}s...", flush=True)
                 time.sleep(wait)
                 continue
             snippet = re.sub(r"\s+", " ", body)[:180]
-            print(f"  [skip] {label} HTTP {e.code}: {snippet}", flush=True)
+            print(f"  [skip] {label} HTTP {resp.status_code}: {snippet}", flush=True)
             return None
         except Exception as e:
             if attempt < retries - 1:
-                wait = min(30.0, (2 ** (attempt + 1)) + random.uniform(0.2, 1.0))
-                time.sleep(wait)
+                time.sleep(min(20.0, (2 ** attempt) + random.uniform(0.2, 0.8)))
                 continue
             print(f"  [skip] {label} error: {e}", flush=True)
             return None
@@ -127,12 +141,12 @@ def drive_list(parent_id: str):
             "q": f"'{parent_id}' in parents and trashed = false",
             "fields": "nextPageToken, files(id, name, mimeType, modifiedTime)",
             "pageSize": 1000,
-            "key": API_KEY,
+            "supportsAllDrives": "true",
+            "includeItemsFromAllDrives": "true",
         }
         if page_token:
             params["pageToken"] = page_token
-        url = "https://www.googleapis.com/drive/v3/files?" + urllib.parse.urlencode(params)
-        raw = http_get_text(url, label=f"list:{parent_id}")
+        raw = http_get_text("https://www.googleapis.com/drive/v3/files", params=params, label=f"list:{parent_id}")
         if not raw:
             break
         data = json.loads(raw)
@@ -237,16 +251,14 @@ def process_file(task):
     lang, mname, book_order, book_display, en_name, f, cached_entry = task
     mod_time = f.get("modifiedTime", "")
 
-    # Incremental fast path: reuse unchanged local file without hitting Drive API
     if cached_entry and cached_entry.get("modifiedTime") == mod_time:
         return ("cached", cached_entry)
 
-    url = f"https://www.googleapis.com/drive/v3/files/{f['id']}?alt=media&key={API_KEY}"
-    raw = http_get_text(url, label=f"{lang}/{mname}/{book_display}/{f['name']}")
-    if not raw:
-        # Fallback to public direct-download endpoint if API key media endpoint throttled
-        fb_url = f"https://drive.google.com/uc?export=download&id={f['id']}"
-        raw = http_get_text(fb_url, label=f"fallback:{lang}/{mname}/{book_display}/{f['name']}", retries=3)
+    raw = http_get_text(
+        f"https://www.googleapis.com/drive/v3/files/{f['id']}",
+        params={"alt": "media", "supportsAllDrives": "true"},
+        label=f"{lang}/{mname}/{book_display}/{f['name']}",
+    )
     if not raw:
         if cached_entry:
             return ("cached", cached_entry)
@@ -279,16 +291,21 @@ def process_file(task):
 
 
 def main():
-    if not API_KEY:
-        print("GOOGLE_DRIVE_API_KEY not set.", file=sys.stderr)
-        sys.exit(1)
-
+    init_auth()
     STUDIES_DIR.mkdir(parents=True, exist_ok=True)
     existing_cache = load_existing_cache()
     print(f"Loaded {len(existing_cache)} cached guides for incremental sync.", flush=True)
 
+    root_items = drive_list(ROOT_FOLDER_ID)
+    if not root_items:
+        print(
+            "No items returned from root folder. Ensure the Bible Study folder is shared (Viewer) with the Service Account email.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
     tasks = []
-    for lf in drive_list(ROOT_FOLDER_ID):
+    for lf in root_items:
         lname = lf["name"].lower()
         lang = "km" if "km" in lname else ("em" if "em" in lname else None)
         if not lang:
@@ -310,7 +327,6 @@ def main():
                 for f in files:
                     tasks.append((lang, mname, book_order, book_display, en_name, f, existing_cache.get(f["id"])))
 
-    # Order tasks so Full -> Chapter -> Disect and canonical book order sync first
     tasks.sort(key=lambda t: (MODE_PRIORITY.get(t[1], 9), t[0], t[2], t[5]["name"]))
     print(f"Total HTML guides queued: {len(tasks)}", flush=True)
 
@@ -321,7 +337,7 @@ def main():
             counts[status] += 1
             if entry:
                 manifest.append(entry)
-            if idx % 100 == 0 or idx == len(tasks):
+            if idx % 200 == 0 or idx == len(tasks):
                 print(
                     f"Progress: {idx}/{len(tasks)} | synced={counts['synced']} cached={counts['cached']} skipped={counts['skipped']}",
                     flush=True,
