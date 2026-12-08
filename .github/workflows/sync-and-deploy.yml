@@ -30,6 +30,14 @@ jobs:
       - name: Install dependencies
         run: pip install beautifulsoup4
 
+      - name: Restore synced study guide cache
+        uses: actions/cache@v4
+        with:
+          path: bible_study_for_all_git_starter/data
+          key: bsfa-drive-data-${{ github.run_id }}
+          restore-keys: |
+            bsfa-drive-data-
+
       - name: Sync study guides from public Google Drive
         env:
           GOOGLE_DRIVE_API_KEY: ${{ secrets.GOOGLE_DRIVE_API_KEY }}
