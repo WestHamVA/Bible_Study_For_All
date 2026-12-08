@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Bible Study For All — Resilient Parallel Google Drive Sync Script
+Bible Study For All - Resilient Parallel Google Drive Sync Script
 """
 import concurrent.futures
 import json
@@ -140,4 +140,92 @@ def parse_filename(mode: str, book_name: str, filename: str, lang: str):
     if mode == "full":
         label = f"{book_name} 전체 개요" if lang == "km" else f"{book_name} Full Overview"
         return 0, "", label
-    if mode ==
+    if mode == "chapter":
+        ch = int(nums[-1]) if nums else 0
+        label = f"{book_name} {ch}장" if lang == "km" else f"{book_name} Chapter {ch}"
+        return ch, "", label
+    if len(nums) >= 3:
+        ch, v1, v2 = int(nums[-3]), int(nums[-2]), int(nums[-1])
+        vr = f"{ch}:{v1}-{v2}"
+        return ch, vr, f"{book_name} {vr}"
+    return 0, "", stem
+
+
+def process_file(task):
+    lang, mname, book_order, book_display, en_name, f = task
+    url = f"https://www.googleapis.com/drive/v3/files/{f['id']}?alt=media&key={API_KEY}"
+    raw = http_get_text(url, label=f"{lang}/{mname}/{book_display}/{f['name']}")
+    if not raw:
+        return None
+    title, main_html, leader_html = repair_and_split(raw)
+    ch, vr, label = parse_filename(mname, book_display, f["name"], lang)
+    slug = re.sub(r"[^a-z0-9]+", "-", f"{lang}-{mname}-{en_name}-{ch}-{vr}".lower()).strip("-")
+    record = {
+        "id": slug,
+        "lang": lang,
+        "mode": mname,
+        "bookOrder": book_order,
+        "book": book_display,
+        "bookEn": en_name,
+        "chapter": ch,
+        "verseRange": vr,
+        "label": label,
+        "subtitle": title or label,
+        "title": title or label,
+        "mainHtml": main_html,
+        "leaderHtml": leader_html,
+    }
+    (STUDIES_DIR / f"{slug}.json").write_text(
+        json.dumps(record, ensure_ascii=False), encoding="utf-8"
+    )
+    return {k: record[k] for k in ("id", "lang", "mode", "bookOrder", "book", "bookEn", "chapter", "verseRange", "label", "subtitle")}
+
+
+def main():
+    if not API_KEY:
+        print("GOOGLE_DRIVE_API_KEY not set.", file=sys.stderr)
+        sys.exit(1)
+
+    STUDIES_DIR.mkdir(parents=True, exist_ok=True)
+    tasks = []
+    for lf in drive_list(ROOT_FOLDER_ID):
+        lname = lf["name"].lower()
+        lang = "km" if "km" in lname else ("em" if "em" in lname else None)
+        if not lang:
+            continue
+        for mf in drive_list(lf["id"]):
+            mname = mf["name"].strip().lower()
+            if mname not in ("full", "chapter", "disect"):
+                continue
+            children = [c for c in drive_list(mf["id"]) if c["mimeType"] == "application/vnd.google-apps.folder"]
+            if len(children) == 1 and children[0]["name"].lower() not in BOOK_LOOKUP:
+                book_folders = [c for c in drive_list(children[0]["id"]) if c["mimeType"] == "application/vnd.google-apps.folder"]
+            else:
+                book_folders = children
+            print(f"[{lang.upper()}/{mname}] Found {len(book_folders)} book folders", flush=True)
+            for bf in book_folders:
+                book_order, ko_name, en_name = BOOK_LOOKUP.get(bf["name"].strip().lower(), (999, bf["name"], bf["name"]))
+                book_display = ko_name if lang == "km" else en_name
+                files = [f for f in drive_list(bf["id"]) if f["name"].lower().endswith(".html")]
+                for f in files:
+                    tasks.append((lang, mname, book_order, book_display, en_name, f))
+
+    print(f"Total HTML guides queued: {len(tasks)}", flush=True)
+    manifest = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
+        for idx, res in enumerate(pool.map(process_file, tasks), start=1):
+            if res:
+                manifest.append(res)
+            if idx % 100 == 0 or idx == len(tasks):
+                print(f"Progress: {idx}/{len(tasks)} processed ({len(manifest)} synced)", flush=True)
+
+    manifest.sort(key=lambda x: (x["lang"], x["mode"], x["bookOrder"], x["chapter"], x["verseRange"]))
+    (OUT_DIR / "manifest.json").write_text(
+        json.dumps({"rootFolderId": ROOT_FOLDER_ID, "studies": manifest}, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    print(f"Done! Synced {len(manifest)} of {len(tasks)} study guides.", flush=True)
+
+
+if __name__ == "__main__":
+    main()
