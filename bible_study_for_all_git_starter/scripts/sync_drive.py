@@ -1,4 +1,4 @@
-```python
+
 #!/usr/bin/env python3
 """
 Bible Study For All — Incremental, Rate-Limit-Safe Google Drive Sync Script
@@ -344,4 +344,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-```
