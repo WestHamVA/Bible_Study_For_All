@@ -1,16 +1,24 @@
+```python
 #!/usr/bin/env python3
 """
-Bible Study For All - Resilient Parallel Google Drive Sync Script
+Bible Study For All — Incremental, Rate-Limit-Safe Google Drive Sync Script
+- Unwraps intermediate for_sharing_* wrapper folders dynamically
+- Incremental caching via Drive file id + modifiedTime (skips unchanged files)
+- Global cooldown + exponential backoff on Google Drive 403/429/5xx throttling
+- Strict canonical 66-book ordering & natural numeric (chapter, startVerse, endVerse) sorting
 """
 import concurrent.futures
 import json
 import os
+import random
 import re
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections import Counter
 from pathlib import Path
 from bs4 import BeautifulSoup
 
@@ -18,7 +26,8 @@ ROOT_FOLDER_ID = os.environ.get("DRIVE_ROOT_ID", "1gesIVYSsOpSf-9SXpeZeaUBDYhjEL
 API_KEY = os.environ.get("GOOGLE_DRIVE_API_KEY", "")
 OUT_DIR = Path(__file__).resolve().parent.parent / "data"
 STUDIES_DIR = OUT_DIR / "studies"
-MAX_WORKERS = 6
+MAX_WORKERS = int(os.environ.get("SYNC_WORKERS", "4"))
+REQUEST_DELAY = float(os.environ.get("SYNC_DELAY", "0.12"))
 
 CANONICAL_BOOKS = [
     ("창세기", "Genesis"), ("출애굽기", "Exodus"), ("레위기", "Leviticus"), ("민수기", "Numbers"),
@@ -46,31 +55,64 @@ for idx, (ko, en) in enumerate(CANONICAL_BOOKS, start=1):
     BOOK_LOOKUP[ko.lower()] = (idx, ko, en)
     BOOK_LOOKUP[en.lower()] = (idx, ko, en)
 
+MODE_PRIORITY = {"full": 0, "chapter": 1, "disect": 2}
 
-def http_get_text(url: str, label: str = "", retries: int = 5):
+_cooldown_lock = threading.Lock()
+_cooldown_until = 0.0
+
+
+def wait_for_cooldown():
+    now = time.monotonic()
+    with _cooldown_lock:
+        target = _cooldown_until
+    if target > now:
+        time.sleep(target - now)
+
+
+def trigger_global_cooldown(seconds: float):
+    global _cooldown_until
+    with _cooldown_lock:
+        _cooldown_until = max(_cooldown_until, time.monotonic() + seconds)
+
+
+def http_get_text(url: str, label: str = "", retries: int = 7):
     for attempt in range(retries):
+        wait_for_cooldown()
+        if REQUEST_DELAY > 0:
+            time.sleep(REQUEST_DELAY)
         try:
-            with urllib.request.urlopen(url, timeout=25) as resp:
+            req = urllib.request.Request(url, headers={"User-Agent": "BibleStudyForAll-Sync/2.0"})
+            with urllib.request.urlopen(req, timeout=30) as resp:
                 return resp.read().decode("utf-8", errors="replace")
         except urllib.error.HTTPError as e:
             body = ""
             try:
-                body = e.read().decode("utf-8", errors="replace")[:200]
+                body = e.read().decode("utf-8", errors="replace")[:2000]
             except Exception:
                 pass
-            retryable = e.code in (429, 500, 502, 503, 504) or (
-                e.code == 403 and any(k in body.lower() for k in ("ratelimit", "quota", "userratelimit"))
+            low = body.lower()
+            is_not_found_or_private = e.code == 404 or (
+                e.code == 403 and any(k in low for k in ("cannotdownloadfile", "forbidden", "insufficientfilepermissions"))
+                and not any(k in low for k in ("ratelimit", "quota", "userratelimit", "too many", "automated"))
+            )
+            retryable = (
+                e.code in (429, 500, 502, 503, 504)
+                or (e.code == 403 and not is_not_found_or_private)
             )
             if retryable and attempt < retries - 1:
-                wait = 2 ** (attempt + 1)
-                print(f"  [retry {attempt+1}/{retries}] {label} HTTP {e.code}, waiting {wait}s...", flush=True)
+                wait = min(60.0, (2 ** (attempt + 1)) + random.uniform(0.5, 2.5))
+                if e.code in (403, 429):
+                    trigger_global_cooldown(min(20.0, wait * 0.6))
+                print(f"  [retry {attempt+1}/{retries}] {label} HTTP {e.code}, cooling down {wait:.1f}s...", flush=True)
                 time.sleep(wait)
                 continue
-            print(f"  [skip] {label} HTTP {e.code}: {body}", flush=True)
+            snippet = re.sub(r"\s+", " ", body)[:180]
+            print(f"  [skip] {label} HTTP {e.code}: {snippet}", flush=True)
             return None
         except Exception as e:
             if attempt < retries - 1:
-                time.sleep(2 ** (attempt + 1))
+                wait = min(30.0, (2 ** (attempt + 1)) + random.uniform(0.2, 1.0))
+                time.sleep(wait)
                 continue
             print(f"  [skip] {label} error: {e}", flush=True)
             return None
@@ -83,7 +125,7 @@ def drive_list(parent_id: str):
     while True:
         params = {
             "q": f"'{parent_id}' in parents and trashed = false",
-            "fields": "nextPageToken, files(id, name, mimeType)",
+            "fields": "nextPageToken, files(id, name, mimeType, modifiedTime)",
             "pageSize": 1000,
             "key": API_KEY,
         }
@@ -151,12 +193,65 @@ def parse_filename(mode: str, book_name: str, filename: str, lang: str):
     return 0, "", stem
 
 
+def sort_key(entry):
+    vr = str(entry.get("verseRange") or "")
+    nums = [int(n) for n in re.findall(r"\d+", vr)]
+    v1 = nums[1] if len(nums) >= 3 else (nums[0] if len(nums) == 2 else 0)
+    v2 = nums[2] if len(nums) >= 3 else (nums[1] if len(nums) == 2 else 0)
+    return (
+        entry.get("lang", ""),
+        MODE_PRIORITY.get(entry.get("mode", ""), 9),
+        int(entry.get("bookOrder", 999)),
+        int(entry.get("chapter", 0)),
+        v1,
+        v2,
+        entry.get("label", ""),
+    )
+
+
+def load_existing_cache():
+    cache = {}
+    manifest_path = OUT_DIR / "manifest.json"
+    if manifest_path.exists():
+        try:
+            data = json.loads(manifest_path.read_text(encoding="utf-8"))
+            for item in data.get("studies", []):
+                fid = item.get("driveFileId")
+                sid = item.get("id")
+                if fid and sid and (STUDIES_DIR / f"{sid}.json").exists():
+                    cache[fid] = item
+        except Exception:
+            pass
+    return cache
+
+
+def make_manifest_entry(record):
+    keys = (
+        "id", "lang", "mode", "bookOrder", "book", "bookEn",
+        "chapter", "verseRange", "label", "subtitle", "driveFileId", "modifiedTime"
+    )
+    return {k: record.get(k, "") for k in keys}
+
+
 def process_file(task):
-    lang, mname, book_order, book_display, en_name, f = task
+    lang, mname, book_order, book_display, en_name, f, cached_entry = task
+    mod_time = f.get("modifiedTime", "")
+
+    # Incremental fast path: reuse unchanged local file without hitting Drive API
+    if cached_entry and cached_entry.get("modifiedTime") == mod_time:
+        return ("cached", cached_entry)
+
     url = f"https://www.googleapis.com/drive/v3/files/{f['id']}?alt=media&key={API_KEY}"
     raw = http_get_text(url, label=f"{lang}/{mname}/{book_display}/{f['name']}")
     if not raw:
-        return None
+        # Fallback to public direct-download endpoint if API key media endpoint throttled
+        fb_url = f"https://drive.google.com/uc?export=download&id={f['id']}"
+        raw = http_get_text(fb_url, label=f"fallback:{lang}/{mname}/{book_display}/{f['name']}", retries=3)
+    if not raw:
+        if cached_entry:
+            return ("cached", cached_entry)
+        return ("skipped", None)
+
     title, main_html, leader_html = repair_and_split(raw)
     ch, vr, label = parse_filename(mname, book_display, f["name"], lang)
     slug = re.sub(r"[^a-z0-9]+", "-", f"{lang}-{mname}-{en_name}-{ch}-{vr}".lower()).strip("-")
@@ -174,11 +269,13 @@ def process_file(task):
         "title": title or label,
         "mainHtml": main_html,
         "leaderHtml": leader_html,
+        "driveFileId": f["id"],
+        "modifiedTime": mod_time,
     }
     (STUDIES_DIR / f"{slug}.json").write_text(
         json.dumps(record, ensure_ascii=False), encoding="utf-8"
     )
-    return {k: record[k] for k in ("id", "lang", "mode", "bookOrder", "book", "bookEn", "chapter", "verseRange", "label", "subtitle")}
+    return ("synced", make_manifest_entry(record))
 
 
 def main():
@@ -187,6 +284,9 @@ def main():
         sys.exit(1)
 
     STUDIES_DIR.mkdir(parents=True, exist_ok=True)
+    existing_cache = load_existing_cache()
+    print(f"Loaded {len(existing_cache)} cached guides for incremental sync.", flush=True)
+
     tasks = []
     for lf in drive_list(ROOT_FOLDER_ID):
         lname = lf["name"].lower()
@@ -198,7 +298,7 @@ def main():
             if mname not in ("full", "chapter", "disect"):
                 continue
             children = [c for c in drive_list(mf["id"]) if c["mimeType"] == "application/vnd.google-apps.folder"]
-            if len(children) == 1 and children[0]["name"].lower() not in BOOK_LOOKUP:
+            if len(children) == 1 and children[0]["name"].strip().lower() not in BOOK_LOOKUP:
                 book_folders = [c for c in drive_list(children[0]["id"]) if c["mimeType"] == "application/vnd.google-apps.folder"]
             else:
                 book_folders = children
@@ -208,24 +308,40 @@ def main():
                 book_display = ko_name if lang == "km" else en_name
                 files = [f for f in drive_list(bf["id"]) if f["name"].lower().endswith(".html")]
                 for f in files:
-                    tasks.append((lang, mname, book_order, book_display, en_name, f))
+                    tasks.append((lang, mname, book_order, book_display, en_name, f, existing_cache.get(f["id"])))
 
+    # Order tasks so Full -> Chapter -> Disect and canonical book order sync first
+    tasks.sort(key=lambda t: (MODE_PRIORITY.get(t[1], 9), t[0], t[2], t[5]["name"]))
     print(f"Total HTML guides queued: {len(tasks)}", flush=True)
-    manifest = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
-        for idx, res in enumerate(pool.map(process_file, tasks), start=1):
-            if res:
-                manifest.append(res)
-            if idx % 100 == 0 or idx == len(tasks):
-                print(f"Progress: {idx}/{len(tasks)} processed ({len(manifest)} synced)", flush=True)
 
-    manifest.sort(key=lambda x: (x["lang"], x["mode"], x["bookOrder"], x["chapter"], x["verseRange"]))
+    manifest = []
+    counts = Counter()
+    with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
+        for idx, (status, entry) in enumerate(pool.map(process_file, tasks), start=1):
+            counts[status] += 1
+            if entry:
+                manifest.append(entry)
+            if idx % 100 == 0 or idx == len(tasks):
+                print(
+                    f"Progress: {idx}/{len(tasks)} | synced={counts['synced']} cached={counts['cached']} skipped={counts['skipped']}",
+                    flush=True,
+                )
+
+    manifest.sort(key=sort_key)
     (OUT_DIR / "manifest.json").write_text(
         json.dumps({"rootFolderId": ROOT_FOLDER_ID, "studies": manifest}, ensure_ascii=False),
         encoding="utf-8",
     )
-    print(f"Done! Synced {len(manifest)} of {len(tasks)} study guides.", flush=True)
+
+    by_bucket = Counter((m["lang"], m["mode"]) for m in manifest)
+    print("Breakdown by (lang, mode):", dict(sorted(by_bucket.items())), flush=True)
+    print(
+        f"Done! Total in manifest: {len(manifest)}/{len(tasks)} "
+        f"(newly synced: {counts['synced']}, cached: {counts['cached']}, skipped: {counts['skipped']})",
+        flush=True,
+    )
 
 
 if __name__ == "__main__":
     main()
+```
