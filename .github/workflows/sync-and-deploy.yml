@@ -28,7 +28,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install beautifulsoup4
+        run: pip install beautifulsoup4 google-auth requests
 
       - name: Restore synced study guide cache
         uses: actions/cache@v4
@@ -40,13 +40,14 @@ jobs:
 
       - name: Sync study guides from public Google Drive
         env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           GOOGLE_DRIVE_API_KEY: ${{ secrets.GOOGLE_DRIVE_API_KEY }}
           DRIVE_ROOT_ID: 1gesIVYSsOpSf-9SXpeZeaUBDYhjEL3ec
         run: |
-          if [ -n "$GOOGLE_DRIVE_API_KEY" ]; then
+          if [ -n "$GOOGLE_SERVICE_ACCOUNT_JSON" ] || [ -n "$GOOGLE_DRIVE_API_KEY" ]; then
             python bible_study_for_all_git_starter/scripts/sync_drive.py
           else
-            echo "GOOGLE_DRIVE_API_KEY not set; deploying bundled starter guides."
+            echo "No Google Drive credentials set; deploying bundled starter guides."
           fi
 
       - name: Upload GitHub Pages artifact
