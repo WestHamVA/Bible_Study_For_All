@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """
-Bible Study For All — Google Drive to Static PWA Sync Script
-Crawls the public Google Drive root folder (`Bible Study`), auto-unwraps
-intermediate `for_sharing_*` wrapper folders, normalizes HTML encoding and
-metadata, splits Leader's Commentary & Answers, and generates `data/manifest.json`
-plus `data/studies/<id>.json`.
+Bible Study For All — Resilient Parallel Google Drive Sync Script
 """
+import concurrent.futures
 import json
 import os
 import re
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -19,6 +18,7 @@ ROOT_FOLDER_ID = os.environ.get("DRIVE_ROOT_ID", "1gesIVYSsOpSf-9SXpeZeaUBDYhjEL
 API_KEY = os.environ.get("GOOGLE_DRIVE_API_KEY", "")
 OUT_DIR = Path(__file__).resolve().parent.parent / "data"
 STUDIES_DIR = OUT_DIR / "studies"
+MAX_WORKERS = 6
 
 CANONICAL_BOOKS = [
     ("창세기", "Genesis"), ("출애굽기", "Exodus"), ("레위기", "Leviticus"), ("민수기", "Numbers"),
@@ -47,6 +47,36 @@ for idx, (ko, en) in enumerate(CANONICAL_BOOKS, start=1):
     BOOK_LOOKUP[en.lower()] = (idx, ko, en)
 
 
+def http_get_text(url: str, label: str = "", retries: int = 5):
+    for attempt in range(retries):
+        try:
+            with urllib.request.urlopen(url, timeout=25) as resp:
+                return resp.read().decode("utf-8", errors="replace")
+        except urllib.error.HTTPError as e:
+            body = ""
+            try:
+                body = e.read().decode("utf-8", errors="replace")[:200]
+            except Exception:
+                pass
+            retryable = e.code in (429, 500, 502, 503, 504) or (
+                e.code == 403 and any(k in body.lower() for k in ("ratelimit", "quota", "userratelimit"))
+            )
+            if retryable and attempt < retries - 1:
+                wait = 2 ** (attempt + 1)
+                print(f"  [retry {attempt+1}/{retries}] {label} HTTP {e.code}, waiting {wait}s...", flush=True)
+                time.sleep(wait)
+                continue
+            print(f"  [skip] {label} HTTP {e.code}: {body}", flush=True)
+            return None
+        except Exception as e:
+            if attempt < retries - 1:
+                time.sleep(2 ** (attempt + 1))
+                continue
+            print(f"  [skip] {label} error: {e}", flush=True)
+            return None
+    return None
+
+
 def drive_list(parent_id: str):
     items = []
     page_token = None
@@ -60,19 +90,15 @@ def drive_list(parent_id: str):
         if page_token:
             params["pageToken"] = page_token
         url = "https://www.googleapis.com/drive/v3/files?" + urllib.parse.urlencode(params)
-        with urllib.request.urlopen(url) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
+        raw = http_get_text(url, label=f"list:{parent_id}")
+        if not raw:
+            break
+        data = json.loads(raw)
         items.extend(data.get("files", []))
         page_token = data.get("nextPageToken")
         if not page_token:
             break
     return items
-
-
-def drive_download_text(file_id: str) -> str:
-    url = f"https://www.googleapis.com/drive/v3/files/{file_id}?alt=media&key={API_KEY}"
-    with urllib.request.urlopen(url) as resp:
-        return resp.read().decode("utf-8", errors="replace")
 
 
 def repair_and_split(raw_html: str):
@@ -114,84 +140,4 @@ def parse_filename(mode: str, book_name: str, filename: str, lang: str):
     if mode == "full":
         label = f"{book_name} 전체 개요" if lang == "km" else f"{book_name} Full Overview"
         return 0, "", label
-    if mode == "chapter":
-        ch = int(nums[-1]) if nums else 0
-        label = f"{book_name} {ch}장" if lang == "km" else f"{book_name} Chapter {ch}"
-        return ch, "", label
-    # Disect: Book_Ch_Start_End
-    if len(nums) >= 3:
-        ch, v1, v2 = int(nums[-3]), int(nums[-2]), int(nums[-1])
-        vr = f"{ch}:{v1}–{v2}"
-        return ch, vr, f"{book_name} {vr}"
-    return 0, "", stem
-
-
-def main():
-    if not API_KEY:
-        print("Set GOOGLE_DRIVE_API_KEY environment variable to run live Drive sync.", file=sys.stderr)
-        sys.exit(1)
-
-    STUDIES_DIR.mkdir(parents=True, exist_ok=True)
-    manifest = []
-    lang_folders = drive_list(ROOT_FOLDER_ID)
-    for lf in lang_folders:
-        lname = lf["name"].lower()
-        if "km" in lname:
-            lang = "km"
-        elif "em" in lname:
-            lang = "em"
-        else:
-            continue
-
-        for mf in drive_list(lf["id"]):
-            mname = mf["name"].strip().lower()
-            if mname not in ("full", "chapter", "disect"):
-                continue
-
-            # Auto-unwrap intermediate wrapper folder (e.g. for_sharing_*)
-            children = [c for c in drive_list(mf["id"]) if c["mimeType"] == "application/vnd.google-apps.folder"]
-            if len(children) == 1 and children[0]["name"].lower() not in BOOK_LOOKUP:
-                book_folders = [c for c in drive_list(children[0]["id"]) if c["mimeType"] == "application/vnd.google-apps.folder"]
-            else:
-                book_folders = children
-
-            for bf in book_folders:
-                binfo = BOOK_LOOKUP.get(bf["name"].strip().lower(), (999, bf["name"], bf["name"]))
-                book_order, ko_name, en_name = binfo
-                book_display = ko_name if lang == "km" else en_name
-                files = [f for f in drive_list(bf["id"]) if f["name"].lower().endswith(".html")]
-                for f in files:
-                    raw = drive_download_text(f["id"])
-                    title, main_html, leader_html = repair_and_split(raw)
-                    ch, vr, label = parse_filename(mname, book_display, f["name"], lang)
-                    slug = re.sub(r"[^a-z0-9]+", "-", f"{lang}-{mname}-{en_name}-{ch}-{vr}".lower()).strip("-")
-                    record = {
-                        "id": slug,
-                        "lang": lang,
-                        "mode": mname,
-                        "bookOrder": book_order,
-                        "book": book_display,
-                        "bookEn": en_name,
-                        "chapter": ch,
-                        "verseRange": vr,
-                        "label": label,
-                        "subtitle": title or label,
-                        "title": title or label,
-                        "mainHtml": main_html,
-                        "leaderHtml": leader_html,
-                    }
-                    (STUDIES_DIR / f"{slug}.json").write_text(
-                        json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8"
-                    )
-                    manifest.append({k: record[k] for k in ("id", "lang", "mode", "bookOrder", "book", "bookEn", "chapter", "verseRange", "label", "subtitle")})
-
-    manifest.sort(key=lambda x: (x["lang"], x["mode"], x["bookOrder"], x["chapter"], x["verseRange"]))
-    (OUT_DIR / "manifest.json").write_text(
-        json.dumps({"rootFolderId": ROOT_FOLDER_ID, "studies": manifest}, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
-    print(f"Synced {len(manifest)} study guides.")
-
-
-if __name__ == "__main__":
-    main()
+    if mode ==
