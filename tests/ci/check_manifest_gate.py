@@ -1,82 +1,98 @@
 import json
 import os
-import pathlib
 import sys
-from collections import Counter
+from collections import defaultdict
 
-MANIFEST_PATH = pathlib.Path("bible_study_for_all_git_starter/data/manifest.json")
-MIN_TOTAL_GUIDES = 10000
-STRICT_DISECT_CHAPTER = os.getenv("STRICT_DISECT_CHAPTER", "false").lower() == "true"
+MANIFEST_PATH = os.environ.get(
+    "MANIFEST_PATH",
+    os.path.join("bible_study_for_all_git_starter", "data", "manifest.json"),
+)
+STRICT_DISECT_CHAPTER = os.environ.get("STRICT_DISECT_CHAPTER", "false").lower() == "true"
+EXPECTED_BUCKETS = [
+    ("km", "full"),
+    ("km", "chapter"),
+    ("km", "disect"),
+    ("em", "chapter"),
+    ("em", "disect"),
+]
 
 
-def load_entries(data):
-    if isinstance(data, list):
-        return data
-    for key in ("studies", "guides", "items", "entries"):
-        if isinstance(data.get(key), list):
-            return data[key]
+def load_studies(path):
+    with open(path, "r", encoding="utf-8") as f:
+        raw = json.load(f)
+    if isinstance(raw, list):
+        return raw
+    if isinstance(raw, dict):
+        return raw.get("studies") or raw.get("items") or []
     return []
 
 
 def main():
-    if not MANIFEST_PATH.exists():
-        print(f"GATE FAILED: {MANIFEST_PATH} not found.")
+    if not os.path.exists(MANIFEST_PATH):
+        print(f"ERROR: Manifest not found at {MANIFEST_PATH}")
         sys.exit(1)
 
-    raw = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-    entries = load_entries(raw)
-    total = len(entries)
-
-    unmapped = [e for e in entries if e.get("bookOrder") == 999]
-    disect_zero = [
-        e for e in entries
-        if str(e.get("mode", "")).lower() == "disect" and int(e.get("chapter", 0) or 0) == 0
-    ]
-
-    counts = Counter(
-        (str(e.get("lang", "unknown")).upper(), str(e.get("mode", "unknown")))
-        for e in entries
-    )
-
-    summary_lines = [
-        "### Post-Sync Manifest Gate Summary",
-        f"- **Total Synced Guides:** {total:,}",
-        f"- **Unmapped Books (`bookOrder == 999`):** {len(unmapped)}",
-        f"- **Disect `chapter == 0`:** {len(disect_zero)}",
-        "",
-        "| Language | Mode | Guide Count |",
-        "|---|---|---|",
-    ]
-    for (lang, mode), count in sorted(counts.items()):
-        summary_lines.append(f"| {lang} | {mode} | {count:,} |")
-
-    summary_text = "\n".join(summary_lines) + "\n"
-    print(summary_text)
-
-    summary_file = os.getenv("GITHUB_STEP_SUMMARY")
-    if summary_file:
-        with open(summary_file, "a", encoding="utf-8") as fh:
-            fh.write(summary_text)
+    studies = load_studies(MANIFEST_PATH)
+    buckets = defaultdict(list)
+    for s in studies:
+        lang = str(s.get("lang") or "").lower()
+        mode = str(s.get("mode") or "").lower()
+        buckets[(lang, mode)].append(s)
 
     failures = []
-    if total < MIN_TOTAL_GUIDES:
-        failures.append(f"Total guides ({total}) dropped below minimum threshold ({MIN_TOTAL_GUIDES}).")
-    if len(unmapped) > 0:
-        failures.append(f"Found {len(unmapped)} unmapped book(s) with bookOrder == 999.")
-    if len(disect_zero) > 0:
-        msg = f"Found {len(disect_zero)} Disect guide(s) with chapter == 0."
-        if STRICT_DISECT_CHAPTER:
-            failures.append(msg)
+    summary_rows = [
+        "### Post-Sync Manifest Gate Summary",
+        "",
+        "| Bucket | Studies | Unique Books | Missing Book # | Status |",
+        "| :--- | ---: | :---: | :--- | :---: |",
+    ]
+
+    for lang, mode in EXPECTED_BUCKETS:
+        items = buckets.get((lang, mode), [])
+        unique_books = {
+            int(s["bookOrder"])
+            for s in items
+            if s.get("bookOrder") is not None and 1 <= int(s["bookOrder"]) <= 66
+        }
+        missing = sorted(set(range(1, 67)) - unique_books)
+        label = f"{lang.upper()}/{mode}"
+
+        if len(unique_books) != 66:
+            failures.append(
+                f"{label}: expected 66 unique books, found {len(unique_books)} (missing: {missing})"
+            )
+            status = "FAIL"
         else:
-            print(f"WARNING (non-blocking until 46-guide fix ships): {msg}")
+            status = "PASS"
+
+        if STRICT_DISECT_CHAPTER and mode == "disect":
+            bad_ch = [s.get("id") for s in items if not s.get("chapter")]
+            if bad_ch:
+                failures.append(
+                    f"{label}: {len(bad_ch)} disect entries missing chapter (sample: {bad_ch[:5]})"
+                )
+                status = "FAIL"
+
+        missing_str = ", ".join(str(m) for m in missing[:10]) + ("..." if len(missing) > 10 else "")
+        summary_rows.append(
+            f"| `{label}` | {len(items)} | **{len(unique_books)}/66** | {missing_str or 'None'} | {status} |"
+        )
+
+    summary_md = "\n".join(summary_rows) + "\n"
+    print(summary_md)
+
+    step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if step_summary:
+        with open(step_summary, "a", encoding="utf-8") as f:
+            f.write("\n" + summary_md)
 
     if failures:
-        print("POST-SYNC MANIFEST GATE FAILED — Deployment aborted; live site preserved:")
+        print("MANIFEST GATE FAILED:")
         for err in failures:
-            print(f"- {err}")
+            print(" -", err)
         sys.exit(1)
 
-    print("PASS: Post-Sync Manifest Gate cleared. Safe to deploy.")
+    print("MANIFEST GATE PASSED: All 5 active buckets have 66/66 unique books.")
 
 
 if __name__ == "__main__":
