@@ -1,8 +1,11 @@
-const CACHE_NAME = 'bsfa-v3';
+const CACHE_NAME = 'bsfa-v3.1';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './manifest.webmanifest'
+  './manifest.webmanifest',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/apple-touch-icon.png'
 ];
 
 // Install: pre-cache app shell and activate immediately
