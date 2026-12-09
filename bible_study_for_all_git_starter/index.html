@@ -7,6 +7,11 @@
   <meta name="description" content="Free, bilingual (Korean & English) Family Worship Bible Study PWA across all 66 books." />
   <meta name="theme-color" content="#FAF9F6" id="meta-theme-color" />
   <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Bible Study" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -690,7 +695,7 @@
 
     /* Print Handout Mode */
     @media print {
-      header.topbar, .bottom-dock, .popover, #progress-bar, .breadcrumb, .leader-actions, .leader-overlay {
+      header.topbar, .bottom-dock, .popover, #progress-bar, .breadcrumb, .leader-actions, .leader-overlay, .report-footer-line, .v31-modal-backdrop {
         display: none !important;
       }
       body { background: #fff !important; color: #000 !important; }
@@ -703,6 +708,232 @@
       }
       .leader-content-wrap.locked { display: none !important; }
     }
+
+    /* v3.1 Custom App Icon, Auto-Detect Install & Report Modal */
+    img.brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      object-fit: cover;
+      display: block;
+      box-shadow: 0 2px 8px rgba(44, 34, 30, 0.2);
+    }
+    .install-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .install-pill-btn:hover { transform: translateY(-1px); }
+    .install-pill-btn.hidden { display: none !important; }
+    .report-footer-line {
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .report-trigger-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .report-trigger-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .v31-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(18, 16, 14, 0.56);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .v31-modal-backdrop.hidden { display: none !important; }
+    .v31-modal-card {
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .v31-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .v31-modal-title {
+      font-family: var(--font-serif-en);
+      font-size: 20px;
+      font-weight: 600;
+      margin: 0;
+    }
+    .v31-close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .v31-ctx-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .v31-ctx-pill strong { color: var(--text); }
+    .v31-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin: 12px 0 6px;
+    }
+    .v31-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .v31-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .v31-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .v31-input, .v31-textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .v31-textarea { min-height: 88px; resize: vertical; }
+    .v31-helper {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-muted);
+      margin: 5px 0 0;
+    }
+    .v31-saved-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--accent);
+      margin-top: 6px;
+    }
+    .v31-saved-bar.hidden { display: none !important; }
+    .v31-link-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      text-decoration: underline;
+      font-size: inherit;
+      cursor: pointer;
+      padding: 0;
+    }
+    .v31-hp {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .v31-modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .v31-submit-btn {
+      background: var(--accent);
+      color: #FAF9F6;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .v31-submit-btn:hover { background: var(--accent-hover); }
+    .v31-ios-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+    .v31-step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #FAF9F6;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -711,7 +942,7 @@
   <header class="topbar" id="topbar">
     <div class="topbar-inner">
       <div class="brand" id="btn-home" title="Home">
-        <div class="brand-icon">B</div>
+        <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For All" />
         <div>
           <span class="brand-title">Bible Study For All</span>
           <span class="brand-sub" id="brand-sub">Family Worship Guide</span>
@@ -722,6 +953,9 @@
           <button class="seg-btn" data-lang-btn="km">한국어</button>
           <button class="seg-btn" data-lang-btn="em">English</button>
         </div>
+        <button class="install-pill-btn hidden" id="btn-install-app" type="button" title="Install App">
+          <span>↓</span><span id="lbl-install-app">Install App</span>
+        </button>
         <button class="icon-btn" id="btn-bookmarks-filter" title="Saved Bookmarks">
           <span>☆</span><span id="bm-count">0</span>
         </button>
@@ -756,6 +990,10 @@
           <h1 class="reader-title" id="reader-title"></h1>
         </div>
         <article class="reader-body" id="reader-body"></article>
+        <div class="report-footer-line" id="reader-report-footer">
+          <span id="lbl-report-prompt">Spotted a typo, layout issue, or have a suggestion?</span>
+          <button class="report-trigger-btn" id="btn-report-footer" type="button">⚑ <span id="lbl-report-btn">Report / Feedback</span></button>
+        </div>
       </div>
     </section>
   </main>
@@ -768,6 +1006,7 @@
     <button class="dock-btn" id="dock-leader" title="Leader Mode">🔒</button>
     <button class="dock-btn" id="dock-aa" title="Appearance">Aa</button>
     <button class="dock-btn" id="dock-bookmark" title="Save Bookmark">☆</button>
+    <button class="dock-btn" id="dock-report" title="Report / Feedback">⚑</button>
     <button class="dock-btn" id="dock-share" title="Share Link">↗</button>
     <button class="dock-btn" id="dock-print" title="Print Handout">🖨</button>
   </nav>
@@ -788,6 +1027,64 @@
         <button class="seg-btn" id="btn-font-dec">A−</button>
         <button class="seg-btn" id="btn-font-reset">100%</button>
         <button class="seg-btn" id="btn-font-inc">A+</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v3.1 Option A Report / Feedback Modal -->
+  <div class="v31-modal-backdrop hidden" id="report-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-report-modal-title">
+    <div class="v31-modal-card">
+      <div class="v31-modal-head">
+        <h3 class="v31-modal-title" id="lbl-report-modal-title">Report / Feedback</h3>
+        <button class="v31-close-btn" id="btn-close-report" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="v31-ctx-pill">
+        <span><span id="lbl-report-ctx-prefix">Passage:</span> <strong id="report-ctx-title">—</strong></span>
+        <span id="report-ctx-meta"></span>
+      </div>
+      <form id="report-form" novalidate>
+        <input class="v31-hp" type="text" name="website_url" id="report-hp" tabindex="-1" autocomplete="off" />
+        <label class="v31-label" id="lbl-report-cat">Category</label>
+        <div class="v31-chips" id="report-cats">
+          <button class="v31-chip active" data-report-cat="typo" type="button">Typo / Translation</button>
+          <button class="v31-chip" data-report-cat="layout" type="button">Layout / Bug</button>
+          <button class="v31-chip" data-report-cat="idea" type="button">Feature Idea / Advice</button>
+        </div>
+        <label class="v31-label" for="report-msg" id="lbl-report-msg">Details</label>
+        <textarea class="v31-textarea" id="report-msg" required placeholder="Share what you noticed or suggest an improvement..."></textarea>
+        <label class="v31-label" for="report-email" id="lbl-report-email">Your Email (optional)</label>
+        <input class="v31-input" id="report-email" type="email" placeholder="name@example.com" />
+        <p class="v31-helper" id="lbl-report-email-help">Leaving your email helps me know who shared great advice so we can stay in touch.</p>
+        <div class="v31-saved-bar hidden" id="report-saved-email-bar">
+          <span id="lbl-report-saved-email">Remembered on this device for future reports</span>
+          <button class="v31-link-btn" id="btn-clear-report-email" type="button">Clear</button>
+        </div>
+        <div class="v31-modal-foot">
+          <span class="v31-helper" style="margin:0;" id="lbl-report-privacy">Sent privately · No login required</span>
+          <button class="v31-submit-btn" id="btn-submit-report" type="submit">Send Feedback</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- v3.1 iOS Safari Auto-Detected 2-Step Install Modal -->
+  <div class="v31-modal-backdrop hidden" id="ios-install-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-ios-install-title">
+    <div class="v31-modal-card">
+      <div class="v31-modal-head">
+        <h3 class="v31-modal-title" id="lbl-ios-install-title">Add to Home Screen</h3>
+        <button class="v31-close-btn" id="btn-close-ios-install" type="button" aria-label="Close">✕</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+        <img src="./icons/icon-192.png" alt="Bible Study For All" style="width:52px;height:52px;border-radius:12px;box-shadow:0 4px 12px rgba(44,34,30,0.22);" />
+        <div style="font-size:13px;color:var(--text-muted);" id="lbl-ios-install-intro">Open Bible Study For All full-screen like a native app from your iPhone or iPad Home Screen.</div>
+      </div>
+      <div class="v31-ios-step">
+        <span class="v31-step-num">1</span>
+        <div id="lbl-ios-step-1">Tap the <strong>Share</strong> icon (square with upward arrow ↑) in Safari's toolbar.</div>
+      </div>
+      <div class="v31-ios-step">
+        <span class="v31-step-num">2</span>
+        <div id="lbl-ios-step-2">Scroll down and tap <strong>"Add to Home Screen"</strong>, then tap <strong>Add</strong>.</div>
       </div>
     </div>
   </div>
@@ -1589,6 +1886,240 @@
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
+    })();
+
+    // =========================================================================
+    // 10. v3.1 Auto-Detected PWA Install & Option A Report / Feedback Module
+    // =========================================================================
+    // Configure your hidden endpoint here (e.g. Web3Forms 'https://api.web3forms.com/submit'
+    // or a Cloudflare Worker URL) so reports route privately to your Gmail +bsfa-reports label.
+    const REPORT_ENDPOINT = '';
+    const REPORT_ACCESS_KEY = ''; // Required only if using Web3Forms
+    const REPORT_COOLDOWN_MS = 120000;
+
+    const V31_COPY = {
+      em: {
+        install: 'Install App',
+        reportPrompt: 'Spotted a typo, layout issue, or have a suggestion?',
+        reportBtn: 'Report / Feedback',
+        modalTitle: 'Report / Feedback',
+        ctxPrefix: 'Passage:',
+        catLabel: 'Category',
+        cats: { typo: 'Typo / Translation', layout: 'Layout / Bug', idea: 'Feature Idea / Advice' },
+        msgLabel: 'Details',
+        msgPlaceholder: 'Share what you noticed or suggest an improvement...',
+        emailLabel: 'Your Email (optional)',
+        emailHelp: 'Leaving your email helps me know who shared great advice so we can stay in touch.',
+        savedEmail: 'Remembered on this device for future reports',
+        clear: 'Clear',
+        privacy: 'Sent privately · No login required',
+        send: 'Send Feedback',
+        needMsg: 'Please enter a brief note.',
+        cooldown: 'Please wait a moment before sending another report.',
+        notConfigured: 'Feedback endpoint is not connected yet (test mode).',
+        sentOk: 'Thank you! Your feedback has been sent.',
+        sentErr: 'Could not send feedback right now. Please try again.',
+        iosTitle: 'Add to Home Screen',
+        iosIntro: 'Open Bible Study For All full-screen like a native app from your iPhone or iPad Home Screen.',
+        iosStep1: 'Tap the <strong>Share</strong> icon (square with upward arrow ↑) in Safari\'s toolbar.',
+        iosStep2: 'Scroll down and tap <strong>"Add to Home Screen"</strong>, then tap <strong>Add</strong>.'
+      },
+      km: {
+        install: '앱 설치',
+        reportPrompt: '오타나 화면 오류, 또는 좋은 제안 사항이 있으신가요?',
+        reportBtn: '의견 / 오류 제보',
+        modalTitle: '의견 보내기 / 오류 제보',
+        ctxPrefix: '첨부된 본문:',
+        catLabel: '유형 선택',
+        cats: { typo: '오타 / 번역 수정', layout: '화면 / 기능 오류', idea: '기능 제안 / 의견' },
+        msgLabel: '내용',
+        msgPlaceholder: '발견하신 내용이나 제안하고 싶은 아이디어를 적어주세요...',
+        emailLabel: '이메일 (선택)',
+        emailHelp: '남겨주시면 귀한 의견을 주신 분을 기억하고 필요 시 함께 소통하는 데 큰 도움이 됩니다.',
+        savedEmail: '다음 제보 시 자동 입력되도록 이 기기에 저장됨',
+        clear: '지우기',
+        privacy: '로그인 없이 비공개 전달',
+        send: '의견 보내기',
+        needMsg: '내용을 입력해 주세요.',
+        cooldown: '잠시 후 다시 제보해 주세요.',
+        notConfigured: '제보 수신 주소가 아직 연결되지 않았습니다 (테스트 모드).',
+        sentOk: '소중한 의견 감사합니다! 안전하게 전달되었습니다.',
+        sentErr: '전송 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.',
+        iosTitle: '홈 화면에 앱 추가',
+        iosIntro: '아이폰·아이패드 홈 화면에 추가하면 주소창 없이 앱처럼 전체 화면으로 열립니다.',
+        iosStep1: 'Safari 하단 메뉴에서 <strong>공유(↑)</strong> 아이콘을 눌러주세요.',
+        iosStep2: '아래로 스크롤해 <strong>\'홈 화면에 추가\'</strong>를 누른 뒤 <strong>추가</strong>를 선택하세요.'
+      }
+    };
+
+    (function initV31Features() {
+      let deferredInstallPrompt = null;
+      let selectedReportCat = 'typo';
+
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const ua = navigator.userAgent || '';
+      const isIosSafari = /iPad|iPhone|iPod/.test(ua) && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+
+      const installBtn = document.getElementById('btn-install-app');
+      const iosModal = document.getElementById('ios-install-modal');
+      const reportModal = document.getElementById('report-modal');
+
+      function syncV31Copy() {
+        const c = V31_COPY[state.lang] || V31_COPY.em;
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        setTxt('lbl-install-app', c.install);
+        setTxt('lbl-report-prompt', c.reportPrompt);
+        setTxt('lbl-report-btn', c.reportBtn);
+        setTxt('lbl-report-modal-title', c.modalTitle);
+        setTxt('lbl-report-ctx-prefix', c.ctxPrefix);
+        setTxt('lbl-report-cat', c.catLabel);
+        setTxt('lbl-report-msg', c.msgLabel);
+        setTxt('lbl-report-email', c.emailLabel);
+        setTxt('lbl-report-email-help', c.emailHelp);
+        setTxt('lbl-report-saved-email', c.savedEmail);
+        setTxt('btn-clear-report-email', c.clear);
+        setTxt('lbl-report-privacy', c.privacy);
+        setTxt('btn-submit-report', c.send);
+        setTxt('lbl-ios-install-title', c.iosTitle);
+        setTxt('lbl-ios-install-intro', c.iosIntro);
+        const msgEl = document.getElementById('report-msg');
+        if (msgEl) msgEl.placeholder = c.msgPlaceholder;
+        const s1 = document.getElementById('lbl-ios-step-1');
+        const s2 = document.getElementById('lbl-ios-step-2');
+        if (s1) s1.innerHTML = c.iosStep1;
+        if (s2) s2.innerHTML = c.iosStep2;
+        document.querySelectorAll('[data-report-cat]').forEach((btn) => {
+          btn.textContent = c.cats[btn.dataset.reportCat] || btn.textContent;
+        });
+      }
+
+      // Auto-detect install availability (never shows a manual OS picker to users)
+      if (!isStandalone && isIosSafari && installBtn) {
+        installBtn.classList.remove('hidden');
+      }
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (!isStandalone && installBtn) installBtn.classList.remove('hidden');
+      });
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        if (installBtn) installBtn.classList.add('hidden');
+      });
+
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          syncV31Copy();
+          if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            try { await deferredInstallPrompt.userChoice; } catch (_) {}
+            deferredInstallPrompt = null;
+            installBtn.classList.add('hidden');
+          } else if (isIosSafari && iosModal) {
+            iosModal.classList.remove('hidden');
+          }
+        });
+      }
+
+      const closeIos = () => iosModal && iosModal.classList.add('hidden');
+      document.getElementById('btn-close-ios-install')?.addEventListener('click', closeIos);
+      iosModal?.addEventListener('click', (e) => { if (e.target === iosModal) closeIos(); });
+
+      // Report / Feedback Modal
+      function openReportModal() {
+        syncV31Copy();
+        const study = state.currentStudy;
+        document.getElementById('report-ctx-title').textContent = study ? study.label : 'Library Home';
+        document.getElementById('report-ctx-meta').textContent = study
+          ? `${(state.lang || 'em').toUpperCase()} · ${study.mode || ''}`
+          : (state.lang || 'em').toUpperCase();
+        let savedEmail = '';
+        try { savedEmail = localStorage.getItem('bsfa_contributor_email') || ''; } catch (_) {}
+        document.getElementById('report-email').value = savedEmail;
+        document.getElementById('report-saved-email-bar').classList.toggle('hidden', !savedEmail);
+        reportModal.classList.remove('hidden');
+      }
+      const closeReport = () => reportModal && reportModal.classList.add('hidden');
+
+      document.getElementById('dock-report')?.addEventListener('click', openReportModal);
+      document.getElementById('btn-report-footer')?.addEventListener('click', openReportModal);
+      document.getElementById('btn-close-report')?.addEventListener('click', closeReport);
+      reportModal?.addEventListener('click', (e) => { if (e.target === reportModal) closeReport(); });
+
+      document.querySelectorAll('[data-report-cat]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedReportCat = btn.dataset.reportCat;
+          document.querySelectorAll('[data-report-cat]').forEach((b) => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      document.getElementById('btn-clear-report-email')?.addEventListener('click', () => {
+        try { localStorage.removeItem('bsfa_contributor_email'); } catch (_) {}
+        document.getElementById('report-email').value = '';
+        document.getElementById('report-saved-email-bar').classList.add('hidden');
+      });
+
+      document.getElementById('report-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const c = V31_COPY[state.lang] || V31_COPY.em;
+        if (document.getElementById('report-hp').value.trim() !== '') return;
+
+        const message = document.getElementById('report-msg').value.trim();
+        if (!message) { showToast(c.needMsg); return; }
+
+        let lastAt = 0;
+        try { lastAt = Number(localStorage.getItem('bsfa_last_report_at') || '0'); } catch (_) {}
+        if (Date.now() - lastAt < REPORT_COOLDOWN_MS) { showToast(c.cooldown); return; }
+
+        const email = document.getElementById('report-email').value.trim();
+        if (email) {
+          try { localStorage.setItem('bsfa_contributor_email', email); } catch (_) {}
+        }
+
+        if (!REPORT_ENDPOINT) {
+          showToast(c.notConfigured);
+          closeReport();
+          return;
+        }
+
+        const study = state.currentStudy;
+        const payload = {
+          subject: `[BSFA ${selectedReportCat.toUpperCase()}] ${study ? study.label : 'General Feedback'}`,
+          category: selectedReportCat,
+          passage: study ? study.label : 'Library Home',
+          study_id: study ? study.id : '',
+          language: state.lang,
+          url: window.location.href,
+          contributor_email: email || '(anonymous)',
+          message
+        };
+        if (REPORT_ACCESS_KEY) payload.access_key = REPORT_ACCESS_KEY;
+
+        const btn = document.getElementById('btn-submit-report');
+        btn.disabled = true;
+        try {
+          const res = await fetch(REPORT_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          try { localStorage.setItem('bsfa_last_report_at', String(Date.now())); } catch (_) {}
+          document.getElementById('report-msg').value = '';
+          showToast(c.sentOk);
+          closeReport();
+        } catch (_) {
+          showToast(c.sentErr);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // Keep v3.1 copy synced whenever language toggles
+      document.querySelectorAll('[data-lang-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => setTimeout(syncV31Copy, 0));
+      });
+      syncV31Copy();
     })();
   </script>
 </body>
