@@ -4,4 +4,5 @@ Automatically updated on every merge to `main`. Keeps the 10 most recent PR hand
 
 | # | Handoff File |
 |---|---|
-| 1 | [20261209-045444_PR-5.md](./20261209-045444_PR-5.md) |
+| 1 | [20261209-062936_PR-7.md](./20261209-062936_PR-7.md) |
+| 2 | [20261209-045444_PR-5.md](./20261209-045444_PR-5.md) |
