@@ -1,0 +1,68 @@
+name: Sync Test Branch from Main
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+    inputs:
+      force_archive_and_reset:
+        description: "Archive unmerged test changes to archive/test-YYYYMMDD and reset test to main?"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Safe sync or preserve unmerged work
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FORCE_RESET: ${{ inputs.force_archive_and_reset || 'false' }}
+        run: |
+          git fetch origin main
+
+          if ! git show-ref --verify --quiet refs/remotes/origin/test; then
+            git checkout -b test origin/main
+            git push origin test
+            echo "Created test branch from main." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          git checkout -B test origin/test
+          AHEAD=$(git rev-list --count origin/main..origin/test)
+
+          if [ "$AHEAD" -eq 0 ]; then
+            git merge --ff-only origin/main
+            git push origin test
+            echo "test had no unmerged commits. Fast-forwarded cleanly to main." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$FORCE_RESET" = "true" ]; then
+            STAMP=$(date -u +%Y%m%d-%H%M)
+            ARCHIVE_BRANCH="archive/test-${STAMP}"
+            git branch "$ARCHIVE_BRANCH" origin/test
+            git push origin "$ARCHIVE_BRANCH"
+            git reset --hard origin/main
+            git push --force-with-lease origin test
+            echo "Archived unmerged test work to \`${ARCHIVE_BRANCH}\` and reset test to main." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "test has ${AHEAD} unmerged commit(s). Skipping reset to protect your work." >> "$GITHUB_STEP_SUMMARY"
+            EXISTING=$(gh pr list --base main --head test --state open --json number --jq 'length')
+            if [ "$EXISTING" -eq 0 ]; then
+              gh pr create --base main --head test \
+                --title "Pending changes on test branch" \
+                --body "Automated reminder: \`test\` has ${AHEAD} unmerged commit(s) ahead of \`main\`. Review and merge when ready, or run the manual Archive & Reset workflow."
+            fi
+          fi
