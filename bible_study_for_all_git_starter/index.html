@@ -1638,12 +1638,14 @@
     </div>
   </div>
 
-  <!-- v4 End-User Release Update Popup (CI/CD data/release.json Contract) -->
+  <!-- v4/v6.1 End-User Release Update Popup (CI/CD data/release.json Contract) -->
   <div class="v31-modal-backdrop hidden" id="release-update-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-release-title">
-    <div class="v31-modal-card" style="max-width:410px;text-align:center;padding:24px 22px;">
-      <img src="./icons/icon-192.png" alt="Bible Study For All" style="width:52px;height:52px;border-radius:13px;margin:0 auto 12px;display:block;box-shadow:0 4px 14px rgba(44,34,30,0.22);" />
+    <div class="v31-modal-card" style="max-width:430px;text-align:center;padding:24px 22px;">
+      <img src="./icons/icon-192.png" alt="Bible Study For All" style="width:52px;height:52px;border-radius:13px;margin:0 auto 10px;display:block;box-shadow:0 4px 14px rgba(44,34,30,0.22);" />
+      <div id="lbl-release-ver" style="display:inline-block;font-size:11.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:2px 10px;border-radius:999px;margin-bottom:6px;"></div>
       <h3 class="v31-modal-title" id="lbl-release-title" style="margin-bottom:8px;">Update Available</h3>
-      <p id="lbl-release-msg" style="font-size:14.5px;line-height:1.6;color:var(--text-muted);margin:0 0 20px;">New Bible study updates and app improvements are now available.</p>
+      <p id="lbl-release-msg" style="font-size:14.5px;line-height:1.6;color:var(--text-muted);margin:0 0 12px;"></p>
+      <ul id="release-changelog-list" style="display:none;text-align:left;margin:0 0 18px;padding:10px 14px 10px 28px;background:var(--bg);border:1px solid var(--border);border-radius:12px;font-size:13.5px;line-height:1.55;color:var(--text);"></ul>
       <button class="v31-submit-btn" id="btn-release-okay" type="button" style="width:100%;padding:12px 16px;font-size:14.5px;">OKAY</button>
     </div>
   </div>
@@ -2877,14 +2879,58 @@
       const msgEl = document.getElementById('lbl-release-msg');
       const okayBtn = document.getElementById('btn-release-okay');
 
+      function extractReleaseDetails(rel, isKo) {
+        if (!rel || typeof rel !== 'object') return { summary: '', items: [] };
+        const strCandidates = isKo
+          ? [rel.messageKo, rel.summaryKo, rel.notesKo, rel.message, rel.summary, rel.notes, rel.description, rel.messageEn, rel.summaryEn, rel.notesEn]
+          : [rel.messageEn, rel.summaryEn, rel.notesEn, rel.message, rel.summary, rel.notes, rel.description, rel.messageKo, rel.summaryKo, rel.notesKo];
+        let summary = '';
+        for (const c of strCandidates) {
+          if (typeof c === 'string' && c.trim()) { summary = c.trim(); break; }
+        }
+        const arrCandidates = isKo
+          ? [rel.changesKo, rel.highlightsKo, rel.featuresKo, rel.changes, rel.highlights, rel.features, rel.items, rel.addedStudies, rel.updatedStudies, rel.changesEn]
+          : [rel.changesEn, rel.highlightsEn, rel.featuresEn, rel.changes, rel.highlights, rel.features, rel.items, rel.addedStudies, rel.updatedStudies, rel.changesKo];
+        let items = [];
+        for (const a of arrCandidates) {
+          if (Array.isArray(a) && a.length) {
+            items = a.map(x => String(x || '').trim()).filter(Boolean);
+            if (items.length) break;
+          }
+        }
+        if (!summary && !items.length && rel.title) summary = String(rel.title).trim();
+        return { summary, items };
+      }
+      window._extractReleaseDetails = extractReleaseDetails;
+
       function renderReleaseModalText() {
         if (!pendingRelease) return;
         const isKo = state.lang === 'km';
-        if (titleEl) titleEl.textContent = isKo ? '새 업데이트 안내' : 'Update Available';
+        const verEl = document.getElementById('lbl-release-ver');
+        const listEl = document.getElementById('release-changelog-list');
+        const { summary, items } = extractReleaseDetails(pendingRelease, isKo);
+        if (verEl) {
+          verEl.textContent = pendingRelease.version ? `v${String(pendingRelease.version).replace(/^v/i, '')}` : '';
+          verEl.style.display = verEl.textContent ? 'inline-block' : 'none';
+        }
+        if (titleEl) titleEl.textContent = isKo ? '새 업데이트 안내' : "What's New";
         if (msgEl) {
-          msgEl.textContent = isKo
-            ? (pendingRelease.messageKo || pendingRelease.messageEn || '새로운 성경공부 업데이트와 앱 개선 사항이 반영되었습니다.')
-            : (pendingRelease.messageEn || pendingRelease.messageKo || 'New Bible study updates and app improvements are now available.');
+          msgEl.textContent = summary || (isKo
+            ? '새로운 성경공부 업데이트와 앱 개선 사항이 반영되었습니다.'
+            : 'New Bible study updates and app improvements are now available.');
+        }
+        if (listEl) {
+          listEl.innerHTML = '';
+          if (items.length) {
+            items.forEach(txt => {
+              const li = document.createElement('li');
+              li.textContent = txt;
+              listEl.appendChild(li);
+            });
+            listEl.style.display = 'block';
+          } else {
+            listEl.style.display = 'none';
+          }
         }
         if (okayBtn) okayBtn.textContent = isKo ? '확인 (OKAY)' : 'OKAY';
       }
@@ -3564,9 +3610,12 @@
 
       const isKo = state.lang === 'km';
       const title = isKo ? 'Bible Study For All 새 업데이트' : 'Bible Study For All — New Update';
-      const body = isKo
-        ? (releaseData.messageKo || releaseData.messageEn || '새로운 성경공부 및 앱 업데이트가 준비되었습니다.')
-        : (releaseData.messageEn || releaseData.messageKo || 'New Bible study guides and app updates are ready.');
+      const det = (typeof window._extractReleaseDetails === 'function')
+        ? window._extractReleaseDetails(releaseData, isKo)
+        : { summary: '', items: [] };
+      const body = det.summary || (det.items && det.items[0]) || (isKo
+        ? '새로운 성경공부 및 앱 업데이트가 준비되었습니다.'
+        : 'New Bible study guides and app updates are ready.');
       const opts = { body, icon: './icons/icon-192.png', badge: './icons/icon-192.png', tag: 'bsfa-release-' + ver };
 
       try {
