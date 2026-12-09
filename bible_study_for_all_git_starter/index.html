@@ -1444,6 +1444,9 @@
         <button class="install-pill-btn" id="btn-install-app" type="button" title="Install App">
           <span>↓</span><span id="lbl-install-app">Install App</span>
         </button>
+        <button class="icon-btn" id="btn-about-info" type="button" title="About &amp; Sources" aria-label="About and Sources">
+          <span style="font-weight:700;font-family:var(--font-serif-en);">ⓘ</span>
+        </button>
         <button class="icon-btn" id="btn-noti-toggle" type="button" title="Update Notifications">
           <span id="ico-noti-bell">🔔</span>
         </button>
@@ -1619,6 +1622,20 @@
       <div class="qt-blessing-ref" id="lbl-qt-blessing-ref">Matthew 25:21</div>
       <p id="lbl-qt-blessing-note" style="font-size:14px;line-height:1.6;color:var(--text-muted);margin:0 0 22px;">Thank you for pausing to spend 5 quiet minutes in God's Word today.</p>
       <button class="v31-submit-btn" id="btn-close-qt-blessing" type="button" style="width:100%;padding:12px 16px;font-size:14.5px;">Amen</button>
+    </div>
+  </div>
+
+  <!-- v6.1 About & Conservative Sources Modal (ⓘ) -->
+  <div class="v31-modal-backdrop hidden" id="about-info-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-about-title">
+    <div class="v31-modal-card" style="max-width:440px;padding:24px 22px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <h3 class="v31-modal-title" id="lbl-about-title" style="margin:0;">ⓘ About &amp; Sources</h3>
+        <button class="v31-close-btn" id="btn-close-about-modal" type="button" aria-label="Close">✕</button>
+      </div>
+      <p id="lbl-about-intro" style="font-size:14px;line-height:1.6;color:var(--text);margin:0 0 12px;"></p>
+      <ul id="about-sources-list" style="margin:0 0 14px;padding:12px 14px 12px 28px;background:var(--bg);border:1px solid var(--border);border-radius:12px;font-size:13.8px;line-height:1.65;color:var(--text);"></ul>
+      <div id="lbl-about-credit" style="font-size:13.8px;line-height:1.6;color:var(--text);background:var(--accent-soft);border-left:3px solid #C59B43;padding:10px 12px;border-radius:8px;margin-bottom:12px;"></div>
+      <p id="lbl-about-gemini" style="font-size:12.5px;color:var(--text-muted);margin:0;text-align:right;"></p>
     </div>
   </div>
 
@@ -3968,7 +3985,55 @@
       document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => setTimeout(syncNotesLabels, 0)));
       syncNotesLabels();
 
-      // Mobile hardware Back / iOS edge-swipe Back closes Bible or Notes drawer instead of exiting app
+      // v6.1 About & Sources (ⓘ) Modal
+      function syncAboutInfoCopy() {
+        const isKo = state.lang === 'km';
+        const setT = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+        setT('lbl-about-title', isKo ? 'ⓘ 자료 출처 및 안내' : 'ⓘ About & Sources');
+        setT('lbl-about-intro', isKo
+          ? '본 성경공부 자료는 오직 다음 3가지 보수적·개혁주의 자료만을 바탕으로 작성되었습니다:'
+          : 'These Bible study guides were generated using only 3 conservative Reformed sources:');
+        const ul = document.getElementById('about-sources-list');
+        if (ul) {
+          const items = isKo
+            ? ['박윤선 주석', '칼빈 주석 (Calvin Commentary)', '김효성 강해']
+            : ['Park Yun-sun Commentary (박윤선 주석)', "John Calvin's Commentary", 'Kim Hyo-sung Expositions (김효성 강해)'];
+          ul.innerHTML = items.map(x => `<li><strong>${escapeHtml(x)}</strong></li>`).join('');
+        }
+        setT('lbl-about-credit', isKo
+          ? '모든 감사와 영광은 위의 두 주석과 강해, 그리고 독생자 메시아 예수 그리스도를 우리에게 주신 하나님께 올려드립니다.'
+          : 'All credit belongs to those two commentaries and exposition, and above all to God who gave us His only Son, the Messiah Jesus.');
+        setT('lbl-about-gemini', isKo
+          ? '성경공부 HTML 자료 및 앱 패키징: Gemini'
+          : 'HTML study files & app packaged with Gemini');
+      }
+      function openAboutModal() {
+        syncAboutInfoCopy();
+        const m = document.getElementById('about-info-modal');
+        if (!m) return;
+        const wasHidden = m.classList.contains('hidden');
+        m.classList.remove('hidden');
+        if (wasHidden && (!history.state || history.state.bsfaOverlay !== 'about')) {
+          try { history.pushState({ bsfaOverlay: 'about' }, ''); } catch (_) {}
+        }
+      }
+      function closeAboutModal(fromPopstate) {
+        const m = document.getElementById('about-info-modal');
+        if (!m || m.classList.contains('hidden')) return;
+        m.classList.add('hidden');
+        if (!fromPopstate && history.state && history.state.bsfaOverlay === 'about') {
+          try { history.back(); } catch (_) {}
+        }
+      }
+      document.getElementById('btn-about-info')?.addEventListener('click', openAboutModal);
+      document.getElementById('btn-close-about-modal')?.addEventListener('click', () => closeAboutModal(false));
+      document.getElementById('about-info-modal')?.addEventListener('click', (e) => {
+        if (e.target === document.getElementById('about-info-modal')) closeAboutModal(false);
+      });
+      document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => setTimeout(syncAboutInfoCopy, 0)));
+      syncAboutInfoCopy();
+
+      // Mobile hardware Back / iOS edge-swipe Back closes Bible, Notes, or About drawer/modal instead of exiting app
       window.addEventListener('popstate', () => {
         const bibleBd = document.getElementById('bible-drawer-backdrop');
         const notesBd = document.getElementById('notes-drawer-backdrop');
@@ -3977,6 +4042,10 @@
         }
         if (notesBd && !notesBd.classList.contains('hidden')) {
           closeNotesDrawer(true);
+        }
+        const aboutMd = document.getElementById('about-info-modal');
+        if (aboutMd && !aboutMd.classList.contains('hidden')) {
+          closeAboutModal(true);
         }
       });
     })();
