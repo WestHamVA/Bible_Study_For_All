@@ -1,55 +1,69 @@
-const CACHE_NAME = 'bsfa-v2';
-const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest'];
+const CACHE_NAME = 'bsfa-v3';
+const CORE_ASSETS = [
+  './',
+  './index.html',
+  './manifest.webmanifest'
+];
 
+// Install: pre-cache app shell and activate immediately
 self.addEventListener('install', (event) => {
-  self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(CORE_ASSETS))
+      .then(() => self.skipWaiting())
   );
 });
 
+// Activate: auto-purge legacy bsfa-v1 / bsfa-v2 caches
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.keys()
+      .then((keys) => Promise.all(
+        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+      ))
+      .then(() => self.clients.claim())
   );
 });
 
+// Fetch: Network-First for HTML & all manifest variants; Cache-First for studies & static assets
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
+  const req = event.request;
+  if (req.method !== 'GET') return;
 
-  // Network-first for HTML pages and manifest.json so new synced guides appear immediately
-  if (
-    event.request.mode === 'navigate' ||
-    url.pathname.endsWith('/index.html') ||
-    url.pathname.endsWith('/manifest.json')
-  ) {
+  const url = new URL(req.url);
+  const isHtmlOrManifest =
+    req.mode === 'navigate' ||
+    url.pathname.endsWith('/') ||
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('manifest.json') ||
+    url.pathname.endsWith('manifest_km.json') ||
+    url.pathname.endsWith('manifest_em.json');
+
+  if (isHtmlOrManifest) {
     event.respondWith(
-      fetch(event.request)
-        .then((resp) => {
-          if (resp && resp.ok) {
-            const copy = resp.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+      fetch(req)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
           }
-          return resp;
+          return res;
         })
-        .catch(() => caches.match(event.request))
+        .catch(() => caches.match(req))
     );
     return;
   }
 
-  // Cache-first with network fallback for individual study JSON files & static assets
+  // Cache-First for individual data/studies/<id>.json & static assets
   event.respondWith(
-    caches.match(event.request).then((cached) => {
+    caches.match(req).then((cached) => {
       if (cached) return cached;
-      return fetch(event.request).then((resp) => {
-        if (resp && resp.ok && url.origin === self.location.origin) {
-          const copy = resp.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+      return fetch(req).then((res) => {
+        if (res && res.status === 200 && url.origin === self.location.origin) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
         }
-        return resp;
+        return res;
       });
     })
   );
