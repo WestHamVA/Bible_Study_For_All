@@ -68,6 +68,9 @@ jobs:
           if [ -n "$GOOGLE_SERVICE_ACCOUNT_JSON" ] || [ -n "$GOOGLE_DRIVE_API_KEY" ]; then
             python tests/ci/check_manifest_gate.py
           fi
+
+      - name: Build static 66-book Bible data (KM + EM)
+        run: python bible_study_for_all_git_starter/scripts/build_bible_data.py
           
       - name: Generate release.json for user update popup
         run: python tests/ci/write_release_note.py
