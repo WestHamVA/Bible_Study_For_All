@@ -1034,7 +1034,7 @@
         const res = await fetch(`./data/studies/${encodeURIComponent(study.id)}.json`);
         if (res.ok) {
           const payload = await res.json();
-          const html = payload.html || payload.content || payload.body || '';
+          const html = payload.html || payload.content || payload.body || (payload.mainHtml ? payload.mainHtml + (payload.leaderHtml ? '\n<hr/>\n' + payload.leaderHtml : '') : '');
           state.studyCache.set(study.id, html);
           return html;
         }
