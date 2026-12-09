@@ -23,6 +23,14 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Install Python dependencies
+        run: |
+          if [ -f bible_study_for_all_git_starter/requirements.txt ]; then
+            pip install -r bible_study_for_all_git_starter/requirements.txt
+          else
+            pip install requests beautifulsoup4 google-auth
+          fi
+
       - name: Run Fence Guard, HTML/JS Integrity & Schema Contract
         run: node tests/ci/check_integrity.mjs
 
