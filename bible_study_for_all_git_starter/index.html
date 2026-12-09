@@ -599,60 +599,105 @@
       100% { background-position: -200% 0; }
     }
 
-    /* Bottom Floating Action Dock */
+    /* Sticky Top Reader Action Bar (Always Visible While Scrolling) */
     .bottom-dock {
-      position: fixed;
-      left: 50%;
-      bottom: calc(14px + env(safe-area-inset-bottom));
-      transform: translateX(-50%);
-      z-index: 95;
+      position: sticky;
+      top: 57px;
+      z-index: 90;
       background: var(--dock-bg);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 10px;
+      border-bottom: 1px solid var(--border);
+      width: 100%;
+    }
+    .reader-bar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 8px 14px;
       display: flex;
       align-items: center;
-      gap: 4px;
-      box-shadow: var(--shadow);
-      max-width: calc(100vw - 24px);
-      transition: transform 0.25s ease, opacity 0.25s ease;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    .bottom-dock.hidden-chrome {
-      transform: translate(-50%, 140%);
-      opacity: 0;
-      pointer-events: none;
+    .reader-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 180px;
+    }
+    .reader-bar-title {
+      font-family: var(--font-serif-en);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .reader-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
     .dock-btn {
-      border: none;
-      background: transparent;
+      border: 1px solid var(--border);
+      background: var(--surface);
       color: var(--text);
       border-radius: 999px;
-      padding: 8px 12px;
+      padding: 6px 11px;
       font-family: var(--font-sans);
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
-      min-height: 40px;
-      min-width: 40px;
+      min-height: 36px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 5px;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
-    .dock-btn:hover { background: var(--accent-soft); color: var(--accent); }
+    .dock-btn:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
     .dock-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-    .dock-btn.active { background: var(--accent-soft); color: var(--accent); }
-    .dock-sep { width: 1px; height: 22px; background: var(--border); margin: 0 2px; }
+    .dock-btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .dock-btn-report {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .reader-nav-footer {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .reader-nav-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .reader-nav-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .reader-nav-btn:disabled { opacity: 0.38; cursor: not-allowed; }
 
-    /* Appearance Popover */
+    /* Top-Anchored Popovers (Appearance & More Menu) */
     .popover {
       position: fixed;
-      left: 50%;
-      bottom: calc(76px + env(safe-area-inset-bottom));
-      transform: translateX(-50%);
-      z-index: 100;
+      top: 112px;
+      right: 16px;
+      z-index: 120;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -663,6 +708,28 @@
       flex-direction: column;
       gap: 12px;
     }
+    .more-popover {
+      width: min(220px, calc(100vw - 28px));
+      padding: 8px;
+      gap: 4px;
+    }
+    .more-menu-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+    }
+    .more-menu-item:hover { background: var(--accent-soft); color: var(--accent); }
     .popover.open { display: flex; }
     .pop-row {
       display: flex;
@@ -695,7 +762,7 @@
 
     /* Print Handout Mode */
     @media print {
-      header.topbar, .bottom-dock, .popover, #progress-bar, .breadcrumb, .leader-actions, .leader-overlay, .report-footer-line, .v31-modal-backdrop {
+      header.topbar, .bottom-dock, .popover, #progress-bar, .breadcrumb, .leader-actions, .leader-overlay, .report-footer-line, .reader-nav-footer, .v31-modal-backdrop {
         display: none !important;
       }
       body { background: #fff !important; color: #000 !important; }
@@ -963,6 +1030,35 @@
     </div>
   </header>
 
+  <!-- Always-Pinned Sticky Top Reader Bar (Reader Only) -->
+  <nav class="bottom-dock hidden" id="bottom-dock" aria-label="Reader controls">
+    <div class="reader-bar-inner">
+      <div class="reader-bar-left">
+        <button class="dock-btn" id="btn-back-library" type="button">← <span id="lbl-back">Books</span></button>
+        <span class="reader-bar-title" id="sticky-passage-title"></span>
+      </div>
+      <div class="reader-bar-actions">
+        <button class="dock-btn" id="dock-leader" type="button" title="Toggle Leader Mode">
+          <span id="ico-dock-leader">👁</span><span id="lbl-dock-leader">Leader</span>
+        </button>
+        <button class="dock-btn" id="dock-aa" type="button" title="Theme &amp; Font Size">Aa</button>
+        <button class="dock-btn" id="dock-bookmark" type="button" title="Save Bookmark">
+          <span id="ico-dock-bookmark">☆</span><span id="lbl-dock-bookmark">Save</span>
+        </button>
+        <button class="dock-btn dock-btn-report" id="dock-report" type="button" title="Report / Feedback">
+          <span>⚑</span><span id="lbl-dock-report">Report</span>
+        </button>
+        <button class="dock-btn" id="dock-more" type="button" title="Share &amp; Print">⋯ <span id="lbl-dock-more">More</span></button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Labeled More Menu Popover (Share & Print) -->
+  <div class="popover more-popover" id="more-popover">
+    <button class="more-menu-item" id="dock-share" type="button"><span>↗</span><span id="lbl-dock-share">Share Link</span></button>
+    <button class="more-menu-item" id="dock-print" type="button"><span>🖨</span><span id="lbl-dock-print">Print Handout</span></button>
+  </div>
+
   <main id="app-main">
     <!-- Library View -->
     <section id="view-library">
@@ -981,8 +1077,7 @@
     <!-- Reader View -->
     <section id="view-reader" class="hidden">
       <div class="reader-container">
-        <div class="breadcrumb">
-          <button id="btn-back-library">← <span id="lbl-back">Books</span></button>
+        <div class="breadcrumb" style="margin-bottom:8px;">
           <span id="reader-crumb"></span>
         </div>
         <div class="reader-header">
@@ -990,6 +1085,10 @@
           <h1 class="reader-title" id="reader-title"></h1>
         </div>
         <article class="reader-body" id="reader-body"></article>
+        <div class="reader-nav-footer">
+          <button class="reader-nav-btn" id="dock-prev" type="button">← <span id="lbl-dock-prev">Previous</span></button>
+          <button class="reader-nav-btn" id="dock-next" type="button"><span id="lbl-dock-next">Next</span> →</button>
+        </div>
         <div class="report-footer-line" id="reader-report-footer">
           <span id="lbl-report-prompt">Spotted a typo, layout issue, or have a suggestion?</span>
           <button class="report-trigger-btn" id="btn-report-footer" type="button">⚑ <span id="lbl-report-btn">Report / Feedback</span></button>
@@ -997,19 +1096,6 @@
       </div>
     </section>
   </main>
-
-  <!-- Floating Bottom Action Dock (Reader Only) -->
-  <nav class="bottom-dock hidden" id="bottom-dock" aria-label="Reader controls">
-    <button class="dock-btn" id="dock-prev" title="Previous">‹</button>
-    <button class="dock-btn" id="dock-next" title="Next">›</button>
-    <span class="dock-sep"></span>
-    <button class="dock-btn" id="dock-leader" title="Leader Mode">🔒</button>
-    <button class="dock-btn" id="dock-aa" title="Appearance">Aa</button>
-    <button class="dock-btn" id="dock-bookmark" title="Save Bookmark">☆</button>
-    <button class="dock-btn" id="dock-report" title="Report / Feedback">⚑</button>
-    <button class="dock-btn" id="dock-share" title="Share Link">↗</button>
-    <button class="dock-btn" id="dock-print" title="Print Handout">🖨</button>
-  </nav>
 
   <!-- Appearance Popover -->
   <div class="popover" id="aa-popover">
@@ -1687,6 +1773,8 @@
       const t = UI_TEXT[state.lang];
       document.getElementById('reader-kicker').textContent = t.modes[(study.mode || '').toLowerCase()] || study.mode;
       document.getElementById('reader-title').textContent = study.label;
+      const stickyTitleEl = document.getElementById('sticky-passage-title');
+      if (stickyTitleEl) stickyTitleEl.textContent = study.label;
       document.getElementById('reader-crumb').textContent = study.book || '';
 
       const bodyEl = document.getElementById('reader-body');
@@ -1722,7 +1810,8 @@
         wrap.classList.toggle('locked', !val);
         toggleBtn.textContent = val ? t.hideBtn : t.revealBtn;
         document.getElementById('dock-leader').classList.toggle('active', val);
-        document.getElementById('dock-leader').textContent = val ? '🔓' : '🔒';
+        const icoL = document.getElementById('ico-dock-leader');
+        if (icoL) icoL.textContent = val ? '✓' : '👁';
       };
 
       toggleBtn.onclick = () => setRevealed(!state.leaderRevealed);
@@ -1740,10 +1829,14 @@
       document.getElementById('dock-prev').disabled = idx <= 0;
       document.getElementById('dock-next').disabled = idx < 0 || idx >= state.currentList.length - 1;
       const isBm = state.currentStudy && state.bookmarks.has(state.currentStudy.id);
-      document.getElementById('dock-bookmark').textContent = isBm ? '★' : '☆';
+      const icoBm = document.getElementById('ico-dock-bookmark');
+      const lblBm = document.getElementById('lbl-dock-bookmark');
+      if (icoBm) icoBm.textContent = isBm ? '★' : '☆';
+      if (lblBm) lblBm.textContent = state.lang === 'km' ? (isBm ? '저장됨' : '저장') : (isBm ? 'Saved' : 'Save');
       document.getElementById('dock-bookmark').classList.toggle('active', !!isBm);
       document.getElementById('dock-leader').classList.toggle('active', state.leaderRevealed);
-      document.getElementById('dock-leader').textContent = state.leaderRevealed ? '🔓' : '🔒';
+      const icoL = document.getElementById('ico-dock-leader');
+      if (icoL) icoL.textContent = state.leaderRevealed ? '✓' : '👁';
     }
 
     function showToast(msg) {
@@ -1847,19 +1940,12 @@
       applyThemeAndFont();
     };
 
-    // Reading Progress Bar & Auto-Hide Chrome
-    let lastScrollY = 0;
+    // Reading Progress Bar (Top Bar & Reader Controls Stay Always Pinned)
     window.addEventListener('scroll', () => {
       if (document.getElementById('view-reader').classList.contains('hidden')) return;
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
       const pct = docHeight > 0 ? Math.min(100, (window.scrollY / docHeight) * 100) : 0;
       document.getElementById('progress-bar').style.width = pct + '%';
-
-      const goingDown = window.scrollY > lastScrollY && window.scrollY > 120;
-      document.getElementById('topbar').classList.toggle('hidden-chrome', goingDown);
-      document.getElementById('bottom-dock').classList.toggle('hidden-chrome', goingDown);
-      if (goingDown) document.getElementById('aa-popover').classList.remove('open');
-      lastScrollY = window.scrollY;
     }, { passive: true });
 
     // =========================================================================
@@ -1991,7 +2077,37 @@
         document.querySelectorAll('[data-report-cat]').forEach((btn) => {
           btn.textContent = c.cats[btn.dataset.reportCat] || btn.textContent;
         });
+        const isKo = state.lang === 'km';
+        setTxt('lbl-dock-leader', isKo ? '리더' : 'Leader');
+        setTxt('lbl-dock-report', isKo ? '제보' : 'Report');
+        setTxt('lbl-dock-more', isKo ? '더보기' : 'More');
+        setTxt('lbl-dock-share', isKo ? '링크 공유' : 'Share Link');
+        setTxt('lbl-dock-print', isKo ? '인쇄하기' : 'Print Handout');
+        setTxt('lbl-dock-prev', isKo ? '이전 본문' : 'Previous');
+        setTxt('lbl-dock-next', isKo ? '다음 본문' : 'Next');
+        const isBm = state.currentStudy && state.bookmarks.has(state.currentStudy.id);
+        setTxt('lbl-dock-bookmark', isKo ? (isBm ? '저장됨' : '저장') : (isBm ? 'Saved' : 'Save'));
       }
+
+      // Wire More Menu Popover & outside-click dismissal for popovers
+      const moreBtn = document.getElementById('dock-more');
+      const morePop = document.getElementById('more-popover');
+      const aaPop = document.getElementById('aa-popover');
+      moreBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        aaPop?.classList.remove('open');
+        morePop?.classList.toggle('open');
+      });
+      document.getElementById('dock-aa')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        morePop?.classList.remove('open');
+      });
+      document.getElementById('dock-share')?.addEventListener('click', () => morePop?.classList.remove('open'));
+      document.getElementById('dock-print')?.addEventListener('click', () => morePop?.classList.remove('open'));
+      document.addEventListener('click', (e) => {
+        if (morePop && !morePop.contains(e.target) && e.target !== moreBtn) morePop.classList.remove('open');
+        if (aaPop && !aaPop.contains(e.target) && e.target !== document.getElementById('dock-aa')) aaPop.classList.remove('open');
+      });
 
       // Auto-detect install availability (never shows a manual OS picker to users)
       if (!isStandalone && isIosSafari && installBtn) {
