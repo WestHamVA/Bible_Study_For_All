@@ -4,7 +4,7 @@ Bible Study For All — Authenticated Incremental Google Drive Sync Script
 - Uses Google Service Account OAuth2 (GOOGLE_SERVICE_ACCOUNT_JSON) for full Drive API quota with zero CAPTCHA blocks
 - Falls back to GOOGLE_DRIVE_API_KEY if no Service Account is configured
 - Unwraps intermediate for_sharing_* wrapper folders dynamically
-- Incremental caching via Drive file id + modifiedTime
+- Incremental caching via Drive file id + modifiedTime + parsed metadata
 - Strict canonical 66-book ordering & natural numeric (chapter, startVerse, endVerse) sorting
 """
 import concurrent.futures
@@ -192,7 +192,8 @@ def repair_and_split(raw_html: str):
 
 def parse_filename(mode: str, book_name: str, filename: str, lang: str):
     stem = re.sub(r"\.html?$", "", filename, flags=re.IGNORECASE).rstrip("_")
-    nums = re.findall(r"\d+", stem)
+    after_book = stem.split("_", 1)[1] if "_" in stem else stem
+    nums = re.findall(r"\d+", after_book)
     if mode == "full":
         label = f"{book_name} 전체 개요" if lang == "km" else f"{book_name} Full Overview"
         return 0, "", label
@@ -204,14 +205,22 @@ def parse_filename(mode: str, book_name: str, filename: str, lang: str):
         ch, v1, v2 = int(nums[-3]), int(nums[-2]), int(nums[-1])
         vr = f"{ch}:{v1}-{v2}"
         return ch, vr, f"{book_name} {vr}"
+    if len(nums) == 2:
+        ch, v = int(nums[0]), int(nums[1])
+        vr = f"{ch}:{v}"
+        return ch, vr, f"{book_name} {vr}"
     return 0, "", stem
 
 
 def sort_key(entry):
     vr = str(entry.get("verseRange") or "")
     nums = [int(n) for n in re.findall(r"\d+", vr)]
-    v1 = nums[1] if len(nums) >= 3 else (nums[0] if len(nums) == 2 else 0)
-    v2 = nums[2] if len(nums) >= 3 else (nums[1] if len(nums) == 2 else 0)
+    if len(nums) >= 3:
+        v1, v2 = nums[1], nums[2]
+    elif len(nums) == 2:
+        v1, v2 = nums[1], nums[1]
+    else:
+        v1, v2 = 0, 0
     return (
         entry.get("lang", ""),
         MODE_PRIORITY.get(entry.get("mode", ""), 9),
@@ -250,8 +259,17 @@ def make_manifest_entry(record):
 def process_file(task):
     lang, mname, book_order, book_display, en_name, f, cached_entry = task
     mod_time = f.get("modifiedTime", "")
+    ch, vr, label = parse_filename(mname, book_display, f["name"], lang)
+    slug = re.sub(r"[^a-z0-9]+", "-", f"{lang}-{mname}-{en_name}-{ch}-{vr}".lower()).strip("-")
 
-    if cached_entry and cached_entry.get("modifiedTime") == mod_time:
+    if (
+        cached_entry
+        and cached_entry.get("modifiedTime") == mod_time
+        and cached_entry.get("id") == slug
+        and cached_entry.get("chapter") == ch
+        and cached_entry.get("verseRange") == vr
+        and cached_entry.get("label") == label
+    ):
         return ("cached", cached_entry)
 
     raw = http_get_text(
@@ -265,8 +283,6 @@ def process_file(task):
         return ("skipped", None)
 
     title, main_html, leader_html = repair_and_split(raw)
-    ch, vr, label = parse_filename(mname, book_display, f["name"], lang)
-    slug = re.sub(r"[^a-z0-9]+", "-", f"{lang}-{mname}-{en_name}-{ch}-{vr}".lower()).strip("-")
     record = {
         "id": slug,
         "lang": lang,
