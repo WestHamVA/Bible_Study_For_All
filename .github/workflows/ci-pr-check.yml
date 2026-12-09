@@ -1,0 +1,41 @@
+name: CI PR Quality Gate
+
+on:
+  pull_request:
+    branches: [main, test]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    name: Integrity, Schema, Unit & Smoke Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run Fence Guard, HTML/JS Integrity & Schema Contract
+        run: node tests/ci/check_integrity.mjs
+
+      - name: Run Sync Python Compile & Unit Tests
+        run: |
+          python -m py_compile bible_study_for_all_git_starter/scripts/sync_drive.py
+          python -m unittest discover -s tests/ci -p "test_*.py" -v
+
+      - name: Install Playwright Chromium for Smoke Test
+        run: |
+          npm init -y > /dev/null 2>&1 || true
+          npm install --no-save playwright
+          npx playwright install chromium
+
+      - name: Run Headless Browser Smoke Test
+        run: node tests/ci/smoke_test.mjs
