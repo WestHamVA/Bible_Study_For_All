@@ -12,6 +12,8 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
+  issues: read
   pages: write
   id-token: write
 
@@ -25,6 +27,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -68,6 +72,8 @@ jobs:
         run: python bible_study_for_all_git_starter/scripts/build_bible_data.py
 
       - name: Generate release.json for user update popup
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python tests/ci/write_release_note.py
 
       - name: Setup Pages
