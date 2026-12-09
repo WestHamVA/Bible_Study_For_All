@@ -20,11 +20,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -61,9 +58,7 @@ jobs:
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           GOOGLE_DRIVE_API_KEY: ${{ secrets.GOOGLE_DRIVE_API_KEY }}
-          
           STRICT_DISECT_CHAPTER: "true"
-
         run: |
           if [ -n "$GOOGLE_SERVICE_ACCOUNT_JSON" ] || [ -n "$GOOGLE_DRIVE_API_KEY" ]; then
             python tests/ci/check_manifest_gate.py
@@ -71,15 +66,25 @@ jobs:
 
       - name: Build static 66-book Bible data (KM + EM)
         run: python bible_study_for_all_git_starter/scripts/build_bible_data.py
-          
+
       - name: Generate release.json for user update popup
         run: python tests/ci/write_release_note.py
-        
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
       - name: Upload GitHub Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: './bible_study_for_all_git_starter'
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
