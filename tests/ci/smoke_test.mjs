@@ -32,7 +32,15 @@ const MOCK_STUDY = {
 
 const server = http.createServer((req, res) => {
   const urlPath = (req.url || "/").split("?")[0];
-  if (urlPath === "/data/manifest.json" || urlPath === "/data/manifest_em.json") {
+  if (urlPath === "/favicon.ico") {
+    res.writeHead(204);
+    return res.end();
+  }
+  if (
+    urlPath === "/data/manifest.json" ||
+    urlPath === "/data/manifest_km.json" ||
+    urlPath === "/data/manifest_em.json"
+  ) {
     res.writeHead(200, { "Content-Type": "application/json" });
     return res.end(JSON.stringify(MOCK_MANIFEST));
   }
@@ -42,11 +50,17 @@ const server = http.createServer((req, res) => {
   }
   const filePath = path.join(APP_DIR, urlPath === "/" ? "index.html" : urlPath);
   if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+    console.error("MOCK SERVER 404:", urlPath);
     res.writeHead(404);
     return res.end("Not Found");
   }
   const ext = path.extname(filePath);
-  const types = { ".html": "text/html", ".js": "application/javascript", ".json": "application/json", ".webmanifest": "application/manifest+json" };
+  const types = {
+    ".html": "text/html",
+    ".js": "application/javascript",
+    ".json": "application/json",
+    ".webmanifest": "application/manifest+json"
+  };
   res.writeHead(200, { "Content-Type": types[ext] || "application/octet-stream" });
   fs.createReadStream(filePath).pipe(res);
 });
