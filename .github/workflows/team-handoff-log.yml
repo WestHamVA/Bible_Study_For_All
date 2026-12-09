@@ -1,0 +1,68 @@
+name: Update Rolling Team Handoff Log
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "Optional merged PR number (leave blank to log the latest merged PR)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: "team-handoff-log"
+  cancel-in-progress: false
+
+jobs:
+  write-handoff:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Fetch merged PR metadata
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_PR: ${{ github.event.pull_request.number }}
+          INPUT_PR: ${{ github.event.inputs.pr_number }}
+        run: |
+          PR_NUM="${EVENT_PR:-$INPUT_PR}"
+          if [ -z "$PR_NUM" ]; then
+            PR_NUM=$(gh pr list --state merged --base main --limit 1 --json number --jq '.[0].number')
+          fi
+          echo "PR_NUM=$PR_NUM" >> "$GITHUB_ENV"
+          gh pr view "$PR_NUM" --json number,title,body,mergedAt,url,files,commits > /tmp/pr_data.json
+          cp tests/ci/generate_handoff.py /tmp/generate_handoff.py
+
+      - name: Update rolling 10 handoff files on team-updates branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git ls-remote --exit-code --heads origin team-updates >/dev/null 2>&1; then
+            git fetch origin team-updates
+            git checkout -B team-updates origin/team-updates
+          else
+            git checkout --orphan team-updates
+            git rm -rf . || true
+          fi
+
+          python3 /tmp/generate_handoff.py /tmp/pr_data.json handoffs
+
+          git add handoffs
+          if git diff --cached --quiet; then
+            echo "No handoff changes to commit."
+          else
+            git commit -m "docs(handoff): record PR #${PR_NUM} team update"
+            git push origin team-updates
+          fi
