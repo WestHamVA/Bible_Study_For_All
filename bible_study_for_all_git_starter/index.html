@@ -1161,6 +1161,26 @@
       cursor: pointer;
     }
     .q-bible-chip:hover { background: rgba(197, 155, 67, 0.25); }
+    .q-bible-chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      margin-bottom: 4px;
+    }
+    .q-bible-chips-row .q-bible-chip {
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+    .q-bible-chip.compact {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      gap: 4px;
+    }
+    .noti-opt-active {
+      border-color: #C59B43 !important;
+      background: rgba(197, 155, 67, 0.16) !important;
+    }
     .bible-drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -1285,6 +1305,112 @@
     @media (min-width: 520px) {
       .bible-parallel-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
     }
+    /* v6 Persistent Tabbed Notes FAB & Drawer */
+    .notes-fab {
+      position: fixed;
+      right: 18px;
+      bottom: calc(82px + env(safe-area-inset-bottom));
+      z-index: 150;
+      width: 50px;
+      height: 50px;
+      border-radius: 999px;
+      border: 2px solid #FAF9F6;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 22px rgba(44, 34, 30, 0.24);
+      cursor: pointer;
+      transition: transform 0.16s ease;
+    }
+    .notes-fab:hover { transform: translateY(-2px) scale(1.04); border-color: var(--accent); }
+    [data-theme="dark"] .notes-fab {
+      background: #24211E;
+      color: #FAF9F6;
+      border-color: #D4A373;
+    }
+    .notes-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .notes-tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 7px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .notes-tab-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .notes-textarea {
+      width: 100%;
+      min-height: 260px;
+      flex: 1;
+      resize: vertical;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
+      line-height: 1.65;
+      outline: none;
+    }
+    .notes-textarea:focus { border-color: var(--accent); }
+    .notes-list-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .notes-list-card:hover { border-color: var(--accent); }
+    .notes-list-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .notes-list-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+    .notes-list-date {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+    .notes-list-preview {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      white-space: pre-wrap;
+    }
+    @media print { .notes-fab, #notes-drawer-backdrop { display: none !important; } }
+
     .bible-drawer-foot {
       padding: 9px 16px;
       border-top: 1px solid var(--border);
@@ -1318,6 +1444,9 @@
         <button class="install-pill-btn" id="btn-install-app" type="button" title="Install App">
           <span>↓</span><span id="lbl-install-app">Install App</span>
         </button>
+        <button class="icon-btn" id="btn-noti-toggle" type="button" title="Update Notifications">
+          <span id="ico-noti-bell">🔔</span>
+        </button>
         <button class="icon-btn" id="btn-bookmarks-filter" title="Saved Bookmarks">
           <span>☆</span><span id="bm-count">0</span>
         </button>
@@ -1335,6 +1464,9 @@
       <div class="reader-bar-actions">
         <button class="dock-btn dock-btn-bible" id="dock-bible" type="button" title="Open Holy Bible (개역한글 / KJV)">
           <span>📖</span><span id="lbl-dock-bible">Bible</span>
+        </button>
+        <button class="dock-btn" id="dock-notes" type="button" title="Study Notes">
+          <span>📝</span><span id="lbl-dock-notes">Notes</span>
         </button>
         <button class="dock-btn" id="dock-leader" type="button" title="Toggle Leader Mode">
           <span id="ico-dock-leader">👁</span><span id="lbl-dock-leader">Leader</span>
@@ -1410,9 +1542,9 @@
     <div class="pop-row">
       <span class="pop-label" id="lbl-font">Font Size</span>
       <div class="seg-control">
-        <button class="seg-btn" id="btn-font-dec">A−</button>
-        <button class="seg-btn" id="btn-font-reset">100%</button>
-        <button class="seg-btn" id="btn-font-inc">A+</button>
+        <button class="seg-btn" data-font-size="14">75%</button>
+        <button class="seg-btn" data-font-size="18">100%</button>
+        <button class="seg-btn" data-font-size="23">125%</button>
       </div>
     </div>
   </div>
@@ -1490,6 +1622,22 @@
     </div>
   </div>
 
+  <!-- v5.2 Update Notification Opt-In / Opt-Out Modal -->
+  <div class="v31-modal-backdrop hidden" id="noti-opt-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-noti-title">
+    <div class="v31-modal-card" style="max-width:410px;padding:24px 22px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <h3 class="v31-modal-title" id="lbl-noti-title" style="margin:0;">Update Notifications</h3>
+        <button class="bible-close-btn" id="btn-close-noti-modal" type="button" aria-label="Close">✕</button>
+      </div>
+      <p id="lbl-noti-desc" style="font-size:14px;line-height:1.6;color:var(--text-muted);margin:0 0 14px;">Get notified when new Bible study guides or app updates are published.</p>
+      <div id="lbl-noti-status" style="font-size:12.5px;font-weight:600;padding:8px 12px;border-radius:10px;background:var(--accent-soft);color:var(--text);margin-bottom:16px;">Status: Not set</div>
+      <div style="display:flex;gap:8px;">
+        <button class="v31-submit-btn" id="btn-noti-opt-in" type="button" style="flex:1;padding:11px 12px;font-size:14px;">Opt In (Turn On)</button>
+        <button class="bible-close-btn" id="btn-noti-opt-out" type="button" style="flex:1;padding:11px 12px;font-size:14px;border-radius:10px;">Opt Out</button>
+      </div>
+    </div>
+  </div>
+
   <!-- v4 End-User Release Update Popup (CI/CD data/release.json Contract) -->
   <div class="v31-modal-backdrop hidden" id="release-update-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-release-title">
     <div class="v31-modal-card" style="max-width:410px;text-align:center;padding:24px 22px;">
@@ -1497,6 +1645,38 @@
       <h3 class="v31-modal-title" id="lbl-release-title" style="margin-bottom:8px;">Update Available</h3>
       <p id="lbl-release-msg" style="font-size:14.5px;line-height:1.6;color:var(--text-muted);margin:0 0 20px;">New Bible study updates and app improvements are now available.</p>
       <button class="v31-submit-btn" id="btn-release-okay" type="button" style="width:100%;padding:12px 16px;font-size:14.5px;">OKAY</button>
+    </div>
+  </div>
+
+  <!-- v6 Floating Anywhere-on-Screen Study Notes Quick Icon -->
+  <button class="notes-fab" id="btn-fab-notes" type="button" title="Study Notes (묵상 노트)" aria-label="Open Study Notes">📝</button>
+
+  <!-- v6 Slide-Over Tabbed Study Notes Drawer -->
+  <div class="bible-drawer-backdrop hidden" id="notes-drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="lbl-notes-heading">
+    <div class="bible-drawer">
+      <div class="bible-drawer-head">
+        <div class="bible-drawer-top">
+          <h3 class="bible-drawer-title">
+            <span>📝</span>
+            <span id="lbl-notes-heading">Study Notes</span>
+            <span id="lbl-notes-saved" style="font-size:0.72rem;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:999px;">Saved</span>
+          </h3>
+          <button class="v31-close-btn" id="btn-close-notes-drawer" type="button" aria-label="Close">✕</button>
+        </div>
+        <div class="notes-tabs" role="tablist">
+          <button class="notes-tab-btn active" data-notes-tab="passage" type="button" id="tab-notes-passage">This Passage</button>
+          <button class="notes-tab-btn" data-notes-tab="general" type="button" id="tab-notes-general">General Notes</button>
+          <button class="notes-tab-btn" data-notes-tab="all" type="button" id="tab-notes-all">All Notes</button>
+        </div>
+      </div>
+      <div class="bible-drawer-body" id="notes-drawer-body" style="display:flex;flex-direction:column;gap:10px;"></div>
+      <div class="bible-drawer-foot">
+        <span id="lbl-notes-foot-hint">Auto-saved on this device across all studies</span>
+        <div style="display:flex;gap:6px;">
+          <button class="bible-select" id="btn-notes-copy-all" type="button" style="cursor:pointer;">Copy All</button>
+          <button class="bible-select" id="btn-notes-export" type="button" style="cursor:pointer;">Export .txt</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1901,6 +2081,10 @@
       document.getElementById('meta-theme-color').setAttribute('content', themeColors[state.theme] || '#FAF9F6');
       document.querySelectorAll('[data-theme-btn]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.themeBtn === state.theme);
+      });
+      const activePreset = state.fontSize <= 15 ? 14 : (state.fontSize >= 21 ? 23 : 18);
+      document.querySelectorAll('[data-font-size]').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.fontSize) === activePreset);
       });
       document.querySelectorAll('[data-lang-btn]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.langBtn === state.lang);
@@ -2356,21 +2540,13 @@
         applyThemeAndFont();
       };
     });
-    document.getElementById('btn-font-dec').onclick = () => {
-      state.fontSize = Math.max(14, state.fontSize - 2);
-      localStorage.setItem('bsfa_fontSize', state.fontSize);
-      applyThemeAndFont();
-    };
-    document.getElementById('btn-font-reset').onclick = () => {
-      state.fontSize = 18;
-      localStorage.setItem('bsfa_fontSize', state.fontSize);
-      applyThemeAndFont();
-    };
-    document.getElementById('btn-font-inc').onclick = () => {
-      state.fontSize = Math.min(26, state.fontSize + 2);
-      localStorage.setItem('bsfa_fontSize', state.fontSize);
-      applyThemeAndFont();
-    };
+    document.querySelectorAll('[data-font-size]').forEach(btn => {
+      btn.onclick = () => {
+        state.fontSize = Number(btn.dataset.fontSize) || 18;
+        localStorage.setItem('bsfa_fontSize', state.fontSize);
+        applyThemeAndFont();
+      };
+    });
 
     // Reading Progress Bar (Top Bar & Reader Controls Stay Always Pinned)
     window.addEventListener('scroll', () => {
@@ -2732,11 +2908,12 @@
             return;
           }
 
-          // Returning user with a newer version: show brief Warm Editorial popup
+          // Returning user with a newer version: show brief Warm Editorial popup + optional notification
           if (String(savedVersion) !== String(data.version)) {
             pendingRelease = data;
             renderReleaseModalText();
             if (modal) modal.classList.remove('hidden');
+            if (typeof notifyReleaseIfOptedIn === 'function') notifyReleaseIfOptedIn(data);
           }
         } catch (_) {
           // Offline or release.json not present yet: fail silently
@@ -2979,43 +3156,71 @@
       view: state.lang === 'km' ? 'km' : 'em'
     };
 
-    function extractVerseFromText(text, fallbackCh, fallbackV) {
+    function extractVersesFromText(text, fallbackCh) {
       const s = String(text || '');
-      const ch = fallbackCh || 1;
+      const baseCh = fallbackCh || 1;
+      const results = [];
+      const seenKeys = new Set();
+      const usedSpans = [];
 
-      // 1. Chapter + Verse(s): e.g. "10장 3-5절", "10장 2절", "10:3-5", "10:3~5", "10:2"
-      const mChV = s.match(/(\d{1,3})\s*(?::|장\s*)(\d{1,3})(?:\s*[-–~]\s*(\d{1,3}))?/);
-      if (mChV) {
-        const v1 = parseInt(mChV[2], 10);
-        const v2 = mChV[3] ? parseInt(mChV[3], 10) : v1;
-        return { ch: parseInt(mChV[1], 10), startV: v1, endV: Math.max(v1, v2) };
+      function isOverlapping(start, end) {
+        return usedSpans.some(([a, b]) => start < b && end > a);
       }
 
-      // 2. Korean verse(s) before 절: e.g. "(2절)", "(3-5절)", "(3~5절)", "10-12절"
-      const mKoV = s.match(/(\d{1,3})(?:\s*[-–~]\s*(\d{1,3}))?\s*절/);
-      if (mKoV) {
-        const v1 = parseInt(mKoV[1], 10);
-        const v2 = mKoV[2] ? parseInt(mKoV[2], 10) : v1;
-        return { ch, startV: v1, endV: Math.max(v1, v2) };
+      function addRef(ch, v1, v2, start, end) {
+        const c = parseInt(ch, 10);
+        const sV = parseInt(v1, 10);
+        const eV = v2 ? Math.max(sV, parseInt(v2, 10)) : sV;
+        if (!c || !sV) return;
+        const key = `${c}:${sV}-${eV}`;
+        if (!seenKeys.has(key)) {
+          seenKeys.add(key);
+          results.push({ ch: c, startV: sV, endV: eV, idx: start });
+        }
+        usedSpans.push([start, end]);
       }
 
-      // 3. English verse(s): e.g. "(v. 2)", "(vv. 3-5)", "(verse 2)", "(verses 3-5)"
-      const mEnV = s.match(/\b(?:vv?\.?|verses?)\s*(\d{1,3})(?:\s*[-–~]\s*(\d{1,3}))?/i);
-      if (mEnV) {
-        const v1 = parseInt(mEnV[1], 10);
-        const v2 = mEnV[2] ? parseInt(mEnV[2], 10) : v1;
-        return { ch, startV: v1, endV: Math.max(v1, v2) };
+      // 1. Explicit Chapter + Verse(s): e.g. "10장 3-5절", "10장 2절", "10:3-5", "10:3~5", "10:2"
+      const reChV = /(\d{1,3})\s*(?::|장\s*)(\d{1,3})(?:\s*[-–~]\s*(\d{1,3}))?(?:\s*절)?/g;
+      let m;
+      while ((m = reChV.exec(s)) !== null) {
+        if (!isOverlapping(m.index, m.index + m[0].length)) {
+          addRef(m[1], m[2], m[3], m.index, m.index + m[0].length);
+        }
       }
 
-      // 4. Fallback to guide's default starting verse
-      return { ch, startV: fallbackV || null, endV: fallbackV || null };
+      // 2. Korean verse list or single/range ending in 절: e.g. "(2절)", "(3-5절)", "(2, 5절)", "(3-5, 8-10절)"
+      const reKoList = /(\d{1,3}(?:\s*[-–~]\s*\d{1,3})?(?:\s*(?:,|및|와|과)\s*\d{1,3}(?:\s*[-–~]\s*\d{1,3})?)*)\s*절/g;
+      while ((m = reKoList.exec(s)) !== null) {
+        if (isOverlapping(m.index, m.index + m[0].length)) continue;
+        const chunk = m[1];
+        const parts = chunk.split(/\s*(?:,|및|와|과)\s*/);
+        parts.forEach(part => {
+          const pMatch = part.trim().match(/^(\d{1,3})(?:\s*[-–~]\s*(\d{1,3}))?$/);
+          if (pMatch) addRef(baseCh, pMatch[1], pMatch[2], m.index, m.index + m[0].length);
+        });
+      }
+
+      // 3. English verse(s): e.g. "(v. 2)", "(vv. 3-5)", "(vv. 3-5, 8-10)", "(verse 2)", "(verses 3-5 and 8)"
+      const reEnList = /\b(?:vv?\.?|verses?)\s*(\d{1,3}(?:\s*[-–~]\s*\d{1,3})?(?:\s*(?:,|and|&)\s*(?:vv?\.?\s*)?\d{1,3}(?:\s*[-–~]\s*\d{1,3})?)*)/gi;
+      while ((m = reEnList.exec(s)) !== null) {
+        if (isOverlapping(m.index, m.index + m[0].length)) continue;
+        const chunk = m[1];
+        const parts = chunk.split(/\s*(?:,|and|&)\s*/i);
+        parts.forEach(part => {
+          const pMatch = part.trim().replace(/^vv?\.?\s*/i, '').match(/^(\d{1,3})(?:\s*[-–~]\s*(\d{1,3}))?$/);
+          if (pMatch) addRef(baseCh, pMatch[1], pMatch[2], m.index, m.index + m[0].length);
+        });
+      }
+
+      results.sort((a, b) => a.idx - b.idx);
+      return results.map(({ ch, startV, endV }) => ({ ch, startV, endV }));
     }
 
     function injectPerQuestionBibleButtons(study) {
       const tup = parseVerseTuple(study);
       const baseBook = Number(study.bookOrder) || tup[0] || 1;
       const baseCh = tup[1] || study.chapter || 1;
-      const baseV = tup[2] || null;
       const isKo = state.lang === 'km';
       const bookMeta = BIBLE_BOOKS.find(b => b.order === baseBook);
       const bookName = bookMeta ? (isKo ? bookMeta.ko : bookMeta.en) : (study.book || '');
@@ -3026,20 +3231,27 @@
         items.forEach(item => {
           const txt = (item.textContent || '').trim();
           if (txt.length < 10 || item.querySelector('.q-bible-chip')) return;
-          const ref = extractVerseFromText(txt, baseCh, baseV);
-          const vRangeStr = ref.startV
-            ? (ref.endV && ref.endV > ref.startV ? `${ref.startV}-${ref.endV}` : `${ref.startV}`)
-            : '';
-          const refLabel = isKo
-            ? `${bookName} ${ref.ch}장${vRangeStr ? ' ' + vRangeStr + '절' : ''} 성경 본문 바로 보기`
-            : `Read ${bookName} ${ref.ch}${vRangeStr ? ':' + vRangeStr : ''} in Bible`;
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'q-bible-chip';
-          btn.textContent = '📖 ' + refLabel;
-          btn.addEventListener('click', () => openBibleDrawer(baseBook, ref.ch, ref.startV, ref.endV));
-          item.appendChild(document.createElement('br'));
-          item.appendChild(btn);
+          const refs = extractVersesFromText(txt, baseCh);
+          if (!refs.length) return; // No verse specified -> do not create any Bible button
+
+          const isMulti = refs.length >= 2;
+          const row = document.createElement('div');
+          row.className = 'q-bible-chips-row';
+
+          refs.forEach(ref => {
+            const vRangeStr = ref.endV && ref.endV > ref.startV ? `${ref.startV}-${ref.endV}` : `${ref.startV}`;
+            const refLabel = isMulti
+              ? (isKo ? `${ref.ch}장 ${vRangeStr}절` : `${ref.ch}:${vRangeStr}`)
+              : (isKo ? `${bookName} ${ref.ch}장 ${vRangeStr}절 성경 본문 바로 보기` : `Read ${bookName} ${ref.ch}:${vRangeStr} in Bible`);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'q-bible-chip' + (isMulti ? ' compact' : '');
+            btn.textContent = '📖 ' + refLabel;
+            btn.addEventListener('click', () => openBibleDrawer(baseBook, ref.ch, ref.startV, ref.endV));
+            row.appendChild(btn);
+          });
+
+          item.appendChild(row);
         });
       });
     }
@@ -3103,7 +3315,12 @@
       if (bibleState.view !== 'parallel') {
         bibleState.view = state.lang === 'km' ? 'km' : 'em';
       }
-      document.getElementById('bible-drawer-backdrop').classList.remove('hidden');
+      const bd = document.getElementById('bible-drawer-backdrop');
+      const wasHidden = bd.classList.contains('hidden');
+      bd.classList.remove('hidden');
+      if (wasHidden && (!history.state || history.state.bsfaOverlay !== 'bible')) {
+        try { history.pushState({ bsfaOverlay: 'bible' }, ''); } catch (_) {}
+      }
       renderBibleDrawer();
     }
 
@@ -3211,8 +3428,15 @@
       const backdrop = document.getElementById('bible-drawer-backdrop');
       document.getElementById('dock-bible')?.addEventListener('click', () => openBibleDrawer());
       document.getElementById('btn-fab-bible')?.addEventListener('click', () => openBibleDrawer());
-      document.getElementById('btn-close-bible-drawer')?.addEventListener('click', () => backdrop.classList.add('hidden'));
-      backdrop?.addEventListener('click', (e) => { if (e.target === backdrop) backdrop.classList.add('hidden'); });
+      window.closeBibleDrawer = (fromPopstate) => {
+        if (!backdrop || backdrop.classList.contains('hidden')) return;
+        backdrop.classList.add('hidden');
+        if (!fromPopstate && history.state && history.state.bsfaOverlay === 'bible') {
+          try { history.back(); } catch (_) {}
+        }
+      };
+      document.getElementById('btn-close-bible-drawer')?.addEventListener('click', () => window.closeBibleDrawer(false));
+      backdrop?.addEventListener('click', (e) => { if (e.target === backdrop) window.closeBibleDrawer(false); });
 
       document.getElementById('bible-sec-select')?.addEventListener('change', (e) => {
         bibleState.section = e.target.value;
@@ -3252,6 +3476,462 @@
       };
       document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => setTimeout(syncBibleBtnLabel, 0)));
       syncBibleBtnLabel();
+
+    // =========================================================================
+    // 14. Update Notification Opt-In / Opt-Out (Auto-Prompt + Monday Re-Alert, Max 2 No's)
+    // =========================================================================
+    const NOTI_OPT_KEY = 'bsfa_noti_opt_in';
+    const NOTI_NO_COUNT_KEY = 'bsfa_noti_no_count';
+    const NOTI_MONDAY_KEY = 'bsfa_noti_last_monday';
+    const NOTI_SENT_VER_KEY = 'bsfa_noti_last_ver';
+
+    function getNotiOptIn() {
+      try { return localStorage.getItem(NOTI_OPT_KEY); } catch (_) { return null; }
+    }
+    function getNotiNoCount() {
+      try { return parseInt(localStorage.getItem(NOTI_NO_COUNT_KEY) || '0', 10) || 0; } catch (_) { return 0; }
+    }
+
+    function getTodayMondayInfo() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return { isMonday: now.getDay() === 1, dateKey: `${y}-${m}-${d}` };
+    }
+
+    function shouldAutoPromptNoti(opt, noCount, isMonday, dateKey, lastMondayKey) {
+      if (opt === 'on') return { show: false, isMondayReminder: false };
+      if (!opt) return { show: true, isMondayReminder: false };
+      if (opt === 'off') {
+        if (noCount >= 2) return { show: false, isMondayReminder: false };
+        if (isMonday && lastMondayKey !== dateKey) return { show: true, isMondayReminder: true };
+      }
+      return { show: false, isMondayReminder: false };
+    }
+
+    function updateNotiUI(isMondayReminder) {
+      const opt = getNotiOptIn();
+      const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+      const isActive = (opt === 'on' && perm === 'granted');
+      const bellBtn = document.getElementById('btn-noti-toggle');
+      const bellIco = document.getElementById('ico-noti-bell');
+      if (bellBtn) bellBtn.classList.toggle('noti-opt-active', isActive);
+      if (bellIco) bellIco.textContent = isActive ? '🔔' : (opt === 'off' ? '🔕' : '🔔');
+
+      const isKo = state.lang === 'km';
+      const tEl = document.getElementById('lbl-noti-title');
+      const dEl = document.getElementById('lbl-noti-desc');
+      const sEl = document.getElementById('lbl-noti-status');
+      const inBtn = document.getElementById('btn-noti-opt-in');
+      const outBtn = document.getElementById('btn-noti-opt-out');
+
+      if (tEl) tEl.textContent = isKo ? '업데이트 알림 설정' : 'Update Notifications';
+      if (dEl) {
+        if (isMondayReminder) {
+          dEl.textContent = isKo
+            ? '알림을 켜두시면 새로운 성경공부와 앱 업데이트 소식을 바로 받아보실 수 있어 큰 도움이 됩니다. 지금 알림을 켜시겠습니까?'
+            : 'Turning notifications on helps you receive new Bible study guides and app updates right away. Would you like to opt in?';
+        } else {
+          dEl.textContent = isKo
+            ? '새로운 성경공부나 앱 업데이트가 올라올 때 알림을 받으시겠습니까? 언제든 켜거나 끌 수 있습니다.'
+            : 'Receive a notification when new Bible study guides or app updates are published. You can opt out anytime.';
+        }
+      }
+      if (inBtn) inBtn.textContent = isKo ? '알림 받기 (Opt In)' : 'Opt In (Turn On)';
+      if (outBtn) outBtn.textContent = isKo ? '알림 끄기 (Opt Out)' : 'Opt Out (No)';
+      if (sEl) {
+        if (perm === 'unsupported') {
+          sEl.textContent = isKo ? '상태: 이 브라우저는 알림을 지원하지 않습니다' : 'Status: Browser notifications not supported';
+        } else if (isActive) {
+          sEl.textContent = isKo ? '상태: 알림 켜짐 (수신 동의됨)' : 'Status: Opted In (Enabled)';
+        } else if (opt === 'off') {
+          sEl.textContent = isKo ? '상태: 알림 꺼짐 (수신 거부됨)' : 'Status: Opted Out (Disabled)';
+        } else {
+          sEl.textContent = isKo ? '상태: 아직 설정되지 않음' : 'Status: Not set yet';
+        }
+      }
+    }
+
+    async function notifyReleaseIfOptedIn(releaseData) {
+      if (getNotiOptIn() !== 'on') return;
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      const ver = String((releaseData && releaseData.version) || '');
+      try {
+        if (ver && localStorage.getItem(NOTI_SENT_VER_KEY) === ver) return;
+        if (ver) localStorage.setItem(NOTI_SENT_VER_KEY, ver);
+      } catch (_) {}
+
+      const isKo = state.lang === 'km';
+      const title = isKo ? 'Bible Study For All 새 업데이트' : 'Bible Study For All — New Update';
+      const body = isKo
+        ? (releaseData.messageKo || releaseData.messageEn || '새로운 성경공부 및 앱 업데이트가 준비되었습니다.')
+        : (releaseData.messageEn || releaseData.messageKo || 'New Bible study guides and app updates are ready.');
+      const opts = { body, icon: './icons/icon-192.png', badge: './icons/icon-192.png', tag: 'bsfa-release-' + ver };
+
+      try {
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg && reg.showNotification) {
+            await reg.showNotification(title, opts);
+            return;
+          }
+        }
+        new Notification(title, opts);
+      } catch (_) {}
+    }
+
+    function wireNotiControls() {
+      const btn = document.getElementById('btn-noti-toggle');
+      const modal = document.getElementById('noti-opt-modal');
+      const closeBtn = document.getElementById('btn-close-noti-modal');
+      const inBtn = document.getElementById('btn-noti-opt-in');
+      const outBtn = document.getElementById('btn-noti-opt-out');
+
+      if (btn && modal) {
+        btn.addEventListener('click', () => {
+          updateNotiUI(false);
+          modal.classList.remove('hidden');
+        });
+      }
+      if (closeBtn && modal) {
+        closeBtn.addEventListener('click', () => modal.classList.add('hidden'));
+      }
+      if (modal) {
+        modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+      }
+      if (inBtn) {
+        inBtn.addEventListener('click', async () => {
+          const isKo = state.lang === 'km';
+          if (!('Notification' in window)) {
+            showToast(isKo ? '이 브라우저에서는 알림을 지원하지 않습니다.' : 'Notifications are not supported in this browser.');
+            return;
+          }
+          const perm = await Notification.requestPermission();
+          if (perm === 'granted') {
+            try {
+              localStorage.setItem(NOTI_OPT_KEY, 'on');
+              localStorage.setItem(NOTI_NO_COUNT_KEY, '0');
+            } catch (_) {}
+            updateNotiUI(false);
+            if (modal) modal.classList.add('hidden');
+            showToast(isKo ? '업데이트 알림이 켜졌습니다.' : 'Update notifications enabled.');
+          } else {
+            const nextNo = getNotiNoCount() + 1;
+            try {
+              localStorage.setItem(NOTI_OPT_KEY, 'off');
+              localStorage.setItem(NOTI_NO_COUNT_KEY, String(nextNo));
+            } catch (_) {}
+            updateNotiUI(false);
+            showToast(isKo ? '브라우저 설정에서 알림 권한이 차단되어 있습니다.' : 'Notification permission was denied by browser.');
+          }
+        });
+      }
+      if (outBtn) {
+        outBtn.addEventListener('click', () => {
+          const isKo = state.lang === 'km';
+          const nextNo = getNotiNoCount() + 1;
+          try {
+            localStorage.setItem(NOTI_OPT_KEY, 'off');
+            localStorage.setItem(NOTI_NO_COUNT_KEY, String(nextNo));
+          } catch (_) {}
+          updateNotiUI(false);
+          if (modal) modal.classList.add('hidden');
+          showToast(isKo ? '업데이트 알림이 꺼졌습니다.' : 'Update notifications turned off.');
+        });
+      }
+      updateNotiUI(false);
+
+      // Auto-trigger bell if user hasn't opted in/out yet, or Monday reminder for 1st-time opt-out
+      setTimeout(() => {
+        try {
+          if (sessionStorage.getItem('bsfa_noti_prompted_session') === '1') return;
+        } catch (_) {}
+        const releaseModal = document.getElementById('release-update-modal');
+        if (releaseModal && !releaseModal.classList.contains('hidden')) return;
+
+        const { isMonday, dateKey } = getTodayMondayInfo();
+        let lastMonday = null;
+        try { lastMonday = localStorage.getItem(NOTI_MONDAY_KEY); } catch (_) {}
+        const decision = shouldAutoPromptNoti(getNotiOptIn(), getNotiNoCount(), isMonday, dateKey, lastMonday);
+        if (decision.show && modal) {
+          try { sessionStorage.setItem('bsfa_noti_prompted_session', '1'); } catch (_) {}
+          if (decision.isMondayReminder) {
+            try { localStorage.setItem(NOTI_MONDAY_KEY, dateKey); } catch (_) {}
+          }
+          updateNotiUI(decision.isMondayReminder);
+          modal.classList.remove('hidden');
+        }
+      }, 1200);
+    }
+    wireNotiControls();
+
+
+    // =========================================================================
+    // 15. v6 Mobile Hardware Back Handler + Persistent Cross-Study Tabbed Notes
+    // =========================================================================
+    const NOTES_STORAGE_KEY = 'bsfa_notes_v1';
+    const notesState = { activeTab: 'passage', searchQuery: '' };
+
+    function loadNotesStore() {
+      try {
+        const raw = localStorage.getItem(NOTES_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            return {
+              general: parsed.general || { text: '', updatedAt: null },
+              passages: parsed.passages || {}
+            };
+          }
+        }
+      } catch (_) {}
+      return { general: { text: '', updatedAt: null }, passages: {} };
+    }
+
+    function saveNotesStore(store) {
+      try { localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(store)); } catch (_) {}
+    }
+
+    function formatNoteDate(iso) {
+      if (!iso) return '';
+      try {
+        const d = new Date(iso);
+        return d.toLocaleDateString(state.lang === 'km' ? 'ko-KR' : 'en-US', { month: 'short', day: 'numeric' });
+      } catch (_) { return ''; }
+    }
+
+    function syncNotesLabels() {
+      const isKo = state.lang === 'km';
+      const setT = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+      setT('lbl-dock-notes', isKo ? '노트' : 'Notes');
+      setT('lbl-notes-heading', isKo ? '묵상 노트' : 'Study Notes');
+      setT('tab-notes-passage', isKo ? '현재 말씀' : 'This Passage');
+      setT('tab-notes-general', isKo ? '공통 노트' : 'General Notes');
+      setT('tab-notes-all', isKo ? '전체 노트' : 'All Notes');
+      setT('lbl-notes-foot-hint', isKo ? '모든 말씀 페이지에서 자동 저장·유지됩니다' : 'Auto-saved on this device across all studies');
+      setT('btn-notes-copy-all', isKo ? '전체 복사' : 'Copy All');
+      setT('btn-notes-export', isKo ? '내보내기' : 'Export .txt');
+    }
+
+    function openNotesDrawer(defaultTab) {
+      const bd = document.getElementById('notes-drawer-backdrop');
+      if (!bd) return;
+      if (defaultTab) notesState.activeTab = defaultTab;
+      else if (!state.currentStudy && notesState.activeTab === 'passage') notesState.activeTab = 'general';
+
+      const wasHidden = bd.classList.contains('hidden');
+      bd.classList.remove('hidden');
+      if (wasHidden && (!history.state || history.state.bsfaOverlay !== 'notes')) {
+        try { history.pushState({ bsfaOverlay: 'notes' }, ''); } catch (_) {}
+      }
+      renderNotesDrawer();
+    }
+
+    function closeNotesDrawer(fromPopstate) {
+      const bd = document.getElementById('notes-drawer-backdrop');
+      if (!bd || bd.classList.contains('hidden')) return;
+      bd.classList.add('hidden');
+      if (!fromPopstate && history.state && history.state.bsfaOverlay === 'notes') {
+        try { history.back(); } catch (_) {}
+      }
+    }
+
+    function renderNotesDrawer() {
+      syncNotesLabels();
+      const isKo = state.lang === 'km';
+      const bodyEl = document.getElementById('notes-drawer-body');
+      const savedBadge = document.getElementById('lbl-notes-saved');
+      if (!bodyEl) return;
+
+      document.querySelectorAll('[data-notes-tab]').forEach(b => {
+        b.classList.toggle('active', b.dataset.notesTab === notesState.activeTab);
+      });
+
+      const store = loadNotesStore();
+      bodyEl.innerHTML = '';
+
+      if (notesState.activeTab === 'passage') {
+        if (!state.currentStudy) {
+          bodyEl.innerHTML = `<div class="worship-card" style="margin:0;">
+            <p style="margin:0 0 10px;font-size:0.92rem;color:var(--text-muted);">${isKo ? '현재 열려 있는 성경공부 본문이 없습니다. 공통 노트 탭에서 자유롭게 기록하거나 말씀을 선택해 주세요.' : 'No study passage is currently open. Switch to General Notes or open a study first.'}</p>
+            <button class="v31-submit-btn" type="button" id="btn-go-general-note">${isKo ? '공통 노트로 이동' : 'Go to General Notes'}</button>
+          </div>`;
+          document.getElementById('btn-go-general-note')?.addEventListener('click', () => {
+            notesState.activeTab = 'general';
+            renderNotesDrawer();
+          });
+          return;
+        }
+        const sid = state.currentStudy.id;
+        const existing = store.passages[sid] || { title: state.currentStudy.label, text: '', updatedAt: null };
+        const hdr = document.createElement('div');
+        hdr.style.cssText = 'font-size:0.86rem;font-weight:700;color:var(--accent);';
+        hdr.textContent = (isKo ? '📖 본문: ' : '📖 Passage: ') + (state.currentStudy.label || sid);
+        const ta = document.createElement('textarea');
+        ta.className = 'notes-textarea';
+        ta.placeholder = isKo ? '이 말씀을 통해 깨달은 점, 적용, 기도 제목을 적어보세요...' : 'Write your reflections, key takeaways, or prayer for this passage...';
+        ta.value = existing.text || '';
+        let tmr = null;
+        ta.addEventListener('input', () => {
+          if (savedBadge) savedBadge.textContent = isKo ? '저장 중...' : 'Saving...';
+          clearTimeout(tmr);
+          tmr = setTimeout(() => {
+            const cur = loadNotesStore();
+            cur.passages[sid] = {
+              id: sid,
+              title: state.currentStudy ? state.currentStudy.label : existing.title,
+              text: ta.value,
+              updatedAt: new Date().toISOString()
+            };
+            saveNotesStore(cur);
+            if (savedBadge) savedBadge.textContent = isKo ? '저장됨' : 'Saved';
+          }, 220);
+        });
+        bodyEl.appendChild(hdr);
+        bodyEl.appendChild(ta);
+      } else if (notesState.activeTab === 'general') {
+        const hdr = document.createElement('div');
+        hdr.style.cssText = 'font-size:0.84rem;color:var(--text-muted);';
+        hdr.textContent = isKo ? '모든 성경공부 페이지에서 그대로 유지되는 공통 노트입니다.' : 'This scratchpad stays with you as you move from study to study.';
+        const ta = document.createElement('textarea');
+        ta.className = 'notes-textarea';
+        ta.placeholder = isKo ? '기도 제목, 설교 요약, 자주 찾는 구절 등을 자유롭게 기록하세요...' : 'Jot down ongoing prayer requests, cross-book themes, or family worship notes...';
+        ta.value = (store.general && store.general.text) || '';
+        let tmr = null;
+        ta.addEventListener('input', () => {
+          if (savedBadge) savedBadge.textContent = isKo ? '저장 중...' : 'Saving...';
+          clearTimeout(tmr);
+          tmr = setTimeout(() => {
+            const cur = loadNotesStore();
+            cur.general = { text: ta.value, updatedAt: new Date().toISOString() };
+            saveNotesStore(cur);
+            if (savedBadge) savedBadge.textContent = isKo ? '저장됨' : 'Saved';
+          }, 220);
+        });
+        bodyEl.appendChild(hdr);
+        bodyEl.appendChild(ta);
+      } else {
+        const searchInput = document.createElement('input');
+        searchInput.type = 'search';
+        searchInput.className = 'v31-input';
+        searchInput.placeholder = isKo ? '노트 검색...' : 'Search saved notes...';
+        searchInput.value = notesState.searchQuery;
+        searchInput.addEventListener('input', () => {
+          notesState.searchQuery = searchInput.value;
+          renderAllNotesList();
+        });
+        const listWrap = document.createElement('div');
+        bodyEl.appendChild(searchInput);
+        bodyEl.appendChild(listWrap);
+
+        function renderAllNotesList() {
+          listWrap.innerHTML = '';
+          const cur = loadNotesStore();
+          const q = (notesState.searchQuery || '').trim().toLowerCase();
+          const entries = [];
+          if (cur.general && cur.general.text && cur.general.text.trim()) {
+            entries.push({ isGeneral: true, title: isKo ? '📌 공통 노트' : '📌 General Notes', text: cur.general.text, updatedAt: cur.general.updatedAt });
+          }
+          Object.keys(cur.passages || {}).forEach(k => {
+            const p = cur.passages[k];
+            if (p && p.text && p.text.trim()) {
+              entries.push({ isGeneral: false, id: k, title: p.title || k, text: p.text, updatedAt: p.updatedAt });
+            }
+          });
+          entries.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+          const filtered = q ? entries.filter(e => (e.title + ' ' + e.text).toLowerCase().includes(q)) : entries;
+
+          if (!filtered.length) {
+            listWrap.innerHTML = `<p style="font-size:0.88rem;color:var(--text-muted);text-align:center;margin:20px 0;">${isKo ? '저장된 노트가 없습니다.' : 'No saved notes yet.'}</p>`;
+            return;
+          }
+          filtered.forEach(entry => {
+            const card = document.createElement('div');
+            card.className = 'notes-list-card';
+            card.innerHTML = `<div class="notes-list-head"><span class="notes-list-title">${escapeHtml(entry.title)}</span><span class="notes-list-date">${escapeHtml(formatNoteDate(entry.updatedAt))}</span></div><div class="notes-list-preview">${escapeHtml(entry.text)}</div>`;
+            card.addEventListener('click', () => {
+              if (entry.isGeneral) {
+                notesState.activeTab = 'general';
+                renderNotesDrawer();
+              } else {
+                const targetStudy = (state.studies || []).find(s => s.id === entry.id);
+                if (targetStudy) {
+                  closeNotesDrawer(false);
+                  openStudy(targetStudy, state.currentList);
+                } else {
+                  notesState.activeTab = 'passage';
+                  renderNotesDrawer();
+                }
+              }
+            });
+            listWrap.appendChild(card);
+          });
+        }
+        renderAllNotesList();
+      }
+    }
+
+    function buildExportNotesText() {
+      const store = loadNotesStore();
+      const lines = ['=== Bible Study For All — Study Notes ===', ''];
+      if (store.general && store.general.text && store.general.text.trim()) {
+        lines.push('[General Notes]', store.general.text.trim(), '');
+      }
+      Object.keys(store.passages || {}).forEach(k => {
+        const p = store.passages[k];
+        if (p && p.text && p.text.trim()) {
+          lines.push(`[${p.title || k}]`, p.text.trim(), '');
+        }
+      });
+      return lines.join('\n');
+    }
+
+    (function wireV6NotesAndBack() {
+      document.getElementById('dock-notes')?.addEventListener('click', () => openNotesDrawer());
+      document.getElementById('btn-fab-notes')?.addEventListener('click', () => openNotesDrawer());
+      document.getElementById('btn-close-notes-drawer')?.addEventListener('click', () => closeNotesDrawer(false));
+      document.getElementById('notes-drawer-backdrop')?.addEventListener('click', (e) => {
+        if (e.target === document.getElementById('notes-drawer-backdrop')) closeNotesDrawer(false);
+      });
+      document.querySelectorAll('[data-notes-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          notesState.activeTab = btn.dataset.notesTab;
+          renderNotesDrawer();
+        });
+      });
+      document.getElementById('btn-notes-copy-all')?.addEventListener('click', async () => {
+        const isKo = state.lang === 'km';
+        try {
+          await navigator.clipboard.writeText(buildExportNotesText());
+          showToast(isKo ? '전체 노트가 복사되었습니다.' : 'All notes copied.');
+        } catch (_) {}
+      });
+      document.getElementById('btn-notes-export')?.addEventListener('click', () => {
+        const txt = buildExportNotesText();
+        const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'bsfa-study-notes.txt';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      });
+      document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => setTimeout(syncNotesLabels, 0)));
+      syncNotesLabels();
+
+      // Mobile hardware Back / iOS edge-swipe Back closes Bible or Notes drawer instead of exiting app
+      window.addEventListener('popstate', () => {
+        const bibleBd = document.getElementById('bible-drawer-backdrop');
+        const notesBd = document.getElementById('notes-drawer-backdrop');
+        if (bibleBd && !bibleBd.classList.contains('hidden') && window.closeBibleDrawer) {
+          window.closeBibleDrawer(true);
+        }
+        if (notesBd && !notesBd.classList.contains('hidden')) {
+          closeNotesDrawer(true);
+        }
+      });
+    })();
+
     })();
   </script>
 </body>
