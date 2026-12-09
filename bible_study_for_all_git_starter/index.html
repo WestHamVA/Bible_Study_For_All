@@ -1,99 +1,4206 @@
-const CACHE_NAME = 'bsfa-v6';
-const CORE_ASSETS = [
-  './',
-  './index.html',
-  './manifest.webmanifest',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/apple-touch-icon.png'
-];
 
-// Install: pre-cache app shell and activate immediately
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_ASSETS))
-      .then(() => self.skipWaiting())
-  );
-});
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Bible Study For All — Family Worship Guide</title>
+  <meta name="description" content="Free, bilingual (Korean & English) Family Worship Bible Study PWA across all 66 books." />
+  <meta name="theme-color" content="#FAF9F6" id="meta-theme-color" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Bible Study" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --surface-alt: #F3F0E8;
+      --text: #1F2421;
+      --text-muted: #5C625E;
+      --border: #E5E0D5;
+      --accent: #7C5C38;
+      --accent-soft: rgba(124, 92, 56, 0.11);
+      --accent-hover: #63482B;
+      --card-prayer: #4A6B5D;
+      --card-narrative: #7C5C38;
+      --card-questions: #3D5A80;
+      --card-thinking: #8C4A3C;
+      --dock-bg: rgba(250, 249, 246, 0.88);
+      --shadow: 0 8px 28px rgba(31, 36, 33, 0.08);
+      --font-sans: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif-en: 'Newsreader', Georgia, serif;
+      --font-serif-ko: 'Gowun Batang', 'Noto Sans KR', serif;
+      --reader-size: 18px;
+      --radius: 14px;
+    }
 
-// Allow client "OKAY" update button to force immediate activation of a waiting SW
-self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
-  }
-});
+    [data-theme="sepia"] {
+      --bg: #F4ECD8;
+      --surface: #FBF6EA;
+      --surface-alt: #EAE0C8;
+      --text: #2E261E;
+      --text-muted: #6A5D4D;
+      --border: #DDD1B7;
+      --accent: #8B5E34;
+      --accent-soft: rgba(139, 94, 52, 0.13);
+      --accent-hover: #6E4926;
+      --dock-bg: rgba(244, 236, 216, 0.9);
+      --shadow: 0 8px 28px rgba(46, 38, 30, 0.1);
+    }
 
-// Activate: auto-purge legacy caches (bsfa-v1 / v2 / v3 / v3.1)
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      ))
-      .then(() => self.clients.claim())
-  );
-});
+    [data-theme="dark"] {
+      --bg: #121212;
+      --surface: #1B1B1E;
+      --surface-alt: #242428;
+      --text: #E4E4E7;
+      --text-muted: #A1A1AA;
+      --border: #2E2E34;
+      --accent: #D4A373;
+      --accent-soft: rgba(212, 163, 115, 0.15);
+      --accent-hover: #E0B68A;
+      --card-prayer: #7BA896;
+      --card-narrative: #D4A373;
+      --card-questions: #7CA2D1;
+      --card-thinking: #D98A7A;
+      --dock-bg: rgba(24, 24, 27, 0.9);
+      --shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+    }
 
-// Fetch: Strictly Network-Only for data/release.json; Network-First for HTML & manifests; Cache-First for studies & static assets
-self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-  const url = new URL(req.url);
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      transition: background 0.25s ease, color 0.25s ease;
+      overflow-x: clip;
+    }
 
-  // CI/CD Contract: NEVER cache data/release.json
-  if (url.pathname.endsWith('/data/release.json') || url.pathname.endsWith('release.json')) {
-    event.respondWith(fetch(req, { cache: 'no-store' }));
-    return;
-  }
+    /* Reading Progress Bar */
+    #progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: var(--accent);
+      z-index: 1000;
+      transition: width 0.1s linear;
+    }
 
-  const isHtmlOrManifest =
-    req.mode === 'navigate' ||
-    url.pathname.endsWith('/') ||
-    url.pathname.endsWith('.html') ||
-    url.pathname.endsWith('manifest.json') ||
-    url.pathname.endsWith('manifest_km.json') ||
-    url.pathname.endsWith('manifest_em.json');
+    /* Top Header */
+    header.topbar {
+      position: relative;
+      z-index: 90;
+      background: var(--dock-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+      transition: transform 0.25s ease;
+    }
+    header.topbar.hidden-chrome { transform: translateY(-100%); }
 
-  if (isHtmlOrManifest) {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match(req))
-    );
-    return;
-  }
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
-  // Cache-First for individual data/studies/<id>.json & static assets
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req).then((res) => {
-        if (res && res.status === 200 && url.origin === self.location.origin) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-        }
-        return res;
-      });
-    })
-  );
-});
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-serif-en);
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .brand-title {
+      font-family: var(--font-serif-en);
+      font-weight: 600;
+      font-size: 1.08rem;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: block;
+      margin-top: -2px;
+    }
 
-self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-  event.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
-      for (const c of list) {
-        if ('focus' in c) return c.focus();
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .seg-control {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      min-height: 34px;
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .icon-btn:hover { border-color: var(--accent); }
+    .icon-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 16px calc(110px + env(safe-area-inset-bottom));
+    }
+
+    /* Search & Mode Bar */
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .search-wrap {
+      flex: 1 1 260px;
+      position: relative;
+    }
+    .search-wrap input {
+      width: 100%;
+      padding: 11px 14px 11px 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.94rem;
+      font-family: var(--font-sans);
+      outline: none;
+    }
+    .search-wrap input:focus { border-color: var(--accent); }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      font-size: 0.95rem;
+    }
+
+    /* Continue Reading Card */
+    .resume-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease;
+    }
+    .resume-card:hover { transform: translateY(-1px); }
+    .resume-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .resume-title {
+      font-family: var(--font-serif-en);
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .resume-meta { font-size: 0.82rem; color: var(--text-muted); }
+
+    /* Testament Tabs & Book Grid */
+    .testament-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      min-height: 40px;
+    }
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .section-group { margin-bottom: 20px; }
+    .section-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin: 0 0 8px 2px;
+    }
+    .book-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+      gap: 8px;
+    }
+    .book-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-height: 54px;
+    }
+    .book-card:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .book-name { font-weight: 600; font-size: 0.92rem; color: var(--text); }
+    .book-count { font-size: 0.74rem; color: var(--text-muted); }
+
+    /* Chapter Grid & Disect Pills */
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+    .breadcrumb button {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    .chapter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+      gap: 8px;
+    }
+    .chapter-cell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 6px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      color: var(--text);
+      min-height: 46px;
+      transition: all 0.15s ease;
+    }
+    .chapter-cell:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .disect-chapter-block { margin-bottom: 18px; }
+    .disect-chapter-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0 0 8px;
+    }
+    .pill-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .verse-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      min-height: 40px;
+      transition: all 0.15s ease;
+    }
+    .verse-pill:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Search / Bookmark List */
+    .result-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .result-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .result-item:hover { border-color: var(--accent); }
+    .result-title { font-weight: 600; font-size: 0.95rem; }
+    .result-badge {
+      font-size: 0.74rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Reader View */
+    .reader-container {
+      max-width: 68ch;
+      margin: 0 auto;
+    }
+    .reader-header {
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .reader-kicker {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .reader-title {
+      font-family: var(--font-serif-en);
+      font-size: clamp(1.55rem, 4vw, 2.05rem);
+      line-height: 1.25;
+      margin: 6px 0 0;
+      font-weight: 600;
+    }
+    [data-lang="km"] .reader-title,
+    [data-lang="km"] .reader-body {
+      font-family: var(--font-serif-ko);
+      word-break: keep-all;
+      line-height: 1.82;
+    }
+    [data-lang="em"] .reader-body {
+      font-family: var(--font-serif-en);
+      line-height: 1.72;
+    }
+
+    .reader-body {
+      font-size: var(--reader-size);
+      color: var(--text);
+    }
+    .reader-body h1, .reader-body h2, .reader-body h3 {
+      font-family: var(--font-sans);
+      margin-top: 1.6em;
+      margin-bottom: 0.5em;
+      line-height: 1.35;
+    }
+    .reader-body p { margin: 0 0 1em; }
+    .reader-body ul, .reader-body ol { padding-left: 1.4em; margin: 0 0 1em; }
+    .reader-body li { margin-bottom: 0.45em; }
+
+    /* Auto-Styled Worship Cards */
+    .worship-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin: 16px 0;
+    }
+    .worship-card.card-prayer { border-left-color: var(--card-prayer); }
+    .worship-card.card-narrative { border-left-color: var(--card-narrative); }
+    .worship-card.card-questions { border-left-color: var(--card-questions); }
+    .worship-card.card-thinking { border-left-color: var(--card-thinking); }
+    .worship-card > h2:first-child,
+    .worship-card > h3:first-child { margin-top: 0; font-size: 1.05em; }
+
+    /* Spoiler-Proof Leader Mode */
+    .leader-section {
+      margin-top: 28px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .leader-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .leader-bar-title {
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .leader-actions { display: flex; gap: 8px; }
+    .leader-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 36px;
+      user-select: none;
+    }
+    .leader-btn.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .leader-content-wrap {
+      position: relative;
+      padding: 18px;
+    }
+    .leader-content-wrap.locked .leader-inner {
+      filter: blur(8px);
+      user-select: none;
+      pointer-events: none;
+      max-height: 150px;
+      overflow: hidden;
+    }
+    .leader-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(124, 92, 56, 0.06);
+      backdrop-filter: blur(2px);
+      text-align: center;
+      padding: 16px;
+    }
+    .leader-content-wrap:not(.locked) .leader-overlay { display: none; }
+    .leader-overlay p {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Skeleton Loader */
+    .skeleton {
+      background: linear-gradient(90deg, var(--surface-alt) 25%, var(--border) 50%, var(--surface-alt) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.3s infinite;
+      border-radius: 8px;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* v4 Top-Locked Slim Action Bar (Always Pinned at top: 0 While Scrolling) */
+    .bottom-dock {
+      position: sticky;
+      top: 0;
+      z-index: 95;
+      box-shadow: 0 4px 16px rgba(31, 36, 33, 0.06);
+      background: var(--dock-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      width: 100%;
+    }
+    .reader-bar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .reader-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 180px;
+    }
+    .reader-bar-title {
+      font-family: var(--font-serif-en);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .reader-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .dock-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .dock-btn:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .dock-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .dock-btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .dock-btn-report {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .reader-nav-footer {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .reader-nav-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .reader-nav-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .reader-nav-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+
+    /* Top-Anchored Popovers (Appearance & More Menu) */
+    .popover {
+      position: fixed;
+      top: 58px;
+      right: 16px;
+      z-index: 120;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      width: min(320px, calc(100vw - 28px));
+      box-shadow: var(--shadow);
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .more-popover {
+      width: min(220px, calc(100vw - 28px));
+      padding: 8px;
+      gap: 4px;
+    }
+    .more-menu-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+    }
+    .more-menu-item:hover { background: var(--accent-soft); color: var(--accent); }
+    .popover.open { display: flex; }
+    .pop-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pop-label { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: calc(70px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 200;
+      transition: all 0.2s ease;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .hidden { display: none !important; }
+
+    /* Print Handout Mode */
+    @media print {
+      header.topbar, .bottom-dock, .popover, #progress-bar, .breadcrumb, .leader-actions, .leader-overlay, .report-footer-line, .reader-nav-footer, .qt-complete-box, .bible-fab, .q-bible-chip, .bible-drawer-backdrop, .v31-modal-backdrop {
+        display: none !important;
       }
-      if (clients.openWindow) return clients.openWindow('./');
-    })
-  );
-});
+      body { background: #fff !important; color: #000 !important; }
+      main { padding: 0 !important; max-width: 100% !important; }
+      .reader-container { max-width: 100% !important; }
+      .worship-card, .leader-section {
+        border: 1px solid #ccc !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+      .leader-content-wrap.locked { display: none !important; }
+    }
+
+    /* v3.1 Custom App Icon, Auto-Detect Install & Report Modal */
+    img.brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      object-fit: cover;
+      display: block;
+      box-shadow: 0 2px 8px rgba(44, 34, 30, 0.2);
+    }
+    .install-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .install-pill-btn:hover { transform: translateY(-1px); }
+    .install-pill-btn.hidden { display: none !important; }
+    .report-footer-line {
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .report-trigger-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .report-trigger-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .v31-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(18, 16, 14, 0.56);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .v31-modal-backdrop.hidden { display: none !important; }
+    .v31-modal-card {
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .v31-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .v31-modal-title {
+      font-family: var(--font-serif-en);
+      font-size: 20px;
+      font-weight: 600;
+      margin: 0;
+    }
+    .v31-close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .v31-ctx-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .v31-ctx-pill strong { color: var(--text); }
+    .v31-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin: 12px 0 6px;
+    }
+    .v31-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .v31-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .v31-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .v31-input, .v31-textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .v31-textarea { min-height: 88px; resize: vertical; }
+    .v31-helper {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-muted);
+      margin: 5px 0 0;
+    }
+    .v31-saved-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--accent);
+      margin-top: 6px;
+    }
+    .v31-saved-bar.hidden { display: none !important; }
+    .v31-link-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      text-decoration: underline;
+      font-size: inherit;
+      cursor: pointer;
+      padding: 0;
+    }
+    .v31-hp {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .v31-modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .v31-submit-btn {
+      background: var(--accent);
+      color: #FAF9F6;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .v31-submit-btn:hover { background: var(--accent-hover); }
+    .v31-ios-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+    .ez-step-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      font-size: 14.5px;
+      line-height: 1.55;
+    }
+    .ez-step-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #FAF9F6;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .ez-visual-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 7px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .ez-blue-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 8px;
+      background: #007AFF;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+    .v31-step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #FAF9F6;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* v4.1 Daily 5-Min Q.T. Hero Card & Completion Box */
+    .daily-qt-card {
+      background: linear-gradient(135deg, var(--surface) 0%, var(--surface-alt) 100%);
+      border: 1px solid var(--border);
+      border-left: 4px solid #C59B43;
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .daily-qt-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+    }
+    .daily-qt-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 5px;
+    }
+    .daily-qt-title {
+      font-family: var(--font-serif-en);
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin: 0 0 3px;
+      color: var(--text);
+    }
+    [data-lang="km"] .daily-qt-title { font-family: var(--font-serif-ko); }
+    .daily-qt-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+    .daily-qt-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent);
+      color: #FAF9F6;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .daily-qt-cta.done {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #C59B43;
+    }
+    .qt-complete-box {
+      margin-top: 26px;
+      padding: 18px 20px;
+      border-radius: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .qt-complete-box.hidden { display: none !important; }
+    .qt-complete-text {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .qt-complete-text strong {
+      display: block;
+      color: var(--text);
+      font-size: 0.96rem;
+      margin-bottom: 2px;
+    }
+    .qt-blessing-verse {
+      font-family: var(--font-serif-en);
+      font-size: 1.35rem;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--text);
+      margin: 0 0 6px;
+    }
+    .qt-blessing-ref {
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #C59B43;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    /* v5 Always-On Slide-Over Bible Drawer, Floating FAB & Per-Question Links */
+    .dock-btn-bible {
+      background: #2C221E;
+      border-color: #2C221E;
+      color: #FAF9F6;
+    }
+    [data-theme="dark"] .dock-btn-bible {
+      background: #D4A373;
+      border-color: #D4A373;
+      color: #161412;
+    }
+    .dock-btn-bible:hover { opacity: 0.92; }
+    .bible-fab {
+      position: fixed;
+      right: 18px;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      z-index: 115;
+      width: 54px;
+      height: 54px;
+      border-radius: 999px;
+      border: 1.5px solid #C59B43;
+      background: #2C221E;
+      color: #FAF9F6;
+      font-size: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 26px rgba(44, 34, 30, 0.34);
+      cursor: pointer;
+      transition: transform 0.16s ease;
+    }
+    .bible-fab:hover { transform: translateY(-2px) scale(1.04); }
+    [data-theme="dark"] .bible-fab {
+      background: #D4A373;
+      color: #161412;
+      border-color: #FAF9F6;
+    }
+    .q-bible-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      margin-bottom: 4px;
+      background: rgba(197, 155, 67, 0.14);
+      border: 1px solid #C59B43;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .q-bible-chip:hover { background: rgba(197, 155, 67, 0.25); }
+    .q-bible-chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      margin-bottom: 4px;
+    }
+    .q-bible-chips-row .q-bible-chip {
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+    .q-bible-chip.compact {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      gap: 4px;
+    }
+    .noti-opt-active {
+      border-color: #C59B43 !important;
+      background: rgba(197, 155, 67, 0.16) !important;
+    }
+    .bible-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 210;
+      background: rgba(18, 16, 14, 0.5);
+      backdrop-filter: blur(3px);
+      display: flex;
+      justify-content: flex-end;
+      align-items: stretch;
+    }
+    .bible-drawer-backdrop.hidden { display: none !important; }
+    .bible-drawer {
+      width: min(580px, 100vw);
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: -12px 0 36px rgba(0, 0, 0, 0.22);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    @media (max-width: 640px) {
+      .bible-drawer-backdrop { align-items: flex-end; }
+      .bible-drawer {
+        width: 100%;
+        height: 88vh;
+        border-left: none;
+        border-top: 1px solid var(--border);
+        border-radius: 18px 18px 0 0;
+      }
+    }
+    .bible-drawer-head {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+    .bible-drawer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .bible-drawer-title {
+      font-family: var(--font-serif-en);
+      font-size: 1.12rem;
+      font-weight: 600;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .bible-drawer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .bible-selects {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .bible-select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: var(--font-sans);
+    }
+    .bible-drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 26px;
+      background: var(--bg);
+    }
+    .bible-verse-row {
+      padding: 9px 11px;
+      border-radius: 10px;
+      margin-bottom: 5px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .bible-verse-row:hover { background: var(--surface-alt); }
+    .bible-verse-row.highlighted {
+      background: rgba(197, 155, 67, 0.18);
+      border-left: 3px solid #C59B43;
+    }
+    .bible-vnum {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-right: 6px;
+      vertical-align: super;
+    }
+    .bible-vtext-ko {
+      font-family: var(--font-serif-ko);
+      font-size: 1.04rem;
+      line-height: 1.85;
+      word-break: keep-all;
+    }
+    .bible-vtext-en {
+      font-family: var(--font-serif-en);
+      font-size: 1.08rem;
+      line-height: 1.7;
+    }
+    .bible-parallel-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    @media (min-width: 520px) {
+      .bible-parallel-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+    }
+    /* v6 Persistent Tabbed Notes FAB & Drawer */
+    .notes-fab {
+      position: fixed;
+      right: 18px;
+      bottom: calc(82px + env(safe-area-inset-bottom));
+      z-index: 150;
+      width: 50px;
+      height: 50px;
+      border-radius: 999px;
+      border: 2px solid #FAF9F6;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 22px rgba(44, 34, 30, 0.24);
+      cursor: pointer;
+      transition: transform 0.16s ease;
+    }
+    .notes-fab:hover { transform: translateY(-2px) scale(1.04); border-color: var(--accent); }
+    [data-theme="dark"] .notes-fab {
+      background: #24211E;
+      color: #FAF9F6;
+      border-color: #D4A373;
+    }
+    .notes-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .notes-tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 7px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .notes-tab-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .notes-textarea {
+      width: 100%;
+      min-height: 260px;
+      flex: 1;
+      resize: vertical;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
+      line-height: 1.65;
+      outline: none;
+    }
+    .notes-textarea:focus { border-color: var(--accent); }
+    .notes-list-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .notes-list-card:hover { border-color: var(--accent); }
+    .notes-list-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .notes-list-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+    .notes-list-date {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+    .notes-list-preview {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      white-space: pre-wrap;
+    }
+    @media print { .notes-fab, #notes-drawer-backdrop { display: none !important; } }
+
+    .bible-drawer-foot {
+      padding: 9px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="btn-home" title="Home">
+        <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For All" />
+        <div>
+          <span class="brand-title">Bible Study For All</span>
+          <span class="brand-sub" id="brand-sub">Family Worship Guide</span>
+        </div>
+      </div>
+      <div class="topbar-controls">
+        <div class="seg-control" role="group" aria-label="Language">
+          <button class="seg-btn" data-lang-btn="km">한국어</button>
+          <button class="seg-btn" data-lang-btn="em">English</button>
+        </div>
+        <button class="install-pill-btn" id="btn-install-app" type="button" title="Install App">
+          <span>↓</span><span id="lbl-install-app">Install App</span>
+        </button>
+        <button class="icon-btn" id="btn-about-info" type="button" title="About &amp; Sources" aria-label="About and Sources">
+          <span style="font-weight:700;font-family:var(--font-serif-en);">ⓘ</span>
+        </button>
+        <button class="icon-btn" id="btn-noti-toggle" type="button" title="Update Notifications">
+          <span id="ico-noti-bell">🔔</span>
+        </button>
+        <button class="icon-btn" id="btn-bookmarks-filter" title="Saved Bookmarks">
+          <span>☆</span><span id="bm-count">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Always-Pinned Sticky Top Reader Bar (Reader Only) -->
+  <nav class="bottom-dock" id="bottom-dock" aria-label="Reader controls">
+    <div class="reader-bar-inner">
+      <div class="reader-bar-left">
+        <button class="dock-btn" id="btn-back-library" type="button">← <span id="lbl-back">Books</span></button>
+        <span class="reader-bar-title" id="sticky-passage-title"></span>
+      </div>
+      <div class="reader-bar-actions">
+        <button class="dock-btn dock-btn-bible" id="dock-bible" type="button" title="Open Holy Bible (개역한글 / KJV)">
+          <span>📖</span><span id="lbl-dock-bible">Bible</span>
+        </button>
+        <button class="dock-btn" id="dock-notes" type="button" title="Study Notes">
+          <span>📝</span><span id="lbl-dock-notes">Notes</span>
+        </button>
+        <button class="dock-btn" id="dock-leader" type="button" title="Toggle Leader Mode">
+          <span id="ico-dock-leader">👁</span><span id="lbl-dock-leader">Leader</span>
+        </button>
+        <button class="dock-btn" id="dock-aa" type="button" title="Theme &amp; Font Size">Aa+</button>
+        <button class="dock-btn" id="dock-bookmark" type="button" title="Bookmark" aria-label="Bookmark">☆</button>
+        <button class="dock-btn" id="dock-share" type="button" title="Share Link">
+          <span>↗</span><span id="lbl-dock-share">Share</span>
+        </button>
+        <button class="dock-btn" id="dock-print" type="button" title="Print Handout">
+          <span>🖨</span><span id="lbl-dock-print">Print</span>
+        </button>
+        <button class="dock-btn dock-btn-report" id="dock-report" type="button" title="Report / Feedback">
+          <span>⚑</span><span id="lbl-dock-report">Report</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="app-main">
+    <!-- Library View -->
+    <section id="view-library">
+      <div class="nav-bar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="search" id="search-input" placeholder="Search book, chapter, or verse (e.g. Genesis 15, 창세기 1)..." autocomplete="off" />
+        </div>
+        <div class="seg-control" id="mode-switcher" role="group" aria-label="Study Mode"></div>
+      </div>
+
+      <div id="daily-qt-slot"></div>
+      <div id="resume-slot"></div>
+      <div id="library-content"></div>
+    </section>
+
+    <!-- Reader View -->
+    <section id="view-reader" class="hidden">
+      <div class="reader-container">
+        <div class="breadcrumb" style="margin-bottom:8px;">
+          <span id="reader-crumb"></span>
+        </div>
+        <div class="reader-header">
+          <div class="reader-kicker" id="reader-kicker"></div>
+          <h1 class="reader-title" id="reader-title"></h1>
+        </div>
+        <article class="reader-body" id="reader-body"></article>
+        <div class="qt-complete-box hidden" id="qt-complete-box">
+          <div class="qt-complete-text">
+            <strong id="lbl-qt-complete-title">Today's 5-Min Q.T.</strong>
+            <span id="lbl-qt-complete-sub">Finished reading and praying through today's passage?</span>
+          </div>
+          <button class="daily-qt-cta" id="btn-finish-qt" type="button">✓ Finish Today's Q.T.</button>
+        </div>
+        <div class="reader-nav-footer">
+          <button class="reader-nav-btn" id="dock-prev" type="button">← <span id="lbl-dock-prev">Previous</span></button>
+          <button class="reader-nav-btn" id="dock-next" type="button"><span id="lbl-dock-next">Next</span> →</button>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Appearance Popover -->
+  <div class="popover" id="aa-popover">
+    <div class="pop-row">
+      <span class="pop-label" id="lbl-theme">Theme</span>
+      <div class="seg-control">
+        <button class="seg-btn" data-theme-btn="light">Light</button>
+        <button class="seg-btn" data-theme-btn="sepia">Sepia</button>
+        <button class="seg-btn" data-theme-btn="dark">Dark</button>
+      </div>
+    </div>
+    <div class="pop-row">
+      <span class="pop-label" id="lbl-font">Font Size</span>
+      <div class="seg-control">
+        <button class="seg-btn" data-font-size="14">75%</button>
+        <button class="seg-btn" data-font-size="18">100%</button>
+        <button class="seg-btn" data-font-size="23">125%</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v3.1 Option A Report / Feedback Modal -->
+  <div class="v31-modal-backdrop hidden" id="report-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-report-modal-title">
+    <div class="v31-modal-card">
+      <div class="v31-modal-head">
+        <h3 class="v31-modal-title" id="lbl-report-modal-title">Report / Feedback</h3>
+        <button class="v31-close-btn" id="btn-close-report" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="v31-ctx-pill">
+        <span><span id="lbl-report-ctx-prefix">Passage:</span> <strong id="report-ctx-title">—</strong></span>
+        <span id="report-ctx-meta"></span>
+      </div>
+      <form id="report-form" novalidate>
+        <input class="v31-hp" type="text" name="website_url" id="report-hp" tabindex="-1" autocomplete="off" />
+        <label class="v31-label" id="lbl-report-cat">Category</label>
+        <div class="v31-chips" id="report-cats">
+          <button class="v31-chip active" data-report-cat="typo" type="button">Typo / Translation</button>
+          <button class="v31-chip" data-report-cat="layout" type="button">Layout / Bug</button>
+          <button class="v31-chip" data-report-cat="idea" type="button">Feature Idea / Advice</button>
+        </div>
+        <label class="v31-label" for="report-msg" id="lbl-report-msg">Details</label>
+        <textarea class="v31-textarea" id="report-msg" required placeholder="Share what you noticed or suggest an improvement..."></textarea>
+        <label class="v31-label" for="report-email" id="lbl-report-email">Your Email (optional)</label>
+        <input class="v31-input" id="report-email" type="email" placeholder="name@example.com" />
+        <p class="v31-helper" id="lbl-report-email-help">Leaving your email helps me know who shared great advice so we can stay in touch.</p>
+        <div class="v31-saved-bar hidden" id="report-saved-email-bar">
+          <span id="lbl-report-saved-email">Remembered on this device for future reports</span>
+          <button class="v31-link-btn" id="btn-clear-report-email" type="button">Clear</button>
+        </div>
+        <div class="v31-modal-foot">
+          <span class="v31-helper" style="margin:0;" id="lbl-report-privacy">Sent privately · No login required</span>
+          <button class="v31-submit-btn" id="btn-submit-report" type="submit">Send Feedback</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- v6.2 Easy 1-2-3 Visual Safari Install Guide (Mom-Friendly) -->
+  <div class="v31-modal-backdrop hidden" id="ios-install-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-ios-install-title">
+    <div class="v31-modal-card" style="max-width:450px;padding:22px 20px;">
+      <div class="v31-modal-head" style="margin-bottom:10px;">
+        <h3 class="v31-modal-title" id="lbl-ios-install-title">Save App to Home Screen</h3>
+        <button class="v31-close-btn" id="btn-close-ios-install" type="button" aria-label="Close">✕</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+        <img src="./icons/icon-192.png" alt="Bible Study For All" style="width:54px;height:54px;border-radius:13px;box-shadow:0 4px 12px rgba(44,34,30,0.22);" />
+        <div style="font-size:13.8px;line-height:1.5;color:var(--text-muted);" id="lbl-ios-install-intro">Follow these 3 easy steps to put this icon right on your iPhone or iPad screen.</div>
+      </div>
+
+      <div class="ez-step-card" style="background:var(--accent-soft);border-color:#C59B43;font-size:13.5px;padding:10px 12px;">
+        <span style="font-size:18px;line-height:1;">💡</span>
+        <div id="lbl-ios-step-0"></div>
+      </div>
+
+      <div class="ez-step-card">
+        <span class="ez-step-badge">1</span>
+        <div>
+          <div id="lbl-ios-step-1"></div>
+          <div class="ez-visual-pill">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#007AFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+            <span id="lbl-ios-pill-1">Share</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ez-step-card">
+        <span class="ez-step-badge">2</span>
+        <div>
+          <div id="lbl-ios-step-2"></div>
+          <div class="ez-visual-pill">
+            <span style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:1.8px solid currentColor;border-radius:5px;font-size:15px;font-weight:700;line-height:1;">+</span>
+            <span id="lbl-ios-pill-2">Add to Home Screen</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ez-step-card">
+        <span class="ez-step-badge">3</span>
+        <div>
+          <div id="lbl-ios-step-3"></div>
+          <div class="ez-blue-pill" id="lbl-ios-pill-3">Add</div>
+        </div>
+      </div>
+
+      <button class="v31-submit-btn" id="btn-done-ios-install" type="button" style="width:100%;padding:12px 16px;font-size:15px;margin-top:4px;">Got It</button>
+    </div>
+  </div>
+
+  <!-- v4.1 Daily Q.T. Completion Encouragement Modal (Matthew 25:21) -->
+  <div class="v31-modal-backdrop hidden" id="qt-blessing-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-qt-blessing-verse">
+    <div class="v31-modal-card" style="max-width:420px;text-align:center;padding:28px 24px;">
+      <div style="width:48px;height:48px;border-radius:999px;background:var(--accent-soft);color:#C59B43;font-size:22px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px;">✦</div>
+      <p class="qt-blessing-verse" id="lbl-qt-blessing-verse">“Well done, good and faithful servant.”</p>
+      <div class="qt-blessing-ref" id="lbl-qt-blessing-ref">Matthew 25:21</div>
+      <p id="lbl-qt-blessing-note" style="font-size:14px;line-height:1.6;color:var(--text-muted);margin:0 0 22px;">Thank you for pausing to spend 5 quiet minutes in God's Word today.</p>
+      <button class="v31-submit-btn" id="btn-close-qt-blessing" type="button" style="width:100%;padding:12px 16px;font-size:14.5px;">Amen</button>
+    </div>
+  </div>
+
+  <!-- v6.1 About & Conservative Sources Modal (ⓘ) -->
+  <div class="v31-modal-backdrop hidden" id="about-info-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-about-title">
+    <div class="v31-modal-card" style="max-width:440px;padding:24px 22px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <h3 class="v31-modal-title" id="lbl-about-title" style="margin:0;">ⓘ About &amp; Sources</h3>
+        <button class="v31-close-btn" id="btn-close-about-modal" type="button" aria-label="Close">✕</button>
+      </div>
+      <p id="lbl-about-intro" style="font-size:14px;line-height:1.6;color:var(--text);margin:0 0 12px;"></p>
+      <ul id="about-sources-list" style="margin:0 0 12px;padding:12px 14px 12px 28px;background:var(--bg);border:1px solid var(--border);border-radius:12px;font-size:13.8px;line-height:1.65;color:var(--text);"></ul>
+      <p id="lbl-about-strict" style="font-size:13.4px;line-height:1.6;color:var(--text-muted);margin:0 0 12px;"></p>
+      <div id="lbl-about-credit" style="font-size:13.8px;line-height:1.6;color:var(--text);background:var(--accent-soft);border-left:3px solid #C59B43;padding:10px 12px;border-radius:8px;margin-bottom:12px;"></div>
+    </div>
+  </div>
+
+  <!-- v5.2 Update Notification Opt-In / Opt-Out Modal -->
+  <div class="v31-modal-backdrop hidden" id="noti-opt-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-noti-title">
+    <div class="v31-modal-card" style="max-width:410px;padding:24px 22px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <h3 class="v31-modal-title" id="lbl-noti-title" style="margin:0;">Update Notifications</h3>
+        <button class="bible-close-btn" id="btn-close-noti-modal" type="button" aria-label="Close">✕</button>
+      </div>
+      <p id="lbl-noti-desc" style="font-size:14px;line-height:1.6;color:var(--text-muted);margin:0 0 14px;">Get notified when new Bible study guides or app updates are published.</p>
+      <div id="lbl-noti-status" style="font-size:12.5px;font-weight:600;padding:8px 12px;border-radius:10px;background:var(--accent-soft);color:var(--text);margin-bottom:16px;">Status: Not set</div>
+      <div style="display:flex;gap:8px;">
+        <button class="v31-submit-btn" id="btn-noti-opt-in" type="button" style="flex:1;padding:11px 12px;font-size:14px;">Opt In (Turn On)</button>
+        <button class="bible-close-btn" id="btn-noti-opt-out" type="button" style="flex:1;padding:11px 12px;font-size:14px;border-radius:10px;">Opt Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v4/v6.1 End-User Release Update Popup (CI/CD data/release.json Contract) -->
+  <div class="v31-modal-backdrop hidden" id="release-update-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-release-title">
+    <div class="v31-modal-card" style="max-width:430px;text-align:center;padding:24px 22px;">
+      <img src="./icons/icon-192.png" alt="Bible Study For All" style="width:52px;height:52px;border-radius:13px;margin:0 auto 10px;display:block;box-shadow:0 4px 14px rgba(44,34,30,0.22);" />
+      <div id="lbl-release-ver" style="display:inline-block;font-size:11.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:2px 10px;border-radius:999px;margin-bottom:6px;"></div>
+      <h3 class="v31-modal-title" id="lbl-release-title" style="margin-bottom:8px;">Update Available</h3>
+      <p id="lbl-release-msg" style="font-size:14.5px;line-height:1.6;color:var(--text-muted);margin:0 0 12px;"></p>
+      <ul id="release-changelog-list" style="display:none;text-align:left;margin:0 0 18px;padding:10px 14px 10px 28px;background:var(--bg);border:1px solid var(--border);border-radius:12px;font-size:13.5px;line-height:1.55;color:var(--text);"></ul>
+      <button class="v31-submit-btn" id="btn-release-okay" type="button" style="width:100%;padding:12px 16px;font-size:14.5px;">OKAY</button>
+    </div>
+  </div>
+
+  <!-- v6 Floating Anywhere-on-Screen Study Notes Quick Icon -->
+  <button class="notes-fab" id="btn-fab-notes" type="button" title="Study Notes (묵상 노트)" aria-label="Open Study Notes">📝</button>
+
+  <!-- v6 Slide-Over Tabbed Study Notes Drawer -->
+  <div class="bible-drawer-backdrop hidden" id="notes-drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="lbl-notes-heading">
+    <div class="bible-drawer">
+      <div class="bible-drawer-head">
+        <div class="bible-drawer-top">
+          <h3 class="bible-drawer-title">
+            <span>📝</span>
+            <span id="lbl-notes-heading">Study Notes</span>
+            <span id="lbl-notes-saved" style="font-size:0.72rem;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:999px;">Saved</span>
+          </h3>
+          <button class="v31-close-btn" id="btn-close-notes-drawer" type="button" aria-label="Close">✕</button>
+        </div>
+        <div class="notes-tabs" role="tablist">
+          <button class="notes-tab-btn active" data-notes-tab="passage" type="button" id="tab-notes-passage">This Passage</button>
+          <button class="notes-tab-btn" data-notes-tab="general" type="button" id="tab-notes-general">General Notes</button>
+          <button class="notes-tab-btn" data-notes-tab="all" type="button" id="tab-notes-all">All Notes</button>
+        </div>
+      </div>
+      <div class="bible-drawer-body" id="notes-drawer-body" style="display:flex;flex-direction:column;gap:10px;"></div>
+      <div class="bible-drawer-foot">
+        <span id="lbl-notes-foot-hint">Auto-saved on this device across all studies</span>
+        <div style="display:flex;gap:6px;">
+          <button class="bible-select" id="btn-notes-copy-all" type="button" style="cursor:pointer;">Copy All</button>
+          <button class="bible-select" id="btn-notes-export" type="button" style="cursor:pointer;">Export .txt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- v5 Floating Anywhere-on-Screen Bible Quick Icon -->
+  <button class="bible-fab" id="btn-fab-bible" type="button" title="Open Holy Bible (개역한글 / KJV)" aria-label="Open Holy Bible">📖</button>
+
+  <!-- v5 Slide-Over Holy Bible Drawer (개역한글 + KJV + Parallel) -->
+  <div class="bible-drawer-backdrop hidden" id="bible-drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="lbl-bible-drawer-title">
+    <div class="bible-drawer">
+      <div class="bible-drawer-head">
+        <div class="bible-drawer-top">
+          <h3 class="bible-drawer-title" id="lbl-bible-drawer-title">
+            <span>📖</span>
+            <span id="lbl-bible-heading">Holy Bible</span>
+            <span id="lbl-bible-trans-badge" style="font-size:0.72rem;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:999px;">KJV · Public Domain</span>
+          </h3>
+          <button class="v31-close-btn" id="btn-close-bible-drawer" type="button" aria-label="Close">✕</button>
+        </div>
+        <div class="bible-drawer-controls">
+          <div class="bible-selects">
+            <select class="bible-select" id="bible-sec-select" aria-label="Section"></select>
+            <select class="bible-select" id="bible-book-select" aria-label="Book"></select>
+            <select class="bible-select" id="bible-ch-select" aria-label="Chapter"></select>
+            <input class="bible-select" id="bible-verse-jump" type="number" min="1" placeholder="v." style="width:58px;" title="Jump to verse" />
+          </div>
+          <div class="seg-control" role="group" aria-label="Bible Translation">
+            <button class="seg-btn" data-bible-view="km" type="button">개역한글</button>
+            <button class="seg-btn active" data-bible-view="em" type="button">KJV</button>
+            <button class="seg-btn" data-bible-view="parallel" type="button">한/영</button>
+          </div>
+        </div>
+      </div>
+      <div class="bible-drawer-body" id="bible-drawer-body"></div>
+      <div class="bible-drawer-foot">
+        <span id="lbl-bible-hint">Tap any verse to copy</span>
+        <span id="lbl-bible-sync" style="font-weight:600;color:var(--accent);"></span>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. Canonical 66-Book Metadata & Section Grouping
+    // =========================================================================
+    const BIBLE_BOOKS = [
+      // Old Testament (1..39)
+      { order: 1,  t: 'OT', secEn: 'Law', secKo: '모세오경', en: 'Genesis', ko: '창세기' },
+      { order: 2,  t: 'OT', secEn: 'Law', secKo: '모세오경', en: 'Exodus', ko: '출애굽기' },
+      { order: 3,  t: 'OT', secEn: 'Law', secKo: '모세오경', en: 'Leviticus', ko: '레위기' },
+      { order: 4,  t: 'OT', secEn: 'Law', secKo: '모세오경', en: 'Numbers', ko: '민수기' },
+      { order: 5,  t: 'OT', secEn: 'Law', secKo: '모세오경', en: 'Deuteronomy', ko: '신명기' },
+      { order: 6,  t: 'OT', secEn: 'History', secKo: '역사서', en: 'Joshua', ko: '여호수아' },
+      { order: 7,  t: 'OT', secEn: 'History', secKo: '역사서', en: 'Judges', ko: '사사기' },
+      { order: 8,  t: 'OT', secEn: 'History', secKo: '역사서', en: 'Ruth', ko: '룻기' },
+      { order: 9,  t: 'OT', secEn: 'History', secKo: '역사서', en: '1 Samuel', ko: '사무엘상' },
+      { order: 10, t: 'OT', secEn: 'History', secKo: '역사서', en: '2 Samuel', ko: '사무엘하' },
+      { order: 11, t: 'OT', secEn: 'History', secKo: '역사서', en: '1 Kings', ko: '열왕기상' },
+      { order: 12, t: 'OT', secEn: 'History', secKo: '역사서', en: '2 Kings', ko: '열왕기하' },
+      { order: 13, t: 'OT', secEn: 'History', secKo: '역사서', en: '1 Chronicles', ko: '역대상' },
+      { order: 14, t: 'OT', secEn: 'History', secKo: '역사서', en: '2 Chronicles', ko: '역대하' },
+      { order: 15, t: 'OT', secEn: 'History', secKo: '역사서', en: 'Ezra', ko: '에스라' },
+      { order: 16, t: 'OT', secEn: 'History', secKo: '역사서', en: 'Nehemiah', ko: '느헤미야' },
+      { order: 17, t: 'OT', secEn: 'History', secKo: '역사서', en: 'Esther', ko: '에스더' },
+      { order: 18, t: 'OT', secEn: 'Wisdom', secKo: '시가서', en: 'Job', ko: '욥기' },
+      { order: 19, t: 'OT', secEn: 'Wisdom', secKo: '시가서', en: 'Psalms', ko: '시편' },
+      { order: 20, t: 'OT', secEn: 'Wisdom', secKo: '시가서', en: 'Proverbs', ko: '잠언' },
+      { order: 21, t: 'OT', secEn: 'Wisdom', secKo: '시가서', en: 'Ecclesiastes', ko: '전도서' },
+      { order: 22, t: 'OT', secEn: 'Wisdom', secKo: '시가서', en: 'Song of Solomon', ko: '아가' },
+      { order: 23, t: 'OT', secEn: 'Prophets', secKo: '선지서', en: 'Isaiah', ko: '이사야' },
+      { order: 24, t: 'OT', secEn: 'Prophets', secKo: '선지서', en: 'Jeremiah', ko: '예레미야' },
+      { order: 25, t: 'OT', secEn: 'Prophets', secKo: '선지서', en: 'Lamentations', ko: '예레미야애가' },
+      { order: 26, t: 'OT', secEn: 'Prophets', secKo: '선지서', en: 'Ezekiel', ko: '에스겔' },
+      { order: 27, t: 'OT', secEn: 'Prophets', secKo: '선지서', en: 'Daniel', ko: '다니엘' },
+      { order: 28, t: 'OT', secEn: 'Prophets', secKo: '선지서', en: 'Hosea', ko: '호세아' },
+      { order: 29, t: 'OT', secEn: 'Prophets', secKo: '선지서', en: 'Joel', ko: '요엘' },
+      { order: 30, t: 'OT', secEn: 'Prophets', secKo: '선지서', en: 'Amos', ko: '아모스' },
+      { order: 31, t: 'OT', secEn: 'Prophets', secKo: '선지서', en: 'Obadiah', ko: '오바댜' },
+      { order: 32, t: 'OT', secEn: 'Prophets', secKo: '선지서', en: 'Jonah', ko: '요나' },
+      { order: 33, t: 'OT', secEn: 'Prophets', secKo: '선지서', en: 'Micah', ko: '미가' },
+      { order: 34, t: 'OT', secEn: 'Prophets', secKo: '선지서', en: 'Nahum', ko: '나훔' },
+      { order: 35, t: 'OT', secEn: 'Prophets', secKo: '선지서', en: 'Habakkuk', ko: '하박국' },
+      { order: 36, t: 'OT', secEn: 'Prophets', secKo: '선지서', en: 'Zephaniah', ko: '스바냐' },
+      { order: 37, t: 'OT', secEn: 'Prophets', secKo: '선지서', en: 'Haggai', ko: '학개' },
+      { order: 38, t: 'OT', secEn: 'Prophets', secKo: '선지서', en: 'Zechariah', ko: '스가랴' },
+      { order: 39, t: 'OT', secEn: 'Prophets', secKo: '선지서', en: 'Malachi', ko: '말라기' },
+      // New Testament (40..66)
+      { order: 40, t: 'NT', secEn: 'Gospels & Acts', secKo: '복음서 · 사도행전', en: 'Matthew', ko: '마태복음' },
+      { order: 41, t: 'NT', secEn: 'Gospels & Acts', secKo: '복음서 · 사도행전', en: 'Mark', ko: '마가복음' },
+      { order: 42, t: 'NT', secEn: 'Gospels & Acts', secKo: '복음서 · 사도행전', en: 'Luke', ko: '누가복음' },
+      { order: 43, t: 'NT', secEn: 'Gospels & Acts', secKo: '복음서 · 사도행전', en: 'John', ko: '요한복음' },
+      { order: 44, t: 'NT', secEn: 'Gospels & Acts', secKo: '복음서 · 사도행전', en: 'Acts', ko: '사도행전' },
+      { order: 45, t: 'NT', secEn: 'Pauline Epistles', secKo: '바울서신', en: 'Romans', ko: '로마서' },
+      { order: 46, t: 'NT', secEn: 'Pauline Epistles', secKo: '바울서신', en: '1 Corinthians', ko: '고린도전서' },
+      { order: 47, t: 'NT', secEn: 'Pauline Epistles', secKo: '바울서신', en: '2 Corinthians', ko: '고린도후서' },
+      { order: 48, t: 'NT', secEn: 'Pauline Epistles', secKo: '바울서신', en: 'Galatians', ko: '갈라디아서' },
+      { order: 49, t: 'NT', secEn: 'Pauline Epistles', secKo: '바울서신', en: 'Ephesians', ko: '에베소서' },
+      { order: 50, t: 'NT', secEn: 'Pauline Epistles', secKo: '바울서신', en: 'Philippians', ko: '빌립보서' },
+      { order: 51, t: 'NT', secEn: 'Pauline Epistles', secKo: '바울서신', en: 'Colossians', ko: '골로새서' },
+      { order: 52, t: 'NT', secEn: 'Pauline Epistles', secKo: '바울서신', en: '1 Thessalonians', ko: '데살로니가전서' },
+      { order: 53, t: 'NT', secEn: 'Pauline Epistles', secKo: '바울서신', en: '2 Thessalonians', ko: '데살로니가후서' },
+      { order: 54, t: 'NT', secEn: 'Pauline Epistles', secKo: '바울서신', en: '1 Timothy', ko: '디모데전서' },
+      { order: 55, t: 'NT', secEn: 'Pauline Epistles', secKo: '바울서신', en: '2 Timothy', ko: '디모데후서' },
+      { order: 56, t: 'NT', secEn: 'Pauline Epistles', secKo: '바울서신', en: 'Titus', ko: '디도서' },
+      { order: 57, t: 'NT', secEn: 'Pauline Epistles', secKo: '바울서신', en: 'Philemon', ko: '빌레몬서' },
+      { order: 58, t: 'NT', secEn: 'General Epistles & Prophecy', secKo: '일반서신 · 계시록', en: 'Hebrews', ko: '히브리서' },
+      { order: 59, t: 'NT', secEn: 'General Epistles & Prophecy', secKo: '일반서신 · 계시록', en: 'James', ko: '야고보서' },
+      { order: 60, t: 'NT', secEn: 'General Epistles & Prophecy', secKo: '일반서신 · 계시록', en: '1 Peter', ko: '베드로전서' },
+      { order: 61, t: 'NT', secEn: 'General Epistles & Prophecy', secKo: '일반서신 · 계시록', en: '2 Peter', ko: '베드로후서' },
+      { order: 62, t: 'NT', secEn: 'General Epistles & Prophecy', secKo: '일반서신 · 계시록', en: '1 John', ko: '요한일서' },
+      { order: 63, t: 'NT', secEn: 'General Epistles & Prophecy', secKo: '일반서신 · 계시록', en: '2 John', ko: '요한이서' },
+      { order: 64, t: 'NT', secEn: 'General Epistles & Prophecy', secKo: '일반서신 · 계시록', en: '3 John', ko: '요한삼서' },
+      { order: 65, t: 'NT', secEn: 'General Epistles & Prophecy', secKo: '일반서신 · 계시록', en: 'Jude', ko: '유다서' },
+      { order: 66, t: 'NT', secEn: 'General Epistles & Prophecy', secKo: '일반서신 · 계시록', en: 'Revelation', ko: '요한계시록' }
+    ];
+
+    const BOOK_BY_ORDER = new Map(BIBLE_BOOKS.map(b => [b.order, b]));
+
+    const UI_TEXT = {
+      em: {
+        sub: 'Family Worship Guide',
+        searchPlaceholder: 'Search book, chapter, or verse (e.g. Genesis 15, Rom 8)...',
+        ot: 'Old Testament',
+        nt: 'New Testament',
+        modes: { full: 'Full Book', chapter: 'Chapter', disect: 'Disect' },
+        continueReading: 'Continue Reading',
+        books: 'Books',
+        chapterLabel: 'Chapter',
+        guides: 'guides',
+        leaderTitle: "Leader's Commentary & Answers",
+        leaderHiddenMsg: 'Hidden by default so families can discuss questions first.',
+        revealBtn: 'Reveal Answers',
+        hideBtn: 'Hide Answers',
+        peekBtn: 'Hold to Peek',
+        noResults: 'No matching study guides found.',
+        bookmarksEmpty: 'No saved bookmarks yet. Tap ☆ while reading to save a guide.',
+        copied: 'Share link copied!',
+        saved: 'Saved to bookmarks',
+        removed: 'Removed from bookmarks'
+      },
+      km: {
+        sub: '가족 예배 가이드',
+        searchPlaceholder: '성경 책, 장, 절 검색 (예: 창세기 15, 시편 23)...',
+        ot: '구약성경',
+        nt: '신약성경',
+        modes: { full: '권별 전체', chapter: '장별 묵상', disect: '절별 깊이보기' },
+        continueReading: '이어서 읽기',
+        books: '성경 목록',
+        chapterLabel: '장',
+        guides: '개 가이드',
+        leaderTitle: '리더용 해설 및 정답',
+        leaderHiddenMsg: '가족이 먼저 질문에 대해 나눈 뒤 정답을 확인하세요.',
+        revealBtn: '해설 보기',
+        hideBtn: '해설 숨기기',
+        peekBtn: '꾹 눌러 미리보기',
+        noResults: '일치하는 성경 공부 가이드가 없습니다.',
+        bookmarksEmpty: '저장된 북마크가 없습니다. 읽기 화면에서 ☆을 눌러 저장하세요.',
+        copied: '공유 링크가 복사되었습니다!',
+        saved: '북마크에 저장되었습니다',
+        removed: '북마크에서 제거되었습니다'
+      }
+    };
+
+    // =========================================================================
+    // 2. State & Persistence
+    // =========================================================================
+    const state = {
+      lang: localStorage.getItem('bsfa_lang') || 'km',
+      mode: localStorage.getItem('bsfa_mode') || 'chapter',
+      testament: 'OT',
+      selectedBookOrder: null,
+      showBookmarksOnly: false,
+      searchQuery: '',
+      theme: localStorage.getItem('bsfa_theme') || 'light',
+      fontSize: Number(localStorage.getItem('bsfa_fontSize')) || 18,
+      bookmarks: new Set(JSON.parse(localStorage.getItem('bsfa_bookmarks') || '[]')),
+      lastRead: JSON.parse(localStorage.getItem('bsfa_lastRead') || 'null'),
+      studiesByLang: { km: null, em: null },
+      fullManifestLoaded: false,
+      studyCache: new Map(),
+      currentStudy: null,
+      currentList: [],
+      leaderRevealed: false
+    };
+
+    // =========================================================================
+    // 3. Debug-Team Single-Verse Disect Sorting Fix
+    // =========================================================================
+    function parseVerseTuple(study) {
+      const bookOrder = Number(study.bookOrder) || 999;
+      const vr = String(study.verseRange || '').trim();
+      if (vr) {
+        const nums = vr.match(/\d+/g);
+        if (nums && nums.length >= 3) {
+          return [bookOrder, Number(nums[0]), Number(nums[1]), Number(nums[2])];
+        }
+        if (nums && nums.length === 2) {
+          // Single-verse Disect fix: "15:6" -> [bookOrder, 15, 6, 6]
+          return [bookOrder, Number(nums[0]), Number(nums[1]), Number(nums[1])];
+        }
+        if (nums && nums.length === 1) {
+          return [bookOrder, Number(study.chapter) || Number(nums[0]), Number(nums[0]), Number(nums[0])];
+        }
+      }
+      const ch = Number(study.chapter) || 0;
+      return [bookOrder, ch, 0, 0];
+    }
+
+    function compareStudies(a, b) {
+      const ta = parseVerseTuple(a);
+      const tb = parseVerseTuple(b);
+      for (let i = 0; i < 4; i++) {
+        if (ta[i] !== tb[i]) return ta[i] - tb[i];
+      }
+      return String(a.label || '').localeCompare(String(b.label || ''));
+    }
+
+    // =========================================================================
+    // 4. Dual-Manifest Loader (manifest_<lang>.json -> manifest.json -> Demo)
+    // =========================================================================
+    function normalizeManifestArray(raw) {
+      if (Array.isArray(raw)) return raw;
+      if (raw && Array.isArray(raw.studies)) return raw.studies;
+      if (raw && Array.isArray(raw.items)) return raw.items;
+      return [];
+    }
+
+    async function loadLanguageCatalog(lang) {
+      if (state.studiesByLang[lang]) return state.studiesByLang[lang];
+
+      // 1) Try split per-language manifest first (Phase 2 CI/CD optimization)
+      try {
+        const res = await fetch(`./data/manifest_${lang}.json`, { cache: 'no-cache' });
+        if (res.ok) {
+          const data = normalizeManifestArray(await res.json());
+          state.studiesByLang[lang] = data.sort(compareStudies);
+          return state.studiesByLang[lang];
+        }
+      } catch (_) {}
+
+      // 2) Fallback to unified data/manifest.json
+      if (!state.fullManifestLoaded) {
+        try {
+          const res = await fetch('./data/manifest.json', { cache: 'no-cache' });
+          if (res.ok) {
+            const all = normalizeManifestArray(await res.json());
+            state.studiesByLang.km = all.filter(s => (s.lang || '').toLowerCase() === 'km').sort(compareStudies);
+            state.studiesByLang.em = all.filter(s => (s.lang || '').toLowerCase() === 'em').sort(compareStudies);
+            state.fullManifestLoaded = true;
+            return state.studiesByLang[lang];
+          }
+        } catch (_) {}
+      }
+
+      // 3) Graceful demo fallback (if opened offline without /data)
+      state.studiesByLang.km = getDemoStudies('km');
+      state.studiesByLang.em = getDemoStudies('em');
+      return state.studiesByLang[lang];
+    }
+
+    function getDemoStudies(lang) {
+      if (lang === 'km') {
+        return [
+          { id: 'km-disect-genesis-15-1-5', lang: 'km', mode: 'disect', bookOrder: 1, book: '창세기', chapter: 15, verseRange: '15:1-5', label: '창세기 15:1-5' },
+          { id: 'km-disect-genesis-15-6', lang: 'km', mode: 'disect', bookOrder: 1, book: '창세기', chapter: 15, verseRange: '15:6', label: '창세기 15:6' },
+          { id: 'km-disect-genesis-15-7-21', lang: 'km', mode: 'disect', bookOrder: 1, book: '창세기', chapter: 15, verseRange: '15:7-21', label: '창세기 15:7-21' }
+        ].sort(compareStudies);
+      }
+      return [
+        { id: 'em-disect-genesis-15-1-5', lang: 'em', mode: 'disect', bookOrder: 1, book: 'Genesis', chapter: 15, verseRange: '15:1-5', label: 'Genesis 15:1-5' },
+        { id: 'em-disect-genesis-15-6', lang: 'em', mode: 'disect', bookOrder: 1, book: 'Genesis', chapter: 15, verseRange: '15:6', label: 'Genesis 15:6' },
+        { id: 'em-disect-genesis-15-7-21', lang: 'em', mode: 'disect', bookOrder: 1, book: 'Genesis', chapter: 15, verseRange: '15:7-21', label: 'Genesis 15:7-21' }
+      ].sort(compareStudies);
+    }
+
+    async function fetchStudyHtml(study) {
+      if (state.studyCache.has(study.id)) return state.studyCache.get(study.id);
+      try {
+        const res = await fetch(`./data/studies/${encodeURIComponent(study.id)}.json`);
+        if (res.ok) {
+          const payload = await res.json();
+          const html = payload.html || payload.content || payload.body || (payload.mainHtml ? payload.mainHtml + (payload.leaderHtml ? '\n<hr/>\n' + payload.leaderHtml : '') : '');
+          state.studyCache.set(study.id, html);
+          return html;
+        }
+      } catch (_) {}
+      const fallback = `<h2>Family Prayer</h2><p>Demo preview for <strong>${escapeHtml(study.label)}</strong>. Deploy to GitHub Pages to load all 10,212 synced guides.</p><hr/><h2>Leader's Commentary & Answers</h2><p>Single-verse sorting verified: 15:1-5 → 15:6 → 15:7-21.</p>`;
+      state.studyCache.set(study.id, fallback);
+      return fallback;
+    }
+
+    // =========================================================================
+    // 5. Defensive HTML Sanitization, Mojibake Repair & Worship Card Styling
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function repairMojibake(html) {
+      return String(html || '')
+        .replace(/ðŸ’¡/g, '💡')
+        .replace(/ðŸ™ /g, '🙏')
+        .replace(/ðŸ“–/g, '📖');
+    }
+
+    function sanitizeHtml(rawHtml) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(repairMojibake(rawHtml), 'text/html');
+      doc.querySelectorAll('script, style, iframe, object, embed, link, meta').forEach(el => el.remove());
+      doc.querySelectorAll('*').forEach(el => {
+        [...el.attributes].forEach(attr => {
+          const name = attr.name.toLowerCase();
+          if (name.startsWith('on') || (name === 'href' && attr.value.trim().toLowerCase().startsWith('javascript:'))) {
+            el.removeAttribute(attr.name);
+          }
+        });
+      });
+      return doc.body;
+    }
+
+    function buildStructuredReader(rawHtml) {
+      const body = sanitizeHtml(rawHtml);
+      const mainNodes = [];
+      const leaderNodes = [];
+      let inLeader = false;
+
+      [...body.childNodes].forEach(node => {
+        if (!inLeader && node.nodeType === 1) {
+          const tag = node.tagName.toLowerCase();
+          const txt = (node.textContent || '').trim();
+          if (tag === 'hr' || /리더용\s*해설|Leader'?s\s*Commentary/i.test(txt)) {
+            inLeader = true;
+            if (tag === 'hr') return;
+          }
+        }
+        if (inLeader) leaderNodes.push(node);
+        else mainNodes.push(node);
+      });
+
+      const frag = document.createDocumentFragment();
+      let currentCard = null;
+
+      function classifyHeading(text) {
+        if (/prayer|기도/i.test(text)) return 'card-prayer';
+        if (/narrative|연결|흐름|배경/i.test(text)) return 'card-narrative';
+        if (/question|질문|말씀/i.test(text)) return 'card-questions';
+        if (/critical|thinking|적용|생각/i.test(text)) return 'card-thinking';
+        return '';
+      }
+
+      mainNodes.forEach(node => {
+        if (node.nodeType === 1 && /^H[23]$/.test(node.tagName)) {
+          const cls = classifyHeading(node.textContent || '');
+          currentCard = document.createElement('div');
+          currentCard.className = `worship-card ${cls}`.trim();
+          currentCard.appendChild(node);
+          frag.appendChild(currentCard);
+        } else if (currentCard) {
+          currentCard.appendChild(node);
+        } else {
+          frag.appendChild(node);
+        }
+      });
+
+      if (leaderNodes.length > 0) {
+        const t = UI_TEXT[state.lang];
+        const sec = document.createElement('section');
+        sec.className = 'leader-section';
+        sec.innerHTML = `
+          <div class="leader-bar">
+            <div class="leader-bar-title">💡 ${escapeHtml(t.leaderTitle)}</div>
+            <div class="leader-actions">
+              <button class="leader-btn" id="btn-leader-peek">${escapeHtml(t.peekBtn)}</button>
+              <button class="leader-btn primary" id="btn-leader-toggle">${escapeHtml(t.revealBtn)}</button>
+            </div>
+          </div>
+          <div class="leader-content-wrap locked" id="leader-wrap">
+            <div class="leader-inner" id="leader-inner"></div>
+            <div class="leader-overlay">
+              <p>${escapeHtml(t.leaderHiddenMsg)}</p>
+              <button class="leader-btn primary" id="btn-leader-overlay-reveal">${escapeHtml(t.revealBtn)}</button>
+            </div>
+          </div>
+        `;
+        const inner = sec.querySelector('#leader-inner');
+        leaderNodes.forEach(n => inner.appendChild(n));
+        frag.appendChild(sec);
+      }
+
+      return frag;
+    }
+
+    // =========================================================================
+    // 6. UI Rendering
+    // =========================================================================
+    function applyThemeAndFont() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.documentElement.setAttribute('data-lang', state.lang);
+      document.documentElement.style.setProperty('--reader-size', state.fontSize + 'px');
+      const themeColors = { light: '#FAF9F6', sepia: '#F4ECD8', dark: '#121212' };
+      document.getElementById('meta-theme-color').setAttribute('content', themeColors[state.theme] || '#FAF9F6');
+      document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.themeBtn === state.theme);
+      });
+      const activePreset = state.fontSize <= 15 ? 14 : (state.fontSize >= 21 ? 23 : 18);
+      document.querySelectorAll('[data-font-size]').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.fontSize) === activePreset);
+      });
+      document.querySelectorAll('[data-lang-btn]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.langBtn === state.lang);
+      });
+      document.getElementById('bm-count').textContent = state.bookmarks.size;
+      document.getElementById('btn-bookmarks-filter').classList.toggle('active', state.showBookmarksOnly);
+      const t = UI_TEXT[state.lang];
+      document.getElementById('brand-sub').textContent = t.sub;
+      document.getElementById('search-input').placeholder = t.searchPlaceholder;
+      document.getElementById('lbl-back').textContent = t.books;
+    }
+
+    function renderModeSwitcher(studies) {
+      const available = ['full', 'chapter', 'disect'].filter(m => studies.some(s => (s.mode || '').toLowerCase() === m));
+      if (available.length > 0 && !available.includes(state.mode)) {
+        state.mode = available[0];
+        localStorage.setItem('bsfa_mode', state.mode);
+      }
+      const t = UI_TEXT[state.lang];
+      const wrap = document.getElementById('mode-switcher');
+      wrap.innerHTML = available.map(m =>
+        `<button class="seg-btn ${state.mode === m ? 'active' : ''}" data-mode-btn="${m}">${escapeHtml(t.modes[m] || m)}</button>`
+      ).join('');
+      wrap.querySelectorAll('[data-mode-btn]').forEach(btn => {
+        btn.onclick = () => {
+          state.mode = btn.dataset.modeBtn;
+          state.selectedBookOrder = null;
+          localStorage.setItem('bsfa_mode', state.mode);
+          renderLibrary();
+        };
+      });
+    }
+
+    function renderResumeCard(studies) {
+      const slot = document.getElementById('resume-slot');
+      if (!state.lastRead || state.searchQuery || state.showBookmarksOnly || state.selectedBookOrder) {
+        slot.innerHTML = '';
+        return;
+      }
+      const match = studies.find(s => s.id === state.lastRead.id);
+      if (!match) { slot.innerHTML = ''; return; }
+      const t = UI_TEXT[state.lang];
+      slot.innerHTML = `
+        <div class="resume-card" id="resume-card-btn">
+          <div>
+            <div class="resume-label">${escapeHtml(t.continueReading)}</div>
+            <div class="resume-title">${escapeHtml(match.label)}</div>
+            <div class="resume-meta">${escapeHtml(t.modes[(match.mode || '').toLowerCase()] || match.mode)}</div>
+          </div>
+          <span style="font-size:1.3rem;color:var(--accent)">→</span>
+        </div>
+      `;
+      document.getElementById('resume-card-btn').onclick = () => openStudy(match, studies.filter(s => s.mode === match.mode));
+    }
+
+    async function renderLibrary() {
+      state.currentStudy = null;
+      document.getElementById('view-library').classList.remove('hidden');
+      document.getElementById('view-reader').classList.add('hidden');
+      document.getElementById('bottom-dock').classList.remove('hidden');
+      document.getElementById('aa-popover').classList.remove('open');
+      document.getElementById('progress-bar').style.width = '0%';
+      const backBtn = document.getElementById('btn-back-library');
+      if (backBtn) backBtn.classList.add('hidden');
+      const stickyTitle = document.getElementById('sticky-passage-title');
+      if (stickyTitle) stickyTitle.textContent = state.lang === 'km' ? '말씀 라이브러리' : 'Study Library';
+      updateDockState();
+
+      applyThemeAndFont();
+      const studies = await loadLanguageCatalog(state.lang);
+      renderModeSwitcher(studies);
+      if (typeof renderDailyQtCard === 'function') renderDailyQtCard(studies);
+      renderResumeCard(studies);
+
+      const container = document.getElementById('library-content');
+      const t = UI_TEXT[state.lang];
+
+      // Bookmark filter or search
+      if (state.showBookmarksOnly || state.searchQuery.trim()) {
+        const q = state.searchQuery.trim().toLowerCase();
+        let filtered = studies;
+        if (state.showBookmarksOnly) filtered = filtered.filter(s => state.bookmarks.has(s.id));
+        if (q) {
+          filtered = filtered.filter(s =>
+            (s.label || '').toLowerCase().includes(q) ||
+            (s.book || '').toLowerCase().includes(q) ||
+            (s.verseRange || '').toLowerCase().includes(q)
+          );
+        }
+        if (filtered.length === 0) {
+          container.innerHTML = `<p style="color:var(--text-muted);text-align:center;padding:36px 0;">${escapeHtml(state.showBookmarksOnly ? t.bookmarksEmpty : t.noResults)}</p>`;
+          return;
+        }
+        const slice = filtered.slice(0, 120);
+        container.innerHTML = `<div class="result-list">${slice.map(s => `
+          <div class="result-item" data-study-id="${escapeHtml(s.id)}">
+            <div class="result-title">${escapeHtml(s.label)}</div>
+            <span class="result-badge">${escapeHtml(t.modes[(s.mode || '').toLowerCase()] || s.mode)}</span>
+          </div>
+        `).join('')}</div>`;
+        container.querySelectorAll('[data-study-id]').forEach(el => {
+          el.onclick = () => {
+            const st = filtered.find(x => x.id === el.dataset.studyId);
+            if (st) openStudy(st, filtered);
+          };
+        });
+        return;
+      }
+
+      const modeStudies = studies.filter(s => (s.mode || '').toLowerCase() === state.mode);
+
+      // Selected Book -> Chapter Grid or Disect Pills
+      if (state.selectedBookOrder) {
+        const bookMeta = BOOK_BY_ORDER.get(state.selectedBookOrder);
+        const bookStudies = modeStudies.filter(s => Number(s.bookOrder) === state.selectedBookOrder).sort(compareStudies);
+        const bookTitle = bookMeta ? (state.lang === 'km' ? bookMeta.ko : bookMeta.en) : (bookStudies[0]?.book || '');
+
+        let innerHtml = `
+          <div class="breadcrumb">
+            <button id="btn-clear-book">← ${escapeHtml(t.books)}</button>
+            <strong>${escapeHtml(bookTitle)}</strong>
+            <span>· ${bookStudies.length} ${escapeHtml(t.guides)}</span>
+          </div>
+        `;
+
+        if (state.mode === 'chapter') {
+          innerHtml += `<div class="chapter-grid">${bookStudies.map(s => `
+            <button class="chapter-cell" data-study-id="${escapeHtml(s.id)}">${escapeHtml(s.chapter || s.label)}</button>
+          `).join('')}</div>`;
+        } else {
+          // Group Disect pills by chapter
+          const byCh = new Map();
+          bookStudies.forEach(s => {
+            const tup = parseVerseTuple(s);
+            const ch = tup[1] || s.chapter || 0;
+            if (!byCh.has(ch)) byCh.set(ch, []);
+            byCh.get(ch).push(s);
+          });
+          innerHtml += [...byCh.entries()].sort((a, b) => a[0] - b[0]).map(([ch, items]) => `
+            <div class="disect-chapter-block">
+              <div class="disect-chapter-title">${escapeHtml(state.lang === 'km' ? `${ch}${t.chapterLabel}` : `${t.chapterLabel} ${ch}`)}</div>
+              <div class="pill-wrap">${items.map(s => `
+                <button class="verse-pill" data-study-id="${escapeHtml(s.id)}">${escapeHtml(s.verseRange || s.label)}</button>
+              `).join('')}</div>
+            </div>
+          `).join('');
+        }
+
+        container.innerHTML = innerHtml;
+        document.getElementById('btn-clear-book').onclick = () => {
+          state.selectedBookOrder = null;
+          renderLibrary();
+        };
+        container.querySelectorAll('[data-study-id]').forEach(el => {
+          el.onclick = () => {
+            const st = bookStudies.find(x => x.id === el.dataset.studyId);
+            if (st) openStudy(st, bookStudies);
+          };
+        });
+        return;
+      }
+
+      // OT / NT Book Picker grouped by Biblical Section
+      const counts = new Map();
+      modeStudies.forEach(s => {
+        const ord = Number(s.bookOrder);
+        counts.set(ord, (counts.get(ord) || 0) + 1);
+      });
+
+      const booksInTestament = BIBLE_BOOKS.filter(b => b.t === state.testament && counts.has(b.order));
+      const sections = new Map();
+      booksInTestament.forEach(b => {
+        const secName = state.lang === 'km' ? b.secKo : b.secEn;
+        if (!sections.has(secName)) sections.set(secName, []);
+        sections.get(secName).push(b);
+      });
+
+      let html = `
+        <div class="testament-tabs">
+          <button class="tab-btn ${state.testament === 'OT' ? 'active' : ''}" data-testament="OT">${escapeHtml(t.ot)}</button>
+          <button class="tab-btn ${state.testament === 'NT' ? 'active' : ''}" data-testament="NT">${escapeHtml(t.nt)}</button>
+        </div>
+      `;
+
+      sections.forEach((books, secName) => {
+        html += `
+          <div class="section-group">
+            <div class="section-label">${escapeHtml(secName)}</div>
+            <div class="book-grid">${books.map(b => `
+              <button class="book-card" data-book-order="${b.order}">
+                <span class="book-name">${escapeHtml(state.lang === 'km' ? b.ko : b.en)}</span>
+                <span class="book-count">${counts.get(b.order)} ${escapeHtml(t.guides)}</span>
+              </button>
+            `).join('')}</div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+      container.querySelectorAll('[data-testament]').forEach(btn => {
+        btn.onclick = () => {
+          state.testament = btn.dataset.testament;
+          renderLibrary();
+        };
+      });
+      container.querySelectorAll('[data-book-order]').forEach(btn => {
+        btn.onclick = () => {
+          const order = Number(btn.dataset.bookOrder);
+          const bookStudies = modeStudies.filter(s => Number(s.bookOrder) === order).sort(compareStudies);
+          if (state.mode === 'full' && bookStudies.length === 1) {
+            openStudy(bookStudies[0], modeStudies);
+          } else {
+            state.selectedBookOrder = order;
+            renderLibrary();
+          }
+        };
+      });
+    }
+
+    // =========================================================================
+    // 7. Reader View & Background Prefetching
+    // =========================================================================
+    async function openStudy(study, list) {
+      state.currentStudy = study;
+      state.currentList = list || [];
+      state.leaderRevealed = false;
+      state.lastRead = { id: study.id, lang: state.lang };
+      localStorage.setItem('bsfa_lastRead', JSON.stringify(state.lastRead));
+
+      const url = new URL(window.location.href);
+      url.searchParams.set('id', study.id);
+      history.replaceState(null, '', url.toString());
+
+      document.getElementById('view-library').classList.add('hidden');
+      document.getElementById('view-reader').classList.remove('hidden');
+      document.getElementById('bottom-dock').classList.remove('hidden');
+      const backBtn = document.getElementById('btn-back-library');
+      if (backBtn) backBtn.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+
+      const t = UI_TEXT[state.lang];
+      document.getElementById('reader-kicker').textContent = t.modes[(study.mode || '').toLowerCase()] || study.mode;
+      document.getElementById('reader-title').textContent = study.label;
+      const stickyTitleEl = document.getElementById('sticky-passage-title');
+      if (stickyTitleEl) stickyTitleEl.textContent = study.label;
+      document.getElementById('reader-crumb').textContent = study.book || '';
+
+      const bodyEl = document.getElementById('reader-body');
+      bodyEl.innerHTML = `
+        <div class="skeleton" style="height:22px;width:65%;margin-bottom:14px;"></div>
+        <div class="skeleton" style="height:110px;width:100%;margin-bottom:14px;"></div>
+        <div class="skeleton" style="height:110px;width:100%;"></div>
+      `;
+
+      updateDockState();
+      const rawHtml = await fetchStudyHtml(study);
+      bodyEl.innerHTML = '';
+      bodyEl.appendChild(buildStructuredReader(rawHtml));
+      wireLeaderControls();
+      if (typeof syncQtCompleteBox === 'function') syncQtCompleteBox(study);
+      if (typeof injectPerQuestionBibleButtons === 'function') injectPerQuestionBibleButtons(study);
+
+      // Silent background prefetch of next guide
+      const idx = state.currentList.findIndex(x => x.id === study.id);
+      if (idx >= 0 && idx + 1 < state.currentList.length) {
+        fetchStudyHtml(state.currentList[idx + 1]).catch(() => {});
+      }
+    }
+
+    function wireLeaderControls() {
+      const wrap = document.getElementById('leader-wrap');
+      if (!wrap) return;
+      const t = UI_TEXT[state.lang];
+      const toggleBtn = document.getElementById('btn-leader-toggle');
+      const overlayBtn = document.getElementById('btn-leader-overlay-reveal');
+      const peekBtn = document.getElementById('btn-leader-peek');
+
+      const setRevealed = (val) => {
+        state.leaderRevealed = val;
+        wrap.classList.toggle('locked', !val);
+        toggleBtn.textContent = val ? t.hideBtn : t.revealBtn;
+        document.getElementById('dock-leader').classList.toggle('active', val);
+        const icoL = document.getElementById('ico-dock-leader');
+        if (icoL) icoL.textContent = val ? '✓' : '👁';
+      };
+
+      toggleBtn.onclick = () => setRevealed(!state.leaderRevealed);
+      overlayBtn.onclick = () => setRevealed(true);
+
+      const startPeek = () => { if (!state.leaderRevealed) wrap.classList.remove('locked'); };
+      const endPeek = () => { if (!state.leaderRevealed) wrap.classList.add('locked'); };
+      peekBtn.addEventListener('mousedown', startPeek);
+      peekBtn.addEventListener('touchstart', startPeek, { passive: true });
+      ['mouseup', 'mouseleave', 'touchend', 'touchcancel'].forEach(ev => peekBtn.addEventListener(ev, endPeek));
+    }
+
+    function updateDockState() {
+      const hasStudy = !!state.currentStudy;
+      const idx = hasStudy ? state.currentList.findIndex(x => x.id === state.currentStudy.id) : -1;
+      document.getElementById('dock-prev').disabled = !hasStudy || idx <= 0;
+      document.getElementById('dock-next').disabled = !hasStudy || idx < 0 || idx >= state.currentList.length - 1;
+      ['dock-leader', 'dock-bookmark', 'dock-share', 'dock-print'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = !hasStudy;
+      });
+      const isBm = hasStudy && state.bookmarks.has(state.currentStudy.id);
+      const bmBtn = document.getElementById('dock-bookmark');
+      if (bmBtn) {
+        bmBtn.textContent = isBm ? '★' : '☆';
+        bmBtn.classList.toggle('active', !!isBm);
+      }
+      document.getElementById('dock-leader').classList.toggle('active', hasStudy && state.leaderRevealed);
+      const icoL = document.getElementById('ico-dock-leader');
+      if (icoL) icoL.textContent = (hasStudy && state.leaderRevealed) ? '✓' : '👁';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    // =========================================================================
+    // 8. Global Event Listeners & Immersive Scroll Chrome
+    // =========================================================================
+    function findBestLanguageMatch(cur, targetStudies) {
+      if (!cur || !Array.isArray(targetStudies) || !targetStudies.length) return null;
+      const curBook = Number(cur.bookOrder);
+      const curMode = (cur.mode || '').toLowerCase();
+      const curTup = parseVerseTuple(cur); // [bookOrder, ch, v1, v2]
+      const curCh = curTup[1] || Number(cur.chapter) || 0;
+
+      // 1. Exact match: same bookOrder + same mode + same chapter + same verse tuple
+      let match = targetStudies.find(s => {
+        if (Number(s.bookOrder) !== curBook) return false;
+        if ((s.mode || '').toLowerCase() !== curMode) return false;
+        const t = parseVerseTuple(s);
+        return t[1] === curTup[1] && t[2] === curTup[2] && t[3] === curTup[3];
+      });
+      if (match) return { study: match, fallbackNote: null };
+
+      // 2. Overlapping verse range in same book + mode + chapter (for Disect splits that differ slightly)
+      if (curMode === 'disect' && curCh > 0) {
+        match = targetStudies.find(s => {
+          if (Number(s.bookOrder) !== curBook || (s.mode || '').toLowerCase() !== 'disect') return false;
+          const t = parseVerseTuple(s);
+          return t[1] === curCh && (t[2] <= curTup[3] && t[3] >= curTup[2]);
+        });
+        if (match) return { study: match, fallbackNote: null };
+      }
+
+      // 3. Same book + same chapter in Chapter mode (e.g., Disect or Full -> Chapter)
+      if (curCh > 0) {
+        match = targetStudies.find(s =>
+          Number(s.bookOrder) === curBook &&
+          (s.mode || '').toLowerCase() === 'chapter' &&
+          (parseVerseTuple(s)[1] === curCh || Number(s.chapter) === curCh)
+        );
+        if (match) return { study: match, fallbackNote: 'chapter' };
+      }
+
+      // 4. Same book (e.g., KM Full overview -> EM Chapter 1 of same book)
+      match = targetStudies.find(s => Number(s.bookOrder) === curBook && (s.mode || '').toLowerCase() === 'chapter')
+        || targetStudies.find(s => Number(s.bookOrder) === curBook);
+      if (match) return { study: match, fallbackNote: 'book' };
+
+      return null;
+    }
+
+    document.querySelectorAll('[data-lang-btn]').forEach(btn => {
+      btn.onclick = async () => {
+        const targetLang = btn.dataset.langBtn;
+        const prevLang = state.lang;
+        if (targetLang === prevLang) return;
+
+        const targetStudies = await loadLanguageCatalog(targetLang);
+        if (!targetStudies || !targetStudies.length) {
+          showToast(targetLang === 'em'
+            ? 'English study catalog could not be loaded.'
+            : '한국어 성경공부 목록을 불러올 수 없습니다.');
+          return;
+        }
+
+        const inReader = !document.getElementById('view-reader').classList.contains('hidden') && state.currentStudy;
+
+        if (inReader) {
+          const cur = state.currentStudy;
+          const found = findBestLanguageMatch(cur, targetStudies);
+
+          state.lang = targetLang;
+          localStorage.setItem('bsfa_lang', state.lang);
+
+          if (found && found.study) {
+            const match = found.study;
+            state.mode = (match.mode || state.mode || 'chapter').toLowerCase();
+            localStorage.setItem('bsfa_mode', state.mode);
+            applyThemeAndFont();
+            const modeList = targetStudies
+              .filter(s => (s.mode || '').toLowerCase() === state.mode)
+              .sort(compareStudies);
+            await openStudy(match, modeList);
+            if (found.fallbackNote === 'book') {
+              showToast(targetLang === 'em'
+                ? 'Switched to English (opened Chapter view for this book).'
+                : '한국어 버전으로 전환되었습니다.');
+            }
+            return;
+          }
+
+          // No matching book in target language: switch cleanly to target Library instead of blocking
+          state.selectedBookOrder = null;
+          const availModes = ['chapter', 'disect', 'full'].filter(m => targetStudies.some(s => (s.mode || '').toLowerCase() === m));
+          if (availModes.length && !availModes.includes((state.mode || '').toLowerCase())) {
+            state.mode = availModes[0];
+            localStorage.setItem('bsfa_mode', state.mode);
+          }
+          await renderLibrary();
+          showToast(targetLang === 'em'
+            ? 'Switched to English — this specific passage is not in English yet.'
+            : '한국어로 전환되었습니다 — 해당 본문은 아직 준비 중입니다.');
+          return;
+        }
+
+        // Library screen: ALWAYS allow switching language; gracefully adjust mode/book if needed
+        const availModes = ['chapter', 'disect', 'full'].filter(m => targetStudies.some(s => (s.mode || '').toLowerCase() === m));
+        if (availModes.length && !availModes.includes((state.mode || '').toLowerCase())) {
+          state.mode = availModes[0];
+          localStorage.setItem('bsfa_mode', state.mode);
+        }
+        if (state.selectedBookOrder !== null) {
+          const hasBook = targetStudies.some(s => Number(s.bookOrder) === Number(state.selectedBookOrder) && (s.mode || '').toLowerCase() === (state.mode || '').toLowerCase());
+          if (!hasBook) state.selectedBookOrder = null;
+        }
+
+        state.lang = targetLang;
+        localStorage.setItem('bsfa_lang', state.lang);
+        await renderLibrary();
+      };
+    });
+
+    document.getElementById('btn-home').onclick = () => {
+      state.selectedBookOrder = null;
+      state.showBookmarksOnly = false;
+      state.searchQuery = '';
+      document.getElementById('search-input').value = '';
+      renderLibrary();
+    };
+
+    document.getElementById('btn-back-library').onclick = () => renderLibrary();
+
+    document.getElementById('btn-bookmarks-filter').onclick = () => {
+      state.showBookmarksOnly = !state.showBookmarksOnly;
+      renderLibrary();
+    };
+
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderLibrary();
+    });
+
+    document.getElementById('dock-prev').onclick = () => {
+      const idx = state.currentList.findIndex(x => x.id === state.currentStudy?.id);
+      if (idx > 0) openStudy(state.currentList[idx - 1], state.currentList);
+    };
+    document.getElementById('dock-next').onclick = () => {
+      const idx = state.currentList.findIndex(x => x.id === state.currentStudy?.id);
+      if (idx >= 0 && idx + 1 < state.currentList.length) openStudy(state.currentList[idx + 1], state.currentList);
+    };
+    document.getElementById('dock-leader').onclick = () => {
+      const btn = document.getElementById('btn-leader-toggle');
+      if (btn) btn.click();
+    };
+    document.getElementById('dock-aa').onclick = () => {
+      document.getElementById('aa-popover').classList.toggle('open');
+    };
+    document.getElementById('dock-bookmark').onclick = () => {
+      if (!state.currentStudy) return;
+      const t = UI_TEXT[state.lang];
+      if (state.bookmarks.has(state.currentStudy.id)) {
+        state.bookmarks.delete(state.currentStudy.id);
+        showToast(t.removed);
+      } else {
+        state.bookmarks.add(state.currentStudy.id);
+        showToast(t.saved);
+      }
+      localStorage.setItem('bsfa_bookmarks', JSON.stringify([...state.bookmarks]));
+      applyThemeAndFont();
+      updateDockState();
+    };
+    document.getElementById('dock-share').onclick = async () => {
+      const url = window.location.href;
+      try {
+        if (navigator.share) await navigator.share({ title: state.currentStudy?.label || 'Bible Study For All', url });
+        else { await navigator.clipboard.writeText(url); showToast(UI_TEXT[state.lang].copied); }
+      } catch (_) {}
+    };
+    document.getElementById('dock-print').onclick = () => window.print();
+
+    document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+      btn.onclick = () => {
+        state.theme = btn.dataset.themeBtn;
+        localStorage.setItem('bsfa_theme', state.theme);
+        applyThemeAndFont();
+      };
+    });
+    document.querySelectorAll('[data-font-size]').forEach(btn => {
+      btn.onclick = () => {
+        state.fontSize = Number(btn.dataset.fontSize) || 18;
+        localStorage.setItem('bsfa_fontSize', state.fontSize);
+        applyThemeAndFont();
+      };
+    });
+
+    // Reading Progress Bar (Top Bar & Reader Controls Stay Always Pinned)
+    window.addEventListener('scroll', () => {
+      if (document.getElementById('view-reader').classList.contains('hidden')) return;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, (window.scrollY / docHeight) * 100) : 0;
+      document.getElementById('progress-bar').style.width = pct + '%';
+    }, { passive: true });
+
+    // =========================================================================
+    // 9. Boot & Service Worker Registration
+    // =========================================================================
+    (async function boot() {
+      applyThemeAndFont();
+      const params = new URLSearchParams(window.location.search);
+      const deepId = params.get('id');
+      if (deepId) {
+        const inferredLang = deepId.startsWith('em-') ? 'em' : (deepId.startsWith('km-') ? 'km' : state.lang);
+        state.lang = inferredLang;
+        const studies = await loadLanguageCatalog(state.lang);
+        const match = studies.find(s => s.id === deepId);
+        if (match) {
+          await openStudy(match, studies.filter(s => s.mode === match.mode));
+        } else {
+          await renderLibrary();
+        }
+      } else {
+        await renderLibrary();
+      }
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    })();
+
+    // =========================================================================
+    // 10. v3.1 Auto-Detected PWA Install & Option A Report / Feedback Module
+    // =========================================================================
+    // Configure your hidden endpoint here (e.g. Web3Forms 'https://api.web3forms.com/submit'
+    // or a Cloudflare Worker URL) so reports route privately to your Gmail +bsfa-reports label.
+    const REPORT_ENDPOINT = 'https://api.web3forms.com/submit';
+    const REPORT_ACCESS_KEY = 'e20ea7d4-3ad1-43d0-94a3-6e5e3fff502b';
+    const REPORT_COOLDOWN_MS = 120000;
+
+    const V31_COPY = {
+      em: {
+        install: 'Install App',
+        reportPrompt: 'Spotted a typo, layout issue, or have a suggestion?',
+        reportBtn: 'Report / Feedback',
+        modalTitle: 'Report / Feedback',
+        ctxPrefix: 'Passage:',
+        catLabel: 'Category',
+        cats: { typo: 'Typo / Translation', layout: 'Layout / Bug', idea: 'Feature Idea / Advice' },
+        msgLabel: 'Details',
+        msgPlaceholder: 'Share what you noticed or suggest an improvement...',
+        emailLabel: 'Your Email (optional)',
+        emailHelp: 'Leaving your email helps me know who shared great advice so we can stay in touch.',
+        savedEmail: 'Remembered on this device for future reports',
+        clear: 'Clear',
+        privacy: 'Sent privately · No login required',
+        send: 'Send Feedback',
+        needMsg: 'Please enter a brief note.',
+        cooldown: 'Please wait a moment before sending another report.',
+        notConfigured: 'Feedback endpoint is not connected yet (test mode).',
+        sentOk: 'Thank you! Your feedback has been sent.',
+        sentErr: 'Could not send feedback right now. Please try again.',
+        iosTitle: 'Add to Home Screen',
+        iosIntro: 'Open Bible Study For All full-screen like a native app from your iPhone or iPad Home Screen.',
+        iosStep1: 'Tap the <strong>Share</strong> icon (square with upward arrow ↑) in Safari\'s toolbar.',
+        iosStep2: 'Scroll down and tap <strong>"Add to Home Screen"</strong>, then tap <strong>Add</strong>.'
+      },
+      km: {
+        install: '앱 설치',
+        reportPrompt: '오타나 화면 오류, 또는 좋은 제안 사항이 있으신가요?',
+        reportBtn: '의견 / 오류 제보',
+        modalTitle: '의견 보내기 / 오류 제보',
+        ctxPrefix: '첨부된 본문:',
+        catLabel: '유형 선택',
+        cats: { typo: '오타 / 번역 수정', layout: '화면 / 기능 오류', idea: '기능 제안 / 의견' },
+        msgLabel: '내용',
+        msgPlaceholder: '발견하신 내용이나 제안하고 싶은 아이디어를 적어주세요...',
+        emailLabel: '이메일 (선택)',
+        emailHelp: '남겨주시면 귀한 의견을 주신 분을 기억하고 필요 시 함께 소통하는 데 큰 도움이 됩니다.',
+        savedEmail: '다음 제보 시 자동 입력되도록 이 기기에 저장됨',
+        clear: '지우기',
+        privacy: '로그인 없이 비공개 전달',
+        send: '의견 보내기',
+        needMsg: '내용을 입력해 주세요.',
+        cooldown: '잠시 후 다시 제보해 주세요.',
+        notConfigured: '제보 수신 주소가 아직 연결되지 않았습니다 (테스트 모드).',
+        sentOk: '소중한 의견 감사합니다! 안전하게 전달되었습니다.',
+        sentErr: '전송 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.',
+        iosTitle: '홈 화면에 앱 추가',
+        iosIntro: '아이폰·아이패드 홈 화면에 추가하면 주소창 없이 앱처럼 전체 화면으로 열립니다.',
+        iosStep1: 'Safari 하단 메뉴에서 <strong>공유(↑)</strong> 아이콘을 눌러주세요.',
+        iosStep2: '아래로 스크롤해 <strong>\'홈 화면에 추가\'</strong>를 누른 뒤 <strong>추가</strong>를 선택하세요.'
+      }
+    };
+
+    (function initV31Features() {
+      let deferredInstallPrompt = null;
+      let selectedReportCat = 'typo';
+
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const ua = navigator.userAgent || '';
+      const isIpad = /iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isIphone = /iPhone|iPod/.test(ua);
+      const isIosDevice = isIpad || isIphone;
+      const isIosSafari = isIosDevice && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+
+      const installBtn = document.getElementById('btn-install-app');
+      const iosModal = document.getElementById('ios-install-modal');
+      const reportModal = document.getElementById('report-modal');
+
+      function syncV31Copy() {
+        const c = V31_COPY[state.lang] || V31_COPY.em;
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        setTxt('lbl-install-app', c.install);
+        setTxt('lbl-report-prompt', c.reportPrompt);
+        setTxt('lbl-report-btn', c.reportBtn);
+        setTxt('lbl-report-modal-title', c.modalTitle);
+        setTxt('lbl-report-ctx-prefix', c.ctxPrefix);
+        setTxt('lbl-report-cat', c.catLabel);
+        setTxt('lbl-report-msg', c.msgLabel);
+        setTxt('lbl-report-email', c.emailLabel);
+        setTxt('lbl-report-email-help', c.emailHelp);
+        setTxt('lbl-report-saved-email', c.savedEmail);
+        setTxt('btn-clear-report-email', c.clear);
+        setTxt('lbl-report-privacy', c.privacy);
+        setTxt('btn-submit-report', c.send);
+        setTxt('lbl-ios-install-title', c.iosTitle);
+        setTxt('lbl-ios-install-intro', c.iosIntro);
+        const msgEl = document.getElementById('report-msg');
+        if (msgEl) msgEl.placeholder = c.msgPlaceholder;
+        const isKo = state.lang === 'km';
+        const s0 = document.getElementById('lbl-ios-step-0');
+        const s1 = document.getElementById('lbl-ios-step-1');
+        const s2 = document.getElementById('lbl-ios-step-2');
+        const s3 = document.getElementById('lbl-ios-step-3');
+        setTxt('lbl-ios-install-title', isKo ? '📱 홈 화면에 앱 저장하기 (3단계)' : '📱 Save App to Home Screen');
+        setTxt('lbl-ios-install-intro', isKo
+          ? '아래 1 · 2 · 3 순서대로만 누르시면 휴대폰 화면에 아이콘이 바로 생깁니다.'
+          : 'Just follow these 3 easy steps to put this icon right on your phone screen.');
+        setTxt('lbl-ios-pill-1', isKo ? '공유 버튼' : 'Share');
+        setTxt('lbl-ios-pill-2', isKo ? '홈 화면에 추가' : 'Add to Home Screen');
+        setTxt('lbl-ios-pill-3', isKo ? '추가' : 'Add');
+        setTxt('btn-done-ios-install', isKo ? '알겠습니다 (닫기)' : 'Got It');
+        if (s0 && s1 && s2 && s3) {
+          if (isIpad) {
+            s0.innerHTML = isKo
+              ? '<strong>카카오톡·문자</strong>에서 여셨다면, 먼저 <strong>Safari(나침반 아이콘)</strong>로 열어주세요.'
+              : '<strong>Opened from Messages or KakaoTalk?</strong> First tap the <strong>Safari</strong> compass icon to open in Safari.';
+            s1.innerHTML = isKo
+              ? '아이패드 <strong>오른쪽 위</strong>에 있는 <strong>공유 버튼(네모에 위쪽 화살표)</strong>을 눌러주세요.'
+              : 'Look at the <strong>top-right</strong> of Safari and tap the <strong>Share</strong> button (box with upward arrow).';
+            s2.innerHTML = isKo
+              ? '메뉴를 <strong>아래로 살짝 내려서</strong> <strong>"홈 화면에 추가"</strong>를 찾아 눌러주세요.'
+              : 'Scroll down the menu a little and tap <strong>"Add to Home Screen"</strong>.';
+            s3.innerHTML = isKo
+              ? '오른쪽 위의 파란색 <strong>"추가"</strong> 버튼을 누르면 바탕화면에 앱 아이콘이 저장됩니다!'
+              : 'Tap the blue <strong>"Add"</strong> button at the top-right. All done!';
+          } else if (isIphone || isIosDevice) {
+            s0.innerHTML = isKo
+              ? '<strong>카카오톡·문자</strong>에서 여셨다면, 오른쪽 아래 <strong>Safari(나침반)</strong>로 먼저 열어주세요. (이미 바탕화면에 아이콘이 있다면 거기서 바로 여세요!)'
+              : '<strong>Opened from Messages or KakaoTalk?</strong> First open it in <strong>Safari</strong>. (If the icon is already on your Home Screen, open it from there!)';
+            s1.innerHTML = isKo
+              ? '아이폰 맨 <strong>아래 가운데</strong>에 있는 <strong>공유 버튼(네모에 위쪽 화살표)</strong>을 눌러주세요.'
+              : 'Look at the <strong>very bottom</strong> of your iPhone screen and tap the <strong>Share</strong> button (box with upward arrow).';
+            s2.innerHTML = isKo
+              ? '나오는 메뉴를 <strong>아래로 내려서</strong> <strong>"홈 화면에 추가"</strong>(+ 모양)를 눌러주세요.'
+              : 'Scroll down the menu and tap <strong>"Add to Home Screen"</strong> (the + box).';
+            s3.innerHTML = isKo
+              ? '오른쪽 위의 파란색 <strong>"추가"</strong> 버튼을 누르면 휴대폰 화면에 바로 저장됩니다!'
+              : 'Tap the blue <strong>"Add"</strong> button at the top-right. Look on your Home Screen for the icon!';
+          } else {
+            s0.innerHTML = isKo
+              ? '<strong>바탕화면에 이미 아이콘이 있는지</strong> 먼저 확인해 보세요!'
+              : '<strong>First, check</strong> if the <em>Bible Study For All</em> icon is already on your screen.';
+            s1.innerHTML = isKo
+              ? '브라우저 주소창 오른쪽의 <strong>앱 설치 아이콘</strong> 또는 <strong>메뉴(⋮)</strong>를 눌러주세요.'
+              : 'Tap the <strong>Install icon</strong> in your browser address bar, or open the browser <strong>Menu (⋮)</strong>.';
+            s2.innerHTML = isKo
+              ? '<strong>"Bible Study For All 설치"</strong> (또는 Safari에서는 <strong>"Dock에 추가"</strong>)를 선택하세요.'
+              : 'Select <strong>"Install Bible Study For All"</strong> (or <strong>"Add to Dock"</strong> in Mac Safari).';
+            s3.innerHTML = isKo
+              ? '<strong>설치 / 추가</strong>를 누르면 언제든 한 번에 열 수 있습니다!'
+              : 'Tap <strong>Install / Add</strong> and you are all set!';
+          }
+        }
+        document.querySelectorAll('[data-report-cat]').forEach((btn) => {
+          btn.textContent = c.cats[btn.dataset.reportCat] || btn.textContent;
+        });
+        setTxt('lbl-dock-leader', isKo ? '리더' : 'Leader');
+        setTxt('lbl-dock-report', isKo ? '제보' : 'Report');
+        setTxt('lbl-dock-share', isKo ? '공유' : 'Share');
+        setTxt('lbl-dock-print', isKo ? '인쇄' : 'Print');
+        setTxt('lbl-dock-prev', isKo ? '이전 본문' : 'Previous');
+        setTxt('lbl-dock-next', isKo ? '다음 본문' : 'Next');
+      }
+
+      const aaPop = document.getElementById('aa-popover');
+      document.getElementById('dock-aa')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+      });
+      document.addEventListener('click', (e) => {
+        if (aaPop && !aaPop.contains(e.target) && e.target !== document.getElementById('dock-aa')) aaPop.classList.remove('open');
+      });
+
+      // Keep Install App visible in regular browser tabs; hide automatically once running as an installed app
+      if (isStandalone && installBtn) {
+        installBtn.classList.add('hidden');
+      }
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (!isStandalone && installBtn) installBtn.classList.remove('hidden');
+      });
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        if (installBtn) installBtn.classList.add('hidden');
+      });
+
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          syncV31Copy();
+          if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            try { await deferredInstallPrompt.userChoice; } catch (_) {}
+            deferredInstallPrompt = null;
+            installBtn.classList.add('hidden');
+          } else if (iosModal) {
+            iosModal.classList.remove('hidden');
+          }
+        });
+      }
+
+      const closeIos = () => iosModal && iosModal.classList.add('hidden');
+      document.getElementById('btn-close-ios-install')?.addEventListener('click', closeIos);
+      iosModal?.addEventListener('click', (e) => { if (e.target === iosModal) closeIos(); });
+
+      // Report / Feedback Modal
+      function openReportModal() {
+        syncV31Copy();
+        const study = state.currentStudy;
+        document.getElementById('report-ctx-title').textContent = study ? study.label : 'Library Home';
+        document.getElementById('report-ctx-meta').textContent = study
+          ? `${(state.lang || 'em').toUpperCase()} · ${study.mode || ''}`
+          : (state.lang || 'em').toUpperCase();
+        let savedEmail = '';
+        try { savedEmail = localStorage.getItem('bsfa_contributor_email') || ''; } catch (_) {}
+        document.getElementById('report-email').value = savedEmail;
+        document.getElementById('report-saved-email-bar').classList.toggle('hidden', !savedEmail);
+        reportModal.classList.remove('hidden');
+      }
+      const closeReport = () => reportModal && reportModal.classList.add('hidden');
+
+      document.getElementById('dock-report')?.addEventListener('click', openReportModal);
+      document.getElementById('btn-report-footer')?.addEventListener('click', openReportModal);
+      document.getElementById('btn-close-report')?.addEventListener('click', closeReport);
+      reportModal?.addEventListener('click', (e) => { if (e.target === reportModal) closeReport(); });
+
+      document.querySelectorAll('[data-report-cat]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedReportCat = btn.dataset.reportCat;
+          document.querySelectorAll('[data-report-cat]').forEach((b) => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      document.getElementById('btn-clear-report-email')?.addEventListener('click', () => {
+        try { localStorage.removeItem('bsfa_contributor_email'); } catch (_) {}
+        document.getElementById('report-email').value = '';
+        document.getElementById('report-saved-email-bar').classList.add('hidden');
+      });
+
+      document.getElementById('report-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const c = V31_COPY[state.lang] || V31_COPY.em;
+        if (document.getElementById('report-hp').value.trim() !== '') return;
+
+        const message = document.getElementById('report-msg').value.trim();
+        if (!message) { showToast(c.needMsg); return; }
+
+        let lastAt = 0;
+        try { lastAt = Number(localStorage.getItem('bsfa_last_report_at') || '0'); } catch (_) {}
+        if (Date.now() - lastAt < REPORT_COOLDOWN_MS) { showToast(c.cooldown); return; }
+
+        const email = document.getElementById('report-email').value.trim();
+        if (email) {
+          try { localStorage.setItem('bsfa_contributor_email', email); } catch (_) {}
+        }
+
+        if (!REPORT_ENDPOINT) {
+          showToast(c.notConfigured);
+          closeReport();
+          return;
+        }
+
+        const study = state.currentStudy;
+        const formData = new FormData();
+        if (REPORT_ACCESS_KEY) formData.append('access_key', REPORT_ACCESS_KEY);
+        formData.append('from_name', 'Bible Study For All');
+        formData.append('subject', `[BSFA ${selectedReportCat.toUpperCase()}] ${study ? study.label : 'General Feedback'}`);
+        formData.append('category', selectedReportCat);
+        formData.append('passage', study ? study.label : 'Library Home');
+        formData.append('study_id', study ? study.id : '');
+        formData.append('language', state.lang);
+        formData.append('url', window.location.href);
+        formData.append('contributor_email', email || '(anonymous)');
+        formData.append('message', message);
+        if (email) formData.append('email', email);
+
+        const btn = document.getElementById('btn-submit-report');
+        btn.disabled = true;
+        try {
+          const res = await fetch(REPORT_ENDPOINT, {
+            method: 'POST',
+            body: formData
+          });
+          const resData = await res.json().catch(() => ({}));
+          if (!res.ok || resData.success === false) throw new Error(resData.message || ('HTTP ' + res.status));
+          try { localStorage.setItem('bsfa_last_report_at', String(Date.now())); } catch (_) {}
+          document.getElementById('report-msg').value = '';
+          showToast(c.sentOk);
+          closeReport();
+        } catch (err) {
+          showToast((err && err.message) ? `${c.sentErr} (${err.message})` : c.sentErr);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // Keep v3.1 copy synced whenever language toggles
+      document.querySelectorAll('[data-lang-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => setTimeout(syncV31Copy, 0));
+      });
+      syncV31Copy();
+    })();
+
+    // =========================================================================
+    // 11. v4 End-User Release Update Popup + OKAY Auto Hard-Refresh
+    // =========================================================================
+    (function initReleaseUpdater() {
+      const VERSION_KEY = 'bsfa_app_version';
+      let pendingRelease = null;
+      let lastCheckAt = 0;
+
+      const modal = document.getElementById('release-update-modal');
+      const titleEl = document.getElementById('lbl-release-title');
+      const msgEl = document.getElementById('lbl-release-msg');
+      const okayBtn = document.getElementById('btn-release-okay');
+
+      function extractReleaseDetails(rel, isKo) {
+        if (!rel || typeof rel !== 'object') return { summary: '', items: [] };
+        const strCandidates = isKo
+          ? [rel.messageKo, rel.summaryKo, rel.notesKo, rel.message, rel.summary, rel.notes, rel.description, rel.messageEn, rel.summaryEn, rel.notesEn]
+          : [rel.messageEn, rel.summaryEn, rel.notesEn, rel.message, rel.summary, rel.notes, rel.description, rel.messageKo, rel.summaryKo, rel.notesKo];
+        let summary = '';
+        for (const c of strCandidates) {
+          if (typeof c === 'string' && c.trim()) { summary = c.trim(); break; }
+        }
+        const arrCandidates = isKo
+          ? [rel.changesKo, rel.highlightsKo, rel.featuresKo, rel.changes, rel.highlights, rel.features, rel.items, rel.addedStudies, rel.updatedStudies, rel.changesEn]
+          : [rel.changesEn, rel.highlightsEn, rel.featuresEn, rel.changes, rel.highlights, rel.features, rel.items, rel.addedStudies, rel.updatedStudies, rel.changesKo];
+        let items = [];
+        for (const a of arrCandidates) {
+          if (Array.isArray(a) && a.length) {
+            items = a.map(x => String(x || '').trim()).filter(Boolean);
+            if (items.length) break;
+          }
+        }
+        if (!summary && !items.length && rel.title) summary = String(rel.title).trim();
+        return { summary, items };
+      }
+      window._extractReleaseDetails = extractReleaseDetails;
+
+      function renderReleaseModalText() {
+        if (!pendingRelease) return;
+        const isKo = state.lang === 'km';
+        const verEl = document.getElementById('lbl-release-ver');
+        const listEl = document.getElementById('release-changelog-list');
+        const { summary, items } = extractReleaseDetails(pendingRelease, isKo);
+        if (verEl) {
+          verEl.textContent = pendingRelease.version ? `v${String(pendingRelease.version).replace(/^v/i, '')}` : '';
+          verEl.style.display = verEl.textContent ? 'inline-block' : 'none';
+        }
+        if (titleEl) titleEl.textContent = isKo ? '새 업데이트 안내' : "What's New";
+        if (msgEl) {
+          msgEl.textContent = summary || (isKo
+            ? '새로운 성경공부 업데이트와 앱 개선 사항이 반영되었습니다.'
+            : 'New Bible study updates and app improvements are now available.');
+        }
+        if (listEl) {
+          listEl.innerHTML = '';
+          if (items.length) {
+            items.forEach(txt => {
+              const li = document.createElement('li');
+              li.textContent = txt;
+              listEl.appendChild(li);
+            });
+            listEl.style.display = 'block';
+          } else {
+            listEl.style.display = 'none';
+          }
+        }
+        if (okayBtn) okayBtn.textContent = isKo ? '확인 (OKAY)' : 'OKAY';
+      }
+
+      async function checkRelease(force) {
+        const now = Date.now();
+        if (!force && now - lastCheckAt < 10000) return;
+        lastCheckAt = now;
+        try {
+          const res = await fetch(`./data/release.json?t=${now}`, { cache: 'no-store' });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (!data || !data.version) return;
+
+          let savedVersion = null;
+          try { savedVersion = localStorage.getItem(VERSION_KEY); } catch (_) {}
+
+          // First-time visitor: save silently, do NOT show popup
+          if (!savedVersion) {
+            try { localStorage.setItem(VERSION_KEY, String(data.version)); } catch (_) {}
+            return;
+          }
+
+          // Returning user with a newer version: show brief Warm Editorial popup + optional notification
+          if (String(savedVersion) !== String(data.version)) {
+            pendingRelease = data;
+            renderReleaseModalText();
+            if (modal) modal.classList.remove('hidden');
+            if (typeof notifyReleaseIfOptedIn === 'function') notifyReleaseIfOptedIn(data);
+          }
+        } catch (_) {
+          // Offline or release.json not present yet: fail silently
+        }
+      }
+
+      if (okayBtn) {
+        okayBtn.addEventListener('click', async () => {
+          okayBtn.disabled = true;
+          const isKo = state.lang === 'km';
+          okayBtn.textContent = isKo ? '업데이트 적용 중...' : 'Updating...';
+
+          // 1. Save new version FIRST to prevent reload loops
+          if (pendingRelease && pendingRelease.version) {
+            try { localStorage.setItem(VERSION_KEY, String(pendingRelease.version)); } catch (_) {}
+          }
+
+          // 2. Clear Cache Storage ONLY (never touch localStorage bookmarks/settings)
+          try {
+            if ('caches' in window) {
+              const keys = await caches.keys();
+              await Promise.all(keys.map((k) => caches.delete(k)));
+            }
+          } catch (_) {}
+
+          // 3. Update / activate waiting Service Worker
+          try {
+            if ('serviceWorker' in navigator) {
+              const reg = await navigator.serviceWorker.getRegistration();
+              if (reg) {
+                await reg.update().catch(() => {});
+                if (reg.waiting) {
+                  reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+                }
+              }
+            }
+          } catch (_) {}
+
+          // 4. Hard reload
+          window.location.reload();
+        });
+      }
+
+      // Check on initial load and when returning to the tab
+      checkRelease(true);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') checkRelease(false);
+      });
+      window.addEventListener('focus', () => checkRelease(false));
+    })();
+
+    // =========================================================================
+    // 12. v4.1 Daily 5-Min Q.T. (00:01 EST/EDT Disect Picker + Matthew 25:21)
+    // =========================================================================
+    const QT_DONE_KEY = 'bsfa_qt_done_date';
+    let currentDailyQtId = null;
+
+    function getDailyQtDateKey() {
+      // Shift back 1 minute so the daily passage renews cleanly at 00:01 America/New_York
+      const shifted = new Date(Date.now() - 60000);
+      try {
+        const parts = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'America/New_York',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).formatToParts(shifted);
+        const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+        return `${map.year}-${map.month}-${map.day}`;
+      } catch (_) {
+        return shifted.toISOString().slice(0, 10);
+      }
+    }
+
+    function hashString32(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      return h >>> 0;
+    }
+
+    function pickDailyQtStudy(studies) {
+      const disects = (studies || [])
+        .filter(s => (s.mode || '').toLowerCase() === 'disect')
+        .sort(compareStudies);
+      if (!disects.length) return null;
+
+      const dateKey = getDailyQtDateKey();
+      const bookOrders = [...new Set(disects.map(s => Number(s.bookOrder)))].sort((a, b) => a - b);
+      const chosenBook = bookOrders[hashString32(dateKey + ':book') % bookOrders.length];
+      const inBook = disects.filter(s => Number(s.bookOrder) === chosenBook);
+      const pool = inBook.length ? inBook : disects;
+      return pool[hashString32(dateKey + ':verse') % pool.length];
+    }
+
+    function isDailyQtDoneToday() {
+      try {
+        return localStorage.getItem(QT_DONE_KEY) === getDailyQtDateKey();
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function renderDailyQtCard(studies) {
+      const slot = document.getElementById('daily-qt-slot');
+      if (!slot) return;
+      const qtStudy = pickDailyQtStudy(studies);
+      if (!qtStudy) {
+        slot.innerHTML = '';
+        currentDailyQtId = null;
+        return;
+      }
+      currentDailyQtId = qtStudy.id;
+
+      const isKo = state.lang === 'km';
+      const done = isDailyQtDoneToday();
+      const dateKey = getDailyQtDateKey();
+      const eyebrow = isKo
+        ? `✦ 오늘의 5분 Q.T. · ${dateKey}`
+        : `✦ Today's 5-Min Q.T. · ${dateKey}`;
+      const sub = isKo
+        ? '하루 5분, 짧게 나눈 본문으로 주님과 동행하세요 (매일 00:01 EST 갱신)'
+        : 'Spend 5 quiet minutes in a bite-sized Scripture passage (renews daily at 00:01 EST)';
+      const ctaText = done
+        ? (isKo ? '✓ 오늘 묵상 완료' : '✓ Completed Today')
+        : (isKo ? '5분 Q.T. 시작 →' : 'Start 5-Min Q.T. →');
+
+      slot.innerHTML = `
+        <div class="daily-qt-card" id="daily-qt-card-btn" role="button" tabindex="0">
+          <div style="min-width:0;flex:1 1 240px;">
+            <div class="daily-qt-eyebrow">${escapeHtml(eyebrow)}</div>
+            <h2 class="daily-qt-title">${escapeHtml(qtStudy.label)}</h2>
+            <p class="daily-qt-sub">${escapeHtml(sub)}</p>
+          </div>
+          <button class="daily-qt-cta ${done ? 'done' : ''}" type="button">${escapeHtml(ctaText)}</button>
+        </div>
+      `;
+
+      const openQt = () => {
+        const disectList = (studies || [])
+          .filter(s => (s.mode || '').toLowerCase() === 'disect')
+          .sort(compareStudies);
+        openStudy(qtStudy, disectList);
+      };
+      const cardEl = document.getElementById('daily-qt-card-btn');
+      if (cardEl) {
+        cardEl.onclick = openQt;
+        cardEl.onkeydown = (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openQt();
+          }
+        };
+      }
+    }
+
+    function syncQtCompleteBox(study) {
+      const box = document.getElementById('qt-complete-box');
+      if (!box) return;
+      const isTodayQt = !!(study && currentDailyQtId && study.id === currentDailyQtId);
+      box.classList.toggle('hidden', !isTodayQt);
+      if (!isTodayQt) return;
+
+      const isKo = state.lang === 'km';
+      const done = isDailyQtDoneToday();
+      const titleEl = document.getElementById('lbl-qt-complete-title');
+      const subEl = document.getElementById('lbl-qt-complete-sub');
+      const btnEl = document.getElementById('btn-finish-qt');
+
+      if (titleEl) titleEl.textContent = isKo ? '오늘의 5분 Q.T.' : "Today's 5-Min Q.T.";
+      if (subEl) {
+        subEl.textContent = done
+          ? (isKo ? '오늘의 말씀 묵상을 마쳤습니다. 내일 00:01 EST에 새 본문이 열립니다.' : "You've completed today's Q.T. A new passage arrives tomorrow at 00:01 EST.")
+          : (isKo ? '오늘의 짧은 본문과 기도를 마치셨나요?' : "Finished reading and praying through today's passage?");
+      }
+      if (btnEl) {
+        btnEl.classList.toggle('done', done);
+        btnEl.textContent = done
+          ? (isKo ? '✓ 오늘의 Q.T. 완료됨' : "✓ Today's Q.T. Completed")
+          : (isKo ? '✓ 오늘의 5분 Q.T. 마침' : "✓ Finish Today's 5-Min Q.T.");
+      }
+    }
+
+    (function initQtBlessingModal() {
+      const modal = document.getElementById('qt-blessing-modal');
+      const verseEl = document.getElementById('lbl-qt-blessing-verse');
+      const refEl = document.getElementById('lbl-qt-blessing-ref');
+      const noteEl = document.getElementById('lbl-qt-blessing-note');
+      const closeBtn = document.getElementById('btn-close-qt-blessing');
+      const finishBtn = document.getElementById('btn-finish-qt');
+
+      function showBlessing() {
+        const isKo = state.lang === 'km';
+        if (verseEl) {
+          verseEl.textContent = isKo
+            ? '“잘하였도다 착하고 충성된 종아”'
+            : '“Well done, good and faithful servant.”';
+          verseEl.style.fontFamily = isKo ? 'var(--font-serif-ko)' : 'var(--font-serif-en)';
+        }
+        if (refEl) refEl.textContent = isKo ? '마태복음 25장 21절' : 'Matthew 25:21';
+        if (noteEl) {
+          noteEl.textContent = isKo
+            ? '오늘도 5분간 말씀 앞에 멈춰 선 귀한 발걸음을 주께서 기뻐하십니다.'
+            : "Thank you for pausing to spend 5 quiet minutes in God's Word today.";
+        }
+        if (closeBtn) closeBtn.textContent = isKo ? '아멘' : 'Amen';
+        if (modal) modal.classList.remove('hidden');
+      }
+
+      if (finishBtn) {
+        finishBtn.addEventListener('click', () => {
+          const alreadyDone = isDailyQtDoneToday();
+          try { localStorage.setItem(QT_DONE_KEY, getDailyQtDateKey()); } catch (_) {}
+          if (state.currentStudy) syncQtCompleteBox(state.currentStudy);
+          if (!alreadyDone) showBlessing();
+        });
+      }
+
+      const closeModal = () => modal && modal.classList.add('hidden');
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+      if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    })();
+
+    // =========================================================================
+    // 13. v5 Always-On Slide-Over Bible Drawer (개역한글 + KJV + Parallel)
+    // =========================================================================
+    const BIBLE_CHAPTER_COUNTS = [
+      50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,
+      28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22
+    ];
+    const bibleBookCache = new Map();
+    const bibleState = {
+      bookOrder: 1,
+      chapter: 1,
+      highlightStart: null,
+      highlightEnd: null,
+      section: 'all',
+      view: state.lang === 'km' ? 'km' : 'em'
+    };
+
+    function extractVersesFromText(text, fallbackCh) {
+      const s = String(text || '');
+      const baseCh = fallbackCh || 1;
+      const results = [];
+      const seenKeys = new Set();
+      const usedSpans = [];
+
+      function isOverlapping(start, end) {
+        return usedSpans.some(([a, b]) => start < b && end > a);
+      }
+
+      function addRef(ch, v1, v2, start, end) {
+        const c = parseInt(ch, 10);
+        const sV = parseInt(v1, 10);
+        const eV = v2 ? Math.max(sV, parseInt(v2, 10)) : sV;
+        if (!c || !sV) return;
+        const key = `${c}:${sV}-${eV}`;
+        if (!seenKeys.has(key)) {
+          seenKeys.add(key);
+          results.push({ ch: c, startV: sV, endV: eV, idx: start });
+        }
+        usedSpans.push([start, end]);
+      }
+
+      // 1. Explicit Chapter + Verse(s): e.g. "10장 3-5절", "10장 2절", "10:3-5", "10:3~5", "10:2"
+      const reChV = /(\d{1,3})\s*(?::|장\s*)(\d{1,3})(?:\s*[-–~]\s*(\d{1,3}))?(?:\s*절)?/g;
+      let m;
+      while ((m = reChV.exec(s)) !== null) {
+        if (!isOverlapping(m.index, m.index + m[0].length)) {
+          addRef(m[1], m[2], m[3], m.index, m.index + m[0].length);
+        }
+      }
+
+      // 2. Korean verse list or single/range ending in 절: e.g. "(2절)", "(3-5절)", "(2, 5절)", "(3-5, 8-10절)"
+      const reKoList = /(\d{1,3}(?:\s*[-–~]\s*\d{1,3})?(?:\s*(?:,|및|와|과)\s*\d{1,3}(?:\s*[-–~]\s*\d{1,3})?)*)\s*절/g;
+      while ((m = reKoList.exec(s)) !== null) {
+        if (isOverlapping(m.index, m.index + m[0].length)) continue;
+        const chunk = m[1];
+        const parts = chunk.split(/\s*(?:,|및|와|과)\s*/);
+        parts.forEach(part => {
+          const pMatch = part.trim().match(/^(\d{1,3})(?:\s*[-–~]\s*(\d{1,3}))?$/);
+          if (pMatch) addRef(baseCh, pMatch[1], pMatch[2], m.index, m.index + m[0].length);
+        });
+      }
+
+      // 3. English verse(s): e.g. "(v. 2)", "(vv. 3-5)", "(vv. 3-5, 8-10)", "(verse 2)", "(verses 3-5 and 8)"
+      const reEnList = /\b(?:vv?\.?|verses?)\s*(\d{1,3}(?:\s*[-–~]\s*\d{1,3})?(?:\s*(?:,|and|&)\s*(?:vv?\.?\s*)?\d{1,3}(?:\s*[-–~]\s*\d{1,3})?)*)/gi;
+      while ((m = reEnList.exec(s)) !== null) {
+        if (isOverlapping(m.index, m.index + m[0].length)) continue;
+        const chunk = m[1];
+        const parts = chunk.split(/\s*(?:,|and|&)\s*/i);
+        parts.forEach(part => {
+          const pMatch = part.trim().replace(/^vv?\.?\s*/i, '').match(/^(\d{1,3})(?:\s*[-–~]\s*(\d{1,3}))?$/);
+          if (pMatch) addRef(baseCh, pMatch[1], pMatch[2], m.index, m.index + m[0].length);
+        });
+      }
+
+      results.sort((a, b) => a.idx - b.idx);
+      return results.map(({ ch, startV, endV }) => ({ ch, startV, endV }));
+    }
+
+    function injectPerQuestionBibleButtons(study) {
+      const tup = parseVerseTuple(study);
+      const baseBook = Number(study.bookOrder) || tup[0] || 1;
+      const baseCh = tup[1] || study.chapter || 1;
+      const isKo = state.lang === 'km';
+      const bookMeta = BIBLE_BOOKS.find(b => b.order === baseBook);
+      const bookName = bookMeta ? (isKo ? bookMeta.ko : bookMeta.en) : (study.book || '');
+
+      const cards = document.querySelectorAll('#reader-body .card-questions, #reader-body .card-thinking');
+      cards.forEach(card => {
+        const items = card.querySelectorAll('li, p');
+        items.forEach(item => {
+          const txt = (item.textContent || '').trim();
+          if (txt.length < 10 || item.querySelector('.q-bible-chip')) return;
+          const refs = extractVersesFromText(txt, baseCh);
+          if (!refs.length) return; // No verse specified -> do not create any Bible button
+
+          const isMulti = refs.length >= 2;
+          const row = document.createElement('div');
+          row.className = 'q-bible-chips-row';
+
+          refs.forEach(ref => {
+            const vRangeStr = ref.endV && ref.endV > ref.startV ? `${ref.startV}-${ref.endV}` : `${ref.startV}`;
+            const refLabel = isMulti
+              ? (isKo ? `${ref.ch}장 ${vRangeStr}절` : `${ref.ch}:${vRangeStr}`)
+              : (isKo ? `${bookName} ${ref.ch}장 ${vRangeStr}절 성경 본문 바로 보기` : `Read ${bookName} ${ref.ch}:${vRangeStr} in Bible`);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'q-bible-chip' + (isMulti ? ' compact' : '');
+            btn.textContent = '📖 ' + refLabel;
+            btn.addEventListener('click', () => openBibleDrawer(baseBook, ref.ch, ref.startV, ref.endV));
+            row.appendChild(btn);
+          });
+
+          item.appendChild(row);
+        });
+      });
+    }
+
+    async function fetchBibleChapter(langCode, bookOrder, chapterNum) {
+      const cacheKey = `${langCode}:${bookOrder}`;
+      if (!bibleBookCache.has(cacheKey)) {
+        try {
+          const res = await fetch(`./data/bible/${langCode}/${bookOrder}.json`);
+          if (res.ok) {
+            const data = await res.json();
+            bibleBookCache.set(cacheKey, data);
+          } else {
+            bibleBookCache.set(cacheKey, null);
+          }
+        } catch (_) {
+          bibleBookCache.set(cacheKey, null);
+        }
+      }
+      const bookData = bibleBookCache.get(cacheKey);
+      if (bookData && bookData.chapters && bookData.chapters[String(chapterNum)]) {
+        return bookData.chapters[String(chapterNum)];
+      }
+
+      // Live KJV public-domain fallback (bible-api.com) if static data/bible/em/ isn't synced yet
+      if (langCode === 'em') {
+        const kjvCacheKey = `kjv-api:${bookOrder}:${chapterNum}`;
+        if (bibleBookCache.has(kjvCacheKey)) return bibleBookCache.get(kjvCacheKey);
+        const bookMeta = BIBLE_BOOKS.find(b => b.order === bookOrder);
+        if (bookMeta) {
+          try {
+            const q = encodeURIComponent(`${bookMeta.en} ${chapterNum}`);
+            const res = await fetch(`https://bible-api.com/${q}?translation=kjv`);
+            if (res.ok) {
+              const json = await res.json();
+              const verses = (json.verses || []).map(v => ({ v: v.verse, text: String(v.text || '').replace(/\s+/g, ' ').trim() }));
+              if (verses.length) {
+                bibleBookCache.set(kjvCacheKey, verses);
+                return verses;
+              }
+            }
+          } catch (_) {}
+        }
+      }
+      return null;
+    }
+
+    function openBibleDrawer(bookOrder, chapterNum, startV, endV) {
+      if (bookOrder) {
+        bibleState.bookOrder = Number(bookOrder);
+        bibleState.chapter = Number(chapterNum) || 1;
+        bibleState.highlightStart = startV || null;
+        bibleState.highlightEnd = endV || startV || null;
+      } else if (state.currentStudy) {
+        const tup = parseVerseTuple(state.currentStudy);
+        bibleState.bookOrder = Number(state.currentStudy.bookOrder) || tup[0] || 1;
+        bibleState.chapter = tup[1] || state.currentStudy.chapter || 1;
+        bibleState.highlightStart = tup[2] || null;
+        bibleState.highlightEnd = tup[3] || tup[2] || null;
+      }
+      if (bibleState.view !== 'parallel') {
+        bibleState.view = state.lang === 'km' ? 'km' : 'em';
+      }
+      const bd = document.getElementById('bible-drawer-backdrop');
+      const wasHidden = bd.classList.contains('hidden');
+      bd.classList.remove('hidden');
+      if (wasHidden && (!history.state || history.state.bsfaOverlay !== 'bible')) {
+        try { history.pushState({ bsfaOverlay: 'bible' }, ''); } catch (_) {}
+      }
+      renderBibleDrawer();
+    }
+
+    async function renderBibleDrawer() {
+      const koUI = state.lang === 'km';
+      const secSel = document.getElementById('bible-sec-select');
+      const bookSel = document.getElementById('bible-book-select');
+      const chSel = document.getElementById('bible-ch-select');
+      const bodyEl = document.getElementById('bible-drawer-body');
+
+      document.getElementById('lbl-bible-heading').textContent = koUI ? '성경 말씀' : 'Holy Bible';
+      document.getElementById('lbl-bible-hint').textContent = koUI ? '구절을 누르면 복사됩니다' : 'Tap any verse to copy';
+      document.getElementById('lbl-bible-trans-badge').textContent =
+        bibleState.view === 'km' ? '개역한글 (1961) · Public Domain' :
+        bibleState.view === 'em' ? 'KJV (1769) · Public Domain' :
+        '개역한글 + KJV · Parallel';
+
+      document.querySelectorAll('[data-bible-view]').forEach(b => {
+        b.classList.toggle('active', b.dataset.bibleView === bibleState.view);
+      });
+
+      // Populate Section selector
+      const sections = [...new Set(BIBLE_BOOKS.map(b => koUI ? `${b.t} · ${b.secKo}` : `${b.t} · ${b.secEn}`))];
+      secSel.innerHTML = `<option value="all">${koUI ? '성경 전체 (66권)' : 'All Books (66)'}</option>` +
+        sections.map(s => `<option value="${escapeHtml(s)}" ${bibleState.section === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('');
+
+      const visibleBooks = bibleState.section === 'all'
+        ? BIBLE_BOOKS
+        : BIBLE_BOOKS.filter(b => (koUI ? `${b.t} · ${b.secKo}` : `${b.t} · ${b.secEn}`) === bibleState.section);
+
+      if (!visibleBooks.some(b => b.order === bibleState.bookOrder) && visibleBooks.length) {
+        bibleState.bookOrder = visibleBooks[0].order;
+        bibleState.chapter = 1;
+      }
+
+      bookSel.innerHTML = visibleBooks.map(b =>
+        `<option value="${b.order}" ${b.order === bibleState.bookOrder ? 'selected' : ''}>${escapeHtml(koUI ? b.ko : b.en)}</option>`
+      ).join('');
+
+      const maxCh = BIBLE_CHAPTER_COUNTS[bibleState.bookOrder - 1] || 1;
+      if (bibleState.chapter > maxCh) bibleState.chapter = 1;
+      chSel.innerHTML = Array.from({ length: maxCh }, (_, i) => i + 1).map(c =>
+        `<option value="${c}" ${c === bibleState.chapter ? 'selected' : ''}>${koUI ? c + '장' : 'Ch ' + c}</option>`
+      ).join('');
+
+      const bookMeta = BIBLE_BOOKS.find(b => b.order === bibleState.bookOrder);
+      document.getElementById('lbl-bible-sync').textContent = bookMeta
+        ? `${koUI ? bookMeta.ko : bookMeta.en} ${bibleState.chapter}${koUI ? '장' : ''}`
+        : '';
+
+      bodyEl.innerHTML = `<div class="skeleton" style="height:20px;width:60%;margin-bottom:12px;"></div><div class="skeleton" style="height:120px;width:100%;"></div>`;
+
+      const [kmVerses, emVerses] = await Promise.all([
+        (bibleState.view === 'km' || bibleState.view === 'parallel') ? fetchBibleChapter('km', bibleState.bookOrder, bibleState.chapter) : Promise.resolve(null),
+        (bibleState.view === 'em' || bibleState.view === 'parallel') ? fetchBibleChapter('em', bibleState.bookOrder, bibleState.chapter) : Promise.resolve(null)
+      ]);
+
+      bodyEl.innerHTML = '';
+      if ((bibleState.view === 'km' && !kmVerses) || (bibleState.view === 'em' && !emVerses) || (bibleState.view === 'parallel' && !kmVerses && !emVerses)) {
+        bodyEl.innerHTML = `<div class="worship-card"><p style="margin:0;font-size:0.92rem;color:var(--text-muted);">${
+          koUI
+            ? '성경 본문 데이터(data/bible/)가 아직 저장소에 동기화되지 않았습니다. English(KJV) 탭을 선택하면 온라인으로 바로 읽을 수 있습니다.'
+            : 'Static Bible data (data/bible/) is not synced yet, or this chapter is offline. Try switching to KJV while online.'
+        }</p></div>`;
+        return;
+      }
+
+      const count = Math.max(kmVerses ? kmVerses.length : 0, emVerses ? emVerses.length : 0);
+      for (let i = 0; i < count; i++) {
+        const kv = kmVerses && kmVerses[i];
+        const ev = emVerses && emVerses[i];
+        const vNum = (kv && kv.v) || (ev && ev.v) || (i + 1);
+        const row = document.createElement('div');
+        const isHl = bibleState.highlightStart && vNum >= bibleState.highlightStart && vNum <= (bibleState.highlightEnd || bibleState.highlightStart);
+        row.className = 'bible-verse-row' + (isHl ? ' highlighted' : '');
+        row.id = `bible-v-${vNum}`;
+
+        if (bibleState.view === 'km') {
+          row.innerHTML = `<span class="bible-vnum">${vNum}</span><span class="bible-vtext-ko">${escapeHtml(kv ? kv.text : '')}</span>`;
+        } else if (bibleState.view === 'em') {
+          row.innerHTML = `<span class="bible-vnum">${vNum}</span><span class="bible-vtext-en">${escapeHtml(ev ? ev.text : '')}</span>`;
+        } else {
+          row.innerHTML = `<div class="bible-parallel-grid">
+            <div><span class="bible-vnum">${vNum}</span><span class="bible-vtext-ko">${escapeHtml(kv ? kv.text : '—')}</span></div>
+            <div><span class="bible-vnum">${vNum}</span><span class="bible-vtext-en">${escapeHtml(ev ? ev.text : '—')}</span></div>
+          </div>`;
+        }
+
+        row.addEventListener('click', () => {
+          const bName = bookMeta ? (bibleState.view === 'km' ? bookMeta.ko : bookMeta.en) : '';
+          const txt = bibleState.view === 'km' && kv ? `${bName} ${bibleState.chapter}:${vNum} — ${kv.text}` : `${bName} ${bibleState.chapter}:${vNum} (KJV) — ${ev ? ev.text : ''}`;
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+          showToast(koUI ? `${vNum}절 말씀이 복사되었습니다` : `Copied verse ${vNum}`);
+        });
+        bodyEl.appendChild(row);
+      }
+
+      if (bibleState.highlightStart) {
+        const target = document.getElementById(`bible-v-${bibleState.highlightStart}`);
+        if (target) setTimeout(() => target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60);
+      }
+    }
+
+    (function initBibleDrawerControls() {
+      const backdrop = document.getElementById('bible-drawer-backdrop');
+      document.getElementById('dock-bible')?.addEventListener('click', () => openBibleDrawer());
+      document.getElementById('btn-fab-bible')?.addEventListener('click', () => openBibleDrawer());
+      window.closeBibleDrawer = (fromPopstate) => {
+        if (!backdrop || backdrop.classList.contains('hidden')) return;
+        backdrop.classList.add('hidden');
+        if (!fromPopstate && history.state && history.state.bsfaOverlay === 'bible') {
+          try { history.back(); } catch (_) {}
+        }
+      };
+      document.getElementById('btn-close-bible-drawer')?.addEventListener('click', () => window.closeBibleDrawer(false));
+      backdrop?.addEventListener('click', (e) => { if (e.target === backdrop) window.closeBibleDrawer(false); });
+
+      document.getElementById('bible-sec-select')?.addEventListener('change', (e) => {
+        bibleState.section = e.target.value;
+        bibleState.highlightStart = null; bibleState.highlightEnd = null;
+        renderBibleDrawer();
+      });
+      document.getElementById('bible-book-select')?.addEventListener('change', (e) => {
+        bibleState.bookOrder = Number(e.target.value);
+        bibleState.chapter = 1;
+        bibleState.highlightStart = null; bibleState.highlightEnd = null;
+        renderBibleDrawer();
+      });
+      document.getElementById('bible-ch-select')?.addEventListener('change', (e) => {
+        bibleState.chapter = Number(e.target.value);
+        bibleState.highlightStart = null; bibleState.highlightEnd = null;
+        renderBibleDrawer();
+      });
+      document.getElementById('bible-verse-jump')?.addEventListener('input', (e) => {
+        const v = parseInt(e.target.value, 10);
+        if (v > 0) {
+          bibleState.highlightStart = v;
+          bibleState.highlightEnd = v;
+          const target = document.getElementById(`bible-v-${v}`);
+          if (target) target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }
+      });
+      document.querySelectorAll('[data-bible-view]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          bibleState.view = btn.dataset.bibleView;
+          renderBibleDrawer();
+        });
+      });
+
+      const syncBibleBtnLabel = () => {
+        const lbl = document.getElementById('lbl-dock-bible');
+        if (lbl) lbl.textContent = state.lang === 'km' ? '성경' : 'Bible';
+      };
+      document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => setTimeout(syncBibleBtnLabel, 0)));
+      syncBibleBtnLabel();
+
+    // =========================================================================
+    // 14. Update Notification Opt-In / Opt-Out (Auto-Prompt + Monday Re-Alert, Max 2 No's)
+    // =========================================================================
+    const NOTI_OPT_KEY = 'bsfa_noti_opt_in';
+    const NOTI_NO_COUNT_KEY = 'bsfa_noti_no_count';
+    const NOTI_MONDAY_KEY = 'bsfa_noti_last_monday';
+    const NOTI_SENT_VER_KEY = 'bsfa_noti_last_ver';
+
+    function getNotiOptIn() {
+      try { return localStorage.getItem(NOTI_OPT_KEY); } catch (_) { return null; }
+    }
+    function getNotiNoCount() {
+      try { return parseInt(localStorage.getItem(NOTI_NO_COUNT_KEY) || '0', 10) || 0; } catch (_) { return 0; }
+    }
+
+    function getTodayMondayInfo() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return { isMonday: now.getDay() === 1, dateKey: `${y}-${m}-${d}` };
+    }
+
+    function shouldAutoPromptNoti(opt, noCount, isMonday, dateKey, lastMondayKey) {
+      if (opt === 'on') return { show: false, isMondayReminder: false };
+      if (!opt) return { show: true, isMondayReminder: false };
+      if (opt === 'off') {
+        if (noCount >= 2) return { show: false, isMondayReminder: false };
+        if (isMonday && lastMondayKey !== dateKey) return { show: true, isMondayReminder: true };
+      }
+      return { show: false, isMondayReminder: false };
+    }
+
+    function updateNotiUI(isMondayReminder) {
+      const opt = getNotiOptIn();
+      const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+      const isActive = (opt === 'on' && perm === 'granted');
+      const bellBtn = document.getElementById('btn-noti-toggle');
+      const bellIco = document.getElementById('ico-noti-bell');
+      if (bellBtn) bellBtn.classList.toggle('noti-opt-active', isActive);
+      if (bellIco) bellIco.textContent = isActive ? '🔔' : (opt === 'off' ? '🔕' : '🔔');
+
+      const isKo = state.lang === 'km';
+      const tEl = document.getElementById('lbl-noti-title');
+      const dEl = document.getElementById('lbl-noti-desc');
+      const sEl = document.getElementById('lbl-noti-status');
+      const inBtn = document.getElementById('btn-noti-opt-in');
+      const outBtn = document.getElementById('btn-noti-opt-out');
+
+      if (tEl) tEl.textContent = isKo ? '업데이트 알림 설정' : 'Update Notifications';
+      if (dEl) {
+        if (isMondayReminder) {
+          dEl.textContent = isKo
+            ? '알림을 켜두시면 새로운 성경공부와 앱 업데이트 소식을 바로 받아보실 수 있어 큰 도움이 됩니다. 지금 알림을 켜시겠습니까?'
+            : 'Turning notifications on helps you receive new Bible study guides and app updates right away. Would you like to opt in?';
+        } else {
+          dEl.textContent = isKo
+            ? '새로운 성경공부나 앱 업데이트가 올라올 때 알림을 받으시겠습니까? 언제든 켜거나 끌 수 있습니다.'
+            : 'Receive a notification when new Bible study guides or app updates are published. You can opt out anytime.';
+        }
+      }
+      if (inBtn) inBtn.textContent = isKo ? '알림 받기 (Opt In)' : 'Opt In (Turn On)';
+      if (outBtn) outBtn.textContent = isKo ? '알림 끄기 (Opt Out)' : 'Opt Out (No)';
+      if (sEl) {
+        if (perm === 'unsupported') {
+          sEl.textContent = isKo ? '상태: 이 브라우저는 알림을 지원하지 않습니다' : 'Status: Browser notifications not supported';
+        } else if (isActive) {
+          sEl.textContent = isKo ? '상태: 알림 켜짐 (수신 동의됨)' : 'Status: Opted In (Enabled)';
+        } else if (opt === 'off') {
+          sEl.textContent = isKo ? '상태: 알림 꺼짐 (수신 거부됨)' : 'Status: Opted Out (Disabled)';
+        } else {
+          sEl.textContent = isKo ? '상태: 아직 설정되지 않음' : 'Status: Not set yet';
+        }
+      }
+    }
+
+    async function notifyReleaseIfOptedIn(releaseData) {
+      if (getNotiOptIn() !== 'on') return;
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      const ver = String((releaseData && releaseData.version) || '');
+      try {
+        if (ver && localStorage.getItem(NOTI_SENT_VER_KEY) === ver) return;
+        if (ver) localStorage.setItem(NOTI_SENT_VER_KEY, ver);
+      } catch (_) {}
+
+      const isKo = state.lang === 'km';
+      const title = isKo ? 'Bible Study For All 새 업데이트' : 'Bible Study For All — New Update';
+      const det = (typeof window._extractReleaseDetails === 'function')
+        ? window._extractReleaseDetails(releaseData, isKo)
+        : { summary: '', items: [] };
+      const body = det.summary || (det.items && det.items[0]) || (isKo
+        ? '새로운 성경공부 및 앱 업데이트가 준비되었습니다.'
+        : 'New Bible study guides and app updates are ready.');
+      const opts = { body, icon: './icons/icon-192.png', badge: './icons/icon-192.png', tag: 'bsfa-release-' + ver };
+
+      try {
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg && reg.showNotification) {
+            await reg.showNotification(title, opts);
+            return;
+          }
+        }
+        new Notification(title, opts);
+      } catch (_) {}
+    }
+
+    function wireNotiControls() {
+      const btn = document.getElementById('btn-noti-toggle');
+      const modal = document.getElementById('noti-opt-modal');
+      const closeBtn = document.getElementById('btn-close-noti-modal');
+      const inBtn = document.getElementById('btn-noti-opt-in');
+      const outBtn = document.getElementById('btn-noti-opt-out');
+
+      if (btn && modal) {
+        btn.addEventListener('click', () => {
+          updateNotiUI(false);
+          modal.classList.remove('hidden');
+        });
+      }
+      if (closeBtn && modal) {
+        closeBtn.addEventListener('click', () => modal.classList.add('hidden'));
+      }
+      if (modal) {
+        modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+      }
+      if (inBtn) {
+        inBtn.addEventListener('click', async () => {
+          const isKo = state.lang === 'km';
+          if (!('Notification' in window)) {
+            showToast(isKo ? '이 브라우저에서는 알림을 지원하지 않습니다.' : 'Notifications are not supported in this browser.');
+            return;
+          }
+          const perm = await Notification.requestPermission();
+          if (perm === 'granted') {
+            try {
+              localStorage.setItem(NOTI_OPT_KEY, 'on');
+              localStorage.setItem(NOTI_NO_COUNT_KEY, '0');
+            } catch (_) {}
+            updateNotiUI(false);
+            if (modal) modal.classList.add('hidden');
+            showToast(isKo ? '업데이트 알림이 켜졌습니다.' : 'Update notifications enabled.');
+          } else {
+            const nextNo = getNotiNoCount() + 1;
+            try {
+              localStorage.setItem(NOTI_OPT_KEY, 'off');
+              localStorage.setItem(NOTI_NO_COUNT_KEY, String(nextNo));
+            } catch (_) {}
+            updateNotiUI(false);
+            showToast(isKo ? '브라우저 설정에서 알림 권한이 차단되어 있습니다.' : 'Notification permission was denied by browser.');
+          }
+        });
+      }
+      if (outBtn) {
+        outBtn.addEventListener('click', () => {
+          const isKo = state.lang === 'km';
+          const nextNo = getNotiNoCount() + 1;
+          try {
+            localStorage.setItem(NOTI_OPT_KEY, 'off');
+            localStorage.setItem(NOTI_NO_COUNT_KEY, String(nextNo));
+          } catch (_) {}
+          updateNotiUI(false);
+          if (modal) modal.classList.add('hidden');
+          showToast(isKo ? '업데이트 알림이 꺼졌습니다.' : 'Update notifications turned off.');
+        });
+      }
+      updateNotiUI(false);
+
+      // Auto-trigger bell if user hasn't opted in/out yet, or Monday reminder for 1st-time opt-out
+      setTimeout(() => {
+        try {
+          if (sessionStorage.getItem('bsfa_noti_prompted_session') === '1') return;
+        } catch (_) {}
+        const releaseModal = document.getElementById('release-update-modal');
+        if (releaseModal && !releaseModal.classList.contains('hidden')) return;
+
+        const { isMonday, dateKey } = getTodayMondayInfo();
+        let lastMonday = null;
+        try { lastMonday = localStorage.getItem(NOTI_MONDAY_KEY); } catch (_) {}
+        const decision = shouldAutoPromptNoti(getNotiOptIn(), getNotiNoCount(), isMonday, dateKey, lastMonday);
+        if (decision.show && modal) {
+          try { sessionStorage.setItem('bsfa_noti_prompted_session', '1'); } catch (_) {}
+          if (decision.isMondayReminder) {
+            try { localStorage.setItem(NOTI_MONDAY_KEY, dateKey); } catch (_) {}
+          }
+          updateNotiUI(decision.isMondayReminder);
+          modal.classList.remove('hidden');
+        }
+      }, 1200);
+    }
+    wireNotiControls();
+
+
+    // =========================================================================
+    // 15. v6 Mobile Hardware Back Handler + Persistent Cross-Study Tabbed Notes
+    // =========================================================================
+    const NOTES_STORAGE_KEY = 'bsfa_notes_v1';
+    const notesState = { activeTab: 'passage', searchQuery: '' };
+
+    function loadNotesStore() {
+      try {
+        const raw = localStorage.getItem(NOTES_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            return {
+              general: parsed.general || { text: '', updatedAt: null },
+              passages: parsed.passages || {}
+            };
+          }
+        }
+      } catch (_) {}
+      return { general: { text: '', updatedAt: null }, passages: {} };
+    }
+
+    function saveNotesStore(store) {
+      try { localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(store)); } catch (_) {}
+    }
+
+    function formatNoteDate(iso) {
+      if (!iso) return '';
+      try {
+        const d = new Date(iso);
+        return d.toLocaleDateString(state.lang === 'km' ? 'ko-KR' : 'en-US', { month: 'short', day: 'numeric' });
+      } catch (_) { return ''; }
+    }
+
+    function syncNotesLabels() {
+      const isKo = state.lang === 'km';
+      const setT = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+      setT('lbl-dock-notes', isKo ? '노트' : 'Notes');
+      setT('lbl-notes-heading', isKo ? '묵상 노트' : 'Study Notes');
+      setT('tab-notes-passage', isKo ? '현재 말씀' : 'This Passage');
+      setT('tab-notes-general', isKo ? '공통 노트' : 'General Notes');
+      setT('tab-notes-all', isKo ? '전체 노트' : 'All Notes');
+      setT('lbl-notes-foot-hint', isKo ? '모든 말씀 페이지에서 자동 저장·유지됩니다' : 'Auto-saved on this device across all studies');
+      setT('btn-notes-copy-all', isKo ? '전체 복사' : 'Copy All');
+      setT('btn-notes-export', isKo ? '내보내기' : 'Export .txt');
+    }
+
+    function openNotesDrawer(defaultTab) {
+      const bd = document.getElementById('notes-drawer-backdrop');
+      if (!bd) return;
+      if (defaultTab) notesState.activeTab = defaultTab;
+      else if (!state.currentStudy && notesState.activeTab === 'passage') notesState.activeTab = 'general';
+
+      const wasHidden = bd.classList.contains('hidden');
+      bd.classList.remove('hidden');
+      if (wasHidden && (!history.state || history.state.bsfaOverlay !== 'notes')) {
+        try { history.pushState({ bsfaOverlay: 'notes' }, ''); } catch (_) {}
+      }
+      renderNotesDrawer();
+    }
+
+    function closeNotesDrawer(fromPopstate) {
+      const bd = document.getElementById('notes-drawer-backdrop');
+      if (!bd || bd.classList.contains('hidden')) return;
+      bd.classList.add('hidden');
+      if (!fromPopstate && history.state && history.state.bsfaOverlay === 'notes') {
+        try { history.back(); } catch (_) {}
+      }
+    }
+
+    function renderNotesDrawer() {
+      syncNotesLabels();
+      const isKo = state.lang === 'km';
+      const bodyEl = document.getElementById('notes-drawer-body');
+      const savedBadge = document.getElementById('lbl-notes-saved');
+      if (!bodyEl) return;
+
+      document.querySelectorAll('[data-notes-tab]').forEach(b => {
+        b.classList.toggle('active', b.dataset.notesTab === notesState.activeTab);
+      });
+
+      const store = loadNotesStore();
+      bodyEl.innerHTML = '';
+
+      if (notesState.activeTab === 'passage') {
+        if (!state.currentStudy) {
+          bodyEl.innerHTML = `<div class="worship-card" style="margin:0;">
+            <p style="margin:0 0 10px;font-size:0.92rem;color:var(--text-muted);">${isKo ? '현재 열려 있는 성경공부 본문이 없습니다. 공통 노트 탭에서 자유롭게 기록하거나 말씀을 선택해 주세요.' : 'No study passage is currently open. Switch to General Notes or open a study first.'}</p>
+            <button class="v31-submit-btn" type="button" id="btn-go-general-note">${isKo ? '공통 노트로 이동' : 'Go to General Notes'}</button>
+          </div>`;
+          document.getElementById('btn-go-general-note')?.addEventListener('click', () => {
+            notesState.activeTab = 'general';
+            renderNotesDrawer();
+          });
+          return;
+        }
+        const sid = state.currentStudy.id;
+        const existing = store.passages[sid] || { title: state.currentStudy.label, text: '', updatedAt: null };
+        const hdr = document.createElement('div');
+        hdr.style.cssText = 'font-size:0.86rem;font-weight:700;color:var(--accent);';
+        hdr.textContent = (isKo ? '📖 본문: ' : '📖 Passage: ') + (state.currentStudy.label || sid);
+        const ta = document.createElement('textarea');
+        ta.className = 'notes-textarea';
+        ta.placeholder = isKo ? '이 말씀을 통해 깨달은 점, 적용, 기도 제목을 적어보세요...' : 'Write your reflections, key takeaways, or prayer for this passage...';
+        ta.value = existing.text || '';
+        let tmr = null;
+        ta.addEventListener('input', () => {
+          if (savedBadge) savedBadge.textContent = isKo ? '저장 중...' : 'Saving...';
+          clearTimeout(tmr);
+          tmr = setTimeout(() => {
+            const cur = loadNotesStore();
+            cur.passages[sid] = {
+              id: sid,
+              title: state.currentStudy ? state.currentStudy.label : existing.title,
+              text: ta.value,
+              updatedAt: new Date().toISOString()
+            };
+            saveNotesStore(cur);
+            if (savedBadge) savedBadge.textContent = isKo ? '저장됨' : 'Saved';
+          }, 220);
+        });
+        bodyEl.appendChild(hdr);
+        bodyEl.appendChild(ta);
+      } else if (notesState.activeTab === 'general') {
+        const hdr = document.createElement('div');
+        hdr.style.cssText = 'font-size:0.84rem;color:var(--text-muted);';
+        hdr.textContent = isKo ? '모든 성경공부 페이지에서 그대로 유지되는 공통 노트입니다.' : 'This scratchpad stays with you as you move from study to study.';
+        const ta = document.createElement('textarea');
+        ta.className = 'notes-textarea';
+        ta.placeholder = isKo ? '기도 제목, 설교 요약, 자주 찾는 구절 등을 자유롭게 기록하세요...' : 'Jot down ongoing prayer requests, cross-book themes, or family worship notes...';
+        ta.value = (store.general && store.general.text) || '';
+        let tmr = null;
+        ta.addEventListener('input', () => {
+          if (savedBadge) savedBadge.textContent = isKo ? '저장 중...' : 'Saving...';
+          clearTimeout(tmr);
+          tmr = setTimeout(() => {
+            const cur = loadNotesStore();
+            cur.general = { text: ta.value, updatedAt: new Date().toISOString() };
+            saveNotesStore(cur);
+            if (savedBadge) savedBadge.textContent = isKo ? '저장됨' : 'Saved';
+          }, 220);
+        });
+        bodyEl.appendChild(hdr);
+        bodyEl.appendChild(ta);
+      } else {
+        const searchInput = document.createElement('input');
+        searchInput.type = 'search';
+        searchInput.className = 'v31-input';
+        searchInput.placeholder = isKo ? '노트 검색...' : 'Search saved notes...';
+        searchInput.value = notesState.searchQuery;
+        searchInput.addEventListener('input', () => {
+          notesState.searchQuery = searchInput.value;
+          renderAllNotesList();
+        });
+        const listWrap = document.createElement('div');
+        bodyEl.appendChild(searchInput);
+        bodyEl.appendChild(listWrap);
+
+        function renderAllNotesList() {
+          listWrap.innerHTML = '';
+          const cur = loadNotesStore();
+          const q = (notesState.searchQuery || '').trim().toLowerCase();
+          const entries = [];
+          if (cur.general && cur.general.text && cur.general.text.trim()) {
+            entries.push({ isGeneral: true, title: isKo ? '📌 공통 노트' : '📌 General Notes', text: cur.general.text, updatedAt: cur.general.updatedAt });
+          }
+          Object.keys(cur.passages || {}).forEach(k => {
+            const p = cur.passages[k];
+            if (p && p.text && p.text.trim()) {
+              entries.push({ isGeneral: false, id: k, title: p.title || k, text: p.text, updatedAt: p.updatedAt });
+            }
+          });
+          entries.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+          const filtered = q ? entries.filter(e => (e.title + ' ' + e.text).toLowerCase().includes(q)) : entries;
+
+          if (!filtered.length) {
+            listWrap.innerHTML = `<p style="font-size:0.88rem;color:var(--text-muted);text-align:center;margin:20px 0;">${isKo ? '저장된 노트가 없습니다.' : 'No saved notes yet.'}</p>`;
+            return;
+          }
+          filtered.forEach(entry => {
+            const card = document.createElement('div');
+            card.className = 'notes-list-card';
+            card.innerHTML = `<div class="notes-list-head"><span class="notes-list-title">${escapeHtml(entry.title)}</span><span class="notes-list-date">${escapeHtml(formatNoteDate(entry.updatedAt))}</span></div><div class="notes-list-preview">${escapeHtml(entry.text)}</div>`;
+            card.addEventListener('click', () => {
+              if (entry.isGeneral) {
+                notesState.activeTab = 'general';
+                renderNotesDrawer();
+              } else {
+                const targetStudy = (state.studies || []).find(s => s.id === entry.id);
+                if (targetStudy) {
+                  closeNotesDrawer(false);
+                  openStudy(targetStudy, state.currentList);
+                } else {
+                  notesState.activeTab = 'passage';
+                  renderNotesDrawer();
+                }
+              }
+            });
+            listWrap.appendChild(card);
+          });
+        }
+        renderAllNotesList();
+      }
+    }
+
+    function buildExportNotesText() {
+      const store = loadNotesStore();
+      const lines = ['=== Bible Study For All — Study Notes ===', ''];
+      if (store.general && store.general.text && store.general.text.trim()) {
+        lines.push('[General Notes]', store.general.text.trim(), '');
+      }
+      Object.keys(store.passages || {}).forEach(k => {
+        const p = store.passages[k];
+        if (p && p.text && p.text.trim()) {
+          lines.push(`[${p.title || k}]`, p.text.trim(), '');
+        }
+      });
+      return lines.join('\n');
+    }
+
+    (function wireV6NotesAndBack() {
+      document.getElementById('dock-notes')?.addEventListener('click', () => openNotesDrawer());
+      document.getElementById('btn-fab-notes')?.addEventListener('click', () => openNotesDrawer());
+      document.getElementById('btn-close-notes-drawer')?.addEventListener('click', () => closeNotesDrawer(false));
+      document.getElementById('notes-drawer-backdrop')?.addEventListener('click', (e) => {
+        if (e.target === document.getElementById('notes-drawer-backdrop')) closeNotesDrawer(false);
+      });
+      document.querySelectorAll('[data-notes-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          notesState.activeTab = btn.dataset.notesTab;
+          renderNotesDrawer();
+        });
+      });
+      document.getElementById('btn-notes-copy-all')?.addEventListener('click', async () => {
+        const isKo = state.lang === 'km';
+        try {
+          await navigator.clipboard.writeText(buildExportNotesText());
+          showToast(isKo ? '전체 노트가 복사되었습니다.' : 'All notes copied.');
+        } catch (_) {}
+      });
+      document.getElementById('btn-notes-export')?.addEventListener('click', () => {
+        const txt = buildExportNotesText();
+        const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'bsfa-study-notes.txt';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      });
+      document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => setTimeout(syncNotesLabels, 0)));
+      syncNotesLabels();
+
+      // v6.1 About & Sources (ⓘ) Modal
+      function syncAboutInfoCopy() {
+        const isKo = state.lang === 'km';
+        const setT = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+        setT('lbl-about-title', isKo ? 'ⓘ 자료 출처 및 작성 원칙' : 'ⓘ About & Sources');
+        setT('lbl-about-intro', isKo
+          ? '본 성경공부 자료는 오직 아래의 4가지 원천 자료만을 바탕으로 생성되었습니다:'
+          : 'These Bible study guides were generated using only these 4 conservative sources:');
+        const ul = document.getElementById('about-sources-list');
+        if (ul) {
+          const items = isKo
+            ? ['성경 말씀 (The Bible)', '박윤선 주석', '칼빈 주석 (Calvin Commentary)', '김효성 강해']
+            : ['The Holy Bible', 'Park Yun-sun Commentary (박윤선 주석)', "John Calvin's Commentary", 'Kim Hyo-sung Expositions (김효성 강해)'];
+          ul.innerHTML = items.map(x => `<li><strong>${escapeHtml(x)}</strong></li>`).join('');
+        }
+        setT('lbl-about-strict', isKo
+          ? '개별 AI는 3개월에 걸쳐 오직 위 4가지 자료만 학습한 뒤 본문을 작성하였으며, 외부 일반 지식이나 시사 정보, AI의 임의적인 해석이나 창작 내용은 전혀 포함되지 않았습니다.'
+          : 'The individual AI was studied exclusively on these 4 sources over 3 months to produce the output—with no global knowledge, no current information, and no generic AI additions.');
+        setT('lbl-about-credit', isKo
+          ? '모든 감사와 영광은 위의 두 주석과 강해, 그리고 성삼위 하나님께 올려드립니다'
+          : 'All credit belongs to those two commentaries and exposition, and above all to the Triune God.');
+      }
+      function openAboutModal() {
+        syncAboutInfoCopy();
+        const m = document.getElementById('about-info-modal');
+        if (!m) return;
+        const wasHidden = m.classList.contains('hidden');
+        m.classList.remove('hidden');
+        if (wasHidden && (!history.state || history.state.bsfaOverlay !== 'about')) {
+          try { history.pushState({ bsfaOverlay: 'about' }, ''); } catch (_) {}
+        }
+      }
+      function closeAboutModal(fromPopstate) {
+        const m = document.getElementById('about-info-modal');
+        if (!m || m.classList.contains('hidden')) return;
+        m.classList.add('hidden');
+        if (!fromPopstate && history.state && history.state.bsfaOverlay === 'about') {
+          try { history.back(); } catch (_) {}
+        }
+      }
+      document.getElementById('btn-about-info')?.addEventListener('click', openAboutModal);
+      document.getElementById('btn-close-about-modal')?.addEventListener('click', () => closeAboutModal(false));
+      document.getElementById('about-info-modal')?.addEventListener('click', (e) => {
+        if (e.target === document.getElementById('about-info-modal')) closeAboutModal(false);
+      });
+      document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => setTimeout(syncAboutInfoCopy, 0)));
+      syncAboutInfoCopy();
+
+      // Mobile hardware Back / iOS edge-swipe Back closes Bible, Notes, or About drawer/modal instead of exiting app
+      window.addEventListener('popstate', () => {
+        const bibleBd = document.getElementById('bible-drawer-backdrop');
+        const notesBd = document.getElementById('notes-drawer-backdrop');
+        if (bibleBd && !bibleBd.classList.contains('hidden') && window.closeBibleDrawer) {
+          window.closeBibleDrawer(true);
+        }
+        if (notesBd && !notesBd.classList.contains('hidden')) {
+          closeNotesDrawer(true);
+        }
+        const aboutMd = document.getElementById('about-info-modal');
+        if (aboutMd && !aboutMd.classList.contains('hidden')) {
+          closeAboutModal(true);
+        }
+      });
+    })();
+
+    })();
+  </script>
+</body>
+</html>
