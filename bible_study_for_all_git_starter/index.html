@@ -1893,8 +1893,8 @@
     // =========================================================================
     // Configure your hidden endpoint here (e.g. Web3Forms 'https://api.web3forms.com/submit'
     // or a Cloudflare Worker URL) so reports route privately to your Gmail +bsfa-reports label.
-    const REPORT_ENDPOINT = '';
-    const REPORT_ACCESS_KEY = ''; // Required only if using Web3Forms
+    const REPORT_ENDPOINT = 'https://api.web3forms.com/submit';
+    const REPORT_ACCESS_KEY = 'e20ea7d4-3ad1-43d0-94a3-6e5e3fff502b';
     const REPORT_COOLDOWN_MS = 120000;
 
     const V31_COPY = {
@@ -2084,6 +2084,7 @@
 
         const study = state.currentStudy;
         const payload = {
+          from_name: 'Bible Study For All',
           subject: `[BSFA ${selectedReportCat.toUpperCase()}] ${study ? study.label : 'General Feedback'}`,
           category: selectedReportCat,
           passage: study ? study.label : 'Library Home',
@@ -2091,8 +2092,10 @@
           language: state.lang,
           url: window.location.href,
           contributor_email: email || '(anonymous)',
+          botcheck: false,
           message
         };
+        if (email) payload.email = email;
         if (REPORT_ACCESS_KEY) payload.access_key = REPORT_ACCESS_KEY;
 
         const btn = document.getElementById('btn-submit-report');
@@ -2103,7 +2106,8 @@
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
             body: JSON.stringify(payload)
           });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const resData = await res.json().catch(() => ({}));
+          if (!res.ok || resData.success === false) throw new Error(resData.message || ('HTTP ' + res.status));
           try { localStorage.setItem('bsfa_last_report_at', String(Date.now())); } catch (_) {}
           document.getElementById('report-msg').value = '';
           showToast(c.sentOk);
