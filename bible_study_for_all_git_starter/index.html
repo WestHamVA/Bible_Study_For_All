@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -599,96 +598,246 @@
       100% { background-position: -200% 0; }
     }
 
-    /* v4 Top-Locked Slim Action Bar (Always Pinned at top: 0 While Scrolling) */
+    /* v7 Auto-Hiding Floating Bottom Pill Dock (Apple Books / YouVersion UX) */
     .bottom-dock {
-      position: sticky;
-      top: 0;
-      z-index: 95;
-      box-shadow: 0 4px 16px rgba(31, 36, 33, 0.06);
+      position: fixed;
+      left: 50%;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(0);
+      z-index: 160;
+      width: auto;
+      max-width: calc(100vw - 20px);
       background: var(--dock-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border);
-      width: 100%;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      box-shadow: 0 12px 32px rgba(24, 20, 16, 0.18), 0 2px 6px rgba(24, 20, 16, 0.08);
+      padding: 5px 7px;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+    .bottom-dock.dock-hidden {
+      transform: translateX(-50%) translateY(150%);
+      opacity: 0;
+      pointer-events: none;
     }
     .reader-bar-inner {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 8px 14px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 4px;
+      flex-wrap: nowrap;
     }
     .reader-bar-left {
       display: flex;
       align-items: center;
-      gap: 8px;
-      min-width: 0;
-      flex: 1 1 180px;
+      gap: 4px;
     }
-    .reader-bar-title {
-      font-family: var(--font-serif-en);
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .reader-bar-title { display: none; }
     .reader-bar-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
+      gap: 4px;
+      flex-wrap: nowrap;
+    }
+    .dock-sep {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+      margin: 0 2px;
+      flex-shrink: 0;
     }
     .dock-btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
+      border: 1px solid transparent;
+      background: transparent;
       color: var(--text);
       border-radius: 999px;
-      padding: 6px 11px;
+      padding: 8px 11px;
       font-family: var(--font-sans);
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
-      min-height: 36px;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
       gap: 5px;
       white-space: nowrap;
-      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
     }
-    .dock-btn:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
-    .dock-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-    .dock-btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
-    .dock-btn-report {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
+    .dock-btn:hover:not(:disabled) { background: var(--accent-soft); color: var(--accent); }
+    .dock-btn:active:not(:disabled) { transform: scale(0.96); }
+    .dock-btn.active { background: var(--accent); color: #fff; }
+    .dock-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+    .dock-btn-bible {
+      background: rgba(197, 155, 67, 0.16);
+      border-color: rgba(197, 155, 67, 0.45);
+      color: var(--text);
     }
-    .reader-nav-footer {
-      margin-top: 28px;
+    .dock-btn-bible:hover { background: rgba(197, 155, 67, 0.28); color: var(--text); }
+    @media (max-width: 430px) {
+      .dock-btn { padding: 8px 9px; font-size: 0.78rem; gap: 4px; }
+    }
+    /* Hide duplicate corner FABs while in Reader since the floating pill dock has Bible & Notes */
+    body.in-reader .bible-fab,
+    body.in-reader .notes-fab {
+      display: none !important;
+    }
+
+    /* Bottom-Anchored Floating Popovers (More Sheet & Appearance) */
+    .popover.bottom-anchored {
+      top: auto !important;
+      bottom: calc(74px + env(safe-area-inset-bottom));
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+      width: min(330px, calc(100vw - 24px));
+      z-index: 170;
+    }
+    .more-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .more-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 10px 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .more-tile:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .more-tile.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .more-tile-ico { font-size: 1.05rem; line-height: 1; }
+
+    /* Weekly Visual Install Prompt Mini-Screenshot Mockup */
+    .install-shot-frame {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 10px 12px;
+      margin: 0 0 14px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 4px 14px rgba(0,0,0,0.06);
+      position: relative;
+      overflow: hidden;
+    }
+    .install-shot-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 9px;
+    }
+    .install-shot-brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .install-shot-brand img {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+    }
+    .install-shot-target {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 0 0 4px rgba(197, 155, 67, 0.32);
+      animation: bsfaPulseRing 1.6s infinite;
+    }
+    @keyframes bsfaPulseRing {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(197, 155, 67, 0.28); }
+      50% { box-shadow: 0 0 0 7px rgba(197, 155, 67, 0.55); }
+    }
+    .install-shot-pointer {
+      display: flex;
+      justify-content: flex-end;
+      padding-right: 22px;
+      margin-top: 6px;
+      align-items: center;
+      gap: 6px;
+      color: #B45309;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    [data-theme="dark"] .install-shot-pointer { color: #F5C36A; }
+    .install-shot-body {
+      margin-top: 8px;
       display: grid;
       grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      opacity: 0.55;
+    }
+    .install-shot-skel {
+      height: 26px;
+      border-radius: 7px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    /* v7.1 Global Closing Prayer Card (Automatically Rendered Above Leader/해설) */
+    .closing-prayer-card {
+      background: linear-gradient(135deg, var(--surface) 0%, var(--accent-soft) 100%);
+      border: 1px solid rgba(197, 155, 67, 0.45);
+      border-left: 4px solid #C59B43;
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin: 22px 0 18px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .closing-prayer-title {
+      font-family: var(--font-serif-en);
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0 0 6px;
+    }
+    .closing-prayer-text {
+      font-size: 0.94rem;
+      line-height: 1.6;
+      color: var(--text);
+      margin: 0;
+    }
+
+    /* Bottom Previous / Next Passage Navigation Footer */
+    .reader-nav-footer {
+      display: flex;
+      justify-content: space-between;
       gap: 10px;
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
     }
     .reader-nav-btn {
+      flex: 1;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
       border-radius: 12px;
       padding: 12px 14px;
       font-family: var(--font-sans);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
     }
     .reader-nav-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
     .reader-nav-btn:disabled { opacity: 0.38; cursor: not-allowed; }
@@ -1509,13 +1658,14 @@
     </div>
   </header>
 
-  <!-- Always-Pinned Sticky Top Reader Bar (Reader Only) -->
-  <nav class="bottom-dock" id="bottom-dock" aria-label="Reader controls">
+  <!-- v7 Auto-Hiding Floating Bottom Pill Dock (Reader Only) -->
+  <nav class="bottom-dock hidden" id="bottom-dock" aria-label="Reader controls">
     <div class="reader-bar-inner">
       <div class="reader-bar-left">
-        <button class="dock-btn" id="btn-back-library" type="button">← <span id="lbl-back">Books</span></button>
+        <button class="dock-btn" id="btn-back-library" type="button" title="Back to Books">← <span id="lbl-back">Books</span></button>
         <span class="reader-bar-title" id="sticky-passage-title"></span>
       </div>
+      <span class="dock-sep" aria-hidden="true"></span>
       <div class="reader-bar-actions">
         <button class="dock-btn dock-btn-bible" id="dock-bible" type="button" title="Open Holy Bible (개역한글 / KJV)">
           <span>📖</span><span id="lbl-dock-bible">Bible</span>
@@ -1526,20 +1676,38 @@
         <button class="dock-btn" id="dock-leader" type="button" title="Toggle Leader Mode">
           <span id="ico-dock-leader">👁</span><span id="lbl-dock-leader">Leader</span>
         </button>
-        <button class="dock-btn" id="dock-aa" type="button" title="Theme &amp; Font Size">Aa+</button>
-        <button class="dock-btn" id="dock-bookmark" type="button" title="Bookmark" aria-label="Bookmark">☆</button>
-        <button class="dock-btn" id="dock-share" type="button" title="Share Link">
-          <span>↗</span><span id="lbl-dock-share">Share</span>
-        </button>
-        <button class="dock-btn" id="dock-print" type="button" title="Print Handout">
-          <span>🖨</span><span id="lbl-dock-print">Print</span>
-        </button>
-        <button class="dock-btn dock-btn-report" id="dock-report" type="button" title="Report / Feedback">
-          <span>⚑</span><span id="lbl-dock-report">Report</span>
+        <button class="dock-btn" id="dock-more" type="button" title="More Tools" aria-label="More Tools">
+          <span>⋯</span><span id="lbl-dock-more">More</span>
         </button>
       </div>
     </div>
   </nav>
+
+  <!-- v7 Compact More Tools Sheet (Anchored Above Pill Dock) -->
+  <div class="popover bottom-anchored" id="more-popover" role="menu">
+    <div class="more-grid">
+      <button class="more-tile" id="dock-aa" type="button" title="Theme &amp; Font Size">
+        <span class="more-tile-ico">Aa+</span>
+        <span id="lbl-dock-aa">Display</span>
+      </button>
+      <button class="more-tile" id="dock-bookmark" type="button" title="Bookmark" aria-label="Bookmark">
+        <span class="more-tile-ico" id="ico-dock-bm">☆</span>
+        <span id="lbl-dock-bm">Save</span>
+      </button>
+      <button class="more-tile" id="dock-share" type="button" title="Share Link">
+        <span class="more-tile-ico">↗</span>
+        <span id="lbl-dock-share">Share</span>
+      </button>
+      <button class="more-tile" id="dock-print" type="button" title="Print Handout">
+        <span class="more-tile-ico">🖨</span>
+        <span id="lbl-dock-print">Print</span>
+      </button>
+      <button class="more-tile" id="dock-report" type="button" title="Report / Feedback">
+        <span class="more-tile-ico">⚑</span>
+        <span id="lbl-dock-report">Report</span>
+      </button>
+    </div>
+  </div>
 
   <main id="app-main">
     <!-- Library View -->
@@ -1585,7 +1753,7 @@
   </main>
 
   <!-- Appearance Popover -->
-  <div class="popover" id="aa-popover">
+  <div class="popover bottom-anchored" id="aa-popover">
     <div class="pop-row">
       <span class="pop-label" id="lbl-theme">Theme</span>
       <div class="seg-control">
@@ -1699,6 +1867,41 @@
       <div class="qt-blessing-ref" id="lbl-qt-blessing-ref">Matthew 25:21</div>
       <p id="lbl-qt-blessing-note" style="font-size:14px;line-height:1.6;color:var(--text-muted);margin:0 0 22px;">Thank you for pausing to spend 5 quiet minutes in God's Word today.</p>
       <button class="v31-submit-btn" id="btn-close-qt-blessing" type="button" style="width:100%;padding:12px 16px;font-size:14.5px;">Amen</button>
+    </div>
+  </div>
+
+  <!-- v7 Weekly Install Reminder Modal (1x/Week Only for Non-Installed Devices) -->
+  <div class="v31-modal-backdrop hidden" id="weekly-install-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-wk-inst-title">
+    <div class="v31-modal-card" style="max-width:430px;padding:22px 20px;">
+      <div class="v31-modal-head" style="margin-bottom:8px;">
+        <h3 class="v31-modal-title" id="lbl-wk-inst-title" style="margin:0;">📲 Save App to Your Screen</h3>
+        <button class="v31-close-btn" id="btn-close-wk-inst" type="button" aria-label="Close">✕</button>
+      </div>
+      <p id="lbl-wk-inst-desc" style="font-size:13.8px;line-height:1.55;color:var(--text-muted);margin:0 0 12px;">Install Bible Study For All on your home screen for one-tap access and offline reading.</p>
+
+      <div class="install-shot-frame" aria-hidden="true">
+        <div class="install-shot-bar">
+          <div class="install-shot-brand">
+            <img src="./icons/icon-192.png" alt="" />
+            <span>Bible Study For All</span>
+          </div>
+          <div class="install-shot-target">
+            <span>↓</span><span id="lbl-wk-shot-btn">Install App</span>
+          </div>
+        </div>
+        <div class="install-shot-pointer">
+          <span id="lbl-wk-shot-arrow">⬆ Tap here at the top right!</span>
+        </div>
+        <div class="install-shot-body">
+          <div class="install-shot-skel"></div>
+          <div class="install-shot-skel"></div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;">
+        <button class="v31-submit-btn" id="btn-wk-inst-now" type="button" style="flex:1.3;padding:11px 12px;font-size:14px;">Install / Show Steps</button>
+        <button class="bible-close-btn" id="btn-wk-inst-later" type="button" style="flex:0.8;padding:11px 10px;font-size:13.5px;border-radius:10px;">Later</button>
+      </div>
     </div>
   </div>
 
@@ -2138,6 +2341,22 @@
         }
       });
 
+      // v7.1 Global Closing Prayer Reminder (always placed right above 해설 / Leader Guide)
+      {
+        const isKoPrayer = state.lang === 'km';
+        const pCard = document.createElement('div');
+        pCard.className = 'closing-prayer-card';
+        pCard.innerHTML = `
+          <div class="closing-prayer-title">${isKoPrayer ? '🙏 마치는 기도' : '🙏 Closing Prayer'}</div>
+          <p class="closing-prayer-text">${
+            isKoPrayer
+              ? '오늘 나눈 말씀을 마음에 새기며, 함께 기도로 가족예배 및 성경공부를 마무리해 주세요.'
+              : 'Take a quiet moment to close this family worship and Bible study together in prayer.'
+          }</p>
+        `;
+        frag.appendChild(pCard);
+      }
+
       if (leaderNodes.length > 0) {
         const t = UI_TEXT[state.lang];
         const sec = document.createElement('section');
@@ -2240,7 +2459,11 @@
       state.currentStudy = null;
       document.getElementById('view-library').classList.remove('hidden');
       document.getElementById('view-reader').classList.add('hidden');
+      document.getElementById('bottom-dock')?.classList.add('hidden');
+      document.body.classList.remove('in-reader');
       document.getElementById('bottom-dock').classList.remove('hidden');
+      document.getElementById('bottom-dock').classList.remove('dock-hidden');
+      document.body.classList.add('in-reader');
       document.getElementById('aa-popover').classList.remove('open');
       document.getElementById('progress-bar').style.width = '0%';
       const backBtn = document.getElementById('btn-back-library');
@@ -2489,7 +2712,9 @@
       const isBm = hasStudy && state.bookmarks.has(state.currentStudy.id);
       const bmBtn = document.getElementById('dock-bookmark');
       if (bmBtn) {
-        bmBtn.textContent = isBm ? '★' : '☆';
+        const icoBm = document.getElementById('ico-dock-bm');
+        if (icoBm) icoBm.textContent = isBm ? '★' : '☆';
+        else bmBtn.textContent = isBm ? '★' : '☆';
         bmBtn.classList.toggle('active', !!isBm);
       }
       document.getElementById('dock-leader').classList.toggle('active', hasStudy && state.leaderRevealed);
@@ -4198,6 +4423,130 @@
           closeAboutModal(true);
         }
       });
+    })();
+
+
+    // =========================================================================
+    // 16. v7 Floating Bottom Pill Auto-Hide + More Sheet + Weekly Install Popup
+    // =========================================================================
+    (function wireV7UxAndWeeklyInstall() {
+      const dock = document.getElementById('bottom-dock');
+      const moreBtn = document.getElementById('dock-more');
+      const morePop = document.getElementById('more-popover');
+      const aaPop = document.getElementById('aa-popover');
+      const aaBtn = document.getElementById('dock-aa');
+
+      function syncV7Labels() {
+        const isKo = state.lang === 'km';
+        const setT = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+        setT('lbl-dock-more', isKo ? '더보기' : 'More');
+        setT('lbl-dock-aa', isKo ? '화면' : 'Display');
+        setT('lbl-dock-bm', isKo ? '저장' : 'Save');
+        setT('lbl-wk-inst-title', isKo ? '📲 홈 화면에 앱 저장하기' : '📲 Save App to Your Screen');
+        setT('lbl-wk-inst-desc', isKo
+          ? '홈 화면에 앱을 저장해 두시면 매번 주소를 찾을 필요 없이 아이콘 한 번만 눌러 바로 열 수 있습니다.'
+          : 'Save Bible Study For All to your home screen for one-tap access and offline reading.');
+        setT('lbl-wk-shot-btn', isKo ? '앱 설치' : 'Install App');
+        setT('lbl-wk-shot-arrow', isKo ? '⬆ 화면 오른쪽 위 이 버튼을 눌러주세요!' : '⬆ Tap this button at the top right!');
+        setT('btn-wk-inst-now', isKo ? '지금 설치 / 1-2-3 안내 보기' : 'Install / Show 1-2-3 Steps');
+        setT('btn-wk-inst-later', isKo ? '다음 주에' : 'Later');
+      }
+      document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => setTimeout(syncV7Labels, 0)));
+      syncV7Labels();
+
+      // More sheet toggle
+      if (moreBtn && morePop) {
+        moreBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (aaPop) aaPop.classList.remove('open');
+          morePop.classList.toggle('open');
+        });
+      }
+      // Clicking Aa+ inside More closes More and opens Aa+ popover cleanly
+      if (aaBtn && morePop) {
+        aaBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          morePop.classList.remove('open');
+        });
+      }
+      // Clicking other More items closes More
+      ['dock-bookmark', 'dock-share', 'dock-print', 'dock-report'].forEach(id => {
+        document.getElementById(id)?.addEventListener('click', () => {
+          if (morePop) morePop.classList.remove('open');
+        });
+      });
+      document.addEventListener('click', (e) => {
+        if (morePop && !morePop.contains(e.target) && !moreBtn?.contains(e.target)) {
+          morePop.classList.remove('open');
+        }
+      });
+
+      // Smart Auto-Hide on scroll down, pop back up on scroll up (or near top/bottom)
+      let lastScrollY = window.scrollY;
+      let scrollDelta = 0;
+      window.addEventListener('scroll', () => {
+        if (!dock || dock.classList.contains('hidden')) return;
+        const curY = window.scrollY;
+        const diff = curY - lastScrollY;
+        lastScrollY = curY;
+
+        const atTop = curY < 80;
+        const atBottom = (window.innerHeight + curY) >= (document.documentElement.scrollHeight - 120);
+        if (atTop || atBottom) {
+          dock.classList.remove('dock-hidden');
+          scrollDelta = 0;
+          return;
+        }
+        if (diff > 0) {
+          scrollDelta = Math.max(0, scrollDelta) + diff;
+          if (scrollDelta > 28) {
+            dock.classList.add('dock-hidden');
+            if (morePop) morePop.classList.remove('open');
+            if (aaPop) aaPop.classList.remove('open');
+          }
+        } else if (diff < 0) {
+          scrollDelta = Math.min(0, scrollDelta) + diff;
+          if (scrollDelta < -18) {
+            dock.classList.remove('dock-hidden');
+          }
+        }
+      }, { passive: true });
+
+      // Weekly (1x every 7 days) Visual Install Reminder — ONLY if device has NOT installed the app
+      const WK_INSTALL_KEY = 'bsfa_weekly_install_prompt_at';
+      const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+      const isStandaloneApp = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const wkModal = document.getElementById('weekly-install-modal');
+      const closeWk = () => { if (wkModal) wkModal.classList.add('hidden'); };
+
+      document.getElementById('btn-close-wk-inst')?.addEventListener('click', closeWk);
+      document.getElementById('btn-wk-inst-later')?.addEventListener('click', closeWk);
+      wkModal?.addEventListener('click', (e) => { if (e.target === wkModal) closeWk(); });
+      document.getElementById('btn-wk-inst-now')?.addEventListener('click', () => {
+        closeWk();
+        document.getElementById('btn-install-app')?.click();
+      });
+
+      if (!isStandaloneApp && wkModal) {
+        setTimeout(() => {
+          try {
+            const lastAt = parseInt(localStorage.getItem(WK_INSTALL_KEY) || '0', 10) || 0;
+            if (Date.now() - lastAt < SEVEN_DAYS_MS) return;
+          } catch (_) {}
+
+          // Never interrupt if Update popup or Notification prompt is already visible
+          const busyIds = ['release-update-modal', 'noti-opt-modal', 'ios-install-modal'];
+          const anyOpen = busyIds.some(id => {
+            const el = document.getElementById(id);
+            return el && !el.classList.contains('hidden');
+          });
+          if (anyOpen) return;
+
+          try { localStorage.setItem(WK_INSTALL_KEY, String(Date.now())); } catch (_) {}
+          syncV7Labels();
+          wkModal.classList.remove('hidden');
+        }, 2600);
+      }
     })();
 
     })();
