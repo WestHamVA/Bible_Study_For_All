@@ -1,0 +1,7 @@
+# Rolling 10 Main Updates (Team Handoff Index)
+
+Automatically updated on every merge to `main`. Keeps the 10 most recent PR handoffs and prunes older records.
+
+| # | Handoff File |
+|---|---|
+| 1 | [20261209-045444_PR-5.md](./20261209-045444_PR-5.md) |
