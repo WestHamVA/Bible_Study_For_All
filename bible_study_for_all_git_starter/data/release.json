@@ -1,16 +1,18 @@
 {
-  "version": "6.3.0",
+  "version": "7.1.0",
   "releasedAt": "2026-12-09",
-  "messageKo": "영어(English) 전환 오류를 수정하고 전체/장별/절별 모드가 매끄럽게 연결되도록 개선했습니다.",
-  "messageEn": "Fixed English language switching across Full, Chapter, and Disect modes.",
+  "messageKo": "읽기 집중형 하단 플로팅 메뉴(성경·노트·리더·더보기)와 주 1회 앱 설치 위치 안내가 추가되었습니다.",
+  "messageEn": "v7.0 introduces a clean auto-hiding bottom reading pill and a weekly visual Install App guide.",
   "changesKo": [
-    "한국어 전체 개요(Full) 또는 라이브러리에서 English 전환 시 차단되던 버그 수정",
-    "절별(Disect) 본문 범위가 미세하게 달라도 같은 장·구절 영어 본문으로 자동 연결",
-    "자료 출처(ⓘ) 안내 및 쉬운 1-2-3 아이폰 Safari 설치 가이드 포함"
+    "스크롤 시 자동으로 숨겨지고 위로 올리면 나타나는 깔끔한 하단 플로팅 바(← 목록 · 성경 · 노트 · 리더 · 더보기)",
+    "화면(Aa+), 저장(☆), 공유, 인쇄, 제보 기능을 더보기(⋯) 시트로 정리해 읽기 화면 집중도 향상",
+    "앱 미설치 기기에서 주 1회만 화면 캡처 화살표로 앱 설치 버튼 위치를 안내하는 팝업 추가",
+    "모든 성경공부 본문 끝(해설 위)에 가족예배·성경공부 마치는 기도 안내 카드 추가"
   ],
   "changesEn": [
-    "Fixed English toggle being blocked when switching from Korean Full mode or Library",
-    "Smart fallback matches overlapping Disect verses or opens the same book in Chapter mode",
-    "Includes updated About/Sources (ⓘ) credit & easy 1-2-3 Safari install guide"
+    "Auto-hiding floating bottom reading pill (Books · Bible · Notes · Leader · More) for distraction-free reading",
+    "Clean More (⋯) sheet housing Display (Aa+), Bookmark, Share, Print, and Report",
+    "Once-a-week visual Install App prompt with an arrow pointing to the top-right Install button (hidden once installed)",
+    "Added a Closing Prayer reminder card right above the Leader Guide on every study"
   ]
 }
