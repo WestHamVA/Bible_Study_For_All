@@ -1,5 +1,5 @@
 {
-  "version": "7.2.0",
+  "version": "7.2.3",
   "releasedAt": "2026-12-09",
   "messageKo": "하단 메뉴(성경·노트·즐겨찾기·공유)와 상단 피드백·즐겨찾기 표시를 더욱 직관적으로 개편했습니다.",
   "messageEn": "v7.2 streamlines the bottom reading bar (Bible · Notes · Favorites · Share) and top Feedback/Favorites buttons.",
@@ -12,5 +12,6 @@
     "Bottom floating reading pill now shows Bible · Notes · Favorites · Share · More",
     "Top header now displays Feedback (피드백) and Favorites (즐겨찾기); Notifications Bell moved into More",
     "Includes global Closing Prayer card above Leader Guide and once-a-week visual Install App prompt"
-  ]
+  ],
+  "userFacing": true
 }
