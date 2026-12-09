@@ -762,7 +762,7 @@
 
     /* Print Handout Mode */
     @media print {
-      header.topbar, .bottom-dock, .popover, #progress-bar, .breadcrumb, .leader-actions, .leader-overlay, .report-footer-line, .reader-nav-footer, .v31-modal-backdrop {
+      header.topbar, .bottom-dock, .popover, #progress-bar, .breadcrumb, .leader-actions, .leader-overlay, .report-footer-line, .reader-nav-footer, .qt-complete-box, .v31-modal-backdrop {
         display: none !important;
       }
       body { background: #fff !important; color: #000 !important; }
@@ -1001,6 +1001,111 @@
       justify-content: center;
       flex-shrink: 0;
     }
+
+    /* v4.1 Daily 5-Min Q.T. Hero Card & Completion Box */
+    .daily-qt-card {
+      background: linear-gradient(135deg, var(--surface) 0%, var(--surface-alt) 100%);
+      border: 1px solid var(--border);
+      border-left: 4px solid #C59B43;
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .daily-qt-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+    }
+    .daily-qt-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 5px;
+    }
+    .daily-qt-title {
+      font-family: var(--font-serif-en);
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin: 0 0 3px;
+      color: var(--text);
+    }
+    [data-lang="km"] .daily-qt-title { font-family: var(--font-serif-ko); }
+    .daily-qt-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+    .daily-qt-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent);
+      color: #FAF9F6;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .daily-qt-cta.done {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #C59B43;
+    }
+    .qt-complete-box {
+      margin-top: 26px;
+      padding: 18px 20px;
+      border-radius: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .qt-complete-box.hidden { display: none !important; }
+    .qt-complete-text {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .qt-complete-text strong {
+      display: block;
+      color: var(--text);
+      font-size: 0.96rem;
+      margin-bottom: 2px;
+    }
+    .qt-blessing-verse {
+      font-family: var(--font-serif-en);
+      font-size: 1.35rem;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--text);
+      margin: 0 0 6px;
+    }
+    .qt-blessing-ref {
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #C59B43;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
   </style>
 </head>
 <body>
@@ -1067,6 +1172,7 @@
         <div class="seg-control" id="mode-switcher" role="group" aria-label="Study Mode"></div>
       </div>
 
+      <div id="daily-qt-slot"></div>
       <div id="resume-slot"></div>
       <div id="library-content"></div>
     </section>
@@ -1082,6 +1188,13 @@
           <h1 class="reader-title" id="reader-title"></h1>
         </div>
         <article class="reader-body" id="reader-body"></article>
+        <div class="qt-complete-box hidden" id="qt-complete-box">
+          <div class="qt-complete-text">
+            <strong id="lbl-qt-complete-title">Today's 5-Min Q.T.</strong>
+            <span id="lbl-qt-complete-sub">Finished reading and praying through today's passage?</span>
+          </div>
+          <button class="daily-qt-cta" id="btn-finish-qt" type="button">✓ Finish Today's Q.T.</button>
+        </div>
         <div class="reader-nav-footer">
           <button class="reader-nav-btn" id="dock-prev" type="button">← <span id="lbl-dock-prev">Previous</span></button>
           <button class="reader-nav-btn" id="dock-next" type="button"><span id="lbl-dock-next">Next</span> →</button>
@@ -1170,6 +1283,17 @@
         <span class="v31-step-num">2</span>
         <div id="lbl-ios-step-2">Scroll down and tap <strong>"Add to Home Screen"</strong>, then tap <strong>Add</strong>.</div>
       </div>
+    </div>
+  </div>
+
+  <!-- v4.1 Daily Q.T. Completion Encouragement Modal (Matthew 25:21) -->
+  <div class="v31-modal-backdrop hidden" id="qt-blessing-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-qt-blessing-verse">
+    <div class="v31-modal-card" style="max-width:420px;text-align:center;padding:28px 24px;">
+      <div style="width:48px;height:48px;border-radius:999px;background:var(--accent-soft);color:#C59B43;font-size:22px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px;">✦</div>
+      <p class="qt-blessing-verse" id="lbl-qt-blessing-verse">“Well done, good and faithful servant.”</p>
+      <div class="qt-blessing-ref" id="lbl-qt-blessing-ref">Matthew 25:21</div>
+      <p id="lbl-qt-blessing-note" style="font-size:14px;line-height:1.6;color:var(--text-muted);margin:0 0 22px;">Thank you for pausing to spend 5 quiet minutes in God's Word today.</p>
+      <button class="v31-submit-btn" id="btn-close-qt-blessing" type="button" style="width:100%;padding:12px 16px;font-size:14.5px;">Amen</button>
     </div>
   </div>
 
@@ -1618,6 +1742,7 @@
       applyThemeAndFont();
       const studies = await loadLanguageCatalog(state.lang);
       renderModeSwitcher(studies);
+      if (typeof renderDailyQtCard === 'function') renderDailyQtCard(studies);
       renderResumeCard(studies);
 
       const container = document.getElementById('library-content');
@@ -1805,6 +1930,7 @@
       bodyEl.innerHTML = '';
       bodyEl.appendChild(buildStructuredReader(rawHtml));
       wireLeaderControls();
+      if (typeof syncQtCompleteBox === 'function') syncQtCompleteBox(study);
 
       // Silent background prefetch of next guide
       const idx = state.currentList.findIndex(x => x.id === study.id);
@@ -2429,6 +2555,180 @@
         if (document.visibilityState === 'visible') checkRelease(false);
       });
       window.addEventListener('focus', () => checkRelease(false));
+    })();
+
+    // =========================================================================
+    // 12. v4.1 Daily 5-Min Q.T. (00:01 EST/EDT Disect Picker + Matthew 25:21)
+    // =========================================================================
+    const QT_DONE_KEY = 'bsfa_qt_done_date';
+    let currentDailyQtId = null;
+
+    function getDailyQtDateKey() {
+      // Shift back 1 minute so the daily passage renews cleanly at 00:01 America/New_York
+      const shifted = new Date(Date.now() - 60000);
+      try {
+        const parts = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'America/New_York',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).formatToParts(shifted);
+        const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+        return `${map.year}-${map.month}-${map.day}`;
+      } catch (_) {
+        return shifted.toISOString().slice(0, 10);
+      }
+    }
+
+    function hashString32(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      return h >>> 0;
+    }
+
+    function pickDailyQtStudy(studies) {
+      const disects = (studies || [])
+        .filter(s => (s.mode || '').toLowerCase() === 'disect')
+        .sort(compareStudies);
+      if (!disects.length) return null;
+
+      const dateKey = getDailyQtDateKey();
+      const bookOrders = [...new Set(disects.map(s => Number(s.bookOrder)))].sort((a, b) => a - b);
+      const chosenBook = bookOrders[hashString32(dateKey + ':book') % bookOrders.length];
+      const inBook = disects.filter(s => Number(s.bookOrder) === chosenBook);
+      const pool = inBook.length ? inBook : disects;
+      return pool[hashString32(dateKey + ':verse') % pool.length];
+    }
+
+    function isDailyQtDoneToday() {
+      try {
+        return localStorage.getItem(QT_DONE_KEY) === getDailyQtDateKey();
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function renderDailyQtCard(studies) {
+      const slot = document.getElementById('daily-qt-slot');
+      if (!slot) return;
+      const qtStudy = pickDailyQtStudy(studies);
+      if (!qtStudy) {
+        slot.innerHTML = '';
+        currentDailyQtId = null;
+        return;
+      }
+      currentDailyQtId = qtStudy.id;
+
+      const isKo = state.lang === 'km';
+      const done = isDailyQtDoneToday();
+      const dateKey = getDailyQtDateKey();
+      const eyebrow = isKo
+        ? `✦ 오늘의 5분 Q.T. · ${dateKey}`
+        : `✦ Today's 5-Min Q.T. · ${dateKey}`;
+      const sub = isKo
+        ? '하루 5분, 짧게 나눈 본문으로 주님과 동행하세요 (매일 00:01 EST 갱신)'
+        : 'Spend 5 quiet minutes in a bite-sized Scripture passage (renews daily at 00:01 EST)';
+      const ctaText = done
+        ? (isKo ? '✓ 오늘 묵상 완료' : '✓ Completed Today')
+        : (isKo ? '5분 Q.T. 시작 →' : 'Start 5-Min Q.T. →');
+
+      slot.innerHTML = `
+        <div class="daily-qt-card" id="daily-qt-card-btn" role="button" tabindex="0">
+          <div style="min-width:0;flex:1 1 240px;">
+            <div class="daily-qt-eyebrow">${escapeHtml(eyebrow)}</div>
+            <h2 class="daily-qt-title">${escapeHtml(qtStudy.label)}</h2>
+            <p class="daily-qt-sub">${escapeHtml(sub)}</p>
+          </div>
+          <button class="daily-qt-cta ${done ? 'done' : ''}" type="button">${escapeHtml(ctaText)}</button>
+        </div>
+      `;
+
+      const openQt = () => {
+        const disectList = (studies || [])
+          .filter(s => (s.mode || '').toLowerCase() === 'disect')
+          .sort(compareStudies);
+        openStudy(qtStudy, disectList);
+      };
+      const cardEl = document.getElementById('daily-qt-card-btn');
+      if (cardEl) {
+        cardEl.onclick = openQt;
+        cardEl.onkeydown = (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openQt();
+          }
+        };
+      }
+    }
+
+    function syncQtCompleteBox(study) {
+      const box = document.getElementById('qt-complete-box');
+      if (!box) return;
+      const isTodayQt = !!(study && currentDailyQtId && study.id === currentDailyQtId);
+      box.classList.toggle('hidden', !isTodayQt);
+      if (!isTodayQt) return;
+
+      const isKo = state.lang === 'km';
+      const done = isDailyQtDoneToday();
+      const titleEl = document.getElementById('lbl-qt-complete-title');
+      const subEl = document.getElementById('lbl-qt-complete-sub');
+      const btnEl = document.getElementById('btn-finish-qt');
+
+      if (titleEl) titleEl.textContent = isKo ? '오늘의 5분 Q.T.' : "Today's 5-Min Q.T.";
+      if (subEl) {
+        subEl.textContent = done
+          ? (isKo ? '오늘의 말씀 묵상을 마쳤습니다. 내일 00:01 EST에 새 본문이 열립니다.' : "You've completed today's Q.T. A new passage arrives tomorrow at 00:01 EST.")
+          : (isKo ? '오늘의 짧은 본문과 기도를 마치셨나요?' : "Finished reading and praying through today's passage?");
+      }
+      if (btnEl) {
+        btnEl.classList.toggle('done', done);
+        btnEl.textContent = done
+          ? (isKo ? '✓ 오늘의 Q.T. 완료됨' : "✓ Today's Q.T. Completed")
+          : (isKo ? '✓ 오늘의 5분 Q.T. 마침' : "✓ Finish Today's 5-Min Q.T.");
+      }
+    }
+
+    (function initQtBlessingModal() {
+      const modal = document.getElementById('qt-blessing-modal');
+      const verseEl = document.getElementById('lbl-qt-blessing-verse');
+      const refEl = document.getElementById('lbl-qt-blessing-ref');
+      const noteEl = document.getElementById('lbl-qt-blessing-note');
+      const closeBtn = document.getElementById('btn-close-qt-blessing');
+      const finishBtn = document.getElementById('btn-finish-qt');
+
+      function showBlessing() {
+        const isKo = state.lang === 'km';
+        if (verseEl) {
+          verseEl.textContent = isKo
+            ? '“잘하였도다 착하고 충성된 종아”'
+            : '“Well done, good and faithful servant.”';
+          verseEl.style.fontFamily = isKo ? 'var(--font-serif-ko)' : 'var(--font-serif-en)';
+        }
+        if (refEl) refEl.textContent = isKo ? '마태복음 25장 21절' : 'Matthew 25:21';
+        if (noteEl) {
+          noteEl.textContent = isKo
+            ? '오늘도 5분간 말씀 앞에 멈춰 선 귀한 발걸음을 주께서 기뻐하십니다.'
+            : "Thank you for pausing to spend 5 quiet minutes in God's Word today.";
+        }
+        if (closeBtn) closeBtn.textContent = isKo ? '아멘' : 'Amen';
+        if (modal) modal.classList.remove('hidden');
+      }
+
+      if (finishBtn) {
+        finishBtn.addEventListener('click', () => {
+          const alreadyDone = isDailyQtDoneToday();
+          try { localStorage.setItem(QT_DONE_KEY, getDailyQtDateKey()); } catch (_) {}
+          if (state.currentStudy) syncQtCompleteBox(state.currentStudy);
+          if (!alreadyDone) showBlessing();
+        });
+      }
+
+      const closeModal = () => modal && modal.classList.add('hidden');
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+      if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
     })();
   </script>
 </body>
