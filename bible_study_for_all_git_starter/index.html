@@ -762,7 +762,7 @@
 
     /* Print Handout Mode */
     @media print {
-      header.topbar, .bottom-dock, .popover, #progress-bar, .breadcrumb, .leader-actions, .leader-overlay, .report-footer-line, .reader-nav-footer, .qt-complete-box, .v31-modal-backdrop {
+      header.topbar, .bottom-dock, .popover, #progress-bar, .breadcrumb, .leader-actions, .leader-overlay, .report-footer-line, .reader-nav-footer, .qt-complete-box, .bible-fab, .q-bible-chip, .bible-drawer-backdrop, .v31-modal-backdrop {
         display: none !important;
       }
       body { background: #fff !important; color: #000 !important; }
@@ -1106,6 +1106,196 @@
       text-transform: uppercase;
       margin-bottom: 14px;
     }
+
+    /* v5 Always-On Slide-Over Bible Drawer, Floating FAB & Per-Question Links */
+    .dock-btn-bible {
+      background: #2C221E;
+      border-color: #2C221E;
+      color: #FAF9F6;
+    }
+    [data-theme="dark"] .dock-btn-bible {
+      background: #D4A373;
+      border-color: #D4A373;
+      color: #161412;
+    }
+    .dock-btn-bible:hover { opacity: 0.92; }
+    .bible-fab {
+      position: fixed;
+      right: 18px;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      z-index: 115;
+      width: 54px;
+      height: 54px;
+      border-radius: 999px;
+      border: 1.5px solid #C59B43;
+      background: #2C221E;
+      color: #FAF9F6;
+      font-size: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 26px rgba(44, 34, 30, 0.34);
+      cursor: pointer;
+      transition: transform 0.16s ease;
+    }
+    .bible-fab:hover { transform: translateY(-2px) scale(1.04); }
+    [data-theme="dark"] .bible-fab {
+      background: #D4A373;
+      color: #161412;
+      border-color: #FAF9F6;
+    }
+    .q-bible-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      margin-bottom: 4px;
+      background: rgba(197, 155, 67, 0.14);
+      border: 1px solid #C59B43;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .q-bible-chip:hover { background: rgba(197, 155, 67, 0.25); }
+    .bible-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 210;
+      background: rgba(18, 16, 14, 0.5);
+      backdrop-filter: blur(3px);
+      display: flex;
+      justify-content: flex-end;
+      align-items: stretch;
+    }
+    .bible-drawer-backdrop.hidden { display: none !important; }
+    .bible-drawer {
+      width: min(580px, 100vw);
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: -12px 0 36px rgba(0, 0, 0, 0.22);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    @media (max-width: 640px) {
+      .bible-drawer-backdrop { align-items: flex-end; }
+      .bible-drawer {
+        width: 100%;
+        height: 88vh;
+        border-left: none;
+        border-top: 1px solid var(--border);
+        border-radius: 18px 18px 0 0;
+      }
+    }
+    .bible-drawer-head {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+    .bible-drawer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .bible-drawer-title {
+      font-family: var(--font-serif-en);
+      font-size: 1.12rem;
+      font-weight: 600;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .bible-drawer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .bible-selects {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .bible-select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: var(--font-sans);
+    }
+    .bible-drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 26px;
+      background: var(--bg);
+    }
+    .bible-verse-row {
+      padding: 9px 11px;
+      border-radius: 10px;
+      margin-bottom: 5px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .bible-verse-row:hover { background: var(--surface-alt); }
+    .bible-verse-row.highlighted {
+      background: rgba(197, 155, 67, 0.18);
+      border-left: 3px solid #C59B43;
+    }
+    .bible-vnum {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-right: 6px;
+      vertical-align: super;
+    }
+    .bible-vtext-ko {
+      font-family: var(--font-serif-ko);
+      font-size: 1.04rem;
+      line-height: 1.85;
+      word-break: keep-all;
+    }
+    .bible-vtext-en {
+      font-family: var(--font-serif-en);
+      font-size: 1.08rem;
+      line-height: 1.7;
+    }
+    .bible-parallel-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    @media (min-width: 520px) {
+      .bible-parallel-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+    }
+    .bible-drawer-foot {
+      padding: 9px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -1143,6 +1333,9 @@
         <span class="reader-bar-title" id="sticky-passage-title"></span>
       </div>
       <div class="reader-bar-actions">
+        <button class="dock-btn dock-btn-bible" id="dock-bible" type="button" title="Open Holy Bible (개역한글 / KJV)">
+          <span>📖</span><span id="lbl-dock-bible">Bible</span>
+        </button>
         <button class="dock-btn" id="dock-leader" type="button" title="Toggle Leader Mode">
           <span id="ico-dock-leader">👁</span><span id="lbl-dock-leader">Leader</span>
         </button>
@@ -1304,6 +1497,43 @@
       <h3 class="v31-modal-title" id="lbl-release-title" style="margin-bottom:8px;">Update Available</h3>
       <p id="lbl-release-msg" style="font-size:14.5px;line-height:1.6;color:var(--text-muted);margin:0 0 20px;">New Bible study updates and app improvements are now available.</p>
       <button class="v31-submit-btn" id="btn-release-okay" type="button" style="width:100%;padding:12px 16px;font-size:14.5px;">OKAY</button>
+    </div>
+  </div>
+
+  <!-- v5 Floating Anywhere-on-Screen Bible Quick Icon -->
+  <button class="bible-fab" id="btn-fab-bible" type="button" title="Open Holy Bible (개역한글 / KJV)" aria-label="Open Holy Bible">📖</button>
+
+  <!-- v5 Slide-Over Holy Bible Drawer (개역한글 + KJV + Parallel) -->
+  <div class="bible-drawer-backdrop hidden" id="bible-drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="lbl-bible-drawer-title">
+    <div class="bible-drawer">
+      <div class="bible-drawer-head">
+        <div class="bible-drawer-top">
+          <h3 class="bible-drawer-title" id="lbl-bible-drawer-title">
+            <span>📖</span>
+            <span id="lbl-bible-heading">Holy Bible</span>
+            <span id="lbl-bible-trans-badge" style="font-size:0.72rem;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:999px;">KJV · Public Domain</span>
+          </h3>
+          <button class="v31-close-btn" id="btn-close-bible-drawer" type="button" aria-label="Close">✕</button>
+        </div>
+        <div class="bible-drawer-controls">
+          <div class="bible-selects">
+            <select class="bible-select" id="bible-sec-select" aria-label="Section"></select>
+            <select class="bible-select" id="bible-book-select" aria-label="Book"></select>
+            <select class="bible-select" id="bible-ch-select" aria-label="Chapter"></select>
+            <input class="bible-select" id="bible-verse-jump" type="number" min="1" placeholder="v." style="width:58px;" title="Jump to verse" />
+          </div>
+          <div class="seg-control" role="group" aria-label="Bible Translation">
+            <button class="seg-btn" data-bible-view="km" type="button">개역한글</button>
+            <button class="seg-btn active" data-bible-view="em" type="button">KJV</button>
+            <button class="seg-btn" data-bible-view="parallel" type="button">한/영</button>
+          </div>
+        </div>
+      </div>
+      <div class="bible-drawer-body" id="bible-drawer-body"></div>
+      <div class="bible-drawer-foot">
+        <span id="lbl-bible-hint">Tap any verse to copy</span>
+        <span id="lbl-bible-sync" style="font-weight:600;color:var(--accent);"></span>
+      </div>
     </div>
   </div>
 
@@ -1931,6 +2161,7 @@
       bodyEl.appendChild(buildStructuredReader(rawHtml));
       wireLeaderControls();
       if (typeof syncQtCompleteBox === 'function') syncQtCompleteBox(study);
+      if (typeof injectPerQuestionBibleButtons === 'function') injectPerQuestionBibleButtons(study);
 
       // Silent background prefetch of next guide
       const idx = state.currentList.findIndex(x => x.id === study.id);
@@ -2729,6 +2960,266 @@
       const closeModal = () => modal && modal.classList.add('hidden');
       if (closeBtn) closeBtn.addEventListener('click', closeModal);
       if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    })();
+
+    // =========================================================================
+    // 13. v5 Always-On Slide-Over Bible Drawer (개역한글 + KJV + Parallel)
+    // =========================================================================
+    const BIBLE_CHAPTER_COUNTS = [
+      50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,
+      28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22
+    ];
+    const bibleBookCache = new Map();
+    const bibleState = {
+      bookOrder: 1,
+      chapter: 1,
+      highlightVerse: null,
+      section: 'all',
+      view: state.lang === 'km' ? 'km' : 'em'
+    };
+
+    function extractVerseFromText(text, fallbackCh, fallbackV) {
+      const m1 = String(text || '').match(/(\d{1,3})\s*[:장]\s*(\d{1,3})/);
+      if (m1) return { ch: parseInt(m1[1], 10), v: parseInt(m1[2], 10) };
+      const m2 = String(text || '').match(/(?:v\.?|vv\.?|verse|절)\s*(\d{1,3})/i);
+      if (m2) return { ch: fallbackCh || 1, v: parseInt(m2[1], 10) };
+      return { ch: fallbackCh || 1, v: fallbackV || null };
+    }
+
+    function injectPerQuestionBibleButtons(study) {
+      const tup = parseVerseTuple(study);
+      const baseBook = Number(study.bookOrder) || tup[0] || 1;
+      const baseCh = tup[1] || study.chapter || 1;
+      const baseV = tup[2] || null;
+      const isKo = state.lang === 'km';
+      const bookMeta = BIBLE_BOOKS.find(b => b.order === baseBook);
+      const bookName = bookMeta ? (isKo ? bookMeta.ko : bookMeta.en) : (study.book || '');
+
+      const cards = document.querySelectorAll('#reader-body .card-questions, #reader-body .card-thinking');
+      cards.forEach(card => {
+        const items = card.querySelectorAll('li, p');
+        items.forEach(item => {
+          const txt = (item.textContent || '').trim();
+          if (txt.length < 10 || item.querySelector('.q-bible-chip')) return;
+          const ref = extractVerseFromText(txt, baseCh, baseV);
+          const refLabel = isKo
+            ? `${bookName} ${ref.ch}장${ref.v ? ' ' + ref.v + '절' : ''} 성경 본문 바로 보기`
+            : `Read ${bookName} ${ref.ch}${ref.v ? ':' + ref.v : ''} in Bible`;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'q-bible-chip';
+          btn.textContent = '📖 ' + refLabel;
+          btn.addEventListener('click', () => openBibleDrawer(baseBook, ref.ch, ref.v));
+          item.appendChild(document.createElement('br'));
+          item.appendChild(btn);
+        });
+      });
+    }
+
+    async function fetchBibleChapter(langCode, bookOrder, chapterNum) {
+      const cacheKey = `${langCode}:${bookOrder}`;
+      if (!bibleBookCache.has(cacheKey)) {
+        try {
+          const res = await fetch(`./data/bible/${langCode}/${bookOrder}.json`);
+          if (res.ok) {
+            const data = await res.json();
+            bibleBookCache.set(cacheKey, data);
+          } else {
+            bibleBookCache.set(cacheKey, null);
+          }
+        } catch (_) {
+          bibleBookCache.set(cacheKey, null);
+        }
+      }
+      const bookData = bibleBookCache.get(cacheKey);
+      if (bookData && bookData.chapters && bookData.chapters[String(chapterNum)]) {
+        return bookData.chapters[String(chapterNum)];
+      }
+
+      // Live KJV public-domain fallback (bible-api.com) if static data/bible/em/ isn't synced yet
+      if (langCode === 'em') {
+        const kjvCacheKey = `kjv-api:${bookOrder}:${chapterNum}`;
+        if (bibleBookCache.has(kjvCacheKey)) return bibleBookCache.get(kjvCacheKey);
+        const bookMeta = BIBLE_BOOKS.find(b => b.order === bookOrder);
+        if (bookMeta) {
+          try {
+            const q = encodeURIComponent(`${bookMeta.en} ${chapterNum}`);
+            const res = await fetch(`https://bible-api.com/${q}?translation=kjv`);
+            if (res.ok) {
+              const json = await res.json();
+              const verses = (json.verses || []).map(v => ({ v: v.verse, text: String(v.text || '').replace(/\s+/g, ' ').trim() }));
+              if (verses.length) {
+                bibleBookCache.set(kjvCacheKey, verses);
+                return verses;
+              }
+            }
+          } catch (_) {}
+        }
+      }
+      return null;
+    }
+
+    function openBibleDrawer(bookOrder, chapterNum, highlightV) {
+      if (bookOrder) {
+        bibleState.bookOrder = Number(bookOrder);
+        bibleState.chapter = Number(chapterNum) || 1;
+        bibleState.highlightVerse = highlightV || null;
+      } else if (state.currentStudy) {
+        const tup = parseVerseTuple(state.currentStudy);
+        bibleState.bookOrder = Number(state.currentStudy.bookOrder) || tup[0] || 1;
+        bibleState.chapter = tup[1] || state.currentStudy.chapter || 1;
+        bibleState.highlightVerse = tup[2] || null;
+      }
+      if (bibleState.view !== 'parallel') {
+        bibleState.view = state.lang === 'km' ? 'km' : 'em';
+      }
+      document.getElementById('bible-drawer-backdrop').classList.remove('hidden');
+      renderBibleDrawer();
+    }
+
+    async function renderBibleDrawer() {
+      const koUI = state.lang === 'km';
+      const secSel = document.getElementById('bible-sec-select');
+      const bookSel = document.getElementById('bible-book-select');
+      const chSel = document.getElementById('bible-ch-select');
+      const bodyEl = document.getElementById('bible-drawer-body');
+
+      document.getElementById('lbl-bible-heading').textContent = koUI ? '성경 말씀' : 'Holy Bible';
+      document.getElementById('lbl-bible-hint').textContent = koUI ? '구절을 누르면 복사됩니다' : 'Tap any verse to copy';
+      document.getElementById('lbl-bible-trans-badge').textContent =
+        bibleState.view === 'km' ? '개역한글 (1961) · Public Domain' :
+        bibleState.view === 'em' ? 'KJV (1769) · Public Domain' :
+        '개역한글 + KJV · Parallel';
+
+      document.querySelectorAll('[data-bible-view]').forEach(b => {
+        b.classList.toggle('active', b.dataset.bibleView === bibleState.view);
+      });
+
+      // Populate Section selector
+      const sections = [...new Set(BIBLE_BOOKS.map(b => koUI ? `${b.t} · ${b.secKo}` : `${b.t} · ${b.secEn}`))];
+      secSel.innerHTML = `<option value="all">${koUI ? '성경 전체 (66권)' : 'All Books (66)'}</option>` +
+        sections.map(s => `<option value="${escapeHtml(s)}" ${bibleState.section === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('');
+
+      const visibleBooks = bibleState.section === 'all'
+        ? BIBLE_BOOKS
+        : BIBLE_BOOKS.filter(b => (koUI ? `${b.t} · ${b.secKo}` : `${b.t} · ${b.secEn}`) === bibleState.section);
+
+      if (!visibleBooks.some(b => b.order === bibleState.bookOrder) && visibleBooks.length) {
+        bibleState.bookOrder = visibleBooks[0].order;
+        bibleState.chapter = 1;
+      }
+
+      bookSel.innerHTML = visibleBooks.map(b =>
+        `<option value="${b.order}" ${b.order === bibleState.bookOrder ? 'selected' : ''}>${escapeHtml(koUI ? b.ko : b.en)}</option>`
+      ).join('');
+
+      const maxCh = BIBLE_CHAPTER_COUNTS[bibleState.bookOrder - 1] || 1;
+      if (bibleState.chapter > maxCh) bibleState.chapter = 1;
+      chSel.innerHTML = Array.from({ length: maxCh }, (_, i) => i + 1).map(c =>
+        `<option value="${c}" ${c === bibleState.chapter ? 'selected' : ''}>${koUI ? c + '장' : 'Ch ' + c}</option>`
+      ).join('');
+
+      const bookMeta = BIBLE_BOOKS.find(b => b.order === bibleState.bookOrder);
+      document.getElementById('lbl-bible-sync').textContent = bookMeta
+        ? `${koUI ? bookMeta.ko : bookMeta.en} ${bibleState.chapter}${koUI ? '장' : ''}`
+        : '';
+
+      bodyEl.innerHTML = `<div class="skeleton" style="height:20px;width:60%;margin-bottom:12px;"></div><div class="skeleton" style="height:120px;width:100%;"></div>`;
+
+      const [kmVerses, emVerses] = await Promise.all([
+        (bibleState.view === 'km' || bibleState.view === 'parallel') ? fetchBibleChapter('km', bibleState.bookOrder, bibleState.chapter) : Promise.resolve(null),
+        (bibleState.view === 'em' || bibleState.view === 'parallel') ? fetchBibleChapter('em', bibleState.bookOrder, bibleState.chapter) : Promise.resolve(null)
+      ]);
+
+      bodyEl.innerHTML = '';
+      if ((bibleState.view === 'km' && !kmVerses) || (bibleState.view === 'em' && !emVerses) || (bibleState.view === 'parallel' && !kmVerses && !emVerses)) {
+        bodyEl.innerHTML = `<div class="worship-card"><p style="margin:0;font-size:0.92rem;color:var(--text-muted);">${
+          koUI
+            ? '성경 본문 데이터(data/bible/)가 아직 저장소에 동기화되지 않았습니다. English(KJV) 탭을 선택하면 온라인으로 바로 읽을 수 있습니다.'
+            : 'Static Bible data (data/bible/) is not synced yet, or this chapter is offline. Try switching to KJV while online.'
+        }</p></div>`;
+        return;
+      }
+
+      const count = Math.max(kmVerses ? kmVerses.length : 0, emVerses ? emVerses.length : 0);
+      for (let i = 0; i < count; i++) {
+        const kv = kmVerses && kmVerses[i];
+        const ev = emVerses && emVerses[i];
+        const vNum = (kv && kv.v) || (ev && ev.v) || (i + 1);
+        const row = document.createElement('div');
+        row.className = 'bible-verse-row' + (vNum === bibleState.highlightVerse ? ' highlighted' : '');
+        row.id = `bible-v-${vNum}`;
+
+        if (bibleState.view === 'km') {
+          row.innerHTML = `<span class="bible-vnum">${vNum}</span><span class="bible-vtext-ko">${escapeHtml(kv ? kv.text : '')}</span>`;
+        } else if (bibleState.view === 'em') {
+          row.innerHTML = `<span class="bible-vnum">${vNum}</span><span class="bible-vtext-en">${escapeHtml(ev ? ev.text : '')}</span>`;
+        } else {
+          row.innerHTML = `<div class="bible-parallel-grid">
+            <div><span class="bible-vnum">${vNum}</span><span class="bible-vtext-ko">${escapeHtml(kv ? kv.text : '—')}</span></div>
+            <div><span class="bible-vnum">${vNum}</span><span class="bible-vtext-en">${escapeHtml(ev ? ev.text : '—')}</span></div>
+          </div>`;
+        }
+
+        row.addEventListener('click', () => {
+          const bName = bookMeta ? (bibleState.view === 'km' ? bookMeta.ko : bookMeta.en) : '';
+          const txt = bibleState.view === 'km' && kv ? `${bName} ${bibleState.chapter}:${vNum} — ${kv.text}` : `${bName} ${bibleState.chapter}:${vNum} (KJV) — ${ev ? ev.text : ''}`;
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+          showToast(koUI ? `${vNum}절 말씀이 복사되었습니다` : `Copied verse ${vNum}`);
+        });
+        bodyEl.appendChild(row);
+      }
+
+      if (bibleState.highlightVerse) {
+        const target = document.getElementById(`bible-v-${bibleState.highlightVerse}`);
+        if (target) setTimeout(() => target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60);
+      }
+    }
+
+    (function initBibleDrawerControls() {
+      const backdrop = document.getElementById('bible-drawer-backdrop');
+      document.getElementById('dock-bible')?.addEventListener('click', () => openBibleDrawer());
+      document.getElementById('btn-fab-bible')?.addEventListener('click', () => openBibleDrawer());
+      document.getElementById('btn-close-bible-drawer')?.addEventListener('click', () => backdrop.classList.add('hidden'));
+      backdrop?.addEventListener('click', (e) => { if (e.target === backdrop) backdrop.classList.add('hidden'); });
+
+      document.getElementById('bible-sec-select')?.addEventListener('change', (e) => {
+        bibleState.section = e.target.value;
+        bibleState.highlightVerse = null;
+        renderBibleDrawer();
+      });
+      document.getElementById('bible-book-select')?.addEventListener('change', (e) => {
+        bibleState.bookOrder = Number(e.target.value);
+        bibleState.chapter = 1;
+        bibleState.highlightVerse = null;
+        renderBibleDrawer();
+      });
+      document.getElementById('bible-ch-select')?.addEventListener('change', (e) => {
+        bibleState.chapter = Number(e.target.value);
+        bibleState.highlightVerse = null;
+        renderBibleDrawer();
+      });
+      document.getElementById('bible-verse-jump')?.addEventListener('input', (e) => {
+        const v = parseInt(e.target.value, 10);
+        if (v > 0) {
+          bibleState.highlightVerse = v;
+          const target = document.getElementById(`bible-v-${v}`);
+          if (target) target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }
+      });
+      document.querySelectorAll('[data-bible-view]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          bibleState.view = btn.dataset.bibleView;
+          renderBibleDrawer();
+        });
+      });
+
+      const syncBibleBtnLabel = () => {
+        const lbl = document.getElementById('lbl-dock-bible');
+        if (lbl) lbl.textContent = state.lang === 'km' ? '성경' : 'Bible';
+      };
+      document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => setTimeout(syncBibleBtnLabel, 0)));
+      syncBibleBtnLabel();
     })();
   </script>
 </body>
