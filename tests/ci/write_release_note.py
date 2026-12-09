@@ -1,74 +1,65 @@
-import datetime
 import json
 import os
-import pathlib
-import re
 import subprocess
+from datetime import datetime, timezone
 
-OUT_PATH = pathlib.Path("bible_study_for_all_git_starter/data/release.json")
-
-DEFAULT_KO = "새로운 성경공부 업데이트와 앱 개선 사항이 반영되었습니다."
-DEFAULT_EN = "New Bible study updates and app improvements are now available."
+RELEASE_PATH = os.path.join("bible_study_for_all_git_starter", "data", "release.json")
 
 
-def run_git(args):
-    return subprocess.check_output(["git", *args], text=True).strip()
+def get_recent_commits(limit=5):
+    try:
+        out = subprocess.check_output(
+            ["git", "log", f"-n{limit}", "--pretty=format:%s"],
+            text=True,
+        ).strip()
+        lines = [line.strip() for line in out.splitlines() if line.strip()]
+        # Skip noisy automated merge/sync commit lines
+        cleaned = [
+            l for l in lines
+            if not l.lower().startswith(("merge pull request", "merge branch", "chore: sync"))
+        ]
+        return cleaned[:4] or lines[:3]
+    except Exception:
+        return []
 
 
-def get_commit_info():
-    sha = os.getenv("GITHUB_SHA", "")[:7] or run_git(["rev-parse", "--short=7", "HEAD"])
-    body = run_git(["log", "-1", "--pretty=%B"])
-    changed = run_git(["diff-tree", "--no-commit-id", "--name-only", "-r", "-m", "--first-parent", "HEAD"])
-    files = [line.strip().lower() for line in changed.splitlines() if line.strip()]
-    return sha, body, files
-
-
-def extract_note(body: str, label: str):
-    match = re.search(rf"(?im)^{re.escape(label)}\s*:\s*(.+)$", body)
-    return match.group(1).strip() if match else None
-
-
-def build_auto_messages(files):
-    ko_parts, en_parts = [], []
-
-    if any("index.html" in f or ".css" in f for f in files):
-        ko_parts.append("화면 디자인과 읽기 편의 기능")
-        en_parts.append("reading layout and screen controls")
-    if any("sw.js" in f or "manifest.webmanifest" in f for f in files):
-        ko_parts.append("앱 속도 및 오프라인 업데이트 기능")
-        en_parts.append("app loading speed and offline refresh")
-    if any("sync_drive.py" in f or "/data/" in f for f in files):
-        ko_parts.append("성경공부 가이드 목록 및 장·절 분류")
-        en_parts.append("study guide library and chapter sorting")
-
-    if not ko_parts:
-        return DEFAULT_KO, DEFAULT_EN
-
-    msg_ko = f"{', '.join(ko_parts)}이(가) 업데이트되었습니다."
-    msg_en = f"Updated {', '.join(en_parts)}."
-    return msg_ko, msg_en
+def get_short_sha():
+    try:
+        return subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], text=True).strip()
+    except Exception:
+        return datetime.now(timezone.utc).strftime("%Y%m%d%H%M")
 
 
 def main():
-    sha, body, files = get_commit_info()
-    auto_ko, auto_en = build_auto_messages(files)
+    existing = {}
+    if os.path.exists(RELEASE_PATH):
+        try:
+            with open(RELEASE_PATH, "r", encoding="utf-8") as f:
+                existing = json.load(f)
+        except Exception:
+            existing = {}
 
-    msg_ko = extract_note(body, "User Note (KO)") or auto_ko
-    msg_en = extract_note(body, "User Note (EN)") or auto_en
+    sha = get_short_sha()
+    base_ver = str(existing.get("version") or "7.1.0").split("+")[0]
+    commits = get_recent_commits()
+
+    # Keep curated release notes if already present in data/release.json; otherwise use git commits
+    changes_en = existing.get("changesEn") or commits
+    changes_ko = existing.get("changesKo") or commits
 
     payload = {
-        "version": sha,
-        "messageKo": msg_ko,
-        "messageEn": msg_en,
-        "updatedAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "version": f"{base_ver}+{sha}",
+        "releasedAt": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "messageKo": existing.get("messageKo") or (commits[0] if commits else "새로운 업데이트가 반영되었습니다."),
+        "messageEn": existing.get("messageEn") or (commits[0] if commits else "New updates are now live."),
+        "changesKo": changes_ko,
+        "changesEn": changes_en,
     }
 
-    OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUT_PATH.write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
-    print(f"Wrote {OUT_PATH}: version={sha} | ko={msg_ko} | en={msg_en}")
+    os.makedirs(os.path.dirname(RELEASE_PATH), exist_ok=True)
+    with open(RELEASE_PATH, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+    print(f"Wrote {RELEASE_PATH} ({payload['version']}) with {len(changes_en)} change(s).")
 
 
 if __name__ == "__main__":
