@@ -1,18 +1,16 @@
 {
-  "version": "7.1.0",
+  "version": "7.2.0",
   "releasedAt": "2026-12-09",
-  "messageKo": "읽기 집중형 하단 플로팅 메뉴(성경·노트·리더·더보기)와 주 1회 앱 설치 위치 안내가 추가되었습니다.",
-  "messageEn": "v7.0 introduces a clean auto-hiding bottom reading pill and a weekly visual Install App guide.",
+  "messageKo": "하단 메뉴(성경·노트·즐겨찾기·공유)와 상단 피드백·즐겨찾기 표시를 더욱 직관적으로 개편했습니다.",
+  "messageEn": "v7.2 streamlines the bottom reading bar (Bible · Notes · Favorites · Share) and top Feedback/Favorites buttons.",
   "changesKo": [
-    "스크롤 시 자동으로 숨겨지고 위로 올리면 나타나는 깔끔한 하단 플로팅 바(← 목록 · 성경 · 노트 · 리더 · 더보기)",
-    "화면(Aa+), 저장(☆), 공유, 인쇄, 제보 기능을 더보기(⋯) 시트로 정리해 읽기 화면 집중도 향상",
-    "앱 미설치 기기에서 주 1회만 화면 캡처 화살표로 앱 설치 버튼 위치를 안내하는 팝업 추가",
-    "모든 성경공부 본문 끝(해설 위)에 가족예배·성경공부 마치는 기도 안내 카드 추가"
+    "하단 플로팅 바를 성경 · 노트 · 즐겨찾기 · 공유 · 더보기 구성으로 개편",
+    "상단 바에 피드백(Feedback) 버튼과 즐겨찾기(Favorites) 라벨 표시, 알림 설정(🔔)은 더보기로 이동",
+    "모든 본문 끝(해설 위) 가족예배·성경공부 마치는 기도 카드 및 주 1회 앱 설치 안내 포함"
   ],
   "changesEn": [
-    "Auto-hiding floating bottom reading pill (Books · Bible · Notes · Leader · More) for distraction-free reading",
-    "Clean More (⋯) sheet housing Display (Aa+), Bookmark, Share, Print, and Report",
-    "Once-a-week visual Install App prompt with an arrow pointing to the top-right Install button (hidden once installed)",
-    "Added a Closing Prayer reminder card right above the Leader Guide on every study"
+    "Bottom floating reading pill now shows Bible · Notes · Favorites · Share · More",
+    "Top header now displays Feedback (피드백) and Favorites (즐겨찾기); Notifications Bell moved into More",
+    "Includes global Closing Prayer card above Leader Guide and once-a-week visual Install App prompt"
   ]
 }

@@ -1648,17 +1648,17 @@
         <button class="icon-btn" id="btn-about-info" type="button" title="About &amp; Sources" aria-label="About and Sources">
           <span style="font-weight:700;font-family:var(--font-serif-en);">ⓘ</span>
         </button>
-        <button class="icon-btn" id="btn-noti-toggle" type="button" title="Update Notifications">
-          <span id="ico-noti-bell">🔔</span>
+        <button class="icon-btn" id="dock-report" type="button" title="Feedback">
+          <span>⚑</span><span id="lbl-dock-report">Feedback</span>
         </button>
-        <button class="icon-btn" id="btn-bookmarks-filter" title="Saved Bookmarks">
-          <span>☆</span><span id="bm-count">0</span>
+        <button class="icon-btn" id="btn-bookmarks-filter" title="Favorites">
+          <span>☆</span><span id="lbl-top-favorites">Favorites</span><span id="bm-count">0</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- v7 Auto-Hiding Floating Bottom Pill Dock (Reader Only) -->
+  <!-- v7.2 Auto-Hiding Floating Bottom Pill Dock (Reader Only) -->
   <nav class="bottom-dock hidden" id="bottom-dock" aria-label="Reader controls">
     <div class="reader-bar-inner">
       <div class="reader-bar-left">
@@ -1673,8 +1673,11 @@
         <button class="dock-btn" id="dock-notes" type="button" title="Study Notes">
           <span>📝</span><span id="lbl-dock-notes">Notes</span>
         </button>
-        <button class="dock-btn" id="dock-leader" type="button" title="Toggle Leader Mode">
-          <span id="ico-dock-leader">👁</span><span id="lbl-dock-leader">Leader</span>
+        <button class="dock-btn" id="dock-bookmark" type="button" title="Favorites" aria-label="Favorites">
+          <span id="ico-dock-bm">☆</span><span id="lbl-dock-bm">Favorites</span>
+        </button>
+        <button class="dock-btn" id="dock-share" type="button" title="Share Link">
+          <span>↗</span><span id="lbl-dock-share">Share</span>
         </button>
         <button class="dock-btn" id="dock-more" type="button" title="More Tools" aria-label="More Tools">
           <span>⋯</span><span id="lbl-dock-more">More</span>
@@ -1683,28 +1686,24 @@
     </div>
   </nav>
 
-  <!-- v7 Compact More Tools Sheet (Anchored Above Pill Dock) -->
+  <!-- v7.2 Compact More Tools Sheet (Leader, Display, Print, Notifications Bell) -->
   <div class="popover bottom-anchored" id="more-popover" role="menu">
-    <div class="more-grid">
+    <div class="more-grid" style="grid-template-columns: repeat(2, 1fr);">
+      <button class="more-tile" id="dock-leader" type="button" title="Toggle Leader Mode">
+        <span class="more-tile-ico" id="ico-dock-leader">👁</span>
+        <span id="lbl-dock-leader">Leader</span>
+      </button>
       <button class="more-tile" id="dock-aa" type="button" title="Theme &amp; Font Size">
         <span class="more-tile-ico">Aa+</span>
         <span id="lbl-dock-aa">Display</span>
-      </button>
-      <button class="more-tile" id="dock-bookmark" type="button" title="Bookmark" aria-label="Bookmark">
-        <span class="more-tile-ico" id="ico-dock-bm">☆</span>
-        <span id="lbl-dock-bm">Save</span>
-      </button>
-      <button class="more-tile" id="dock-share" type="button" title="Share Link">
-        <span class="more-tile-ico">↗</span>
-        <span id="lbl-dock-share">Share</span>
       </button>
       <button class="more-tile" id="dock-print" type="button" title="Print Handout">
         <span class="more-tile-ico">🖨</span>
         <span id="lbl-dock-print">Print</span>
       </button>
-      <button class="more-tile" id="dock-report" type="button" title="Report / Feedback">
-        <span class="more-tile-ico">⚑</span>
-        <span id="lbl-dock-report">Report</span>
+      <button class="more-tile" id="btn-noti-toggle" type="button" title="Update Notifications">
+        <span class="more-tile-ico" id="ico-noti-bell">🔔</span>
+        <span id="lbl-dock-noti">Alerts</span>
       </button>
     </div>
   </div>
@@ -3113,7 +3112,7 @@
           btn.textContent = c.cats[btn.dataset.reportCat] || btn.textContent;
         });
         setTxt('lbl-dock-leader', isKo ? '리더' : 'Leader');
-        setTxt('lbl-dock-report', isKo ? '제보' : 'Report');
+        setTxt('lbl-dock-report', isKo ? '피드백' : 'Feedback');
         setTxt('lbl-dock-share', isKo ? '공유' : 'Share');
         setTxt('lbl-dock-print', isKo ? '인쇄' : 'Print');
         setTxt('lbl-dock-prev', isKo ? '이전 본문' : 'Previous');
@@ -4441,7 +4440,9 @@
         const setT = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
         setT('lbl-dock-more', isKo ? '더보기' : 'More');
         setT('lbl-dock-aa', isKo ? '화면' : 'Display');
-        setT('lbl-dock-bm', isKo ? '저장' : 'Save');
+        setT('lbl-dock-bm', isKo ? '즐겨찾기' : 'Favorites');
+        setT('lbl-top-favorites', isKo ? '즐겨찾기' : 'Favorites');
+        setT('lbl-dock-noti', isKo ? '알림' : 'Alerts');
         setT('lbl-wk-inst-title', isKo ? '📲 홈 화면에 앱 저장하기' : '📲 Save App to Your Screen');
         setT('lbl-wk-inst-desc', isKo
           ? '홈 화면에 앱을 저장해 두시면 매번 주소를 찾을 필요 없이 아이콘 한 번만 눌러 바로 열 수 있습니다.'
@@ -4470,7 +4471,7 @@
         });
       }
       // Clicking other More items closes More
-      ['dock-bookmark', 'dock-share', 'dock-print', 'dock-report'].forEach(id => {
+      ['dock-leader', 'dock-print', 'btn-noti-toggle'].forEach(id => {
         document.getElementById(id)?.addEventListener('click', () => {
           if (morePop) morePop.classList.remove('open');
         });
