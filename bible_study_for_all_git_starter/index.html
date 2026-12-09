@@ -100,12 +100,10 @@
     header.topbar {
       position: relative;
       z-index: 90;
-      background: var(--dock-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
-      transition: transform 0.25s ease;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      transition: background 0.25s ease;
     }
     header.topbar.hidden-chrome { transform: translateY(-100%); }
 
@@ -3258,6 +3256,10 @@
     })();
 
     // =========================================================================
+    const IS_STAGING = /(?:workers\.dev|pages\.dev|localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+    const FORCE_TEST_RELEASE = new URLSearchParams(window.location.search).get('testRelease') === '1';
+    const SUPPRESS_STAGING_ALERTS = IS_STAGING && !FORCE_TEST_RELEASE;
+
     // 11. v4 End-User Release Update Popup + OKAY Auto Hard-Refresh
     // =========================================================================
     (function initReleaseUpdater() {
@@ -3304,7 +3306,7 @@
           verEl.textContent = pendingRelease.version ? `v${String(pendingRelease.version).replace(/^v/i, '')}` : '';
           verEl.style.display = verEl.textContent ? 'inline-block' : 'none';
         }
-        if (titleEl) titleEl.textContent = isKo ? '새 업데이트 안내' : "What's New";
+        if (titleEl) titleEl.textContent = (IS_STAGING && FORCE_TEST_RELEASE ? '[TEST] ' : '') + (isKo ? '새 업데이트 안내' : "What's New");
         if (msgEl) {
           msgEl.textContent = summary || (isKo
             ? '새로운 성경공부 업데이트와 앱 개선 사항이 반영되었습니다.'
@@ -3327,6 +3329,7 @@
       }
 
       async function checkRelease(force) {
+        if (SUPPRESS_STAGING_ALERTS) return;
         const now = Date.now();
         if (!force && now - lastCheckAt < 10000) return;
         lastCheckAt = now;
@@ -3336,17 +3339,23 @@
           const data = await res.json();
           if (!data || !data.version) return;
 
-          let savedVersion = null;
-          try { savedVersion = localStorage.getItem(VERSION_KEY); } catch (_) {}
-
-          // First-time visitor: save silently, do NOT show popup
-          if (!savedVersion) {
+          // Respect userFacing === false contract: silently record version without modal or notification
+          if (data.userFacing === false) {
             try { localStorage.setItem(VERSION_KEY, String(data.version)); } catch (_) {}
             return;
           }
 
-          // Returning user with a newer version: show brief Warm Editorial popup + optional notification
-          if (String(savedVersion) !== String(data.version)) {
+          let savedVersion = null;
+          try { savedVersion = localStorage.getItem(VERSION_KEY); } catch (_) {}
+
+          // First-time visitor: save silently, do NOT show popup (unless explicitly testing with ?testRelease=1)
+          if (!savedVersion && !FORCE_TEST_RELEASE) {
+            try { localStorage.setItem(VERSION_KEY, String(data.version)); } catch (_) {}
+            return;
+          }
+
+          // Returning user with a newer version (or forced staging test): show popup + optional notification
+          if (FORCE_TEST_RELEASE || String(savedVersion) !== String(data.version)) {
             pendingRelease = data;
             renderReleaseModalText();
             if (modal) modal.classList.remove('hidden');
@@ -3991,16 +4000,19 @@
     }
 
     async function notifyReleaseIfOptedIn(releaseData) {
+      if (SUPPRESS_STAGING_ALERTS) return;
+      if (releaseData && releaseData.userFacing === false) return;
       if (getNotiOptIn() !== 'on') return;
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
       const ver = String((releaseData && releaseData.version) || '');
       try {
-        if (ver && localStorage.getItem(NOTI_SENT_VER_KEY) === ver) return;
+        if (!FORCE_TEST_RELEASE && ver && localStorage.getItem(NOTI_SENT_VER_KEY) === ver) return;
         if (ver) localStorage.setItem(NOTI_SENT_VER_KEY, ver);
       } catch (_) {}
 
       const isKo = state.lang === 'km';
-      const title = isKo ? 'Bible Study For All 새 업데이트' : 'Bible Study For All — New Update';
+      const testPrefix = (IS_STAGING && FORCE_TEST_RELEASE) ? '[TEST] ' : '';
+      const title = testPrefix + (isKo ? 'Bible Study For All 새 업데이트' : 'Bible Study For All — New Update');
       const det = (typeof window._extractReleaseDetails === 'function')
         ? window._extractReleaseDetails(releaseData, isKo)
         : { summary: '', items: [] };
@@ -4083,7 +4095,7 @@
       updateNotiUI(false);
 
       // Auto-trigger bell if user hasn't opted in/out yet, or Monday reminder for 1st-time opt-out
-      setTimeout(() => {
+      if (!SUPPRESS_STAGING_ALERTS) setTimeout(() => {
         try {
           if (sessionStorage.getItem('bsfa_noti_prompted_session') === '1') return;
         } catch (_) {}
@@ -4365,21 +4377,35 @@
         const setT = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
         setT('lbl-about-title', isKo ? 'ⓘ 자료 출처 및 작성 원칙' : 'ⓘ About & Sources');
         setT('lbl-about-intro', isKo
-          ? '본 성경공부 자료는 오직 아래의 4가지 원천 자료만을 바탕으로 생성되었습니다:'
-          : 'These Bible study guides were generated using only these 4 conservative sources:');
+          ? '본 성경공부 자료는 오직 아래의 6가지 보수적 원천 자료만을 바탕으로 생성되었습니다:'
+          : 'These Bible study guides were generated using only these 6 conservative sources:');
         const ul = document.getElementById('about-sources-list');
         if (ul) {
           const items = isKo
-            ? ['성경 말씀 (The Bible)', '박윤선 주석', '칼빈 주석 (Calvin Commentary)', '김효성 강해']
-            : ['The Holy Bible', 'Park Yun-sun Commentary (박윤선 주석)', "John Calvin's Commentary", 'Kim Hyo-sung Expositions (김효성 강해)'];
+            ? [
+                '성경 말씀 (The Holy Bible)',
+                '박윤선 주석',
+                '호크마 주석',
+                '칼빈 주석 (Calvin Commentaries)',
+                '제이미슨 주석 (Jamieson Commentaries)',
+                '김효성 강해'
+              ]
+            : [
+                'The Holy Bible',
+                'Park Yun-sun Commentary (박윤선 주석)',
+                'Hokma Commentary (호크마 주석)',
+                "John Calvin's Commentaries",
+                "Jamieson's Commentaries",
+                'Kim Hyo-sung Expositions (김효성 강해)'
+              ];
           ul.innerHTML = items.map(x => `<li><strong>${escapeHtml(x)}</strong></li>`).join('');
         }
         setT('lbl-about-strict', isKo
-          ? '개별 AI는 3개월에 걸쳐 오직 위 4가지 자료만 학습한 뒤 본문을 작성하였으며, 외부 일반 지식이나 시사 정보, AI의 임의적인 해석이나 창작 내용은 전혀 포함되지 않았습니다.'
-          : 'The individual AI was studied exclusively on these 4 sources over 3 months to produce the output—with no global knowledge, no current information, and no generic AI additions.');
+          ? '개별 AI는 3개월에 걸쳐 오직 위 6가지 자료만 학습한 뒤 본문을 작성하였으며, 외부 일반 지식이나 시사 정보, AI의 임의적인 해석이나 창작 내용은 전혀 포함되지 않았습니다.'
+          : 'The individual AI was studied exclusively on these 6 sources over 3 months to produce the output—with no global knowledge, no current information, and no generic AI additions.');
         setT('lbl-about-credit', isKo
-          ? '모든 감사와 영광은 위의 두 주석과 강해, 그리고 성삼위 하나님께 올려드립니다'
-          : 'All credit belongs to those two commentaries and exposition, and above all to the Triune God.');
+          ? '모든 감사와 영광은 위의 주석들과 강해, 그리고 성삼위 하나님께 올려드립니다'
+          : 'All credit belongs to those commentaries and exposition, and above all to the Triune God.');
       }
       function openAboutModal() {
         syncAboutInfoCopy();
