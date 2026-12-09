@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bsfa-v5';
+const CACHE_NAME = 'bsfa-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -82,6 +82,18 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       });
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if ('focus' in c) return c.focus();
+      }
+      if (clients.openWindow) return clients.openWindow('./');
     })
   );
 });
