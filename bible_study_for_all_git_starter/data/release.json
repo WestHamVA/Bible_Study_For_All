@@ -1,6 +1,18 @@
 {
-  "version": "starter",
-  "messageKo": "새로운 성경공부 업데이트와 앱 개선 사항이 반영되었습니다.",
-  "messageEn": "New Bible study updates and app improvements are now available.",
-  "updatedAt": "2026-12-09T00:00:00Z"
+  "version": "6.1.0",
+  "releasedAt": "2026-12-09",
+  "messageKo": "성경 본문 서랍, 묵상 노트, 알림 설정 등 주요 기능이 업데이트되었습니다.",
+  "messageEn": "New Bible drawer, persistent Study Notes, and reader improvements are live.",
+  "changesKo": [
+    "개역한글 / KJV / 한·영 병행 성경 본문 서랍 및 질문별 구절 바로보기 추가",
+    "모든 말씀 페이지에서 유지되는 3탭 묵상 노트(현재 말씀 / 공통 노트 / 전체 노트) 추가",
+    "삼성·아이폰 뒤로가기 제스처로 성경/노트 팝업 닫기 지원",
+    "글자 크기(75% / 100% / 125%) 및 업데이트 알림 설정(Opt-In/Out) 추가"
+  ],
+  "changesEn": [
+    "Slide-over Holy Bible drawer (KRV / KJV / Parallel) & per-question verse chips",
+    "Persistent 3-tab Study Notes (This Passage / General Notes / All Notes) with .txt export",
+    "Mobile Back button & edge-swipe closes Bible/Notes drawers cleanly",
+    "Direct 75% / 100% / 125% font presets & update notification Opt-In/Out"
+  ]
 }
