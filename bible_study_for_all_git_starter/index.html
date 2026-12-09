@@ -2189,28 +2189,25 @@
         }
 
         const study = state.currentStudy;
-        const payload = {
-          from_name: 'Bible Study For All',
-          subject: `[BSFA ${selectedReportCat.toUpperCase()}] ${study ? study.label : 'General Feedback'}`,
-          category: selectedReportCat,
-          passage: study ? study.label : 'Library Home',
-          study_id: study ? study.id : '',
-          language: state.lang,
-          url: window.location.href,
-          contributor_email: email || '(anonymous)',
-          botcheck: false,
-          message
-        };
-        if (email) payload.email = email;
-        if (REPORT_ACCESS_KEY) payload.access_key = REPORT_ACCESS_KEY;
+        const formData = new FormData();
+        if (REPORT_ACCESS_KEY) formData.append('access_key', REPORT_ACCESS_KEY);
+        formData.append('from_name', 'Bible Study For All');
+        formData.append('subject', `[BSFA ${selectedReportCat.toUpperCase()}] ${study ? study.label : 'General Feedback'}`);
+        formData.append('category', selectedReportCat);
+        formData.append('passage', study ? study.label : 'Library Home');
+        formData.append('study_id', study ? study.id : '');
+        formData.append('language', state.lang);
+        formData.append('url', window.location.href);
+        formData.append('contributor_email', email || '(anonymous)');
+        formData.append('message', message);
+        if (email) formData.append('email', email);
 
         const btn = document.getElementById('btn-submit-report');
         btn.disabled = true;
         try {
           const res = await fetch(REPORT_ENDPOINT, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify(payload)
+            body: formData
           });
           const resData = await res.json().catch(() => ({}));
           if (!res.ok || resData.success === false) throw new Error(resData.message || ('HTTP ' + res.status));
@@ -2218,8 +2215,8 @@
           document.getElementById('report-msg').value = '';
           showToast(c.sentOk);
           closeReport();
-        } catch (_) {
-          showToast(c.sentErr);
+        } catch (err) {
+          showToast((err && err.message) ? `${c.sentErr} (${err.message})` : c.sentErr);
         } finally {
           btn.disabled = false;
         }
