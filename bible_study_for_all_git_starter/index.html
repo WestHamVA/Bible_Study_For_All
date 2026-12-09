@@ -1020,7 +1020,7 @@
           <button class="seg-btn" data-lang-btn="km">한국어</button>
           <button class="seg-btn" data-lang-btn="em">English</button>
         </div>
-        <button class="install-pill-btn hidden" id="btn-install-app" type="button" title="Install App">
+        <button class="install-pill-btn" id="btn-install-app" type="button" title="Install App">
           <span>↓</span><span id="lbl-install-app">Install App</span>
         </button>
         <button class="icon-btn" id="btn-bookmarks-filter" title="Saved Bookmarks">
@@ -1041,23 +1041,20 @@
         <button class="dock-btn" id="dock-leader" type="button" title="Toggle Leader Mode">
           <span id="ico-dock-leader">👁</span><span id="lbl-dock-leader">Leader</span>
         </button>
-        <button class="dock-btn" id="dock-aa" type="button" title="Theme &amp; Font Size">Aa</button>
-        <button class="dock-btn" id="dock-bookmark" type="button" title="Save Bookmark">
-          <span id="ico-dock-bookmark">☆</span><span id="lbl-dock-bookmark">Save</span>
+        <button class="dock-btn" id="dock-aa" type="button" title="Theme &amp; Font Size">Aa+</button>
+        <button class="dock-btn" id="dock-bookmark" type="button" title="Bookmark" aria-label="Bookmark">☆</button>
+        <button class="dock-btn" id="dock-share" type="button" title="Share Link">
+          <span>↗</span><span id="lbl-dock-share">Share</span>
+        </button>
+        <button class="dock-btn" id="dock-print" type="button" title="Print Handout">
+          <span>🖨</span><span id="lbl-dock-print">Print</span>
         </button>
         <button class="dock-btn dock-btn-report" id="dock-report" type="button" title="Report / Feedback">
           <span>⚑</span><span id="lbl-dock-report">Report</span>
         </button>
-        <button class="dock-btn" id="dock-more" type="button" title="Share &amp; Print">⋯ <span id="lbl-dock-more">More</span></button>
       </div>
     </div>
   </nav>
-
-  <!-- Labeled More Menu Popover (Share & Print) -->
-  <div class="popover more-popover" id="more-popover">
-    <button class="more-menu-item" id="dock-share" type="button"><span>↗</span><span id="lbl-dock-share">Share Link</span></button>
-    <button class="more-menu-item" id="dock-print" type="button"><span>🖨</span><span id="lbl-dock-print">Print Handout</span></button>
-  </div>
 
   <main id="app-main">
     <!-- Library View -->
@@ -1089,10 +1086,7 @@
           <button class="reader-nav-btn" id="dock-prev" type="button">← <span id="lbl-dock-prev">Previous</span></button>
           <button class="reader-nav-btn" id="dock-next" type="button"><span id="lbl-dock-next">Next</span> →</button>
         </div>
-        <div class="report-footer-line" id="reader-report-footer">
-          <span id="lbl-report-prompt">Spotted a typo, layout issue, or have a suggestion?</span>
-          <button class="report-trigger-btn" id="btn-report-footer" type="button">⚑ <span id="lbl-report-btn">Report / Feedback</span></button>
-        </div>
+
       </div>
     </section>
   </main>
@@ -1829,11 +1823,11 @@
       document.getElementById('dock-prev').disabled = idx <= 0;
       document.getElementById('dock-next').disabled = idx < 0 || idx >= state.currentList.length - 1;
       const isBm = state.currentStudy && state.bookmarks.has(state.currentStudy.id);
-      const icoBm = document.getElementById('ico-dock-bookmark');
-      const lblBm = document.getElementById('lbl-dock-bookmark');
-      if (icoBm) icoBm.textContent = isBm ? '★' : '☆';
-      if (lblBm) lblBm.textContent = state.lang === 'km' ? (isBm ? '저장됨' : '저장') : (isBm ? 'Saved' : 'Save');
-      document.getElementById('dock-bookmark').classList.toggle('active', !!isBm);
+      const bmBtn = document.getElementById('dock-bookmark');
+      if (bmBtn) {
+        bmBtn.textContent = isBm ? '★' : '☆';
+        bmBtn.classList.toggle('active', !!isBm);
+      }
       document.getElementById('dock-leader').classList.toggle('active', state.leaderRevealed);
       const icoL = document.getElementById('ico-dock-leader');
       if (icoL) icoL.textContent = state.leaderRevealed ? '✓' : '👁';
@@ -2080,38 +2074,23 @@
         const isKo = state.lang === 'km';
         setTxt('lbl-dock-leader', isKo ? '리더' : 'Leader');
         setTxt('lbl-dock-report', isKo ? '제보' : 'Report');
-        setTxt('lbl-dock-more', isKo ? '더보기' : 'More');
-        setTxt('lbl-dock-share', isKo ? '링크 공유' : 'Share Link');
-        setTxt('lbl-dock-print', isKo ? '인쇄하기' : 'Print Handout');
+        setTxt('lbl-dock-share', isKo ? '공유' : 'Share');
+        setTxt('lbl-dock-print', isKo ? '인쇄' : 'Print');
         setTxt('lbl-dock-prev', isKo ? '이전 본문' : 'Previous');
         setTxt('lbl-dock-next', isKo ? '다음 본문' : 'Next');
-        const isBm = state.currentStudy && state.bookmarks.has(state.currentStudy.id);
-        setTxt('lbl-dock-bookmark', isKo ? (isBm ? '저장됨' : '저장') : (isBm ? 'Saved' : 'Save'));
       }
 
-      // Wire More Menu Popover & outside-click dismissal for popovers
-      const moreBtn = document.getElementById('dock-more');
-      const morePop = document.getElementById('more-popover');
       const aaPop = document.getElementById('aa-popover');
-      moreBtn?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        aaPop?.classList.remove('open');
-        morePop?.classList.toggle('open');
-      });
       document.getElementById('dock-aa')?.addEventListener('click', (e) => {
         e.stopPropagation();
-        morePop?.classList.remove('open');
       });
-      document.getElementById('dock-share')?.addEventListener('click', () => morePop?.classList.remove('open'));
-      document.getElementById('dock-print')?.addEventListener('click', () => morePop?.classList.remove('open'));
       document.addEventListener('click', (e) => {
-        if (morePop && !morePop.contains(e.target) && e.target !== moreBtn) morePop.classList.remove('open');
         if (aaPop && !aaPop.contains(e.target) && e.target !== document.getElementById('dock-aa')) aaPop.classList.remove('open');
       });
 
-      // Auto-detect install availability (never shows a manual OS picker to users)
-      if (!isStandalone && isIosSafari && installBtn) {
-        installBtn.classList.remove('hidden');
+      // Keep Install App visible in regular browser tabs; hide automatically once running as an installed app
+      if (isStandalone && installBtn) {
+        installBtn.classList.add('hidden');
       }
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
@@ -2131,7 +2110,18 @@
             try { await deferredInstallPrompt.userChoice; } catch (_) {}
             deferredInstallPrompt = null;
             installBtn.classList.add('hidden');
-          } else if (isIosSafari && iosModal) {
+          } else if (iosModal) {
+            const isKo = state.lang === 'km';
+            const s1 = document.getElementById('lbl-ios-step-1');
+            const s2 = document.getElementById('lbl-ios-step-2');
+            if (!isIosSafari && s1 && s2) {
+              s1.innerHTML = isKo
+                ? '브라우저 주소창 오른쪽의 <strong>앱 설치 아이콘</strong> 또는 <strong>메뉴(⋮)</strong>를 클릭하세요.'
+                : 'Click the <strong>Install icon</strong> in your browser address bar, or open the browser <strong>Menu (⋮)</strong>.';
+              s2.innerHTML = isKo
+                ? '<strong>"Bible Study For All 설치"</strong> (또는 Safari에서는 <strong>"Dock에 추가"</strong>)를 선택하세요.'
+                : 'Select <strong>"Install Bible Study For All"</strong> (or <strong>"Add to Dock"</strong> in desktop Safari).';
+            }
             iosModal.classList.remove('hidden');
           }
         });
