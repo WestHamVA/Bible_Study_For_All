@@ -81,7 +81,7 @@
       font-family: var(--font-sans);
       line-height: 1.6;
       transition: background 0.25s ease, color 0.25s ease;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     /* Reading Progress Bar */
@@ -98,8 +98,7 @@
 
     /* Top Header */
     header.topbar {
-      position: sticky;
-      top: 0;
+      position: relative;
       z-index: 90;
       background: var(--dock-bg);
       backdrop-filter: blur(14px);
@@ -599,11 +598,12 @@
       100% { background-position: -200% 0; }
     }
 
-    /* Sticky Top Reader Action Bar (Always Visible While Scrolling) */
+    /* v4 Top-Locked Slim Action Bar (Always Pinned at top: 0 While Scrolling) */
     .bottom-dock {
       position: sticky;
-      top: 57px;
-      z-index: 90;
+      top: 0;
+      z-index: 95;
+      box-shadow: 0 4px 16px rgba(31, 36, 33, 0.06);
       background: var(--dock-bg);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
@@ -695,7 +695,7 @@
     /* Top-Anchored Popovers (Appearance & More Menu) */
     .popover {
       position: fixed;
-      top: 112px;
+      top: 58px;
       right: 16px;
       z-index: 120;
       background: var(--surface);
@@ -1170,6 +1170,16 @@
         <span class="v31-step-num">2</span>
         <div id="lbl-ios-step-2">Scroll down and tap <strong>"Add to Home Screen"</strong>, then tap <strong>Add</strong>.</div>
       </div>
+    </div>
+  </div>
+
+  <!-- v4 End-User Release Update Popup (CI/CD data/release.json Contract) -->
+  <div class="v31-modal-backdrop hidden" id="release-update-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-release-title">
+    <div class="v31-modal-card" style="max-width:410px;text-align:center;padding:24px 22px;">
+      <img src="./icons/icon-192.png" alt="Bible Study For All" style="width:52px;height:52px;border-radius:13px;margin:0 auto 12px;display:block;box-shadow:0 4px 14px rgba(44,34,30,0.22);" />
+      <h3 class="v31-modal-title" id="lbl-release-title" style="margin-bottom:8px;">Update Available</h3>
+      <p id="lbl-release-msg" style="font-size:14.5px;line-height:1.6;color:var(--text-muted);margin:0 0 20px;">New Bible study updates and app improvements are now available.</p>
+      <button class="v31-submit-btn" id="btn-release-okay" type="button" style="width:100%;padding:12px 16px;font-size:14.5px;">OKAY</button>
     </div>
   </div>
 
@@ -2319,6 +2329,106 @@
         btn.addEventListener('click', () => setTimeout(syncV31Copy, 0));
       });
       syncV31Copy();
+    })();
+
+    // =========================================================================
+    // 11. v4 End-User Release Update Popup + OKAY Auto Hard-Refresh
+    // =========================================================================
+    (function initReleaseUpdater() {
+      const VERSION_KEY = 'bsfa_app_version';
+      let pendingRelease = null;
+      let lastCheckAt = 0;
+
+      const modal = document.getElementById('release-update-modal');
+      const titleEl = document.getElementById('lbl-release-title');
+      const msgEl = document.getElementById('lbl-release-msg');
+      const okayBtn = document.getElementById('btn-release-okay');
+
+      function renderReleaseModalText() {
+        if (!pendingRelease) return;
+        const isKo = state.lang === 'km';
+        if (titleEl) titleEl.textContent = isKo ? '새 업데이트 안내' : 'Update Available';
+        if (msgEl) {
+          msgEl.textContent = isKo
+            ? (pendingRelease.messageKo || pendingRelease.messageEn || '새로운 성경공부 업데이트와 앱 개선 사항이 반영되었습니다.')
+            : (pendingRelease.messageEn || pendingRelease.messageKo || 'New Bible study updates and app improvements are now available.');
+        }
+        if (okayBtn) okayBtn.textContent = isKo ? '확인 (OKAY)' : 'OKAY';
+      }
+
+      async function checkRelease(force) {
+        const now = Date.now();
+        if (!force && now - lastCheckAt < 10000) return;
+        lastCheckAt = now;
+        try {
+          const res = await fetch(`./data/release.json?t=${now}`, { cache: 'no-store' });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (!data || !data.version) return;
+
+          let savedVersion = null;
+          try { savedVersion = localStorage.getItem(VERSION_KEY); } catch (_) {}
+
+          // First-time visitor: save silently, do NOT show popup
+          if (!savedVersion) {
+            try { localStorage.setItem(VERSION_KEY, String(data.version)); } catch (_) {}
+            return;
+          }
+
+          // Returning user with a newer version: show brief Warm Editorial popup
+          if (String(savedVersion) !== String(data.version)) {
+            pendingRelease = data;
+            renderReleaseModalText();
+            if (modal) modal.classList.remove('hidden');
+          }
+        } catch (_) {
+          // Offline or release.json not present yet: fail silently
+        }
+      }
+
+      if (okayBtn) {
+        okayBtn.addEventListener('click', async () => {
+          okayBtn.disabled = true;
+          const isKo = state.lang === 'km';
+          okayBtn.textContent = isKo ? '업데이트 적용 중...' : 'Updating...';
+
+          // 1. Save new version FIRST to prevent reload loops
+          if (pendingRelease && pendingRelease.version) {
+            try { localStorage.setItem(VERSION_KEY, String(pendingRelease.version)); } catch (_) {}
+          }
+
+          // 2. Clear Cache Storage ONLY (never touch localStorage bookmarks/settings)
+          try {
+            if ('caches' in window) {
+              const keys = await caches.keys();
+              await Promise.all(keys.map((k) => caches.delete(k)));
+            }
+          } catch (_) {}
+
+          // 3. Update / activate waiting Service Worker
+          try {
+            if ('serviceWorker' in navigator) {
+              const reg = await navigator.serviceWorker.getRegistration();
+              if (reg) {
+                await reg.update().catch(() => {});
+                if (reg.waiting) {
+                  reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+                }
+              }
+            }
+          } catch (_) {}
+
+          // 4. Hard reload
+          window.location.reload();
+        });
+      }
+
+      // Check on initial load and when returning to the tab
+      checkRelease(true);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') checkRelease(false);
+      });
+      window.addEventListener('focus', () => checkRelease(false));
     })();
   </script>
 </body>
