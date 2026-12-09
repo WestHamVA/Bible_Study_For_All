@@ -1031,7 +1031,7 @@
   </header>
 
   <!-- Always-Pinned Sticky Top Reader Bar (Reader Only) -->
-  <nav class="bottom-dock hidden" id="bottom-dock" aria-label="Reader controls">
+  <nav class="bottom-dock" id="bottom-dock" aria-label="Reader controls">
     <div class="reader-bar-inner">
       <div class="reader-bar-left">
         <button class="dock-btn" id="btn-back-library" type="button">← <span id="lbl-back">Books</span></button>
@@ -1157,6 +1157,10 @@
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
         <img src="./icons/icon-192.png" alt="Bible Study For All" style="width:52px;height:52px;border-radius:12px;box-shadow:0 4px 12px rgba(44,34,30,0.22);" />
         <div style="font-size:13px;color:var(--text-muted);" id="lbl-ios-install-intro">Open Bible Study For All full-screen like a native app from your iPhone or iPad Home Screen.</div>
+      </div>
+      <div class="v31-ios-step" style="background:var(--accent-soft);border-color:var(--accent);">
+        <span class="v31-step-num">✓</span>
+        <div id="lbl-ios-step-0"><strong>First, check if already installed:</strong> Look on your Home Screen for the <em>Bible Study For All</em> icon. If you already see it, open it from there! If not, follow below:</div>
       </div>
       <div class="v31-ios-step">
         <span class="v31-step-num">1</span>
@@ -1589,11 +1593,17 @@
     }
 
     async function renderLibrary() {
+      state.currentStudy = null;
       document.getElementById('view-library').classList.remove('hidden');
       document.getElementById('view-reader').classList.add('hidden');
-      document.getElementById('bottom-dock').classList.add('hidden');
+      document.getElementById('bottom-dock').classList.remove('hidden');
       document.getElementById('aa-popover').classList.remove('open');
       document.getElementById('progress-bar').style.width = '0%';
+      const backBtn = document.getElementById('btn-back-library');
+      if (backBtn) backBtn.classList.add('hidden');
+      const stickyTitle = document.getElementById('sticky-passage-title');
+      if (stickyTitle) stickyTitle.textContent = state.lang === 'km' ? '말씀 라이브러리' : 'Study Library';
+      updateDockState();
 
       applyThemeAndFont();
       const studies = await loadLanguageCatalog(state.lang);
@@ -1762,6 +1772,8 @@
       document.getElementById('view-library').classList.add('hidden');
       document.getElementById('view-reader').classList.remove('hidden');
       document.getElementById('bottom-dock').classList.remove('hidden');
+      const backBtn = document.getElementById('btn-back-library');
+      if (backBtn) backBtn.classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'instant' });
 
       const t = UI_TEXT[state.lang];
@@ -1819,18 +1831,23 @@
     }
 
     function updateDockState() {
-      const idx = state.currentList.findIndex(x => x.id === state.currentStudy?.id);
-      document.getElementById('dock-prev').disabled = idx <= 0;
-      document.getElementById('dock-next').disabled = idx < 0 || idx >= state.currentList.length - 1;
-      const isBm = state.currentStudy && state.bookmarks.has(state.currentStudy.id);
+      const hasStudy = !!state.currentStudy;
+      const idx = hasStudy ? state.currentList.findIndex(x => x.id === state.currentStudy.id) : -1;
+      document.getElementById('dock-prev').disabled = !hasStudy || idx <= 0;
+      document.getElementById('dock-next').disabled = !hasStudy || idx < 0 || idx >= state.currentList.length - 1;
+      ['dock-leader', 'dock-bookmark', 'dock-share', 'dock-print'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = !hasStudy;
+      });
+      const isBm = hasStudy && state.bookmarks.has(state.currentStudy.id);
       const bmBtn = document.getElementById('dock-bookmark');
       if (bmBtn) {
         bmBtn.textContent = isBm ? '★' : '☆';
         bmBtn.classList.toggle('active', !!isBm);
       }
-      document.getElementById('dock-leader').classList.toggle('active', state.leaderRevealed);
+      document.getElementById('dock-leader').classList.toggle('active', hasStudy && state.leaderRevealed);
       const icoL = document.getElementById('ico-dock-leader');
-      if (icoL) icoL.textContent = state.leaderRevealed ? '✓' : '👁';
+      if (icoL) icoL.textContent = (hasStudy && state.leaderRevealed) ? '✓' : '👁';
     }
 
     function showToast(msg) {
@@ -1838,18 +1855,72 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove('show'), 2000);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 3200);
     }
 
     // =========================================================================
     // 8. Global Event Listeners & Immersive Scroll Chrome
     // =========================================================================
     document.querySelectorAll('[data-lang-btn]').forEach(btn => {
-      btn.onclick = () => {
-        state.lang = btn.dataset.langBtn;
-        state.selectedBookOrder = null;
+      btn.onclick = async () => {
+        const targetLang = btn.dataset.langBtn;
+        const prevLang = state.lang;
+        if (targetLang === prevLang) return;
+
+        const targetStudies = await loadLanguageCatalog(targetLang);
+        const inReader = !document.getElementById('view-reader').classList.contains('hidden') && state.currentStudy;
+
+        if (inReader) {
+          const cur = state.currentStudy;
+          const curTup = parseVerseTuple(cur);
+          const match = targetStudies.find(s => {
+            if (Number(s.bookOrder) !== Number(cur.bookOrder)) return false;
+            if ((s.mode || '').toLowerCase() !== (cur.mode || '').toLowerCase()) return false;
+            const tup = parseVerseTuple(s);
+            return tup[1] === curTup[1] && tup[2] === curTup[2] && tup[3] === curTup[3];
+          });
+
+          if (!match) {
+            const msg = prevLang === 'km'
+              ? '죄송합니다. 이 본문의 영어(English) 버전은 아직 제공되지 않습니다.'
+              : 'Sorry, the Korean (한국어) version of this study is not available yet.';
+            showToast(msg);
+            return;
+          }
+
+          state.lang = targetLang;
+          localStorage.setItem('bsfa_lang', state.lang);
+          applyThemeAndFont();
+          const modeList = targetStudies.filter(s => (s.mode || '').toLowerCase() === (match.mode || '').toLowerCase()).sort(compareStudies);
+          await openStudy(match, modeList);
+          return;
+        }
+
+        // Library screen: preserve selectedBookOrder & mode if available in target language
+        if (state.mode) {
+          const hasMode = targetStudies.some(s => (s.mode || '').toLowerCase() === state.mode.toLowerCase());
+          if (!hasMode) {
+            const msg = prevLang === 'km'
+              ? '죄송합니다. 이 모드의 영어(English) 버전은 아직 제공되지 않습니다.'
+              : 'Sorry, the Korean (한국어) version of this mode is not available yet.';
+            showToast(msg);
+            return;
+          }
+        }
+        if (state.selectedBookOrder !== null) {
+          const hasBook = targetStudies.some(s => Number(s.bookOrder) === Number(state.selectedBookOrder) && (s.mode || '').toLowerCase() === (state.mode || '').toLowerCase());
+          if (!hasBook) {
+            const msg = prevLang === 'km'
+              ? '죄송합니다. 선택한 성경의 영어(English) 버전은 아직 제공되지 않습니다.'
+              : 'Sorry, the Korean (한국어) version of this book is not available yet.';
+            showToast(msg);
+            return;
+          }
+        }
+
+        state.lang = targetLang;
         localStorage.setItem('bsfa_lang', state.lang);
-        renderLibrary();
+        await renderLibrary();
       };
     });
 
@@ -2038,7 +2109,10 @@
 
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
       const ua = navigator.userAgent || '';
-      const isIosSafari = /iPad|iPhone|iPod/.test(ua) && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+      const isIpad = /iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isIphone = /iPhone|iPod/.test(ua);
+      const isIosDevice = isIpad || isIphone;
+      const isIosSafari = isIosDevice && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
 
       const installBtn = document.getElementById('btn-install-app');
       const iosModal = document.getElementById('ios-install-modal');
@@ -2064,14 +2138,43 @@
         setTxt('lbl-ios-install-intro', c.iosIntro);
         const msgEl = document.getElementById('report-msg');
         if (msgEl) msgEl.placeholder = c.msgPlaceholder;
+        const isKo = state.lang === 'km';
+        const s0 = document.getElementById('lbl-ios-step-0');
         const s1 = document.getElementById('lbl-ios-step-1');
         const s2 = document.getElementById('lbl-ios-step-2');
-        if (s1) s1.innerHTML = c.iosStep1;
-        if (s2) s2.innerHTML = c.iosStep2;
+        if (s0) {
+          s0.innerHTML = isKo
+            ? '<strong>먼저 이미 설치되었는지 확인하세요:</strong> 홈 화면에 <em>모두를 위한 성경공부</em> 아이콘이 이미 있다면 바로 열어서 사용하시면 됩니다. 아직 없다면 아래 순서대로 진행하세요:'
+            : '<strong>First, check if already installed:</strong> Look on your Home Screen for the <em>Bible Study For All</em> icon. If you already see it, open it from there! If not, follow below:';
+        }
+        if (s1 && s2) {
+          if (isIpad && isIosSafari) {
+            s1.innerHTML = isKo
+              ? 'iPad Safari <strong>오른쪽 상단</strong> 주소창 옆의 <strong>공유(↑)</strong> 아이콘을 눌러주세요.'
+              : 'In iPad Safari, tap the <strong>Share (↑)</strong> icon in the <strong>top-right</strong> toolbar.';
+            s2.innerHTML = c.iosStep2;
+          } else if (isIosDevice && !isIosSafari) {
+            s1.innerHTML = isKo
+              ? '현재 브라우저(Chrome 등)에서는 홈 화면 추가가 지원되지 않습니다. <strong>Safari</strong>에서 이 주소를 열어주세요.'
+              : 'Apple requires <strong>Safari</strong> to add Home Screen apps. Please open this page in Safari first.';
+            s2.innerHTML = c.iosStep2;
+          } else if (isIosSafari) {
+            s1.innerHTML = isKo
+              ? 'iPhone Safari <strong>하단</strong> 메뉴바의 <strong>공유(↑)</strong> 아이콘을 눌러주세요.'
+              : 'In iPhone Safari, tap the <strong>Share (↑)</strong> icon in the <strong>bottom</strong> toolbar.';
+            s2.innerHTML = c.iosStep2;
+          } else {
+            s1.innerHTML = isKo
+              ? '브라우저 주소창 오른쪽의 <strong>앱 설치 아이콘</strong> 또는 <strong>메뉴(⋮)</strong>를 클릭하세요.'
+              : 'Click the <strong>Install icon</strong> in your browser address bar, or open the browser <strong>Menu (⋮)</strong>.';
+            s2.innerHTML = isKo
+              ? '<strong>"Bible Study For All 설치"</strong> (또는 Safari에서는 <strong>"Dock에 추가"</strong>)를 선택하세요.'
+              : 'Select <strong>"Install Bible Study For All"</strong> (or <strong>"Add to Dock"</strong> in desktop Safari).';
+          }
+        }
         document.querySelectorAll('[data-report-cat]').forEach((btn) => {
           btn.textContent = c.cats[btn.dataset.reportCat] || btn.textContent;
         });
-        const isKo = state.lang === 'km';
         setTxt('lbl-dock-leader', isKo ? '리더' : 'Leader');
         setTxt('lbl-dock-report', isKo ? '제보' : 'Report');
         setTxt('lbl-dock-share', isKo ? '공유' : 'Share');
@@ -2111,17 +2214,6 @@
             deferredInstallPrompt = null;
             installBtn.classList.add('hidden');
           } else if (iosModal) {
-            const isKo = state.lang === 'km';
-            const s1 = document.getElementById('lbl-ios-step-1');
-            const s2 = document.getElementById('lbl-ios-step-2');
-            if (!isIosSafari && s1 && s2) {
-              s1.innerHTML = isKo
-                ? '브라우저 주소창 오른쪽의 <strong>앱 설치 아이콘</strong> 또는 <strong>메뉴(⋮)</strong>를 클릭하세요.'
-                : 'Click the <strong>Install icon</strong> in your browser address bar, or open the browser <strong>Menu (⋮)</strong>.';
-              s2.innerHTML = isKo
-                ? '<strong>"Bible Study For All 설치"</strong> (또는 Safari에서는 <strong>"Dock에 추가"</strong>)를 선택하세요.'
-                : 'Select <strong>"Install Bible Study For All"</strong> (or <strong>"Add to Dock"</strong> in desktop Safari).';
-            }
             iosModal.classList.remove('hidden');
           }
         });
