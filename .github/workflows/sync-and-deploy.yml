@@ -68,7 +68,10 @@ jobs:
           if [ -n "$GOOGLE_SERVICE_ACCOUNT_JSON" ] || [ -n "$GOOGLE_DRIVE_API_KEY" ]; then
             python tests/ci/check_manifest_gate.py
           fi
-
+          
+      - name: Generate release.json for user update popup
+        run: python tests/ci/write_release_note.py
+        
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

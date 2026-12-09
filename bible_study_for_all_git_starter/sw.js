@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bsfa-v3.1';
+const CACHE_NAME = 'bsfa-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -17,7 +17,14 @@ self.addEventListener('install', (event) => {
   );
 });
 
-// Activate: auto-purge legacy bsfa-v1 / bsfa-v2 caches
+// Allow client "OKAY" update button to force immediate activation of a waiting SW
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
+// Activate: auto-purge legacy caches (bsfa-v1 / v2 / v3 / v3.1)
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
@@ -28,12 +35,19 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Fetch: Network-First for HTML & all manifest variants; Cache-First for studies & static assets
+// Fetch: Strictly Network-Only for data/release.json; Network-First for HTML & manifests; Cache-First for studies & static assets
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
+
+  // CI/CD Contract: NEVER cache data/release.json
+  if (url.pathname.endsWith('/data/release.json') || url.pathname.endsWith('release.json')) {
+    event.respondWith(fetch(req, { cache: 'no-store' }));
+    return;
+  }
+
   const isHtmlOrManifest =
     req.mode === 'navigate' ||
     url.pathname.endsWith('/') ||

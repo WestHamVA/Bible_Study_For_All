@@ -81,7 +81,7 @@
       font-family: var(--font-sans);
       line-height: 1.6;
       transition: background 0.25s ease, color 0.25s ease;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     /* Reading Progress Bar */
@@ -98,8 +98,7 @@
 
     /* Top Header */
     header.topbar {
-      position: sticky;
-      top: 0;
+      position: relative;
       z-index: 90;
       background: var(--dock-bg);
       backdrop-filter: blur(14px);
@@ -599,11 +598,12 @@
       100% { background-position: -200% 0; }
     }
 
-    /* Sticky Top Reader Action Bar (Always Visible While Scrolling) */
+    /* v4 Top-Locked Slim Action Bar (Always Pinned at top: 0 While Scrolling) */
     .bottom-dock {
       position: sticky;
-      top: 57px;
-      z-index: 90;
+      top: 0;
+      z-index: 95;
+      box-shadow: 0 4px 16px rgba(31, 36, 33, 0.06);
       background: var(--dock-bg);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
@@ -695,7 +695,7 @@
     /* Top-Anchored Popovers (Appearance & More Menu) */
     .popover {
       position: fixed;
-      top: 112px;
+      top: 58px;
       right: 16px;
       z-index: 120;
       background: var(--surface);
@@ -1031,7 +1031,7 @@
   </header>
 
   <!-- Always-Pinned Sticky Top Reader Bar (Reader Only) -->
-  <nav class="bottom-dock hidden" id="bottom-dock" aria-label="Reader controls">
+  <nav class="bottom-dock" id="bottom-dock" aria-label="Reader controls">
     <div class="reader-bar-inner">
       <div class="reader-bar-left">
         <button class="dock-btn" id="btn-back-library" type="button">← <span id="lbl-back">Books</span></button>
@@ -1158,6 +1158,10 @@
         <img src="./icons/icon-192.png" alt="Bible Study For All" style="width:52px;height:52px;border-radius:12px;box-shadow:0 4px 12px rgba(44,34,30,0.22);" />
         <div style="font-size:13px;color:var(--text-muted);" id="lbl-ios-install-intro">Open Bible Study For All full-screen like a native app from your iPhone or iPad Home Screen.</div>
       </div>
+      <div class="v31-ios-step" style="background:var(--accent-soft);border-color:var(--accent);">
+        <span class="v31-step-num">✓</span>
+        <div id="lbl-ios-step-0"><strong>First, check if already installed:</strong> Look on your Home Screen for the <em>Bible Study For All</em> icon. If you already see it, open it from there! If not, follow below:</div>
+      </div>
       <div class="v31-ios-step">
         <span class="v31-step-num">1</span>
         <div id="lbl-ios-step-1">Tap the <strong>Share</strong> icon (square with upward arrow ↑) in Safari's toolbar.</div>
@@ -1166,6 +1170,16 @@
         <span class="v31-step-num">2</span>
         <div id="lbl-ios-step-2">Scroll down and tap <strong>"Add to Home Screen"</strong>, then tap <strong>Add</strong>.</div>
       </div>
+    </div>
+  </div>
+
+  <!-- v4 End-User Release Update Popup (CI/CD data/release.json Contract) -->
+  <div class="v31-modal-backdrop hidden" id="release-update-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-release-title">
+    <div class="v31-modal-card" style="max-width:410px;text-align:center;padding:24px 22px;">
+      <img src="./icons/icon-192.png" alt="Bible Study For All" style="width:52px;height:52px;border-radius:13px;margin:0 auto 12px;display:block;box-shadow:0 4px 14px rgba(44,34,30,0.22);" />
+      <h3 class="v31-modal-title" id="lbl-release-title" style="margin-bottom:8px;">Update Available</h3>
+      <p id="lbl-release-msg" style="font-size:14.5px;line-height:1.6;color:var(--text-muted);margin:0 0 20px;">New Bible study updates and app improvements are now available.</p>
+      <button class="v31-submit-btn" id="btn-release-okay" type="button" style="width:100%;padding:12px 16px;font-size:14.5px;">OKAY</button>
     </div>
   </div>
 
@@ -1589,11 +1603,17 @@
     }
 
     async function renderLibrary() {
+      state.currentStudy = null;
       document.getElementById('view-library').classList.remove('hidden');
       document.getElementById('view-reader').classList.add('hidden');
-      document.getElementById('bottom-dock').classList.add('hidden');
+      document.getElementById('bottom-dock').classList.remove('hidden');
       document.getElementById('aa-popover').classList.remove('open');
       document.getElementById('progress-bar').style.width = '0%';
+      const backBtn = document.getElementById('btn-back-library');
+      if (backBtn) backBtn.classList.add('hidden');
+      const stickyTitle = document.getElementById('sticky-passage-title');
+      if (stickyTitle) stickyTitle.textContent = state.lang === 'km' ? '말씀 라이브러리' : 'Study Library';
+      updateDockState();
 
       applyThemeAndFont();
       const studies = await loadLanguageCatalog(state.lang);
@@ -1762,6 +1782,8 @@
       document.getElementById('view-library').classList.add('hidden');
       document.getElementById('view-reader').classList.remove('hidden');
       document.getElementById('bottom-dock').classList.remove('hidden');
+      const backBtn = document.getElementById('btn-back-library');
+      if (backBtn) backBtn.classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'instant' });
 
       const t = UI_TEXT[state.lang];
@@ -1819,18 +1841,23 @@
     }
 
     function updateDockState() {
-      const idx = state.currentList.findIndex(x => x.id === state.currentStudy?.id);
-      document.getElementById('dock-prev').disabled = idx <= 0;
-      document.getElementById('dock-next').disabled = idx < 0 || idx >= state.currentList.length - 1;
-      const isBm = state.currentStudy && state.bookmarks.has(state.currentStudy.id);
+      const hasStudy = !!state.currentStudy;
+      const idx = hasStudy ? state.currentList.findIndex(x => x.id === state.currentStudy.id) : -1;
+      document.getElementById('dock-prev').disabled = !hasStudy || idx <= 0;
+      document.getElementById('dock-next').disabled = !hasStudy || idx < 0 || idx >= state.currentList.length - 1;
+      ['dock-leader', 'dock-bookmark', 'dock-share', 'dock-print'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = !hasStudy;
+      });
+      const isBm = hasStudy && state.bookmarks.has(state.currentStudy.id);
       const bmBtn = document.getElementById('dock-bookmark');
       if (bmBtn) {
         bmBtn.textContent = isBm ? '★' : '☆';
         bmBtn.classList.toggle('active', !!isBm);
       }
-      document.getElementById('dock-leader').classList.toggle('active', state.leaderRevealed);
+      document.getElementById('dock-leader').classList.toggle('active', hasStudy && state.leaderRevealed);
       const icoL = document.getElementById('ico-dock-leader');
-      if (icoL) icoL.textContent = state.leaderRevealed ? '✓' : '👁';
+      if (icoL) icoL.textContent = (hasStudy && state.leaderRevealed) ? '✓' : '👁';
     }
 
     function showToast(msg) {
@@ -1838,18 +1865,72 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove('show'), 2000);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 3200);
     }
 
     // =========================================================================
     // 8. Global Event Listeners & Immersive Scroll Chrome
     // =========================================================================
     document.querySelectorAll('[data-lang-btn]').forEach(btn => {
-      btn.onclick = () => {
-        state.lang = btn.dataset.langBtn;
-        state.selectedBookOrder = null;
+      btn.onclick = async () => {
+        const targetLang = btn.dataset.langBtn;
+        const prevLang = state.lang;
+        if (targetLang === prevLang) return;
+
+        const targetStudies = await loadLanguageCatalog(targetLang);
+        const inReader = !document.getElementById('view-reader').classList.contains('hidden') && state.currentStudy;
+
+        if (inReader) {
+          const cur = state.currentStudy;
+          const curTup = parseVerseTuple(cur);
+          const match = targetStudies.find(s => {
+            if (Number(s.bookOrder) !== Number(cur.bookOrder)) return false;
+            if ((s.mode || '').toLowerCase() !== (cur.mode || '').toLowerCase()) return false;
+            const tup = parseVerseTuple(s);
+            return tup[1] === curTup[1] && tup[2] === curTup[2] && tup[3] === curTup[3];
+          });
+
+          if (!match) {
+            const msg = prevLang === 'km'
+              ? '죄송합니다. 이 본문의 영어(English) 버전은 아직 제공되지 않습니다.'
+              : 'Sorry, the Korean (한국어) version of this study is not available yet.';
+            showToast(msg);
+            return;
+          }
+
+          state.lang = targetLang;
+          localStorage.setItem('bsfa_lang', state.lang);
+          applyThemeAndFont();
+          const modeList = targetStudies.filter(s => (s.mode || '').toLowerCase() === (match.mode || '').toLowerCase()).sort(compareStudies);
+          await openStudy(match, modeList);
+          return;
+        }
+
+        // Library screen: preserve selectedBookOrder & mode if available in target language
+        if (state.mode) {
+          const hasMode = targetStudies.some(s => (s.mode || '').toLowerCase() === state.mode.toLowerCase());
+          if (!hasMode) {
+            const msg = prevLang === 'km'
+              ? '죄송합니다. 이 모드의 영어(English) 버전은 아직 제공되지 않습니다.'
+              : 'Sorry, the Korean (한국어) version of this mode is not available yet.';
+            showToast(msg);
+            return;
+          }
+        }
+        if (state.selectedBookOrder !== null) {
+          const hasBook = targetStudies.some(s => Number(s.bookOrder) === Number(state.selectedBookOrder) && (s.mode || '').toLowerCase() === (state.mode || '').toLowerCase());
+          if (!hasBook) {
+            const msg = prevLang === 'km'
+              ? '죄송합니다. 선택한 성경의 영어(English) 버전은 아직 제공되지 않습니다.'
+              : 'Sorry, the Korean (한국어) version of this book is not available yet.';
+            showToast(msg);
+            return;
+          }
+        }
+
+        state.lang = targetLang;
         localStorage.setItem('bsfa_lang', state.lang);
-        renderLibrary();
+        await renderLibrary();
       };
     });
 
@@ -2038,7 +2119,10 @@
 
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
       const ua = navigator.userAgent || '';
-      const isIosSafari = /iPad|iPhone|iPod/.test(ua) && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+      const isIpad = /iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isIphone = /iPhone|iPod/.test(ua);
+      const isIosDevice = isIpad || isIphone;
+      const isIosSafari = isIosDevice && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
 
       const installBtn = document.getElementById('btn-install-app');
       const iosModal = document.getElementById('ios-install-modal');
@@ -2064,14 +2148,43 @@
         setTxt('lbl-ios-install-intro', c.iosIntro);
         const msgEl = document.getElementById('report-msg');
         if (msgEl) msgEl.placeholder = c.msgPlaceholder;
+        const isKo = state.lang === 'km';
+        const s0 = document.getElementById('lbl-ios-step-0');
         const s1 = document.getElementById('lbl-ios-step-1');
         const s2 = document.getElementById('lbl-ios-step-2');
-        if (s1) s1.innerHTML = c.iosStep1;
-        if (s2) s2.innerHTML = c.iosStep2;
+        if (s0) {
+          s0.innerHTML = isKo
+            ? '<strong>먼저 이미 설치되었는지 확인하세요:</strong> 홈 화면에 <em>모두를 위한 성경공부</em> 아이콘이 이미 있다면 바로 열어서 사용하시면 됩니다. 아직 없다면 아래 순서대로 진행하세요:'
+            : '<strong>First, check if already installed:</strong> Look on your Home Screen for the <em>Bible Study For All</em> icon. If you already see it, open it from there! If not, follow below:';
+        }
+        if (s1 && s2) {
+          if (isIpad && isIosSafari) {
+            s1.innerHTML = isKo
+              ? 'iPad Safari <strong>오른쪽 상단</strong> 주소창 옆의 <strong>공유(↑)</strong> 아이콘을 눌러주세요.'
+              : 'In iPad Safari, tap the <strong>Share (↑)</strong> icon in the <strong>top-right</strong> toolbar.';
+            s2.innerHTML = c.iosStep2;
+          } else if (isIosDevice && !isIosSafari) {
+            s1.innerHTML = isKo
+              ? '현재 브라우저(Chrome 등)에서는 홈 화면 추가가 지원되지 않습니다. <strong>Safari</strong>에서 이 주소를 열어주세요.'
+              : 'Apple requires <strong>Safari</strong> to add Home Screen apps. Please open this page in Safari first.';
+            s2.innerHTML = c.iosStep2;
+          } else if (isIosSafari) {
+            s1.innerHTML = isKo
+              ? 'iPhone Safari <strong>하단</strong> 메뉴바의 <strong>공유(↑)</strong> 아이콘을 눌러주세요.'
+              : 'In iPhone Safari, tap the <strong>Share (↑)</strong> icon in the <strong>bottom</strong> toolbar.';
+            s2.innerHTML = c.iosStep2;
+          } else {
+            s1.innerHTML = isKo
+              ? '브라우저 주소창 오른쪽의 <strong>앱 설치 아이콘</strong> 또는 <strong>메뉴(⋮)</strong>를 클릭하세요.'
+              : 'Click the <strong>Install icon</strong> in your browser address bar, or open the browser <strong>Menu (⋮)</strong>.';
+            s2.innerHTML = isKo
+              ? '<strong>"Bible Study For All 설치"</strong> (또는 Safari에서는 <strong>"Dock에 추가"</strong>)를 선택하세요.'
+              : 'Select <strong>"Install Bible Study For All"</strong> (or <strong>"Add to Dock"</strong> in desktop Safari).';
+          }
+        }
         document.querySelectorAll('[data-report-cat]').forEach((btn) => {
           btn.textContent = c.cats[btn.dataset.reportCat] || btn.textContent;
         });
-        const isKo = state.lang === 'km';
         setTxt('lbl-dock-leader', isKo ? '리더' : 'Leader');
         setTxt('lbl-dock-report', isKo ? '제보' : 'Report');
         setTxt('lbl-dock-share', isKo ? '공유' : 'Share');
@@ -2111,17 +2224,6 @@
             deferredInstallPrompt = null;
             installBtn.classList.add('hidden');
           } else if (iosModal) {
-            const isKo = state.lang === 'km';
-            const s1 = document.getElementById('lbl-ios-step-1');
-            const s2 = document.getElementById('lbl-ios-step-2');
-            if (!isIosSafari && s1 && s2) {
-              s1.innerHTML = isKo
-                ? '브라우저 주소창 오른쪽의 <strong>앱 설치 아이콘</strong> 또는 <strong>메뉴(⋮)</strong>를 클릭하세요.'
-                : 'Click the <strong>Install icon</strong> in your browser address bar, or open the browser <strong>Menu (⋮)</strong>.';
-              s2.innerHTML = isKo
-                ? '<strong>"Bible Study For All 설치"</strong> (또는 Safari에서는 <strong>"Dock에 추가"</strong>)를 선택하세요.'
-                : 'Select <strong>"Install Bible Study For All"</strong> (or <strong>"Add to Dock"</strong> in desktop Safari).';
-            }
             iosModal.classList.remove('hidden');
           }
         });
@@ -2227,6 +2329,106 @@
         btn.addEventListener('click', () => setTimeout(syncV31Copy, 0));
       });
       syncV31Copy();
+    })();
+
+    // =========================================================================
+    // 11. v4 End-User Release Update Popup + OKAY Auto Hard-Refresh
+    // =========================================================================
+    (function initReleaseUpdater() {
+      const VERSION_KEY = 'bsfa_app_version';
+      let pendingRelease = null;
+      let lastCheckAt = 0;
+
+      const modal = document.getElementById('release-update-modal');
+      const titleEl = document.getElementById('lbl-release-title');
+      const msgEl = document.getElementById('lbl-release-msg');
+      const okayBtn = document.getElementById('btn-release-okay');
+
+      function renderReleaseModalText() {
+        if (!pendingRelease) return;
+        const isKo = state.lang === 'km';
+        if (titleEl) titleEl.textContent = isKo ? '새 업데이트 안내' : 'Update Available';
+        if (msgEl) {
+          msgEl.textContent = isKo
+            ? (pendingRelease.messageKo || pendingRelease.messageEn || '새로운 성경공부 업데이트와 앱 개선 사항이 반영되었습니다.')
+            : (pendingRelease.messageEn || pendingRelease.messageKo || 'New Bible study updates and app improvements are now available.');
+        }
+        if (okayBtn) okayBtn.textContent = isKo ? '확인 (OKAY)' : 'OKAY';
+      }
+
+      async function checkRelease(force) {
+        const now = Date.now();
+        if (!force && now - lastCheckAt < 10000) return;
+        lastCheckAt = now;
+        try {
+          const res = await fetch(`./data/release.json?t=${now}`, { cache: 'no-store' });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (!data || !data.version) return;
+
+          let savedVersion = null;
+          try { savedVersion = localStorage.getItem(VERSION_KEY); } catch (_) {}
+
+          // First-time visitor: save silently, do NOT show popup
+          if (!savedVersion) {
+            try { localStorage.setItem(VERSION_KEY, String(data.version)); } catch (_) {}
+            return;
+          }
+
+          // Returning user with a newer version: show brief Warm Editorial popup
+          if (String(savedVersion) !== String(data.version)) {
+            pendingRelease = data;
+            renderReleaseModalText();
+            if (modal) modal.classList.remove('hidden');
+          }
+        } catch (_) {
+          // Offline or release.json not present yet: fail silently
+        }
+      }
+
+      if (okayBtn) {
+        okayBtn.addEventListener('click', async () => {
+          okayBtn.disabled = true;
+          const isKo = state.lang === 'km';
+          okayBtn.textContent = isKo ? '업데이트 적용 중...' : 'Updating...';
+
+          // 1. Save new version FIRST to prevent reload loops
+          if (pendingRelease && pendingRelease.version) {
+            try { localStorage.setItem(VERSION_KEY, String(pendingRelease.version)); } catch (_) {}
+          }
+
+          // 2. Clear Cache Storage ONLY (never touch localStorage bookmarks/settings)
+          try {
+            if ('caches' in window) {
+              const keys = await caches.keys();
+              await Promise.all(keys.map((k) => caches.delete(k)));
+            }
+          } catch (_) {}
+
+          // 3. Update / activate waiting Service Worker
+          try {
+            if ('serviceWorker' in navigator) {
+              const reg = await navigator.serviceWorker.getRegistration();
+              if (reg) {
+                await reg.update().catch(() => {});
+                if (reg.waiting) {
+                  reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+                }
+              }
+            }
+          } catch (_) {}
+
+          // 4. Hard reload
+          window.location.reload();
+        });
+      }
+
+      // Check on initial load and when returning to the tab
+      checkRelease(true);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') checkRelease(false);
+      });
+      window.addEventListener('focus', () => checkRelease(false));
     })();
   </script>
 </body>
