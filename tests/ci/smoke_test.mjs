@@ -53,7 +53,7 @@ const server = http.createServer((req, res) => {
 
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const { port } = server.address();
-const baseUrl = `[http://127.0.0.1](http://127.0.0.1):${port}/`;const baseUrl = "http" + "://127.0.0.1:" + port + "/";
+const baseUrl = "http" + "://127.0.0.1:" + port + "/";
 
 const consoleErrors = [];
 const pageErrors = [];
