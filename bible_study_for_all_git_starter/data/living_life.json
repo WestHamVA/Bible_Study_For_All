@@ -1,0 +1,41 @@
+{
+  "source": "duranno_living_life",
+  "sourceUrl": "https://www.duranno.com/qt/view/bible.asp",
+  "updatedAt": "2026-12-10T16:00:00Z",
+  "entries": {
+    "2026-12-10": {
+      "date": "2026-12-10",
+      "bookOrder": 47,
+      "bookKo": "고린도후서",
+      "bookEn": "2 Corinthians",
+      "refKo": "고린도후서 11:1~10",
+      "refEn": "2 Corinthians 11:1-10",
+      "titleKo": "값없이 전한 복음에 담긴 사랑",
+      "ranges": [
+        {
+          "chapter": 11,
+          "start": 1,
+          "end": 10
+        }
+      ],
+      "sourceUrl": "https://www.duranno.com/qt/view/bible.asp?qtDate=2026-12-10"
+    },
+    "2026-12-11": {
+      "date": "2026-12-11",
+      "bookOrder": 47,
+      "bookKo": "고린도후서",
+      "bookEn": "2 Corinthians",
+      "refKo": "고린도후서 11:1~10",
+      "refEn": "2 Corinthians 11:1-10",
+      "titleKo": "값없이 전한 복음에 담긴 사랑",
+      "ranges": [
+        {
+          "chapter": 11,
+          "start": 1,
+          "end": 10
+        }
+      ],
+      "sourceUrl": "https://www.duranno.com/qt/view/bible.asp?qtDate=2026-12-11"
+    }
+  }
+}
