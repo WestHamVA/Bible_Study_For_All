@@ -1699,6 +1699,53 @@
       transition: opacity 0.15s ease;
     }
     .qt-inline-save-btn:hover { opacity: 0.9; }
+    .note-detail-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .note-detail-back {
+      border: none;
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .note-detail-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .past-qt-box {
+      margin-top: 10px;
+      background: rgba(197, 155, 67, 0.08);
+      border: 1px solid rgba(197, 155, 67, 0.35);
+      border-radius: 12px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .qt-preview-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: var(--text);
+      white-space: pre-wrap;
+      max-height: 140px;
+      overflow-y: auto;
+    }
     .qt-journal-head {
       display: flex;
       justify-content: space-between;
@@ -2062,8 +2109,13 @@
       <div class="qt-blessing-ref" id="lbl-qt-blessing-ref">Matthew 25:21</div>
       <p id="lbl-qt-blessing-note" style="font-size:14px;line-height:1.6;color:var(--text-muted);margin:0 0 12px;">Thank you for pausing to spend 10 quiet minutes in God's Word today.</p>
       <div style="text-align:left;margin:0 0 14px;">
-        <label for="qt-blessing-textarea" id="lbl-qt-blessing-note-label" style="display:block;font-size:12px;font-weight:700;color:var(--accent);margin-bottom:6px;">📝 My Q.T. Reflection (included when sharing)</label>
-        <textarea id="qt-blessing-textarea" class="notes-textarea" style="min-height:92px;font-size:13.5px;" placeholder="Write a brief reflection or prayer to include when sharing..."></textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <label for="qt-blessing-textarea" id="lbl-qt-blessing-note-label" style="font-size:12px;font-weight:700;color:var(--accent);">📝 My Q.T. Reflection (included when sharing)</label>
+          <button type="button" id="btn-toggle-blessing-edit" style="border:none;background:transparent;color:var(--accent);font-size:12px;font-weight:700;cursor:pointer;padding:2px 6px;">✏️ Edit</button>
+        </div>
+        <div id="qt-blessing-preview" class="qt-preview-card"></div>
+        <textarea id="qt-blessing-textarea" class="notes-textarea hidden" style="min-height:92px;font-size:13.5px;margin-top:6px;" placeholder="Write a brief reflection or prayer to include when sharing..."></textarea>
+        <button type="button" class="bible-select hidden" id="btn-pull-passage-to-qt" style="margin-top:8px;width:100%;cursor:pointer;font-size:12.5px;padding:7px 10px;">📋 Pull my regular note from this passage</button>
       </div>
       <div class="qt-blessing-actions">
         <button class="qt-share-btn" id="btn-share-qt-blessing" type="button">↗ Share Q.T.</button>
@@ -2166,9 +2218,8 @@
         </div>
         <div class="notes-tabs" role="tablist">
           <button class="notes-tab-btn active" data-notes-tab="passage" type="button" id="tab-notes-passage">This Passage</button>
-          <button class="notes-tab-btn" data-notes-tab="qt" type="button" id="tab-notes-qt">Q.T.</button>
-          <button class="notes-tab-btn" data-notes-tab="general" type="button" id="tab-notes-general">General</button>
-          <button class="notes-tab-btn" data-notes-tab="all" type="button" id="tab-notes-all">All</button>
+          <button class="notes-tab-btn" data-notes-tab="qt" type="button" id="tab-notes-qt">Q.T. Log</button>
+          <button class="notes-tab-btn" data-notes-tab="all" type="button" id="tab-notes-all">All Notes</button>
         </div>
       </div>
       <div class="bible-drawer-body" id="notes-drawer-body" style="display:flex;flex-direction:column;gap:10px;"></div>
@@ -2407,31 +2458,52 @@
       return [];
     }
 
+    const PROD_DATA_ORIGIN = 'https://westhamva.github.io/Bible_Study_For_All';
+    const IS_STAGING_DATA_HOST = /(?:workers\.dev|pages\.dev|localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+    let ACTIVE_DATA_BASE = '.';
+
     async function loadLanguageCatalog(lang) {
       if (state.studiesByLang[lang]) return state.studiesByLang[lang];
 
       // 1) Try split per-language manifest first (Phase 2 CI/CD optimization)
       try {
-        const res = await fetch(`./data/manifest_${lang}.json`, { cache: 'no-cache' });
+        const res = await fetch(`${ACTIVE_DATA_BASE}/data/manifest_${lang}.json`, { cache: 'no-cache' });
         if (res.ok) {
           const data = normalizeManifestArray(await res.json());
-          state.studiesByLang[lang] = data.sort(compareStudies);
-          return state.studiesByLang[lang];
+          if (!IS_STAGING_DATA_HOST || data.length >= 50) {
+            state.studiesByLang[lang] = data.sort(compareStudies);
+            return state.studiesByLang[lang];
+          }
         }
       } catch (_) {}
 
-      // 2) Fallback to unified data/manifest.json
+      // 2) Fallback to unified data/manifest.json (on staging with <50 starter files, mirror live prod catalog)
       if (!state.fullManifestLoaded) {
+        let loadedAll = null;
         try {
-          const res = await fetch('./data/manifest.json', { cache: 'no-cache' });
-          if (res.ok) {
-            const all = normalizeManifestArray(await res.json());
-            state.studiesByLang.km = all.filter(s => (s.lang || '').toLowerCase() === 'km').sort(compareStudies);
-            state.studiesByLang.em = all.filter(s => (s.lang || '').toLowerCase() === 'em').sort(compareStudies);
-            state.fullManifestLoaded = true;
-            return state.studiesByLang[lang];
-          }
+          const res = await fetch(`${ACTIVE_DATA_BASE}/data/manifest.json`, { cache: 'no-cache' });
+          if (res.ok) loadedAll = normalizeManifestArray(await res.json());
         } catch (_) {}
+
+        if (IS_STAGING_DATA_HOST && (!loadedAll || loadedAll.length < 50)) {
+          try {
+            const prodRes = await fetch(`${PROD_DATA_ORIGIN}/data/manifest.json`, { cache: 'no-cache' });
+            if (prodRes.ok) {
+              const prodAll = normalizeManifestArray(await prodRes.json());
+              if (prodAll.length >= 50) {
+                ACTIVE_DATA_BASE = PROD_DATA_ORIGIN;
+                loadedAll = prodAll;
+              }
+            }
+          } catch (_) {}
+        }
+
+        if (loadedAll && loadedAll.length) {
+          state.studiesByLang.km = loadedAll.filter(s => (s.lang || '').toLowerCase() === 'km').sort(compareStudies);
+          state.studiesByLang.em = loadedAll.filter(s => (s.lang || '').toLowerCase() === 'em').sort(compareStudies);
+          state.fullManifestLoaded = true;
+          return state.studiesByLang[lang];
+        }
       }
 
       // 3) Graceful demo fallback (if opened offline without /data)
@@ -2458,7 +2530,7 @@
     async function fetchStudyHtml(study) {
       if (state.studyCache.has(study.id)) return state.studyCache.get(study.id);
       try {
-        const res = await fetch(`./data/studies/${encodeURIComponent(study.id)}.json`);
+        const res = await fetch(`${ACTIVE_DATA_BASE}/data/studies/${encodeURIComponent(study.id)}.json`);
         if (res.ok) {
           const payload = await res.json();
           const html = payload.html || payload.content || payload.body || (payload.mainHtml ? payload.mainHtml + (payload.leaderHtml ? '\n<div data-bsfa-leader-split="1"></div>\n' + payload.leaderHtml : '') : '');
@@ -3812,9 +3884,15 @@
       if (inStatus) inStatus.textContent = savedText.trim() ? (isKoInline ? '✓ 저장됨' : '✓ Saved') : (isKoInline ? '자동 저장' : 'Auto-save');
       if (inHint) inHint.textContent = isKoInline ? '일반 말씀 노트와 분리 저장되며 Q.T. 나누기에 자동 포함됩니다.' : 'Saved separately from regular notes & auto-included when sharing.';
       if (inSaveBtn) inSaveBtn.textContent = isKoInline ? '✓ 노트 저장' : '✓ Save Note';
+      const effectiveSaved = savedText || (typeof liveQtDraftCache !== 'undefined' ? (liveQtDraftCache[todayKey] || '') : '');
       if (inTa) {
-        inTa.placeholder = isKoInline ? '말씀을 읽으며 받은 은혜, 적용, 기도를 바로 적어보세요...' : 'Write your reflections and prayer as you read today\'s Q.T....';
-        if (inTa.value !== savedText) inTa.value = savedText;
+        inTa.placeholder = isKoInline ? '말씀을 읽으며 받은 은혜, 적용, 기도를 바로 적어보세요...' : "Write your reflections and prayer as you read today's Q.T....";
+        // NEVER wipe non-empty typed text with an empty string
+        if (effectiveSaved && inTa.value !== effectiveSaved) {
+          inTa.value = effectiveSaved;
+        } else if (!inTa.value && effectiveSaved) {
+          inTa.value = effectiveSaved;
+        }
       }
 
       const isKo = state.lang === 'km';
@@ -3832,7 +3910,7 @@
       if (btnEl) {
         btnEl.classList.toggle('done', done);
         btnEl.textContent = done
-          ? (isKo ? '✓ 오늘의 Q.T. 완료됨' : "✓ Today's Q.T. Completed")
+          ? (isKo ? '✓ Q.T. 완료 / 나누기' : '✓ Q.T. Complete / Share')
           : (isKo ? '✓ 오늘의 10분 Q.T. 마침' : "✓ Finish Today's 10-Min Q.T.");
       }
     }
@@ -4009,11 +4087,28 @@
       const closeBtn = document.getElementById('btn-close-qt-blessing');
       const finishBtn = document.getElementById('btn-finish-qt');
 
+      const pullPassageBtn = document.getElementById('btn-pull-passage-to-qt');
+
+      function collectBestCurrentQtText(todayKey) {
+        const inEl = document.getElementById('qt-inline-textarea');
+        const drEl = document.getElementById('qt-today-textarea');
+        const mdEl = document.getElementById('qt-blessing-textarea');
+        const store = typeof loadNotesStore === 'function' ? loadNotesStore() : { qtEntries: {} };
+        const stored = (store.qtEntries && store.qtEntries[todayKey] && store.qtEntries[todayKey].text) || '';
+        const candidates = [
+          inEl ? inEl.value : '',
+          drEl ? drEl.value : '',
+          mdEl ? mdEl.value : '',
+          stored,
+          liveQtDraftCache[todayKey] || ''
+        ];
+        return candidates.find(v => String(v || '').trim().length > 0) || stored || '';
+      }
+
       function showBlessing() {
         const isKo = state.lang === 'km';
         const todayKey = getDailyQtDateKey();
-        const store = typeof loadNotesStore === 'function' ? loadNotesStore() : { qtEntries: {} };
-        const qtText = (store.qtEntries && store.qtEntries[todayKey] && store.qtEntries[todayKey].text) || '';
+        const qtText = collectBestCurrentQtText(todayKey);
 
         if (verseEl) {
           verseEl.textContent = isKo
@@ -4032,19 +4127,86 @@
             ? '📝 나의 Q.T. 묵상 (나누기에 자동 포함)'
             : '📝 My Q.T. Reflection (included when sharing)';
         }
+        const previewEl = document.getElementById('qt-blessing-preview');
+        const toggleEditBtn = document.getElementById('btn-toggle-blessing-edit');
         if (modalTa) {
           modalTa.placeholder = isKo
             ? '오늘 말씀에서 받은 은혜나 기도를 짧게 적어보세요...'
             : 'Write a brief reflection or prayer to share...';
           modalTa.value = qtText;
         }
+        if (previewEl && modalTa) {
+          const hasText = !!qtText.trim();
+          previewEl.textContent = hasText
+            ? qtText.trim()
+            : (isKo ? '(작성된 Q.T. 묵상이 아직 없습니다. 수정 버튼을 눌러 바로 적을 수 있어요.)' : '(No Q.T. reflection written yet. Tap Edit to add one.)');
+          previewEl.style.color = hasText ? 'var(--text)' : 'var(--text-muted)';
+          previewEl.classList.remove('hidden');
+          modalTa.classList.add('hidden');
+          if (toggleEditBtn) toggleEditBtn.textContent = isKo ? '✏️ 수정' : '✏️ Edit';
+        }
+        // Smart safety net: if Q.T. note is empty but user has a regular passage note on today's study, offer 1-tap pull
+        if (pullPassageBtn) {
+          const store = typeof loadNotesStore === 'function' ? loadNotesStore() : { passages: {} };
+          const sid = (state.currentStudy && state.currentStudy.id) || currentDailyQtId || '';
+          const regText = (sid && store.passages && store.passages[sid] && store.passages[sid].text || '').trim();
+          const showPull = !qtText.trim() && !!regText;
+          pullPassageBtn.classList.toggle('hidden', !showPull);
+          pullPassageBtn.textContent = isKo
+            ? '📋 이 본문의 일반 노트에서 가져오기'
+            : '📋 Pull my regular note from this passage';
+        }
         if (shareBtn) shareBtn.textContent = isKo ? '↗ Q.T. 나누기' : '↗ Share Q.T.';
         if (closeBtn) closeBtn.textContent = isKo ? '아멘' : 'Amen';
         if (modal) modal.classList.remove('hidden');
       }
 
+      if (pullPassageBtn) {
+        pullPassageBtn.addEventListener('click', () => {
+          const store = typeof loadNotesStore === 'function' ? loadNotesStore() : { passages: {} };
+          const sid = (state.currentStudy && state.currentStudy.id) || currentDailyQtId || '';
+          const regText = (sid && store.passages && store.passages[sid] && store.passages[sid].text || '').trim();
+          if (regText && modalTa) {
+            modalTa.value = regText;
+            saveTodayQtTextImmediate(regText, null, modalTa);
+            pullPassageBtn.classList.add('hidden');
+            showToast(state.lang === 'km' ? '✓ Q.T. 묵상 노트로 가져왔습니다.' : '✓ Copied into your Q.T. reflection.');
+          }
+        });
+      }
+
+      const toggleEditBtn = document.getElementById('btn-toggle-blessing-edit');
+      const previewEl = document.getElementById('qt-blessing-preview');
+      if (toggleEditBtn && modalTa && previewEl) {
+        toggleEditBtn.addEventListener('click', () => {
+          const isEditing = !modalTa.classList.contains('hidden');
+          const isKo = state.lang === 'km';
+          if (isEditing) {
+            saveTodayQtTextImmediate(modalTa.value, null, modalTa);
+            const hasText = !!modalTa.value.trim();
+            previewEl.textContent = hasText
+              ? modalTa.value.trim()
+              : (isKo ? '(작성된 Q.T. 묵상이 아직 없습니다. 수정 버튼을 눌러 바로 적을 수 있어요.)' : '(No Q.T. reflection written yet. Tap Edit to add one.)');
+            previewEl.style.color = hasText ? 'var(--text)' : 'var(--text-muted)';
+            modalTa.classList.add('hidden');
+            previewEl.classList.remove('hidden');
+            toggleEditBtn.textContent = isKo ? '✏️ 수정' : '✏️ Edit';
+          } else {
+            previewEl.classList.add('hidden');
+            modalTa.classList.remove('hidden');
+            modalTa.focus();
+            toggleEditBtn.textContent = isKo ? '✓ 완료' : '✓ Done';
+          }
+        });
+      }
       if (modalTa) {
-        const flushModalTa = () => saveTodayQtTextImmediate(modalTa.value, null, modalTa);
+        const flushModalTa = () => {
+          saveTodayQtTextImmediate(modalTa.value, null, modalTa);
+          if (previewEl) {
+            previewEl.textContent = modalTa.value.trim();
+            previewEl.style.color = 'var(--text)';
+          }
+        };
         ['input', 'compositionend', 'change', 'blur'].forEach(ev => modalTa.addEventListener(ev, flushModalTa));
       }
 
@@ -4065,6 +4227,7 @@
       if (finishBtn) {
         finishBtn.addEventListener('click', () => {
           const todayKey = getDailyQtDateKey();
+          const preservedText = collectBestCurrentQtText(todayKey);
           try { localStorage.setItem(QT_DONE_KEY, todayKey); } catch (_) {}
           if (typeof loadNotesStore === 'function' && typeof saveNotesStore === 'function') {
             const cur = loadNotesStore();
@@ -4074,11 +4237,15 @@
               date: todayKey,
               studyId: (st && st.id) || existing.studyId || currentDailyQtId || '',
               title: (st && st.label) || existing.title || '',
-              text: existing.text || '',
+              text: preservedText || existing.text || '',
               completedAt: existing.completedAt || new Date().toISOString(),
-              updatedAt: existing.updatedAt || new Date().toISOString()
+              updatedAt: new Date().toISOString()
             };
             saveNotesStore(cur);
+            if (preservedText) {
+              liveQtDraftCache[todayKey] = preservedText;
+              syncAllQtTextareas(preservedText, null);
+            }
           }
           if (state.currentStudy) syncQtCompleteBox(state.currentStudy);
           showBlessing();
@@ -4634,28 +4801,293 @@
     // =========================================================================
     // 15. v6 Mobile Hardware Back Handler + Persistent Cross-Study Tabbed Notes
     // =========================================================================
-    const NOTES_STORAGE_KEY = 'bsfa_notes_v1';
-    const notesState = { activeTab: 'passage', searchQuery: '', allFilter: 'all' };
+    var NOTES_STORAGE_KEY = 'bsfa_notes_v1';
+    var NOTES_V2_KEY = 'bsfa_notes_v2';
+    const notesState = { activeTab: 'passage', searchQuery: '', allFilter: 'all', viewingNoteId: null };
 
-    function loadNotesStore() {
+    function extractScriptureAnchor(study) {
+      if (!study) return { bookOrder: null, chapter: null, verseRange: '' };
+      const tup = typeof parseVerseTuple === 'function' ? parseVerseTuple(study) : [0, 0, 0, 0];
+      return {
+        bookOrder: study.bookOrder != null ? Number(study.bookOrder) : (tup[0] || null),
+        chapter: study.chapter != null ? Number(study.chapter) : (tup[1] || null),
+        verseRange: study.verseRange || ''
+      };
+    }
+
+    function migrateV1ToV2(v1) {
+      const notes = [];
+      if (v1 && v1.general && v1.general.text && v1.general.text.trim()) {
+        notes.push({
+          id: 'general_main',
+          type: 'general',
+          date: (v1.general.updatedAt || new Date().toISOString()).slice(0, 10),
+          studyId: null,
+          bookOrder: null,
+          chapter: null,
+          verseRange: '',
+          title: '공통 노트 / General Notes',
+          text: v1.general.text,
+          completedAt: null,
+          updatedAt: v1.general.updatedAt || new Date().toISOString()
+        });
+      }
+      Object.keys((v1 && v1.passages) || {}).forEach(sid => {
+        const p = v1.passages[sid];
+        if (p && p.text && p.text.trim()) {
+          notes.push({
+            id: 'study_' + sid,
+            type: 'study',
+            date: (p.updatedAt || new Date().toISOString()).slice(0, 10),
+            studyId: sid,
+            bookOrder: p.bookOrder || null,
+            chapter: p.chapter || null,
+            verseRange: p.verseRange || '',
+            title: p.title || sid,
+            text: p.text,
+            completedAt: null,
+            updatedAt: p.updatedAt || new Date().toISOString()
+          });
+        }
+      });
+      Object.keys((v1 && v1.qtEntries) || {}).forEach(dateKey => {
+        const q = v1.qtEntries[dateKey];
+        if (q && (q.completedAt || (q.text && q.text.trim()))) {
+          notes.push({
+            id: 'qt_' + dateKey,
+            type: 'qt',
+            date: dateKey,
+            studyId: q.studyId || null,
+            bookOrder: q.bookOrder || null,
+            chapter: q.chapter || null,
+            verseRange: q.verseRange || '',
+            title: q.title || dateKey,
+            text: q.text || '',
+            completedAt: q.completedAt || null,
+            updatedAt: q.updatedAt || q.completedAt || new Date().toISOString()
+          });
+        }
+      });
+      return { version: 2, notes };
+    }
+
+    function loadNotesV2() {
       try {
-        const raw = localStorage.getItem(NOTES_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            return {
-              general: parsed.general || { text: '', updatedAt: null },
-              passages: parsed.passages || {},
-              qtEntries: parsed.qtEntries || {}
-            };
-          }
+        const rawV2 = localStorage.getItem(NOTES_V2_KEY);
+        if (rawV2) {
+          const parsed = JSON.parse(rawV2);
+          if (parsed && Array.isArray(parsed.notes)) return parsed;
         }
       } catch (_) {}
-      return { general: { text: '', updatedAt: null }, passages: {}, qtEntries: {} };
+      // Non-destructive auto-migration from bsfa_notes_v1
+      let v1 = null;
+      try {
+        const rawV1 = localStorage.getItem(NOTES_STORAGE_KEY);
+        if (rawV1) v1 = JSON.parse(rawV1);
+      } catch (_) {}
+      const v2 = migrateV1ToV2(v1);
+      saveNotesV2(v2);
+      return v2;
+    }
+
+    function saveNotesV2(v2) {
+      try { localStorage.setItem(NOTES_V2_KEY, JSON.stringify(v2)); } catch (_) {}
+    }
+
+    // Compatibility facade so all existing callers (Q.T. completion, Share, etc.) read/write seamlessly
+    function loadNotesStore() {
+      const v2 = loadNotesV2();
+      const generalNote = v2.notes.find(n => n.id === 'general_main') || v2.notes.find(n => n.type === 'general');
+      const passages = {};
+      const qtEntries = {};
+      v2.notes.forEach(n => {
+        if (n.type === 'study' && n.studyId) {
+          passages[n.studyId] = {
+            id: n.studyId,
+            title: n.title,
+            text: n.text,
+            bookOrder: n.bookOrder,
+            chapter: n.chapter,
+            verseRange: n.verseRange,
+            updatedAt: n.updatedAt
+          };
+        } else if (n.type === 'qt' && n.date) {
+          qtEntries[n.date] = {
+            date: n.date,
+            studyId: n.studyId || '',
+            title: n.title || '',
+            text: n.text || '',
+            bookOrder: n.bookOrder,
+            chapter: n.chapter,
+            verseRange: n.verseRange,
+            completedAt: n.completedAt || null,
+            updatedAt: n.updatedAt || null
+          };
+        }
+      });
+      return {
+        general: generalNote ? { text: generalNote.text || '', updatedAt: generalNote.updatedAt } : { text: '', updatedAt: null },
+        passages,
+        qtEntries
+      };
     }
 
     function saveNotesStore(store) {
+      const v2 = loadNotesV2();
+      const byId = new Map(v2.notes.map(n => [n.id, n]));
+
+      if (store.general && (store.general.text || '').trim()) {
+        const prev = byId.get('general_main') || {};
+        byId.set('general_main', {
+          id: 'general_main',
+          type: 'general',
+          date: (store.general.updatedAt || new Date().toISOString()).slice(0, 10),
+          studyId: null,
+          bookOrder: null,
+          chapter: null,
+          verseRange: '',
+          title: prev.title || (state.lang === 'km' ? '공통 노트' : 'General Notes'),
+          text: store.general.text,
+          completedAt: null,
+          updatedAt: store.general.updatedAt || new Date().toISOString()
+        });
+      }
+
+      Object.keys(store.passages || {}).forEach(sid => {
+        const p = store.passages[sid];
+        if (!p) return;
+        const nid = 'study_' + sid;
+        const prev = byId.get(nid) || {};
+        const anchor = (state.currentStudy && state.currentStudy.id === sid) ? extractScriptureAnchor(state.currentStudy) : {};
+        byId.set(nid, {
+          id: nid,
+          type: 'study',
+          date: (p.updatedAt || new Date().toISOString()).slice(0, 10),
+          studyId: sid,
+          bookOrder: p.bookOrder || anchor.bookOrder || prev.bookOrder || null,
+          chapter: p.chapter || anchor.chapter || prev.chapter || null,
+          verseRange: p.verseRange || anchor.verseRange || prev.verseRange || '',
+          title: p.title || prev.title || sid,
+          text: p.text || '',
+          completedAt: null,
+          updatedAt: p.updatedAt || new Date().toISOString()
+        });
+      });
+
+      Object.keys(store.qtEntries || {}).forEach(dateKey => {
+        const q = store.qtEntries[dateKey];
+        if (!q) return;
+        const nid = 'qt_' + dateKey;
+        const prev = byId.get(nid) || {};
+        const refStudy = (state.currentStudy && state.currentStudy.id === q.studyId)
+          ? state.currentStudy
+          : ((currentDailyQtStudy && currentDailyQtStudy.id === q.studyId) ? currentDailyQtStudy : null);
+        const anchor = refStudy ? extractScriptureAnchor(refStudy) : {};
+        byId.set(nid, {
+          id: nid,
+          type: 'qt',
+          date: dateKey,
+          studyId: q.studyId || prev.studyId || null,
+          bookOrder: q.bookOrder || anchor.bookOrder || prev.bookOrder || null,
+          chapter: q.chapter || anchor.chapter || prev.chapter || null,
+          verseRange: q.verseRange || anchor.verseRange || prev.verseRange || '',
+          title: q.title || prev.title || dateKey,
+          text: q.text || '',
+          completedAt: q.completedAt || prev.completedAt || null,
+          updatedAt: q.updatedAt || new Date().toISOString()
+        });
+      });
+
+      v2.notes = [...byId.values()];
+      saveNotesV2(v2);
+      // Mirror to v1 key as non-destructive fallback backup
       try { localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(store)); } catch (_) {}
+    }
+
+    function upsertNoteV2(noteObj) {
+      const v2 = loadNotesV2();
+      const idx = v2.notes.findIndex(n => n.id === noteObj.id);
+      if (idx >= 0) v2.notes[idx] = { ...v2.notes[idx], ...noteObj };
+      else v2.notes.push(noteObj);
+      saveNotesV2(v2);
+    }
+
+    function getPastQtNotesForStudy(study) {
+      if (!study) return [];
+      const todayKey = getDailyQtDateKey();
+      const anchor = extractScriptureAnchor(study);
+      const normTitle = (study.label || '').trim().toLowerCase();
+      const v2 = loadNotesV2();
+      return v2.notes
+        .filter(n => {
+          if (n.type !== 'qt') return false;
+          if (!((n.text || '').trim() || n.completedAt)) return false;
+          if (n.date === todayKey && study.id === currentDailyQtId) return false;
+          if (n.studyId && n.studyId === study.id) return true;
+          if (anchor.bookOrder && n.bookOrder && Number(n.bookOrder) === Number(anchor.bookOrder)) {
+            if (anchor.chapter && n.chapter && Number(n.chapter) === Number(anchor.chapter)) {
+              if (!anchor.verseRange || !n.verseRange || n.verseRange === anchor.verseRange) return true;
+            }
+          }
+          if (normTitle && (n.title || '').trim().toLowerCase() === normTitle) return true;
+          return false;
+        })
+        .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    }
+
+    function mergeNoteIntoRegular(noteId) {
+      const isKo = state.lang === 'km';
+      const v2 = loadNotesV2();
+      const src = v2.notes.find(n => n.id === noteId);
+      if (!src) return;
+      const bodyText = (src.text || '').trim();
+      if (!bodyText) {
+        showToast(isKo ? '합칠 노트 내용이 비어 있습니다.' : 'This note has no text to move.');
+        return;
+      }
+      const stamp = `[Q.T. ${src.date || ''}${src.title ? ' · ' + src.title : ''}]`;
+      const block = `${stamp}\n${bodyText}`;
+
+      if (src.studyId) {
+        const targetId = 'study_' + src.studyId;
+        const existing = v2.notes.find(n => n.id === targetId);
+        const merged = existing && (existing.text || '').trim()
+          ? `${existing.text.trim()}\n\n${block}`
+          : block;
+        upsertNoteV2({
+          id: targetId,
+          type: 'study',
+          date: new Date().toISOString().slice(0, 10),
+          studyId: src.studyId,
+          bookOrder: src.bookOrder || null,
+          chapter: src.chapter || null,
+          verseRange: src.verseRange || '',
+          title: src.title || src.studyId,
+          text: merged,
+          completedAt: null,
+          updatedAt: new Date().toISOString()
+        });
+        showToast(isKo ? '✓ 일반 말씀 노트에 합쳤습니다.' : '✓ Merged into regular passage notes.');
+      } else {
+        const existing = v2.notes.find(n => n.id === 'general_main');
+        const merged = existing && (existing.text || '').trim()
+          ? `${existing.text.trim()}\n\n${block}`
+          : block;
+        upsertNoteV2({
+          id: 'general_main',
+          type: 'general',
+          date: new Date().toISOString().slice(0, 10),
+          studyId: null,
+          bookOrder: null,
+          chapter: null,
+          verseRange: '',
+          title: isKo ? '공통 노트' : 'General Notes',
+          text: merged,
+          completedAt: null,
+          updatedAt: new Date().toISOString()
+        });
+        showToast(isKo ? '✓ 공통 노트에 합쳤습니다.' : '✓ Merged into General Notes.');
+      }
     }
 
     function formatNoteDate(iso) {
@@ -4666,29 +5098,70 @@
       } catch (_) { return ''; }
     }
 
-    async function findStudyAcrossLanguages(studyId) {
-      if (!studyId) return null;
+    async function findStudyAcrossLanguages(studyId, noteMeta) {
       const langs = state.lang === 'km' ? ['km', 'em'] : ['em', 'km'];
+      const catalogs = {};
       for (const lang of langs) {
-        const list = (state.studiesByLang && state.studiesByLang[lang] && state.studiesByLang[lang].length)
+        catalogs[lang] = (state.studiesByLang && state.studiesByLang[lang] && state.studiesByLang[lang].length)
           ? state.studiesByLang[lang]
           : await loadLanguageCatalog(lang);
-        const found = (list || []).find(s => s.id === studyId);
-        if (found) {
-          const sameModeBook = list
-            .filter(s => (s.mode || '').toLowerCase() === (found.mode || '').toLowerCase() && Number(s.bookOrder) === Number(found.bookOrder))
-            .sort(compareStudies);
-          return { study: found, lang, list: sameModeBook.length ? sameModeBook : list };
+      }
+
+      // 1) Exact studyId match
+      if (studyId) {
+        for (const lang of langs) {
+          const list = catalogs[lang] || [];
+          const found = list.find(s => s.id === studyId);
+          if (found) {
+            const sameModeBook = list
+              .filter(s => (s.mode || '').toLowerCase() === (found.mode || '').toLowerCase() && Number(s.bookOrder) === Number(found.bookOrder))
+              .sort(compareStudies);
+            return { study: found, lang, list: sameModeBook.length ? sameModeBook : list };
+          }
+        }
+      }
+
+      // 2) Canonical Scripture Anchor / Title fallback (auto-heals old test starter IDs!)
+      if (noteMeta) {
+        const normTitle = (noteMeta.title || '').trim().toLowerCase();
+        for (const lang of langs) {
+          const list = catalogs[lang] || [];
+          let found = null;
+          if (noteMeta.bookOrder && noteMeta.chapter) {
+            found = list.find(s =>
+              Number(s.bookOrder) === Number(noteMeta.bookOrder) &&
+              Number(s.chapter) === Number(noteMeta.chapter) &&
+              (!noteMeta.verseRange || (s.verseRange || '') === noteMeta.verseRange)
+            ) || list.find(s =>
+              Number(s.bookOrder) === Number(noteMeta.bookOrder) &&
+              Number(s.chapter) === Number(noteMeta.chapter)
+            );
+          }
+          if (!found && normTitle) {
+            found = list.find(s => (s.label || '').trim().toLowerCase() === normTitle)
+              || list.find(s => (s.label || '').trim().toLowerCase().includes(normTitle));
+          }
+          if (found) {
+            // Auto-heal saved note's studyId and anchor
+            if (noteMeta.id) {
+              const anchor = extractScriptureAnchor(found);
+              upsertNoteV2({ id: noteMeta.id, studyId: found.id, ...anchor });
+            }
+            const sameModeBook = list
+              .filter(s => (s.mode || '').toLowerCase() === (found.mode || '').toLowerCase() && Number(s.bookOrder) === Number(found.bookOrder))
+              .sort(compareStudies);
+            return { study: found, lang, list: sameModeBook.length ? sameModeBook : list };
+          }
         }
       }
       return null;
     }
 
-    async function navigateToStudyFromNotes(studyId) {
+    async function navigateToStudyFromNotes(studyId, noteMeta) {
       const isKo = state.lang === 'km';
-      const match = await findStudyAcrossLanguages(studyId);
+      const match = await findStudyAcrossLanguages(studyId, noteMeta);
       if (!match) {
-        showToast(isKo ? '해당 말씀 본문을 찾을 수 없습니다.' : 'Could not locate that study passage.');
+        showToast(isKo ? '해당 말씀 본문을 찾을 수 없습니다. (노트는 여기서 바로 읽고 편집할 수 있습니다.)' : 'Passage not found in current catalog. You can still read, edit, or move this note here.');
         return;
       }
       if (match.lang !== state.lang) {
@@ -4701,6 +5174,7 @@
       const bd = document.getElementById('notes-drawer-backdrop');
       const hadOverlayState = !!(history.state && history.state.bsfaOverlay === 'notes');
       if (bd) bd.classList.add('hidden');
+      notesState.viewingNoteId = null;
       await openStudy(match.study, match.list, { replaceOverlay: hadOverlayState });
     }
 
@@ -4710,9 +5184,8 @@
       setT('lbl-dock-notes', isKo ? '노트' : 'Notes');
       setT('lbl-notes-heading', isKo ? '묵상 노트' : 'Study Notes');
       setT('tab-notes-passage', isKo ? '현재 말씀' : 'This Passage');
-      setT('tab-notes-qt', isKo ? 'Q.T. 기록' : 'Q.T.');
-      setT('tab-notes-general', isKo ? '공통' : 'General');
-      setT('tab-notes-all', isKo ? '전체' : 'All');
+      setT('tab-notes-qt', isKo ? 'Q.T. 기록' : 'Q.T. Log');
+      setT('tab-notes-all', isKo ? '전체 노트' : 'All Notes');
       setT('lbl-notes-foot-hint', isKo ? '모든 말씀 페이지에서 자동 저장·유지됩니다' : 'Auto-saved on this device across all studies');
       setT('btn-notes-copy-all', isKo ? '전체 복사' : 'Copy All');
       setT('btn-notes-export', isKo ? '내보내기' : 'Export .txt');
@@ -4721,13 +5194,11 @@
     function openNotesDrawer(defaultTab) {
       const bd = document.getElementById('notes-drawer-backdrop');
       if (!bd) return;
-      const isViewingTodayQt = !!(state.currentStudy && currentDailyQtId && state.currentStudy.id === currentDailyQtId);
+      notesState.viewingNoteId = null;
       if (defaultTab) {
-        notesState.activeTab = defaultTab;
-      } else if (isViewingTodayQt) {
-        notesState.activeTab = 'qt';
-      } else if (!state.currentStudy && notesState.activeTab === 'passage') {
-        notesState.activeTab = 'general';
+        notesState.activeTab = defaultTab === 'general' ? 'all' : defaultTab;
+      } else {
+        notesState.activeTab = state.currentStudy ? 'passage' : 'all';
       }
 
       const wasHidden = bd.classList.contains('hidden');
@@ -4753,11 +5224,119 @@
       flushAnyOpenNoteInputs();
       const bd = document.getElementById('notes-drawer-backdrop');
       if (!bd || bd.classList.contains('hidden')) return;
+      notesState.viewingNoteId = null;
       bd.classList.add('hidden');
       if (!fromPopstate && history.state && history.state.bsfaOverlay === 'notes') {
         bsfaIgnoreNextPopstate = true;
         try { history.back(); } catch (_) { bsfaIgnoreNextPopstate = false; }
       }
+    }
+
+    function renderNoteDetailView(bodyEl, noteId) {
+      const isKo = state.lang === 'km';
+      const savedBadge = document.getElementById('lbl-notes-saved');
+      const v2 = loadNotesV2();
+      const note = v2.notes.find(n => n.id === noteId);
+      if (!note) {
+        notesState.viewingNoteId = null;
+        renderNotesDrawer();
+        return;
+      }
+
+      const bar = document.createElement('div');
+      bar.className = 'note-detail-bar';
+      const backBtn = document.createElement('button');
+      backBtn.type = 'button';
+      backBtn.className = 'note-detail-back';
+      backBtn.textContent = isKo ? '← 목록으로' : '← Back to List';
+      backBtn.addEventListener('click', () => {
+        notesState.viewingNoteId = null;
+        renderNotesDrawer();
+      });
+      const badgeLabel = note.type === 'qt'
+        ? `✦ Q.T. · ${note.date || ''}`
+        : (note.type === 'general' ? (isKo ? '📌 공통 노트' : '📌 General') : (isKo ? '📖 말씀 노트' : '📖 Study'));
+      const badge = document.createElement('span');
+      badge.className = `notes-kind-badge ${note.type}`;
+      badge.textContent = badgeLabel;
+      bar.appendChild(backBtn);
+      bar.appendChild(badge);
+      bodyEl.appendChild(bar);
+
+      const titleEl = document.createElement('div');
+      titleEl.style.cssText = 'font-size:0.98rem;font-weight:700;color:var(--text);';
+      titleEl.textContent = note.title || note.date || (isKo ? '노트' : 'Note');
+      bodyEl.appendChild(titleEl);
+
+      const ta = document.createElement('textarea');
+      ta.className = 'notes-textarea';
+      ta.style.minHeight = '190px';
+      ta.value = note.text || '';
+      ta.placeholder = isKo ? '여기에 내용을 적거나 수정하세요...' : 'Read or edit your note here...';
+      const flushDetail = () => {
+        if (note.type === 'qt' && note.date === getDailyQtDateKey()) {
+          saveTodayQtTextImmediate(ta.value, note.date, ta);
+        } else {
+          upsertNoteV2({ id: note.id, text: ta.value, updatedAt: new Date().toISOString() });
+        }
+        if (savedBadge) savedBadge.textContent = isKo ? '저장됨' : 'Saved';
+      };
+      ['input', 'compositionend', 'change', 'blur'].forEach(ev => ta.addEventListener(ev, flushDetail));
+      bodyEl.appendChild(ta);
+
+      const actions = document.createElement('div');
+      actions.className = 'note-detail-actions';
+
+      const shareBtn = document.createElement('button');
+      shareBtn.type = 'button';
+      shareBtn.className = 'qt-share-btn';
+      shareBtn.style.padding = '7px 12px';
+      shareBtn.style.fontSize = '0.78rem';
+      shareBtn.textContent = isKo ? '↗ 나누기' : '↗ Share';
+      shareBtn.addEventListener('click', async () => {
+        flushDetail();
+        if (note.type === 'qt' && note.date) {
+          await shareTodayQt(note.date);
+        } else {
+          const txt = `${note.title || ''}\n\n${ta.value.trim()}`.trim();
+          if (navigator.share) {
+            try { await navigator.share({ text: txt }); return; } catch (_) {}
+          }
+          try {
+            await navigator.clipboard.writeText(txt);
+            showToast(isKo ? '노트가 복사되었습니다.' : 'Note copied.');
+          } catch (_) {}
+        }
+      });
+      actions.appendChild(shareBtn);
+
+      if (note.type === 'qt') {
+        const moveBtn = document.createElement('button');
+        moveBtn.type = 'button';
+        moveBtn.className = 'bible-select';
+        moveBtn.style.cursor = 'pointer';
+        moveBtn.textContent = isKo ? '→ 일반 노트로 합치기' : '→ Merge to Regular';
+        moveBtn.addEventListener('click', () => {
+          flushDetail();
+          mergeNoteIntoRegular(note.id);
+        });
+        actions.appendChild(moveBtn);
+      }
+
+      if (note.type !== 'general' && (note.studyId || note.title)) {
+        const openBtn = document.createElement('button');
+        openBtn.type = 'button';
+        openBtn.className = 'bible-select';
+        openBtn.style.cursor = 'pointer';
+        openBtn.textContent = isKo ? '📖 본문 열기 →' : '📖 Open Passage →';
+        openBtn.addEventListener('click', () => {
+          flushDetail();
+          navigateToStudyFromNotes(note.studyId, note);
+        });
+        actions.appendChild(openBtn);
+      }
+
+      bodyEl.appendChild(actions);
     }
 
     function renderNotesDrawer() {
@@ -4771,44 +5350,141 @@
         b.classList.toggle('active', b.dataset.notesTab === notesState.activeTab);
       });
 
-      const store = loadNotesStore();
       bodyEl.innerHTML = '';
+
+      // If inspecting/editing a specific note, show In-Drawer Note Detail View
+      if (notesState.viewingNoteId) {
+        renderNoteDetailView(bodyEl, notesState.viewingNoteId);
+        return;
+      }
+
+      const v2 = loadNotesV2();
+      const store = loadNotesStore();
 
       if (notesState.activeTab === 'passage') {
         if (!state.currentStudy) {
-          bodyEl.innerHTML = `<div class="worship-card" style="margin:0;">
-            <p style="margin:0 0 10px;font-size:0.92rem;color:var(--text-muted);">${isKo ? '현재 열려 있는 성경공부 본문이 없습니다. Q.T. 기록이나 공통 노트 탭에서 기록하거나 말씀을 먼저 열어주세요.' : 'No study passage is currently open. Switch to Q.T. or General Notes, or open a study first.'}</p>
-            <button class="v31-submit-btn" type="button" id="btn-go-general-note">${isKo ? '공통 노트로 이동' : 'Go to General Notes'}</button>
-          </div>`;
-          document.getElementById('btn-go-general-note')?.addEventListener('click', () => {
-            notesState.activeTab = 'general';
-            renderNotesDrawer();
-          });
+          // No passage open -> show quick General Note editor directly
+          const hdr = document.createElement('div');
+          hdr.style.cssText = 'font-size:0.86rem;font-weight:700;color:var(--accent);';
+          hdr.textContent = isKo ? '📌 공통 노트 (열린 본문이 없을 때 바로 기록)' : '📌 General Notes (Quick Scratchpad)';
+          const ta = document.createElement('textarea');
+          ta.className = 'notes-textarea';
+          ta.placeholder = isKo ? '기도 제목, 설교 요약, 자주 찾는 구절 등을 자유롭게 기록하세요...' : 'Jot down prayer requests, cross-book themes, or family worship notes...';
+          ta.value = (store.general && store.general.text) || '';
+          const flushGen = () => {
+            upsertNoteV2({
+              id: 'general_main',
+              type: 'general',
+              date: new Date().toISOString().slice(0, 10),
+              studyId: null,
+              bookOrder: null,
+              chapter: null,
+              verseRange: '',
+              title: isKo ? '공통 노트' : 'General Notes',
+              text: ta.value,
+              completedAt: null,
+              updatedAt: new Date().toISOString()
+            });
+            if (savedBadge) savedBadge.textContent = isKo ? '저장됨' : 'Saved';
+          };
+          ['input', 'compositionend', 'change', 'blur'].forEach(ev => ta.addEventListener(ev, flushGen));
+          bodyEl.appendChild(hdr);
+          bodyEl.appendChild(ta);
           return;
         }
+
         const sid = state.currentStudy.id;
+        const isViewingTodayQt = !!(currentDailyQtId && sid === currentDailyQtId);
+
+        if (isViewingTodayQt) {
+          const todayKey = getDailyQtDateKey();
+          const qtHdr = document.createElement('div');
+          qtHdr.style.cssText = 'font-size:0.86rem;font-weight:700;color:#9A7320;';
+          qtHdr.textContent = isKo ? `✦ 오늘의 Q.T. 묵상 (${todayKey})` : `✦ Today's Q.T. Reflection (${todayKey})`;
+          const qtTa = document.createElement('textarea');
+          qtTa.id = 'qt-today-textarea';
+          qtTa.className = 'notes-textarea';
+          qtTa.style.minHeight = '120px';
+          qtTa.placeholder = isKo ? '오늘의 Q.T. 묵상을 적어보세요 (Q.T. 나누기에 자동 포함)...' : "Write today's Q.T. reflection (auto-included when sharing)...";
+          qtTa.value = getSavedTodayQtText(todayKey);
+          const flushQt = () => saveTodayQtTextImmediate(qtTa.value, todayKey, qtTa);
+          ['input', 'compositionend', 'change', 'blur'].forEach(ev => qtTa.addEventListener(ev, flushQt));
+          bodyEl.appendChild(qtHdr);
+          bodyEl.appendChild(qtTa);
+        }
+
+        // Regular Study Note for this passage (always available & cleanly separated)
         const existing = store.passages[sid] || { title: state.currentStudy.label, text: '', updatedAt: null };
-        const hdr = document.createElement('div');
-        hdr.style.cssText = 'font-size:0.86rem;font-weight:700;color:var(--accent);';
-        hdr.textContent = (isKo ? '📖 일반 말씀 노트: ' : '📖 Study Note: ') + (state.currentStudy.label || sid);
-        const ta = document.createElement('textarea');
-        ta.className = 'notes-textarea';
-        ta.placeholder = isKo ? '이 본문의 일반 성경공부 메모를 적어보세요 (Q.T. 기록과는 별도로 저장됩니다)...' : 'Write regular study notes for this passage (kept separate from Q.T. entries)...';
-        ta.value = existing.text || '';
-        const flushPassageNote = () => {
-          const cur = loadNotesStore();
-          cur.passages[sid] = {
-            id: sid,
+        const regHdr = document.createElement('div');
+        regHdr.style.cssText = 'font-size:0.84rem;font-weight:700;color:var(--accent);margin-top:4px;';
+        regHdr.textContent = isViewingTodayQt
+          ? (isKo ? '📖 이 본문의 일반 말씀 노트 (Q.T. 나눔 미포함)' : '📖 Regular Study Note (separate from Q.T. Share)')
+          : ((isKo ? '📖 말씀 노트: ' : '📖 Study Note: ') + (state.currentStudy.label || sid));
+        const regTa = document.createElement('textarea');
+        regTa.className = 'notes-textarea';
+        if (isViewingTodayQt) regTa.style.minHeight = '88px';
+        regTa.placeholder = isKo ? '이 본문의 일반 성경공부 메모를 적어보세요...' : 'Write regular study notes for this passage...';
+        regTa.value = existing.text || '';
+        const flushPassage = () => {
+          const anchor = extractScriptureAnchor(state.currentStudy);
+          upsertNoteV2({
+            id: 'study_' + sid,
+            type: 'study',
+            date: new Date().toISOString().slice(0, 10),
+            studyId: sid,
+            ...anchor,
             title: state.currentStudy ? state.currentStudy.label : existing.title,
-            text: ta.value,
+            text: regTa.value,
+            completedAt: null,
             updatedAt: new Date().toISOString()
-          };
-          saveNotesStore(cur);
+          });
           if (savedBadge) savedBadge.textContent = isKo ? '저장됨' : 'Saved';
         };
-        ['input', 'compositionend', 'change', 'blur'].forEach(ev => ta.addEventListener(ev, flushPassageNote));
-        bodyEl.appendChild(hdr);
-        bodyEl.appendChild(ta);
+        ['input', 'compositionend', 'change', 'blur'].forEach(ev => regTa.addEventListener(ev, flushPassage));
+        bodyEl.appendChild(regHdr);
+        bodyEl.appendChild(regTa);
+
+        // Automatically surface any past Q.T. reflections written on this passage!
+        const pastQts = getPastQtNotesForStudy(state.currentStudy);
+        if (pastQts.length) {
+          const pastBox = document.createElement('div');
+          pastBox.className = 'past-qt-box';
+          const pTitle = document.createElement('div');
+          pTitle.style.cssText = 'font-size:0.8rem;font-weight:700;color:#9A7320;';
+          pTitle.textContent = isKo ? `✦ 이 본문의 과거 Q.T. 기록 (${pastQts.length})` : `✦ Past Q.T. Reflections on This Passage (${pastQts.length})`;
+          pastBox.appendChild(pTitle);
+
+          pastQts.forEach(pq => {
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex;flex-direction:column;gap:5px;padding-top:6px;border-top:1px solid rgba(197,155,67,0.22);';
+            row.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--text-muted);"><strong>${escapeHtml(pq.date)}</strong><span>${escapeHtml(pq.title || '')}</span></div><div style="font-size:0.83rem;color:var(--text);white-space:pre-wrap;">${escapeHtml((pq.text || '').trim() || (isKo ? 'Q.T. 묵상 완료' : 'Q.T. Completed'))}</div>`;
+            const btnRow = document.createElement('div');
+            btnRow.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;';
+            const mergeBtn = document.createElement('button');
+            mergeBtn.type = 'button';
+            mergeBtn.className = 'bible-select';
+            mergeBtn.style.cssText = 'cursor:pointer;font-size:0.74rem;padding:4px 9px;';
+            mergeBtn.textContent = isKo ? '→ 일반 노트로 합치기' : '→ Merge to Regular';
+            mergeBtn.addEventListener('click', () => {
+              mergeNoteIntoRegular(pq.id);
+              renderNotesDrawer();
+            });
+            const viewBtn = document.createElement('button');
+            viewBtn.type = 'button';
+            viewBtn.className = 'bible-select';
+            viewBtn.style.cssText = 'cursor:pointer;font-size:0.74rem;padding:4px 9px;';
+            viewBtn.textContent = isKo ? '자세히 보기' : 'Open Note';
+            viewBtn.addEventListener('click', () => {
+              notesState.viewingNoteId = pq.id;
+              renderNotesDrawer();
+            });
+            btnRow.appendChild(mergeBtn);
+            btnRow.appendChild(viewBtn);
+            row.appendChild(btnRow);
+            pastBox.appendChild(row);
+          });
+          bodyEl.appendChild(pastBox);
+        }
       } else if (notesState.activeTab === 'qt') {
         const todayKey = getDailyQtDateKey();
         const todayEntry = (store.qtEntries && store.qtEntries[todayKey]) || {};
@@ -4834,10 +5510,10 @@
         const ta = document.createElement('textarea');
         ta.id = 'qt-today-textarea';
         ta.className = 'notes-textarea';
-        ta.style.minHeight = '130px';
+        ta.style.minHeight = '90px';
         ta.placeholder = isKo
-          ? '오늘의 Q.T.에서 받은 은혜와 적용, 기도를 적어보세요 (일반 말씀 노트와 분리되어 저장됩니다)...'
-          : "Write today's Q.T. reflection & prayer (kept separate from regular study notes)...";
+          ? '오늘의 Q.T. 묵상을 적어보세요 (일반 말씀 노트와 분리 저장됩니다)...'
+          : "Write today's Q.T. reflection (kept separate from regular study notes)...";
         ta.value = getSavedTodayQtText(todayKey);
         const flushDrawerQt = () => saveTodayQtTextImmediate(ta.value, todayKey, ta);
         ['input', 'compositionend', 'change', 'blur'].forEach(ev => ta.addEventListener(ev, flushDrawerQt));
@@ -4850,7 +5526,7 @@
         shareBtn.className = 'qt-share-btn';
         shareBtn.style.padding = '7px 12px';
         shareBtn.style.fontSize = '0.78rem';
-        shareBtn.textContent = isKo ? '↗ 오늘의 Q.T. 나누기' : "↗ Share Today's Q.T.";
+        shareBtn.textContent = isKo ? '↗ Q.T. 나누기' : '↗ Share Q.T.';
         shareBtn.addEventListener('click', () => shareTodayQt(todayKey));
         actionRow.appendChild(shareBtn);
 
@@ -4860,21 +5536,20 @@
           openBtn.className = 'bible-select';
           openBtn.style.cursor = 'pointer';
           openBtn.textContent = isKo ? '오늘 말씀 열기 →' : 'Open Passage →';
-          openBtn.addEventListener('click', () => navigateToStudyFromNotes(todayStudyId));
+          openBtn.addEventListener('click', () => navigateToStudyFromNotes(todayStudyId, { title: todayTitle }));
           actionRow.appendChild(openBtn);
         }
         todayCard.appendChild(actionRow);
         bodyEl.appendChild(todayCard);
 
+        const qtList = v2.notes
+          .filter(n => n.type === 'qt' && (n.completedAt || (n.text && n.text.trim())))
+          .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+
         const pastHeading = document.createElement('div');
         pastHeading.style.cssText = 'font-size:0.8rem;font-weight:700;color:var(--text-muted);margin-top:6px;';
-        pastHeading.textContent = isKo ? '완료한 Q.T. 기록' : 'Completed & Saved Q.T. Log';
+        pastHeading.textContent = isKo ? `완료한 Q.T. 기록 (${qtList.length})` : `Completed & Saved Q.T. Log (${qtList.length})`;
         bodyEl.appendChild(pastHeading);
-
-        const qtList = Object.keys(store.qtEntries || {})
-          .map(k => ({ date: k, ...store.qtEntries[k] }))
-          .filter(e => e.completedAt || (e.text && e.text.trim()))
-          .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
 
         if (!qtList.length) {
           const empty = document.createElement('p');
@@ -4885,51 +5560,70 @@
           qtList.forEach(entry => {
             const card = document.createElement('div');
             card.className = 'notes-list-card';
-            const badgeText = entry.completedAt ? (isKo ? '✓ Q.T.' : '✓ Q.T.') : 'Q.T.';
+            const badgeText = entry.completedAt ? '✓ Q.T.' : 'Q.T.';
             const previewText = (entry.text && entry.text.trim())
               ? entry.text.trim()
               : (isKo ? '묵상 완료 (작성된 노트 없음)' : 'Q.T. completed (no written note)');
-            card.innerHTML = `<div class="notes-list-head"><span class="notes-list-title"><span class="notes-kind-badge qt">${escapeHtml(badgeText)}</span>${escapeHtml(entry.title || entry.date)}</span><span class="notes-list-date">${escapeHtml(entry.date)}</span></div><div class="notes-list-preview">${escapeHtml(previewText)}</div>`;
+            card.innerHTML = `<div class="notes-list-head"><span class="notes-list-title"><span class="notes-kind-badge qt">${escapeHtml(badgeText)}</span>${escapeHtml(entry.title || entry.date)}</span><span class="notes-list-date">${escapeHtml(entry.date || '')}</span></div><div class="notes-list-preview">${escapeHtml(previewText)}</div>`;
+            // Always open In-Drawer Note Detail View first (never dead-ends!)
             card.addEventListener('click', () => {
-              if (entry.studyId) navigateToStudyFromNotes(entry.studyId);
+              notesState.viewingNoteId = entry.id;
+              renderNotesDrawer();
             });
             bodyEl.appendChild(card);
           });
         }
-      } else if (notesState.activeTab === 'general') {
-        const hdr = document.createElement('div');
-        hdr.style.cssText = 'font-size:0.84rem;color:var(--text-muted);';
-        hdr.textContent = isKo ? '모든 성경공부 페이지에서 그대로 유지되는 공통 노트입니다.' : 'This scratchpad stays with you as you move from study to study.';
-        const ta = document.createElement('textarea');
-        ta.className = 'notes-textarea';
-        ta.placeholder = isKo ? '기도 제목, 설교 요약, 자주 찾는 구절 등을 자유롭게 기록하세요...' : 'Jot down ongoing prayer requests, cross-book themes, or family worship notes...';
-        ta.value = (store.general && store.general.text) || '';
-        const flushGeneralNote = () => {
-          const cur = loadNotesStore();
-          cur.general = { text: ta.value, updatedAt: new Date().toISOString() };
-          saveNotesStore(cur);
-          if (savedBadge) savedBadge.textContent = isKo ? '저장됨' : 'Saved';
-        };
-        ['input', 'compositionend', 'change', 'blur'].forEach(ev => ta.addEventListener(ev, flushGeneralNote));
-        bodyEl.appendChild(hdr);
-        bodyEl.appendChild(ta);
       } else {
+        // Unified 'All Notes' tab with 4 filter chips + '+ General Note'
+        const topRow = document.createElement('div');
+        topRow.style.cssText = 'display:flex;gap:8px;align-items:center;';
         const searchInput = document.createElement('input');
         searchInput.type = 'search';
         searchInput.className = 'v31-input';
+        searchInput.style.flex = '1';
         searchInput.placeholder = isKo ? '노트 검색...' : 'Search saved notes...';
         searchInput.value = notesState.searchQuery;
         searchInput.addEventListener('input', () => {
           notesState.searchQuery = searchInput.value;
           renderAllNotesList();
         });
+        const addGenBtn = document.createElement('button');
+        addGenBtn.type = 'button';
+        addGenBtn.className = 'bible-select';
+        addGenBtn.style.cssText = 'cursor:pointer;white-space:nowrap;font-weight:700;';
+        addGenBtn.textContent = isKo ? '+ 공통 노트' : '+ General';
+        addGenBtn.addEventListener('click', () => {
+          const curV2 = loadNotesV2();
+          let gen = curV2.notes.find(n => n.id === 'general_main');
+          if (!gen) {
+            gen = {
+              id: 'general_main',
+              type: 'general',
+              date: new Date().toISOString().slice(0, 10),
+              studyId: null,
+              bookOrder: null,
+              chapter: null,
+              verseRange: '',
+              title: isKo ? '공통 노트' : 'General Notes',
+              text: '',
+              completedAt: null,
+              updatedAt: new Date().toISOString()
+            };
+            upsertNoteV2(gen);
+          }
+          notesState.viewingNoteId = gen.id;
+          renderNotesDrawer();
+        });
+        topRow.appendChild(searchInput);
+        topRow.appendChild(addGenBtn);
 
         const filterRow = document.createElement('div');
         filterRow.className = 'notes-filter-row';
         const filterDefs = [
-          { key: 'all', label: isKo ? '전체 보기' : 'All' },
-          { key: 'study', label: isKo ? '말씀 노트' : 'Study Notes' },
-          { key: 'qt', label: isKo ? 'Q.T. 기록' : 'Q.T. Journal' }
+          { key: 'all', label: isKo ? '전체' : 'All' },
+          { key: 'qt', label: 'Q.T.' },
+          { key: 'study', label: isKo ? '말씀 노트' : 'Study' },
+          { key: 'general', label: isKo ? '공통' : 'General' }
         ];
         filterDefs.forEach(f => {
           const chip = document.createElement('button');
@@ -4947,56 +5641,25 @@
         });
 
         const listWrap = document.createElement('div');
-        bodyEl.appendChild(searchInput);
+        bodyEl.appendChild(topRow);
         bodyEl.appendChild(filterRow);
         bodyEl.appendChild(listWrap);
 
         function renderAllNotesList() {
           listWrap.innerHTML = '';
-          const cur = loadNotesStore();
+          const curV2 = loadNotesV2();
           const q = (notesState.searchQuery || '').trim().toLowerCase();
-          const entries = [];
+          const entries = curV2.notes
+            .filter(n => {
+              if (notesState.allFilter !== 'all' && n.type !== notesState.allFilter) return false;
+              if (n.type === 'qt') return !!(n.completedAt || (n.text && n.text.trim()));
+              return !!(n.text && n.text.trim());
+            })
+            .sort((a, b) => String(b.updatedAt || b.date || '').localeCompare(String(a.updatedAt || a.date || '')));
 
-          if (notesState.allFilter !== 'qt' && cur.general && cur.general.text && cur.general.text.trim()) {
-            entries.push({
-              kind: 'general',
-              title: isKo ? '공통 노트' : 'General Notes',
-              text: cur.general.text,
-              updatedAt: cur.general.updatedAt
-            });
-          }
-          if (notesState.allFilter !== 'qt') {
-            Object.keys(cur.passages || {}).forEach(k => {
-              const p = cur.passages[k];
-              if (p && p.text && p.text.trim()) {
-                entries.push({
-                  kind: 'study',
-                  id: k,
-                  title: p.title || k,
-                  text: p.text,
-                  updatedAt: p.updatedAt
-                });
-              }
-            });
-          }
-          if (notesState.allFilter !== 'study') {
-            Object.keys(cur.qtEntries || {}).forEach(dateKey => {
-              const qt = cur.qtEntries[dateKey];
-              if (qt && (qt.completedAt || (qt.text && qt.text.trim()))) {
-                entries.push({
-                  kind: 'qt',
-                  date: dateKey,
-                  id: qt.studyId || '',
-                  title: `${qt.title || dateKey}`,
-                  text: (qt.text && qt.text.trim()) ? qt.text.trim() : (isKo ? 'Q.T. 묵상 완료' : 'Q.T. Completed'),
-                  updatedAt: qt.updatedAt || qt.completedAt || dateKey
-                });
-              }
-            });
-          }
-
-          entries.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
-          const filtered = q ? entries.filter(e => (e.title + ' ' + e.text + ' ' + (e.date || '')).toLowerCase().includes(q)) : entries;
+          const filtered = q
+            ? entries.filter(e => ((e.title || '') + ' ' + (e.text || '') + ' ' + (e.date || '')).toLowerCase().includes(q))
+            : entries;
 
           if (!filtered.length) {
             listWrap.innerHTML = `<p style="font-size:0.88rem;color:var(--text-muted);text-align:center;margin:20px 0;">${isKo ? '저장된 노트가 없습니다.' : 'No saved notes yet.'}</p>`;
@@ -5005,21 +5668,15 @@
           filtered.forEach(entry => {
             const card = document.createElement('div');
             card.className = 'notes-list-card';
-            const badgeLabel = entry.kind === 'qt'
+            const badgeLabel = entry.type === 'qt'
               ? 'Q.T.'
-              : (entry.kind === 'general' ? (isKo ? '공통' : 'General') : (isKo ? '말씀' : 'Study'));
-            const dateStr = entry.kind === 'qt' ? entry.date : formatNoteDate(entry.updatedAt);
-            card.innerHTML = `<div class="notes-list-head"><span class="notes-list-title"><span class="notes-kind-badge ${entry.kind}">${escapeHtml(badgeLabel)}</span>${escapeHtml(entry.title)}</span><span class="notes-list-date">${escapeHtml(dateStr)}</span></div><div class="notes-list-preview">${escapeHtml(entry.text)}</div>`;
-            card.addEventListener('click', async () => {
-              if (entry.kind === 'general') {
-                notesState.activeTab = 'general';
-                renderNotesDrawer();
-              } else if (entry.id) {
-                await navigateToStudyFromNotes(entry.id);
-              } else if (entry.kind === 'qt') {
-                notesState.activeTab = 'qt';
-                renderNotesDrawer();
-              }
+              : (entry.type === 'general' ? (isKo ? '공통' : 'General') : (isKo ? '말씀' : 'Study'));
+            const dateStr = entry.type === 'qt' ? (entry.date || '') : formatNoteDate(entry.updatedAt);
+            const preview = (entry.text && entry.text.trim()) ? entry.text.trim() : (isKo ? 'Q.T. 묵상 완료' : 'Q.T. Completed');
+            card.innerHTML = `<div class="notes-list-head"><span class="notes-list-title"><span class="notes-kind-badge ${entry.type}">${escapeHtml(badgeLabel)}</span>${escapeHtml(entry.title || entry.date || '')}</span><span class="notes-list-date">${escapeHtml(dateStr)}</span></div><div class="notes-list-preview">${escapeHtml(preview)}</div>`;
+            card.addEventListener('click', () => {
+              notesState.viewingNoteId = entry.id;
+              renderNotesDrawer();
             });
             listWrap.appendChild(card);
           });
@@ -5029,31 +5686,30 @@
     }
 
     function buildExportNotesText() {
-      const store = loadNotesStore();
+      const v2 = loadNotesV2();
       const lines = ['=== Bible Study For All — Study Notes ===', ''];
-      if (store.general && store.general.text && store.general.text.trim()) {
-        lines.push('[General Notes]', store.general.text.trim(), '');
+      const generals = v2.notes.filter(n => n.type === 'general' && (n.text || '').trim());
+      if (generals.length) {
+        lines.push('=== General Notes ===', '');
+        generals.forEach(g => lines.push(`[${g.title || 'General'}]`, g.text.trim(), ''));
       }
-      const qtKeys = Object.keys(store.qtEntries || {}).sort().reverse();
-      const validQts = qtKeys.filter(k => store.qtEntries[k] && (store.qtEntries[k].completedAt || (store.qtEntries[k].text || '').trim()));
-      if (validQts.length) {
+      const qts = v2.notes
+        .filter(n => n.type === 'qt' && (n.completedAt || (n.text || '').trim()))
+        .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      if (qts.length) {
         lines.push('=== Q.T. Journal ===', '');
-        validQts.forEach(k => {
-          const qt = store.qtEntries[k];
-          lines.push(`[Q.T. ${k} — ${qt.title || qt.studyId || ''}]`);
-          if (qt.text && qt.text.trim()) lines.push(qt.text.trim());
-          else lines.push('(Completed)');
+        qts.forEach(qt => {
+          lines.push(`[Q.T. ${qt.date || ''} — ${qt.title || qt.studyId || ''}]`);
+          lines.push((qt.text || '').trim() || '(Completed)');
           lines.push('');
         });
       }
-      const pKeys = Object.keys(store.passages || {});
-      const validPassages = pKeys.filter(k => store.passages[k] && store.passages[k].text && store.passages[k].text.trim());
-      if (validPassages.length) {
+      const studies = v2.notes
+        .filter(n => n.type === 'study' && (n.text || '').trim())
+        .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+      if (studies.length) {
         lines.push('=== Passage Study Notes ===', '');
-        validPassages.forEach(k => {
-          const p = store.passages[k];
-          lines.push(`[${p.title || k}]`, p.text.trim(), '');
-        });
+        studies.forEach(p => lines.push(`[${p.title || p.studyId}]`, p.text.trim(), ''));
       }
       return lines.join('\n');
     }
@@ -5067,6 +5723,7 @@
       });
       document.querySelectorAll('[data-notes-tab]').forEach(btn => {
         btn.addEventListener('click', () => {
+          notesState.viewingNoteId = null;
           notesState.activeTab = btn.dataset.notesTab;
           renderNotesDrawer();
         });
