@@ -1236,7 +1236,7 @@
       flex-shrink: 0;
     }
 
-    /* v4.1 Daily 5-Min Q.T. Hero Card & Completion Box */
+    /* v4.1 Daily 10-Min Q.T. Hero Card & Completion Box */
     .daily-qt-card {
       background: linear-gradient(135deg, var(--surface) 0%, var(--surface-alt) 100%);
       border: 1px solid var(--border);
@@ -1868,7 +1868,7 @@
         <article class="reader-body" id="reader-body"></article>
         <div class="qt-complete-box hidden" id="qt-complete-box">
           <div class="qt-complete-text">
-            <strong id="lbl-qt-complete-title">Today's 5-Min Q.T.</strong>
+            <strong id="lbl-qt-complete-title">Today's 10-Min Q.T.</strong>
             <span id="lbl-qt-complete-sub">Finished reading and praying through today's passage?</span>
           </div>
           <button class="daily-qt-cta" id="btn-finish-qt" type="button">✓ Finish Today's Q.T.</button>
@@ -1995,8 +1995,11 @@
       <div style="width:48px;height:48px;border-radius:999px;background:var(--accent-soft);color:#C59B43;font-size:22px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px;">✦</div>
       <p class="qt-blessing-verse" id="lbl-qt-blessing-verse">“Well done, good and faithful servant.”</p>
       <div class="qt-blessing-ref" id="lbl-qt-blessing-ref">Matthew 25:21</div>
-      <p id="lbl-qt-blessing-note" style="font-size:14px;line-height:1.6;color:var(--text-muted);margin:0 0 12px;">Thank you for pausing to spend 5 quiet minutes in God's Word today.</p>
-      <p id="lbl-qt-blessing-share-hint" style="font-size:12.5px;line-height:1.5;color:var(--accent);margin:0 0 18px;"></p>
+      <p id="lbl-qt-blessing-note" style="font-size:14px;line-height:1.6;color:var(--text-muted);margin:0 0 12px;">Thank you for pausing to spend 10 quiet minutes in God's Word today.</p>
+      <div style="text-align:left;margin:0 0 14px;">
+        <label for="qt-blessing-textarea" id="lbl-qt-blessing-note-label" style="display:block;font-size:12px;font-weight:700;color:var(--accent);margin-bottom:6px;">📝 My Q.T. Reflection (included when sharing)</label>
+        <textarea id="qt-blessing-textarea" class="notes-textarea" style="min-height:92px;font-size:13.5px;" placeholder="Write a brief reflection or prayer to include when sharing..."></textarea>
+      </div>
       <div class="qt-blessing-actions">
         <button class="qt-share-btn" id="btn-share-qt-blessing" type="button">↗ Share Q.T.</button>
         <button class="v31-submit-btn" id="btn-close-qt-blessing" type="button">Amen</button>
@@ -3605,7 +3608,7 @@
     })();
 
     // =========================================================================
-    // 12. v4.1 Daily 5-Min Q.T. (00:01 EST/EDT Disect Picker + Matthew 25:21)
+    // 12. v4.1 Daily 10-Min Q.T. (00:01 EST/EDT Disect Picker + Matthew 25:21)
     // =========================================================================
     const QT_DONE_KEY = 'bsfa_qt_done_date';
     let currentDailyQtId = null;
@@ -3676,14 +3679,14 @@
       const done = isDailyQtDoneToday();
       const dateKey = getDailyQtDateKey();
       const eyebrow = isKo
-        ? `✦ 오늘의 5분 Q.T. · ${dateKey}`
-        : `✦ Today's 5-Min Q.T. · ${dateKey}`;
+        ? `✦ 오늘의 10분 Q.T. · ${dateKey}`
+        : `✦ Today's 10-Min Q.T. · ${dateKey}`;
       const sub = isKo
-        ? '하루 5분, 짧게 나눈 본문으로 주님과 동행하세요 (매일 00:01 EST 갱신)'
-        : 'Spend 5 quiet minutes in a bite-sized Scripture passage (renews daily at 00:01 EST)';
+        ? '하루 10분, 짧게 나눈 본문으로 주님과 동행하세요 (매일 00:01 EST 갱신)'
+        : 'Spend 10 quiet minutes in a bite-sized Scripture passage (renews daily at 00:01 EST)';
       const ctaText = done
         ? (isKo ? '✓ 오늘 묵상 완료' : '✓ Completed Today')
-        : (isKo ? '5분 Q.T. 시작 →' : 'Start 5-Min Q.T. →');
+        : (isKo ? '10분 Q.T. 시작 →' : 'Start 10-Min Q.T. →');
 
       slot.innerHTML = `
         <div class="daily-qt-card" id="daily-qt-card-btn" role="button" tabindex="0">
@@ -3727,7 +3730,7 @@
       const subEl = document.getElementById('lbl-qt-complete-sub');
       const btnEl = document.getElementById('btn-finish-qt');
 
-      if (titleEl) titleEl.textContent = isKo ? '오늘의 5분 Q.T.' : "Today's 5-Min Q.T.";
+      if (titleEl) titleEl.textContent = isKo ? '오늘의 10분 Q.T.' : "Today's 10-Min Q.T.";
       if (subEl) {
         subEl.textContent = done
           ? (isKo ? '오늘의 말씀 묵상을 마쳤습니다. 내일 00:01 EST에 새 본문이 열립니다.' : "You've completed today's Q.T. A new passage arrives tomorrow at 00:01 EST.")
@@ -3737,7 +3740,7 @@
         btnEl.classList.toggle('done', done);
         btnEl.textContent = done
           ? (isKo ? '✓ 오늘의 Q.T. 완료됨' : "✓ Today's Q.T. Completed")
-          : (isKo ? '✓ 오늘의 5분 Q.T. 마침' : "✓ Finish Today's 5-Min Q.T.");
+          : (isKo ? '✓ 오늘의 10분 Q.T. 마침' : "✓ Finish Today's 10-Min Q.T.");
       }
     }
 
@@ -3781,6 +3784,25 @@
       return (wordEnd > 40 ? slice.slice(0, wordEnd) : slice).trim() + '…';
     }
 
+    function saveTodayQtTextImmediate(textValue, dateKeyOverride) {
+      if (typeof loadNotesStore !== 'function' || typeof saveNotesStore !== 'function') return;
+      const dateKey = dateKeyOverride || getDailyQtDateKey();
+      const cur = loadNotesStore();
+      const prev = (cur.qtEntries && cur.qtEntries[dateKey]) || {};
+      const st = (state.currentStudy && state.currentStudy.id === currentDailyQtId)
+        ? state.currentStudy
+        : currentDailyQtStudy;
+      cur.qtEntries[dateKey] = {
+        date: dateKey,
+        studyId: (st && st.id) || prev.studyId || currentDailyQtId || '',
+        title: (st && st.label) || prev.title || '',
+        text: String(textValue || ''),
+        completedAt: prev.completedAt || (isDailyQtDoneToday() ? new Date().toISOString() : null),
+        updatedAt: new Date().toISOString()
+      };
+      saveNotesStore(cur);
+    }
+
     async function buildTodayQtShareText(dateKeyOverride) {
       const dateKey = dateKeyOverride || getDailyQtDateKey();
       const isKo = state.lang === 'km';
@@ -3790,8 +3812,12 @@
         ? state.currentStudy
         : currentDailyQtStudy;
       const studyId = entry.studyId || (qtStudy && qtStudy.id) || currentDailyQtId || '';
-      const title = entry.title || (qtStudy && qtStudy.label) || (isKo ? '오늘의 5분 Q.T.' : "Today's 5-Min Q.T.");
-      const qtNote = (entry.text || '').trim();
+      const title = entry.title || (qtStudy && qtStudy.label) || '';
+      const modalTa = document.getElementById('qt-blessing-textarea');
+      const drawerTa = document.getElementById('qt-today-textarea');
+      const liveModalText = (modalTa && !document.getElementById('qt-blessing-modal')?.classList.contains('hidden')) ? modalTa.value : '';
+      const liveDrawerText = (drawerTa && !document.getElementById('notes-drawer-backdrop')?.classList.contains('hidden')) ? drawerTa.value : '';
+      const qtNote = (liveModalText || liveDrawerText || entry.text || '').trim();
       const baseUrl = window.location.origin + window.location.pathname;
       const shareUrl = studyId ? `${baseUrl}?id=${encodeURIComponent(studyId)}` : baseUrl;
 
@@ -3808,18 +3834,19 @@
       }
 
       const lines = [
-        isKo ? `✦ 오늘의 5분 Q.T. (${dateKey})` : `✦ Today's 5-Min Q.T. (${dateKey})`,
-        isKo ? `📖 말씀: ${title}` : `📖 Passage: ${title}`
+        isKo ? `✦ 오늘의 10분 Q.T. (${dateKey})` : `✦ Today's 10-Min Q.T. (${dateKey})`
       ];
+      if (title) {
+        lines.push(`📖 ${title}`);
+      }
       if (briefSummary) {
-        lines.push('', isKo ? '💡 본문 요약:' : '💡 Passage Summary:', briefSummary);
+        lines.push('', isKo ? '💡 본문 요약' : '💡 Summary', briefSummary);
       }
       if (qtNote) {
-        lines.push('', isKo ? '📝 나의 Q.T. 묵상:' : '📝 My Q.T. Reflection:', qtNote);
+        lines.push('', isKo ? '📝 나의 묵상' : '📝 My Reflection', qtNote);
       }
-      lines.push('', isKo ? `🔗 오늘의 Q.T. 바로가기:` : `🔗 Today's Q.T. Link:`, shareUrl);
+      lines.push('', `🔗 ${shareUrl}`);
       return {
-        title: isKo ? `오늘의 5분 Q.T. - ${title}` : `Today's 5-Min Q.T. - ${title}`,
         text: lines.join('\n'),
         url: shareUrl,
         hasNote: !!qtNote,
@@ -3832,7 +3859,8 @@
       const payload = await buildTodayQtShareText(dateKeyOverride);
       if (navigator.share) {
         try {
-          await navigator.share({ title: payload.title, text: payload.text });
+          // Omit title so iOS/Android/KakaoTalk do not duplicate the header line
+          await navigator.share({ text: payload.text });
           return;
         } catch (err) {
           if (err && err.name === 'AbortError') return;
@@ -3840,7 +3868,7 @@
       }
       try {
         await navigator.clipboard.writeText(payload.text);
-        showToast(isKo ? '오늘의 Q.T. 나눔 내용이 복사되었습니다.' : "Today's Q.T. copied for sharing.");
+        showToast(isKo ? 'Q.T. 나눔 내용이 복사되었습니다.' : 'Q.T. reflection copied for sharing.');
       } catch (_) {
         showToast(isKo ? '복사에 실패했습니다.' : 'Could not copy Q.T. text.');
       }
@@ -3851,7 +3879,8 @@
       const verseEl = document.getElementById('lbl-qt-blessing-verse');
       const refEl = document.getElementById('lbl-qt-blessing-ref');
       const noteEl = document.getElementById('lbl-qt-blessing-note');
-      const hintEl = document.getElementById('lbl-qt-blessing-share-hint');
+      const noteLabelEl = document.getElementById('lbl-qt-blessing-note-label');
+      const modalTa = document.getElementById('qt-blessing-textarea');
       const shareBtn = document.getElementById('btn-share-qt-blessing');
       const closeBtn = document.getElementById('btn-close-qt-blessing');
       const finishBtn = document.getElementById('btn-finish-qt');
@@ -3860,7 +3889,7 @@
         const isKo = state.lang === 'km';
         const todayKey = getDailyQtDateKey();
         const store = typeof loadNotesStore === 'function' ? loadNotesStore() : { qtEntries: {} };
-        const qtText = ((store.qtEntries && store.qtEntries[todayKey] && store.qtEntries[todayKey].text) || '').trim();
+        const qtText = (store.qtEntries && store.qtEntries[todayKey] && store.qtEntries[todayKey].text) || '';
 
         if (verseEl) {
           verseEl.textContent = isKo
@@ -3871,24 +3900,37 @@
         if (refEl) refEl.textContent = isKo ? '마태복음 25장 21절' : 'Matthew 25:21';
         if (noteEl) {
           noteEl.textContent = isKo
-            ? '오늘도 5분간 말씀 앞에 멈춰 선 귀한 발걸음을 주께서 기뻐하십니다.'
-            : "Thank you for pausing to spend 5 quiet minutes in God's Word today.";
+            ? '오늘도 10분간 말씀 앞에 멈춰 선 귀한 발걸음을 주께서 기뻐하십니다.'
+            : "Thank you for pausing to spend 10 quiet minutes in God's Word today.";
         }
-        if (hintEl) {
-          hintEl.textContent = qtText
-            ? (isKo ? '✓ 오늘 작성한 Q.T. 묵상 노트가 나눔에 자동 포함됩니다.' : "✓ Today's Q.T. reflection note will be included automatically.")
-            : (isKo ? '노트 → Q.T. 기록 탭에 묵상을 적으면 함께 나눌 수 있습니다.' : 'Tip: Add a note in Notes → Q.T. to include your reflection when sharing.');
+        if (noteLabelEl) {
+          noteLabelEl.textContent = isKo
+            ? '📝 나의 Q.T. 묵상 (나누기에 자동 포함)'
+            : '📝 My Q.T. Reflection (included when sharing)';
         }
-        if (shareBtn) shareBtn.textContent = isKo ? '↗ 오늘의 Q.T. 나누기' : "↗ Share Today's Q.T.";
+        if (modalTa) {
+          modalTa.placeholder = isKo
+            ? '오늘 말씀에서 받은 은혜나 기도를 짧게 적어보세요...'
+            : 'Write a brief reflection or prayer to share...';
+          modalTa.value = qtText;
+        }
+        if (shareBtn) shareBtn.textContent = isKo ? '↗ Q.T. 나누기' : '↗ Share Q.T.';
         if (closeBtn) closeBtn.textContent = isKo ? '아멘' : 'Amen';
         if (modal) modal.classList.remove('hidden');
+      }
+
+      if (modalTa) {
+        modalTa.addEventListener('input', () => {
+          saveTodayQtTextImmediate(modalTa.value);
+          const drawerTa = document.getElementById('qt-today-textarea');
+          if (drawerTa) drawerTa.value = modalTa.value;
+        });
       }
 
       if (finishBtn) {
         finishBtn.addEventListener('click', () => {
           const todayKey = getDailyQtDateKey();
           try { localStorage.setItem(QT_DONE_KEY, todayKey); } catch (_) {}
-          // Record completedAt in separated qtEntries journal without touching passages[studyId]
           if (typeof loadNotesStore === 'function' && typeof saveNotesStore === 'function') {
             const cur = loadNotesStore();
             const existing = cur.qtEntries[todayKey] || {};
@@ -3909,7 +3951,10 @@
       }
 
       if (shareBtn) {
-        shareBtn.addEventListener('click', () => shareTodayQt());
+        shareBtn.addEventListener('click', () => {
+          if (modalTa) saveTodayQtTextImmediate(modalTa.value);
+          shareTodayQt();
+        });
       }
 
       const closeModal = () => modal && modal.classList.add('hidden');
@@ -4626,7 +4671,7 @@
         const qtStudy = (state.currentStudy && state.currentStudy.id === currentDailyQtId)
           ? state.currentStudy
           : currentDailyQtStudy;
-        const todayTitle = todayEntry.title || (qtStudy && qtStudy.label) || (isKo ? '오늘의 5분 Q.T.' : "Today's 5-Min Q.T.");
+        const todayTitle = todayEntry.title || (qtStudy && qtStudy.label) || (isKo ? '오늘의 10분 Q.T.' : "Today's 10-Min Q.T.");
         const todayStudyId = todayEntry.studyId || (qtStudy && qtStudy.id) || currentDailyQtId || '';
         const doneToday = isDailyQtDoneToday() || !!todayEntry.completedAt;
 
@@ -4643,30 +4688,18 @@
         `;
 
         const ta = document.createElement('textarea');
+        ta.id = 'qt-today-textarea';
         ta.className = 'notes-textarea';
         ta.style.minHeight = '130px';
         ta.placeholder = isKo
           ? '오늘의 Q.T.에서 받은 은혜와 적용, 기도를 적어보세요 (일반 말씀 노트와 분리되어 저장됩니다)...'
           : "Write today's Q.T. reflection & prayer (kept separate from regular study notes)...";
         ta.value = todayEntry.text || '';
-        let tmr = null;
         ta.addEventListener('input', () => {
-          if (savedBadge) savedBadge.textContent = isKo ? '저장 중...' : 'Saving...';
-          clearTimeout(tmr);
-          tmr = setTimeout(() => {
-            const cur = loadNotesStore();
-            const prev = cur.qtEntries[todayKey] || {};
-            cur.qtEntries[todayKey] = {
-              date: todayKey,
-              studyId: todayStudyId || prev.studyId || '',
-              title: todayTitle || prev.title || '',
-              text: ta.value,
-              completedAt: prev.completedAt || (isDailyQtDoneToday() ? new Date().toISOString() : null),
-              updatedAt: new Date().toISOString()
-            };
-            saveNotesStore(cur);
-            if (savedBadge) savedBadge.textContent = isKo ? '저장됨' : 'Saved';
-          }, 220);
+          saveTodayQtTextImmediate(ta.value, todayKey);
+          const modalTa = document.getElementById('qt-blessing-textarea');
+          if (modalTa) modalTa.value = ta.value;
+          if (savedBadge) savedBadge.textContent = isKo ? '저장됨' : 'Saved';
         });
         todayCard.appendChild(ta);
 
