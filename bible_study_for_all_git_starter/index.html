@@ -3222,7 +3222,287 @@
       border-color: #B5852A;
       color: #FAF7F2;
     }
+
+    /* =====================================================================
+       v1.2.1 App-Wide Aa+ Typography Scaling & Mobile Chrome Guardrails
+       ===================================================================== */
+    html {
+      transition: font-size 0.14s ease;
+    }
+
+    /* Protect fixed chrome from wrapping/clipping at 125% & 150% Senior scale */
+    header.topbar .topbar-inner {
+      min-height: 54px;
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+    header.topbar .brand-menu-cue { font-size: 16px !important; }
+    header.topbar .brand-icon { width: 32px !important; height: 32px !important; }
+    header.topbar .brand-title { font-size: 15.5px !important; line-height: 1.15 !important; }
+    header.topbar .brand-sub { font-size: 11px !important; }
+    header.topbar .app-ver-tag { font-size: 10px !important; padding: 1px 6px !important; }
+    header.topbar .seg-btn { font-size: 12px !important; padding: 5px 10px !important; }
+    header.topbar .topbar-update-pill { font-size: 11.5px !important; padding: 5px 10px !important; }
+
+    /* Protect bottom dock & floating reader pills */
+    .bottom-dock .reader-bar-title { font-size: 13px !important; }
+    .bottom-dock .dock-btn { font-size: 12px !important; padding: 6px 10px !important; }
+    #btn-fab-bible, #btn-fab-notes { font-size: 13.5px !important; padding: 9px 14px !important; }
+    #reader-section-tabs .rst-tab { font-size: 12px !important; }
+
+    /* Protect Aa+ popover itself so buttons stay crisp & tappable at 150% */
+    #aa-popover { min-width: 268px; }
+    #aa-popover .pop-label { font-size: 13px !important; }
+    #aa-popover .seg-btn { font-size: 12.5px !important; padding: 6px 9px !important; }
+
+    /* Protect animated phone mockup proportions inside Install Guide */
+    .ig-phone-frame, .ig-phone-frame * {
+      box-sizing: border-box;
+    }
+    .ig-phone-frame .ig-bar-top { font-size: 10px !important; }
+    .ig-phone-frame .ig-bar-bottom { font-size: 11px !important; }
+    .ig-phone-frame .ig-mock-row { font-size: 10px !important; }
+
+    /* Scale modal & card typography smoothly with root rem */
+    .v31-modal-title { font-size: 1.25rem !important; }
+    .v31-label { font-size: 0.82rem !important; }
+    .v31-chip { font-size: 0.8rem !important; }
+    .v31-input, .v31-textarea, .notes-textarea { font-size: 0.94rem !important; line-height: 1.6 !important; }
+    .v31-helper { font-size: 0.78rem !important; }
+    .v31-submit-btn { font-size: 0.92rem !important; }
+    #lbl-about-intro, #about-sources-list, #lbl-about-strict, #lbl-about-credit,
+    #lbl-noti-desc, #lbl-release-msg, #release-changelog-list, #lbl-qt-blessing-note,
+    #lbl-wk-inst-desc, #left-about-content {
+      font-size: 0.94rem !important;
+      line-height: 1.65 !important;
+    }
+
+    /* Scale Bible Drawer scripture & Notes Archive cleanly with root rem */
+    .bible-drawer-body, .bible-verse-row, .bible-verse-text {
+      font-size: 1rem !important;
+      line-height: 1.78 !important;
+    }
+    .bible-verse-num {
+      font-size: 0.78rem !important;
+    }
+    .note-item-body, .note-card-text {
+      font-size: 0.94rem !important;
+      line-height: 1.62 !important;
+    }
+
+    /* Fluid Book & Chapter Grids at Large (125%) & Senior (150%) scales */
+    html[data-app-scale="125"] .book-grid {
+      grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)) !important;
+    }
+    html[data-app-scale="150"] .book-grid {
+      grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)) !important;
+    }
+    html[data-app-scale="125"] .book-card,
+    html[data-app-scale="150"] .book-card {
+      overflow-wrap: break-word;
+      word-break: keep-all;
+    }
+    html[data-app-scale="150"] .chapter-grid {
+      grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)) !important;
+    }
+    @media (max-width: 420px) {
+      header.topbar .brand-title { font-size: 14px !important; }
+      header.topbar .seg-btn { font-size: 11.5px !important; padding: 4px 8px !important; }
+      .bottom-dock .dock-btn { font-size: 11.5px !important; padding: 5px 8px !important; }
+    }
+
+    /* =====================================================================
+       v1.2.1 Hotfix: Dedicated Mobile / Tablet / Desktop Topbar + Slim Resume
+       ===================================================================== */
+    header.topbar .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      gap: 10px;
+    }
+    header.topbar .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    header.topbar .brand > div {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    header.topbar .brand-icon-wrap {
+      flex-shrink: 0;
+    }
+    header.topbar .brand-title {
+      display: block;
+      white-space: nowrap !important;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    header.topbar .brand-sub-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    header.topbar .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Mobile (<= 640px): crisp single-line brand title, zero crushing */
+    @media (max-width: 640px) {
+      header.topbar .topbar-inner {
+        padding: 8px 12px !important;
+        gap: 8px !important;
+        min-height: 50px !important;
+      }
+      header.topbar .brand { gap: 6px !important; }
+      header.topbar .brand-menu-cue { font-size: 15px !important; }
+      header.topbar .brand-icon { width: 28px !important; height: 28px !important; }
+      header.topbar .brand-title {
+        font-size: clamp(13.5px, 3.8vw, 15.5px) !important;
+        line-height: 1.18 !important;
+        letter-spacing: -0.02em !important;
+      }
+      header.topbar .brand-sub { display: none !important; }
+      header.topbar .app-ver-tag { font-size: 9.5px !important; padding: 1px 5px !important; }
+      header.topbar .seg-btn { font-size: 11.5px !important; padding: 5px 8px !important; white-space: nowrap; }
+      header.topbar .topbar-update-pill { font-size: 11px !important; padding: 4px 8px !important; }
+      .daily-qt-card { padding: 14px 15px !important; margin-bottom: 10px !important; }
+    }
+
+    /* Tablet (641px - 1024px) */
+    @media (min-width: 641px) and (max-width: 1024px) {
+      header.topbar .topbar-inner {
+        padding: 10px 18px !important;
+        gap: 12px !important;
+      }
+      header.topbar .brand-icon { width: 34px !important; height: 34px !important; }
+      header.topbar .brand-title { font-size: 16.5px !important; }
+      header.topbar .brand-sub { display: inline !important; font-size: 11.5px !important; }
+      header.topbar .seg-btn { font-size: 12.5px !important; padding: 6px 12px !important; }
+    }
+
+    /* Desktop (>= 1025px) */
+    @media (min-width: 1025px) {
+      header.topbar .topbar-inner {
+        padding: 12px 24px !important;
+        max-width: 1120px !important;
+        gap: 16px !important;
+      }
+      header.topbar .brand-icon { width: 36px !important; height: 36px !important; }
+      header.topbar .brand-title { font-size: 18px !important; }
+      header.topbar .brand-sub { display: inline !important; font-size: 12px !important; }
+      header.topbar .seg-btn { font-size: 13px !important; padding: 6px 14px !important; }
+    }
+
+    /* Ultra-Slim Single-Line 이어서 읽기 Strip so 구약/신약 sits right below Daily Q.T. */
+    .resume-card.resume-slim {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 8px !important;
+      padding: 8px 13px !important;
+      margin: 0 0 10px 0 !important;
+      border-radius: 12px !important;
+      min-height: 38px !important;
+    }
+    .resume-slim-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .resume-slim-badge {
+      flex-shrink: 0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .resume-slim-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .resume-slim-mode {
+      flex-shrink: 0;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .resume-slim-arrow {
+      flex-shrink: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    /* v1.2.1 Single-Title Editorial Reader & Unified Q.T. Header (Zero Duplicate Titles) */
+    .reader-header {
+      margin-bottom: 14px !important;
+      padding-bottom: 12px !important;
+    }
+    .reader-subtitle {
+      margin: 6px 0 0 0;
+      font-size: 0.94rem;
+      line-height: 1.48;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    body.qt-container-mode .reader-header {
+      display: none !important;
+    }
+    .qt-stepper-bar {
+      padding: 12px 14px !important;
+      margin-bottom: 14px !important;
+    }
+    .qt-stepper-title-row {
+      margin: 6px 0 8px;
+    }
+    .qt-stepper-title {
+      margin: 0;
+      font-family: var(--font-serif-ko);
+      font-size: 1.28rem;
+      font-weight: 800;
+      line-height: 1.28;
+      color: var(--text);
+    }
+    .qt-stepper-sub {
+      margin: 4px 0 0;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
   </style>
+  <script>
+    (function(){
+      try {
+        var fs = Number(localStorage.getItem('bsfa_fontSize')) || 18;
+        var rootPx = fs <= 15 ? 14 : (fs >= 26 ? 21 : (fs >= 21 ? 19 : 16));
+        var scaleTag = fs <= 15 ? '75' : (fs >= 26 ? '150' : (fs >= 21 ? '125' : '100'));
+        document.documentElement.style.fontSize = rootPx + 'px';
+        document.documentElement.style.setProperty('--reader-size', fs + 'px');
+        document.documentElement.setAttribute('data-app-scale', scaleTag);
+        var th = localStorage.getItem('bsfa_theme');
+        if (th) document.documentElement.setAttribute('data-theme', th);
+      } catch (_) {}
+    })();
+  </script>
 </head>
 <body>
   <div id="progress-bar"></div>
@@ -3237,7 +3517,7 @@
         </span>
         <div>
           <span class="brand-title">Bible Study For All</span>
-          <span class="brand-sub-row"><span class="brand-sub" id="brand-sub">Family Worship Guide</span><span class="app-ver-tag" id="app-ver-tag">v1.2.0</span></span>
+          <span class="brand-sub-row"><span class="brand-sub" id="brand-sub">Family Worship Guide</span><span class="app-ver-tag" id="app-ver-tag">v1.2.1</span></span>
         </div>
       </div>
       <div class="topbar-controls">
@@ -3318,7 +3598,7 @@
         </nav>
 
         <div class="left-drawer-foot">
-          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v1.2.0</div>
+          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v1.2.1</div>
         </div>
       </div>
 
@@ -3428,12 +3708,13 @@
     <!-- Reader View -->
     <section id="view-reader" class="hidden">
       <div class="reader-container">
-        <div class="breadcrumb" style="margin-bottom:8px;">
+        <div class="breadcrumb hidden" style="margin-bottom:8px;" aria-hidden="true">
           <span id="reader-crumb"></span>
         </div>
-        <div class="reader-header">
+        <div class="reader-header" id="reader-header">
           <div class="reader-kicker" id="reader-kicker"></div>
           <h1 class="reader-title" id="reader-title"></h1>
+          <p class="reader-subtitle hidden" id="reader-subtitle"></p>
         </div>
         <div id="qt-stepper-bar" class="qt-stepper-bar hidden"></div>
         <article class="reader-body" id="reader-body"></article>
@@ -3481,6 +3762,7 @@
         <button class="seg-btn" data-font-size="14">75%</button>
         <button class="seg-btn" data-font-size="18">100%</button>
         <button class="seg-btn" data-font-size="23">125%</button>
+        <button class="seg-btn" data-font-size="27">150%</button>
       </div>
     </div>
   </div>
@@ -4144,7 +4426,63 @@
         return '';
       }
 
-      mainNodes.forEach(node => {
+      // v1.2.1 Strip redundant leading study title headers ("Today's Worship - ...", duplicate <h1>)
+      // and promote the clean theme subtitle into the single unified header
+      let extractedThemeSubtitle = '';
+      const filteredMainNodes = [];
+      let passedLeadingTitles = false;
+      for (const node of mainNodes) {
+        if (!passedLeadingTitles) {
+          if (node.nodeType === 3 && !(node.textContent || '').trim()) continue;
+          if (node.nodeType === 1) {
+            const tag = node.tagName;
+            const txt = (node.textContent || '').replace(/\s+/g, ' ').trim();
+            const isSectionHeading = /^(🙏\s*)?(가족\s*기도문|Family\s*Prayer|서사\s*연결|Narrative|핵심|Key|질문|Question|생각|Critical|적용|Application)/i.test(txt);
+            if (tag === 'H1') {
+              const cleanedTheme = txt
+                .replace(/^(가족예배|가정예배|Family\s*Worship|Today'?s\s*Worship)\s*[-–—:]\s*/i, '')
+                .trim();
+              if (cleanedTheme && cleanedTheme !== (state.currentStudy?.label || '')) {
+                extractedThemeSubtitle = cleanedTheme;
+              }
+              continue; // Always drop duplicate H1 inside body
+            }
+            if ((tag === 'H2' || tag === 'H3') && !isSectionHeading) {
+              const isDupHeader = /^(Today'?s\s*Worship|오늘의\s*예배|가족예배|Family\s*Worship)/i.test(txt)
+                || (state.currentStudy && txt.includes(state.currentStudy.label));
+              if (isDupHeader) {
+                continue; // Drop duplicate title banner inside body
+              }
+            }
+          }
+          passedLeadingTitles = true;
+        }
+        filteredMainNodes.push(node);
+      }
+
+      // Sync single extracted theme subtitle to regular header or unified QT header
+      const regSubEl = document.getElementById('reader-subtitle');
+      if (regSubEl) {
+        if (extractedThemeSubtitle) {
+          regSubEl.textContent = extractedThemeSubtitle;
+          regSubEl.classList.remove('hidden');
+        } else {
+          regSubEl.textContent = '';
+          regSubEl.classList.add('hidden');
+        }
+      }
+      const qtSubEl = document.getElementById('qt-stepper-sub');
+      if (qtSubEl) {
+        if (extractedThemeSubtitle) {
+          qtSubEl.textContent = extractedThemeSubtitle;
+          qtSubEl.classList.remove('hidden');
+        } else {
+          qtSubEl.textContent = '';
+          qtSubEl.classList.add('hidden');
+        }
+      }
+
+      filteredMainNodes.forEach(node => {
         if (node.nodeType === 1 && /^H[23]$/.test(node.tagName)) {
           const cls = classifyHeading(node.textContent || '');
           currentCard = document.createElement('div');
@@ -4240,13 +4578,23 @@
     function applyThemeAndFont() {
       document.documentElement.setAttribute('data-theme', state.theme);
       document.documentElement.setAttribute('data-lang', state.lang);
+      const activePreset = state.fontSize <= 15 ? 14 : (state.fontSize >= 26 ? 27 : (state.fontSize >= 21 ? 23 : 18));
+      const rootPxMap = { 14: 14, 18: 16, 23: 19, 27: 21 };
+      const scaleTagMap = { 14: '75', 18: '100', 23: '125', 27: '150' };
+      document.documentElement.style.fontSize = (rootPxMap[activePreset] || 16) + 'px';
+      document.documentElement.setAttribute('data-app-scale', scaleTagMap[activePreset] || '100');
       document.documentElement.style.setProperty('--reader-size', state.fontSize + 'px');
+      try {
+        const tb = document.getElementById('topbar');
+        if (tb && tb.offsetHeight) document.documentElement.style.setProperty('--topbar-h', tb.offsetHeight + 'px');
+      } catch (_) {}
+      const lblFontEl = document.getElementById('lbl-font');
+      if (lblFontEl) lblFontEl.textContent = state.lang === 'km' ? '전체 글자 크기' : 'App Text Size';
       const themeColors = { light: '#FAF9F6', sepia: '#F4ECD8', dark: '#121212' };
       document.getElementById('meta-theme-color').setAttribute('content', themeColors[state.theme] || '#FAF9F6');
       document.querySelectorAll('[data-theme-btn]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.themeBtn === state.theme);
       });
-      const activePreset = state.fontSize <= 15 ? 14 : (state.fontSize >= 21 ? 23 : 18);
       document.querySelectorAll('[data-font-size]').forEach(btn => {
         btn.classList.toggle('active', Number(btn.dataset.fontSize) === activePreset);
       });
@@ -4294,13 +4642,13 @@
       if (!match) { slot.innerHTML = ''; return; }
       const t = UI_TEXT[state.lang];
       slot.innerHTML = `
-        <div class="resume-card" id="resume-card-btn">
-          <div>
-            <div class="resume-label">${escapeHtml(t.continueReading)}</div>
-            <div class="resume-title">${escapeHtml(match.label)}</div>
-            <div class="resume-meta">${escapeHtml(t.modes[(match.mode || '').toLowerCase()] || match.mode)}</div>
+        <div class="resume-card resume-slim" id="resume-card-btn" role="button" tabindex="0">
+          <div class="resume-slim-left">
+            <span class="resume-slim-badge">↺ ${escapeHtml(t.continueReading)}</span>
+            <span class="resume-slim-title">${escapeHtml(match.label)}</span>
+            <span class="resume-slim-mode">· ${escapeHtml(t.modes[(match.mode || '').toLowerCase()] || match.mode)}</span>
           </div>
-          <span style="font-size:1.3rem;color:var(--accent)">→</span>
+          <span class="resume-slim-arrow" aria-hidden="true">→</span>
         </div>
       `;
       document.getElementById('resume-card-btn').onclick = () => openStudy(match, studies.filter(s => s.mode === match.mode));
@@ -4566,6 +4914,8 @@
         ? (state.lang === 'km' ? `✦ 생명의 삶 Q.T. · ${state.qtSession.date}` : `✦ Living Life Q.T. · ${state.qtSession.date}`)
         : (t.modes[(study.mode || '').toLowerCase()] || study.mode);
       document.getElementById('reader-title').textContent = study.label;
+      const _subReset = document.getElementById('reader-subtitle');
+      if (_subReset) { _subReset.textContent = ''; _subReset.classList.add('hidden'); }
       if (typeof renderQtStepperBar === 'function') renderQtStepperBar(study);
       const stickyTitleEl = document.getElementById('sticky-passage-title');
       if (stickyTitleEl) stickyTitleEl.textContent = study.label;
@@ -5785,9 +6135,7 @@
         </button>
       `).join('');
 
-      const ctaText = done
-        ? (isKo ? '✓ 오늘 묵상 완료' : '✓ Completed Today')
-        : (isKo ? '오늘의 Q.T. 시작 →' : "Start Today's Q.T. →");
+      const ctaText = isKo ? '오늘의 Q.T. 시작 →' : "Start Today's Q.T. →";
 
       slot.innerHTML = `
         <div class="daily-qt-card" id="daily-qt-card-btn" style="flex-direction:column;align-items:stretch;gap:10px;cursor:default;">
@@ -5798,7 +6146,7 @@
               <h2 class="daily-qt-title">${escapeHtml(session.refLabel)}${session.titleKo && isKo ? ` <span style="font-size:0.86rem;font-weight:500;color:var(--text-muted);">— ${escapeHtml(session.titleKo)}</span>` : ''}</h2>
               <p class="daily-qt-sub">${escapeHtml(sub)}</p>
             </div>
-            <button class="daily-qt-cta ${done ? 'done' : ''}" id="btn-start-living-life" type="button" ${session.parts.length ? '' : 'disabled'}>${escapeHtml(ctaText)}</button>
+            <button class="daily-qt-cta" id="btn-start-living-life" type="button" ${session.parts.length ? '' : 'disabled'}>${escapeHtml(ctaText)}</button>
           </div>
           ${session.parts.length ? `<div class="qt-plan-parts-row">${partsHtml}</div>` : ''}
         </div>
@@ -5836,9 +6184,14 @@
       bar.classList.remove('hidden');
       bar.innerHTML = `
         <div class="qt-stepper-head">
-          <span>✦ ${escapeHtml(isKo ? `생명의 삶 Q.T. (${sess.date}) · ${sess.refLabel}` : `Living Life Q.T. (${sess.date}) · ${sess.refLabel}`)}</span>
-          <button type="button" class="qt-open-regular-btn" data-qt-open-regular="1">${isKo ? '원본 본문으로 열기 ↗' : 'Open Regular Study ↗'}</button>
+          <span>✦ ${escapeHtml(isKo ? `생명의 삶 Q.T. · ${sess.date}` : `Living Life Q.T. · ${sess.date}`)}</span>
+          <button type="button" class="qt-open-regular-btn" data-qt-open-regular="1">${isKo ? '원본 본문 ↗' : 'Full Study ↗'}</button>
         </div>
+        <div class="qt-stepper-title-row">
+          <h1 class="qt-stepper-title">${escapeHtml(study.label)}</h1>
+          <p class="qt-stepper-sub hidden" id="qt-stepper-sub"></p>
+        </div>
+        ${sess.parts.length > 1 ? `
         <div class="qt-stepper-actions">
           <div class="qt-plan-parts-row" style="margin-top:0;">
             ${sess.parts.map((p, idx) => `
@@ -5847,8 +6200,7 @@
               </button>
             `).join('')}
           </div>
-          <span style="font-size:0.74rem;color:var(--text-muted);">${isKo ? 'Q.T. 전용 노트 유지됨' : 'Dedicated daily Q.T. note'}</span>
-        </div>
+        </div>` : ''}
       `;
       bar.onclick = (e) => {
         const regBtn = e.target.closest('[data-qt-open-regular]');
@@ -8696,7 +9048,7 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '1.2.0',
+          version: '1.2.1',
           notes: isKo
             ? '왼쪽 메뉴 패널(홈·앱 소개), 카카오톡 자동 이동 및 설치 가이드, 2탭 묵상 노트, 상단 업데이트 알림 배지 적용'
             : 'Left navigation drawer (Home & About), KakaoTalk redirect & install guide, 2-tab Notes revamp, and subtle topbar update badge.'
@@ -8706,7 +9058,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        if (verEl) verEl.textContent = 'v' + String(rel.version || '1.2.0');
+        if (verEl) verEl.textContent = 'v' + String(rel.version || '1.2.1');
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
           : (isKo ? '업데이트 소식 (최신 버전)' : "What's New (Up to Date)");
