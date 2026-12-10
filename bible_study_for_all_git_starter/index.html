@@ -152,11 +152,24 @@
       font-size: 1.08rem;
       letter-spacing: -0.01em;
     }
+    .brand-sub-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-top: -2px;
+    }
     .brand-sub {
       font-size: 0.72rem;
       color: var(--text-muted);
-      display: block;
-      margin-top: -2px;
+      display: inline-block;
+    }
+    .app-ver-tag {
+      font-size: 0.64rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+      opacity: 0.58;
+      user-select: none;
     }
 
     .topbar-controls {
@@ -2217,9 +2230,12 @@
       position: relative;
       display: inline-flex;
       align-items: center;
+      justify-content: flex-start;
+      width: 148px;
+      box-sizing: border-box;
       gap: 7px;
       margin-top: -5px;
-      padding: 8px 13px 8px 12px;
+      padding: 8px 12px;
       border: 1px solid rgba(44, 38, 33, 0.14);
       border-right: none;
       border-left: 4px solid var(--tab-color);
@@ -2300,8 +2316,12 @@
     /* Mobile (< 960px): Compact stacked edge-tongues that fan out smoothly on tap (zero text obstruction) */
     @media (max-width: 960px) {
       .section-index-tab {
+        width: auto;
         padding: 8px 8px 8px 9px;
         gap: 0;
+      }
+      .section-index-rail.expanded .section-index-tab {
+        width: 148px;
       }
       .section-index-label {
         max-width: 0;
@@ -2334,7 +2354,7 @@
         <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For All" />
         <div>
           <span class="brand-title">Bible Study For All</span>
-          <span class="brand-sub" id="brand-sub">Family Worship Guide</span>
+          <span class="brand-sub-row"><span class="brand-sub" id="brand-sub">Family Worship Guide</span><span class="app-ver-tag" id="app-ver-tag">v1.0.0</span></span>
         </div>
       </div>
       <div class="topbar-controls">
