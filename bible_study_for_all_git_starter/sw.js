@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bsfa-v7-7';
+const CACHE_NAME = 'bsfa-v8-0-4';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -54,7 +54,8 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('.html') ||
     url.pathname.endsWith('manifest.json') ||
     url.pathname.endsWith('manifest_km.json') ||
-    url.pathname.endsWith('manifest_em.json');
+    url.pathname.endsWith('manifest_em.json') ||
+    url.pathname.endsWith('living_life.json');
 
   if (isHtmlOrManifest) {
     event.respondWith(

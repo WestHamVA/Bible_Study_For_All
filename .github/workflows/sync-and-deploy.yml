@@ -71,6 +71,10 @@ jobs:
       - name: Build static 66-book Bible data (KM + EM)
         run: python bible_study_for_all_git_starter/scripts/build_bible_data.py
 
+      - name: Fetch Living Life (생명의 삶) passage metadata
+        continue-on-error: true
+        run: python bible_study_for_all_git_starter/scripts/fetch_living_life.py
+
       - name: Generate release.json for user update popup
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

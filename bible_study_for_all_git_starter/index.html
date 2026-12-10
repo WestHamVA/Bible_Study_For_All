@@ -298,9 +298,123 @@
       cursor: pointer;
       min-height: 40px;
     }
+    .tab-btn {
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
     .tab-btn.active {
       background: var(--accent-soft);
       color: var(--accent);
+    }
+
+    /* Warm Editorial Testament Palette: OT (Muted Slate-Petrol) vs NT (Matte Terracotta) */
+    .tab-btn[data-testament="OT"].active {
+      background: #35505B;
+      color: #FAF7F2;
+      box-shadow: 0 3px 10px rgba(53, 80, 91, 0.24);
+    }
+    .tab-btn[data-testament="NT"].active {
+      background: #B55239;
+      color: #FAF7F2;
+      box-shadow: 0 3px 10px rgba(181, 82, 57, 0.24);
+    }
+    #view-library[data-testament="OT"] .testament-tabs {
+      border-bottom: 2px solid rgba(53, 80, 91, 0.28);
+    }
+    #view-library[data-testament="NT"] .testament-tabs {
+      border-bottom: 2px solid rgba(181, 82, 57, 0.28);
+    }
+    #view-library[data-testament="OT"] .section-label {
+      color: #35505B;
+    }
+    #view-library[data-testament="OT"] .book-card {
+      border-color: rgba(53, 80, 91, 0.22);
+      border-left: 4px solid #486875;
+    }
+    #view-library[data-testament="OT"] .book-card:hover {
+      border-color: #35505B;
+      background: #EDF2F4;
+    }
+    #view-library[data-testament="NT"] .section-label {
+      color: #A44831;
+    }
+    #view-library[data-testament="NT"] .book-card {
+      border-color: rgba(181, 82, 57, 0.22);
+      border-left: 4px solid #C2644B;
+    }
+    #view-library[data-testament="NT"] .book-card:hover {
+      border-color: #B55239;
+      background: #F9EFEA;
+    }
+    [data-theme="dark"] .tab-btn[data-testament="OT"].active {
+      background: #4E7282;
+      color: #FAF7F2;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.38);
+    }
+    [data-theme="dark"] .tab-btn[data-testament="NT"].active {
+      background: #C4634A;
+      color: #FAF7F2;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.38);
+    }
+    [data-theme="dark"] #view-library[data-testament="OT"] .testament-tabs { border-bottom-color: rgba(124, 165, 182, 0.35); }
+    [data-theme="dark"] #view-library[data-testament="NT"] .testament-tabs { border-bottom-color: rgba(217, 134, 112, 0.35); }
+    [data-theme="dark"] #view-library[data-testament="OT"] .section-label { color: #8FB8C9; }
+    [data-theme="dark"] #view-library[data-testament="OT"] .book-card { border-color: rgba(124, 165, 182, 0.25); border-left: 4px solid #6E98AA; }
+    [data-theme="dark"] #view-library[data-testament="OT"] .book-card:hover { background: rgba(78, 114, 130, 0.22); border-color: #8FB8C9; }
+    [data-theme="dark"] #view-library[data-testament="NT"] .section-label { color: #E2947E; }
+    [data-theme="dark"] #view-library[data-testament="NT"] .book-card { border-color: rgba(217, 134, 112, 0.25); border-left: 4px solid #D47A62; }
+    [data-theme="dark"] #view-library[data-testament="NT"] .book-card:hover { background: rgba(196, 99, 74, 0.2); border-color: #E2947E; }
+
+    /* Warm Editorial 3-Step Depth Scale: Full (Linen Sand) -> Chapter (Warm Taupe) -> Disect (Espresso Ink) */
+    .seg-btn[data-mode-btn] {
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .seg-btn[data-mode-btn="full"].active {
+      background: #EFE9DF;
+      color: #463D33;
+      box-shadow: inset 0 0 0 1.5px #CFC3B0;
+    }
+    .seg-btn[data-mode-btn="chapter"].active {
+      background: #84725E;
+      color: #FAF7F2;
+      box-shadow: 0 2px 8px rgba(132, 114, 94, 0.3);
+    }
+    .seg-btn[data-mode-btn="disect"].active {
+      background: #2C2621;
+      color: #FAF7F2;
+      box-shadow: 0 3px 10px rgba(44, 38, 33, 0.36);
+    }
+    #view-library[data-mode="full"] .book-card {
+      background: #FCFBF8;
+    }
+    #view-library[data-mode="chapter"] .book-card {
+      background: #F5F0E6;
+    }
+    #view-library[data-mode="disect"] .book-card {
+      background: #EAE2D4;
+    }
+    [data-theme="dark"] .seg-btn[data-mode-btn="full"].active {
+      background: #38332E;
+      color: #E5DDD2;
+      box-shadow: inset 0 0 0 1.5px #5E554B;
+    }
+    [data-theme="dark"] .seg-btn[data-mode-btn="chapter"].active {
+      background: #6B5B4A;
+      color: #FAF7F2;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.38);
+    }
+    [data-theme="dark"] .seg-btn[data-mode-btn="disect"].active {
+      background: #C5A059;
+      color: #1A1714;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42);
+    }
+    [data-theme="dark"] #view-library[data-mode="full"] .book-card {
+      background: rgba(255, 250, 240, 0.03);
+    }
+    [data-theme="dark"] #view-library[data-mode="chapter"] .book-card {
+      background: rgba(197, 160, 89, 0.08);
+    }
+    [data-theme="dark"] #view-library[data-mode="disect"] .book-card {
+      background: rgba(197, 160, 89, 0.16);
     }
 
     .section-group { margin-bottom: 20px; }
@@ -1747,6 +1861,147 @@
       transition: opacity 0.15s ease;
     }
     .qt-inline-save-btn:hover { opacity: 0.9; }
+    .qt-plan-tabs {
+      display: inline-flex;
+      gap: 4px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .qt-plan-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .qt-plan-tab.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .qt-plan-parts-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .qt-part-chip {
+      border: 1px solid rgba(197, 155, 67, 0.45);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .qt-part-chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .qt-part-chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .qt-stepper-bar {
+      background: linear-gradient(135deg, rgba(197, 155, 67, 0.14), rgba(197, 155, 67, 0.06));
+      border: 1.5px solid rgba(197, 155, 67, 0.45);
+      border-radius: 16px;
+      padding: 13px 15px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(197, 155, 67, 0.08);
+    }
+    body.qt-container-mode .reader-wrap {
+      border-top: 3px solid #C59B43;
+      border-radius: 14px;
+      padding-top: 12px;
+    }
+    .qt-stepper-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .qt-open-regular-btn {
+      background: transparent;
+      border: 1px solid rgba(197, 155, 67, 0.45);
+      color: #8C6414;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .qt-open-regular-btn:hover {
+      background: rgba(197, 155, 67, 0.15);
+      border-color: #C59B43;
+    }
+    [data-theme="dark"] .qt-open-regular-btn {
+      color: #E7C472;
+      border-color: rgba(231, 196, 114, 0.4);
+    }
+    .qt-stepper-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #9A7320;
+    }
+    [data-theme="dark"] .qt-stepper-head {
+      color: #E7C472;
+    }
+    .ll-hub-card {
+      background: var(--surface);
+      border: 1.5px solid rgba(197, 155, 67, 0.45);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .ll-part-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .ll-part-card {
+      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ll-part-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
     .note-detail-bar {
       display: flex;
       justify-content: space-between;
@@ -2014,6 +2269,7 @@
           <div class="reader-kicker" id="reader-kicker"></div>
           <h1 class="reader-title" id="reader-title"></h1>
         </div>
+        <div id="qt-stepper-bar" class="qt-stepper-bar hidden"></div>
         <article class="reader-body" id="reader-body"></article>
         <div class="qt-inline-note-card hidden" id="qt-inline-note-card">
           <div class="qt-inline-note-head">
@@ -2451,6 +2707,9 @@
       testament: 'OT',
       selectedBookOrder: null,
       showBookmarksOnly: false,
+      activeQtPlan: localStorage.getItem('bsfa_qt_plan') || 'living_life',
+      showLivingLifeHub: false,
+      qtSession: null,
       searchQuery: '',
       theme: localStorage.getItem('bsfa_theme') || 'light',
       fontSize: Number(localStorage.getItem('bsfa_fontSize')) || 18,
@@ -2485,6 +2744,49 @@
       }
       const ch = Number(study.chapter) || 0;
       return [bookOrder, ch, 0, 0];
+    }
+
+    const BIBLE_BOOK_ABBR = {
+      1:{ko:'창',en:'Gen'}, 2:{ko:'출',en:'Exod'}, 3:{ko:'레',en:'Lev'}, 4:{ko:'민',en:'Num'}, 5:{ko:'신',en:'Deut'},
+      6:{ko:'수',en:'Josh'}, 7:{ko:'삿',en:'Judg'}, 8:{ko:'룻',en:'Ruth'}, 9:{ko:'삼상',en:'1 Sam'}, 10:{ko:'삼하',en:'2 Sam'},
+      11:{ko:'왕상',en:'1 Kgs'}, 12:{ko:'왕하',en:'2 Kgs'}, 13:{ko:'대상',en:'1 Chr'}, 14:{ko:'대하',en:'2 Chr'},
+      15:{ko:'스',en:'Ezra'}, 16:{ko:'느',en:'Neh'}, 17:{ko:'에',en:'Esth'}, 18:{ko:'욥',en:'Job'}, 19:{ko:'시',en:'Ps'},
+      20:{ko:'잠',en:'Prov'}, 21:{ko:'전',en:'Eccl'}, 22:{ko:'아',en:'Song'}, 23:{ko:'사',en:'Isa'}, 24:{ko:'렘',en:'Jer'},
+      25:{ko:'애',en:'Lam'}, 26:{ko:'겔',en:'Ezek'}, 27:{ko:'단',en:'Dan'}, 28:{ko:'호',en:'Hos'}, 29:{ko:'욜',en:'Joel'},
+      30:{ko:'암',en:'Amos'}, 31:{ko:'옵',en:'Obad'}, 32:{ko:'욘',en:'Jonah'}, 33:{ko:'미',en:'Mic'}, 34:{ko:'나',en:'Nah'},
+      35:{ko:'합',en:'Hab'}, 36:{ko:'습',en:'Zeph'}, 37:{ko:'학',en:'Hag'}, 38:{ko:'슥',en:'Zech'}, 39:{ko:'말',en:'Mal'},
+      40:{ko:'마',en:'Matt'}, 41:{ko:'막',en:'Mark'}, 42:{ko:'눅',en:'Luke'}, 43:{ko:'요',en:'John'}, 44:{ko:'행',en:'Acts'},
+      45:{ko:'롬',en:'Rom'}, 46:{ko:'고전',en:'1 Cor'}, 47:{ko:'고후',en:'2 Cor'}, 48:{ko:'갈',en:'Gal'}, 49:{ko:'엡',en:'Eph'},
+      50:{ko:'빌',en:'Phil'}, 51:{ko:'골',en:'Col'}, 52:{ko:'살전',en:'1 Thess'}, 53:{ko:'살후',en:'2 Thess'},
+      54:{ko:'딤전',en:'1 Tim'}, 55:{ko:'딤후',en:'2 Tim'}, 56:{ko:'딛',en:'Titus'}, 57:{ko:'몬',en:'Phlm'},
+      58:{ko:'히',en:'Heb'}, 59:{ko:'약',en:'Jas'}, 60:{ko:'벧전',en:'1 Pet'}, 61:{ko:'벧후',en:'2 Pet'},
+      62:{ko:'요일',en:'1 John'}, 63:{ko:'요이',en:'2 John'}, 64:{ko:'요삼',en:'3 John'}, 65:{ko:'유',en:'Jude'}, 66:{ko:'계',en:'Rev'}
+    };
+
+    function formatQtPartLabel(study, langOverride) {
+      if (!study) return '';
+      const lang = langOverride || state.lang || 'km';
+      const isKo = lang === 'km';
+      const order = Number(study.bookOrder || 0);
+      const abbrObj = BIBLE_BOOK_ABBR[order];
+      const bookMeta = BIBLE_BOOKS.find(b => b.order === order);
+      const abbr = abbrObj ? (isKo ? abbrObj.ko : abbrObj.en) : (bookMeta ? (isKo ? bookMeta.ko : bookMeta.en) : (study.book || ''));
+      const mode = (study.mode || '').toLowerCase();
+      const tup = parseVerseTuple(study);
+      const ch = tup[1] || Number(study.chapter || 0);
+      const sStart = tup[2] || 0;
+      const sEnd = tup[3] || sStart;
+      if (mode === 'disect' && ch > 0 && sStart > 0) {
+        if (sEnd > sStart) return `${abbr} ${ch}:${sStart}${isKo ? '~' : '-'}${sEnd}`;
+        return `${abbr} ${ch}:${sStart}`;
+      }
+      if (mode === 'chapter' && ch > 0) {
+        return isKo ? `${abbr} ${ch}장` : `${abbr} ${ch}`;
+      }
+      if (mode === 'full') {
+        return isKo ? `${abbr} 전체` : `${abbr} Full`;
+      }
+      return study.verseRange ? `${abbr} ${study.verseRange}` : (study.label || abbr);
     }
 
     function compareStudies(a, b) {
@@ -2784,6 +3086,8 @@
         localStorage.setItem('bsfa_mode', state.mode);
       }
       const t = UI_TEXT[state.lang];
+      const libEl = document.getElementById('view-library');
+      if (libEl) libEl.setAttribute('data-mode', (state.mode || 'chapter').toLowerCase());
       const wrap = document.getElementById('mode-switcher');
       wrap.innerHTML = available.map(m =>
         `<button class="seg-btn ${state.mode === m ? 'active' : ''}" data-mode-btn="${m}">${escapeHtml(t.modes[m] || m)}</button>`
@@ -2822,7 +3126,12 @@
 
     async function renderLibrary() {
       state.currentStudy = null;
-      document.getElementById('view-library').classList.remove('hidden');
+      state.qtSession = null;
+      document.body.classList.remove('qt-container-mode');
+      const libViewEl = document.getElementById('view-library');
+      libViewEl.classList.remove('hidden');
+      libViewEl.setAttribute('data-testament', state.testament || 'OT');
+      libViewEl.setAttribute('data-mode', (state.mode || 'chapter').toLowerCase());
       document.getElementById('view-reader').classList.add('hidden');
       document.getElementById('bottom-dock')?.classList.add('hidden');
       document.body.classList.remove('in-reader');
@@ -3009,16 +3318,29 @@
       state.currentStudy = study;
       state.currentList = list || [];
       state.leaderRevealed = false;
+      if ('qtSession' in opts) {
+        state.qtSession = opts.qtSession || null;
+      } else if (!opts.preserveQtSession) {
+        state.qtSession = null;
+      }
       state.lastRead = { id: study.id, lang: state.lang };
       localStorage.setItem('bsfa_lastRead', JSON.stringify(state.lastRead));
 
       const url = new URL(window.location.href);
       url.searchParams.set('id', study.id);
+      if (state.qtSession) {
+        url.searchParams.set('qt', state.qtSession.plan);
+        url.searchParams.set('qdate', state.qtSession.date);
+      } else {
+        url.searchParams.delete('qt');
+        url.searchParams.delete('qdate');
+      }
       const navState = {
         bsfaView: 'reader',
         studyId: study.id,
         bookOrder: state.selectedBookOrder,
         lang: state.lang,
+        qtSession: state.qtSession,
         bsfaFromApp: !opts.isBoot
       };
       if (!opts.fromPopstate) {
@@ -3031,16 +3353,30 @@
         } catch (_) {}
       }
 
+      document.body.classList.toggle('qt-container-mode', !!state.qtSession);
       document.getElementById('view-library').classList.add('hidden');
       document.getElementById('view-reader').classList.remove('hidden');
       document.getElementById('bottom-dock').classList.remove('hidden');
       const backBtn = document.getElementById('btn-back-library');
       if (backBtn) backBtn.classList.remove('hidden');
+      const backLbl = document.getElementById('lbl-back');
+      if (backLbl) {
+        backLbl.textContent = state.qtSession
+          ? (state.lang === 'km' ? 'Q.T. 홈' : 'Q.T. Home')
+          : (state.lang === 'km' ? '목록' : 'Books');
+      }
+      const prevLbl = document.getElementById('lbl-dock-prev');
+      const nextLbl = document.getElementById('lbl-dock-next');
+      if (prevLbl) prevLbl.textContent = state.qtSession ? (state.lang === 'km' ? '이전 Q.T. 본문' : 'Prev Q.T. Part') : (state.lang === 'km' ? '이전 본문' : 'Previous');
+      if (nextLbl) nextLbl.textContent = state.qtSession ? (state.lang === 'km' ? '다음 Q.T. 본문' : 'Next Q.T. Part') : (state.lang === 'km' ? '다음 본문' : 'Next');
       window.scrollTo({ top: 0, behavior: 'instant' });
 
       const t = UI_TEXT[state.lang];
-      document.getElementById('reader-kicker').textContent = t.modes[(study.mode || '').toLowerCase()] || study.mode;
+      document.getElementById('reader-kicker').textContent = state.qtSession
+        ? (state.lang === 'km' ? `✦ 생명의 삶 Q.T. · ${state.qtSession.date}` : `✦ Living Life Q.T. · ${state.qtSession.date}`)
+        : (t.modes[(study.mode || '').toLowerCase()] || study.mode);
       document.getElementById('reader-title').textContent = study.label;
+      if (typeof renderQtStepperBar === 'function') renderQtStepperBar(study);
       const stickyTitleEl = document.getElementById('sticky-passage-title');
       if (stickyTitleEl) stickyTitleEl.textContent = study.label;
       document.getElementById('reader-crumb').textContent = study.book || '';
@@ -3189,20 +3525,44 @@
 
         if (inReader) {
           const cur = state.currentStudy;
-          const found = findBestLanguageMatch(cur, targetStudies);
+          const prevQtSession = state.qtSession ? { ...state.qtSession } : null;
+          if (prevQtSession && typeof flushAnyOpenNoteInputs === 'function') {
+            flushAnyOpenNoteInputs();
+          }
 
           state.lang = targetLang;
           localStorage.setItem('bsfa_lang', state.lang);
+          applyThemeAndFont();
+
+          // Containerized Q.T. language carry-over: stay inside the Daily Q.T. Container!
+          if (prevQtSession) {
+            const prevIdx = Math.max(0, (prevQtSession.parts || []).findIndex(p => p.id === cur.id));
+            const curTup = parseVerseTuple(cur);
+            const targetSess = await resolveLivingLifeSession(targetStudies, prevQtSession.date);
+            if (targetSess && targetSess.parts && targetSess.parts.length) {
+              let nextIdx = targetSess.parts.findIndex(p => {
+                const pt = parseVerseTuple(p);
+                return pt[0] === curTup[0] && pt[1] === curTup[1] && pt[2] <= (curTup[3] || curTup[2]) && (pt[3] || pt[2]) >= curTup[2];
+              });
+              if (nextIdx < 0) nextIdx = Math.min(prevIdx, targetSess.parts.length - 1);
+              await openLivingLifePart(targetSess, nextIdx);
+              if (typeof renderNotesDrawer === 'function' && !document.getElementById('notes-drawer-backdrop')?.classList.contains('hidden')) {
+                renderNotesDrawer();
+              }
+              return;
+            }
+          }
+
+          const found = findBestLanguageMatch(cur, targetStudies);
 
           if (found && found.study) {
             const match = found.study;
             state.mode = (match.mode || state.mode || 'chapter').toLowerCase();
             localStorage.setItem('bsfa_mode', state.mode);
-            applyThemeAndFont();
             const modeList = targetStudies
               .filter(s => (s.mode || '').toLowerCase() === state.mode)
               .sort(compareStudies);
-            await openStudy(match, modeList);
+            await openStudy(match, modeList, { qtSession: null });
             if (found.fallbackNote === 'book') {
               showToast(targetLang === 'em'
                 ? 'Switched to English (opened Chapter view for this book).'
@@ -3249,19 +3609,32 @@
       document.getElementById('search-input').value = '';
       try {
         const cleanUrl = new URL(window.location.href);
-        cleanUrl.searchParams.delete('id');
+        cleanUrl.searchParams.delete('id'); cleanUrl.searchParams.delete('qt'); cleanUrl.searchParams.delete('qdate');
         history.replaceState({ bsfaView: 'home' }, '', cleanUrl.pathname + cleanUrl.search);
       } catch (_) {}
       renderLibrary();
     };
 
     document.getElementById('btn-back-library').onclick = () => {
+      const wasQt = !!state.qtSession;
+      if (wasQt && typeof flushAnyOpenNoteInputs === 'function') flushAnyOpenNoteInputs();
+      if (wasQt) {
+        state.qtSession = null;
+        state.selectedBookOrder = null;
+        try {
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete('id'); cleanUrl.searchParams.delete('qt'); cleanUrl.searchParams.delete('qdate');
+          history.replaceState({ bsfaView: 'home' }, '', cleanUrl.pathname + cleanUrl.search);
+        } catch (_) {}
+        renderLibrary();
+        return;
+      }
       if (history.state && history.state.bsfaView === 'reader' && history.state.bsfaFromApp) {
         try { history.back(); return; } catch (_) {}
       }
       try {
         const cleanUrl = new URL(window.location.href);
-        cleanUrl.searchParams.delete('id');
+        cleanUrl.searchParams.delete('id'); cleanUrl.searchParams.delete('qt'); cleanUrl.searchParams.delete('qdate');
         const nextView = state.selectedBookOrder != null
           ? { bsfaView: 'book', bookOrder: state.selectedBookOrder, mode: state.mode }
           : { bsfaView: 'home' };
@@ -3281,12 +3654,24 @@
     });
 
     document.getElementById('dock-prev').onclick = () => {
+      if (state.qtSession && state.qtSession.parts && state.qtSession.parts.length) {
+        if (typeof flushAnyOpenNoteInputs === 'function') flushAnyOpenNoteInputs();
+        const curIdx = state.qtSession.parts.findIndex(x => x.id === state.currentStudy?.id);
+        if (curIdx > 0) openLivingLifePart(state.qtSession, curIdx - 1);
+        return;
+      }
       const idx = state.currentList.findIndex(x => x.id === state.currentStudy?.id);
-      if (idx > 0) openStudy(state.currentList[idx - 1], state.currentList);
+      if (idx > 0) openStudy(state.currentList[idx - 1], state.currentList, { qtSession: null });
     };
     document.getElementById('dock-next').onclick = () => {
+      if (state.qtSession && state.qtSession.parts && state.qtSession.parts.length) {
+        if (typeof flushAnyOpenNoteInputs === 'function') flushAnyOpenNoteInputs();
+        const curIdx = state.qtSession.parts.findIndex(x => x.id === state.currentStudy?.id);
+        if (curIdx >= 0 && curIdx + 1 < state.qtSession.parts.length) openLivingLifePart(state.qtSession, curIdx + 1);
+        return;
+      }
       const idx = state.currentList.findIndex(x => x.id === state.currentStudy?.id);
-      if (idx >= 0 && idx + 1 < state.currentList.length) openStudy(state.currentList[idx + 1], state.currentList);
+      if (idx >= 0 && idx + 1 < state.currentList.length) openStudy(state.currentList[idx + 1], state.currentList, { qtSession: null });
     };
     document.getElementById('dock-leader').onclick = () => {
       const btn = document.getElementById('btn-leader-toggle');
@@ -3348,6 +3733,8 @@
       applyThemeAndFont();
       const params = new URLSearchParams(window.location.search);
       const deepId = params.get('id');
+      const deepQtPlan = params.get('qt');
+      const deepQtDate = params.get('qdate');
       if (deepId) {
         const inferredLang = deepId.startsWith('em-') ? 'em' : (deepId.startsWith('km-') ? 'km' : state.lang);
         state.lang = inferredLang;
@@ -3355,7 +3742,15 @@
         const match = studies.find(s => s.id === deepId);
         if (match) {
           state.selectedBookOrder = Number(match.bookOrder) || null;
-          await openStudy(match, studies.filter(s => s.mode === match.mode), { replaceState: true, isBoot: true });
+          let restoredQtSession = null;
+          if (deepQtPlan === 'living_life' && typeof resolveLivingLifeSession === 'function') {
+            restoredQtSession = await resolveLivingLifeSession(studies, deepQtDate || getDailyQtDateKey());
+          }
+          await openStudy(match, (restoredQtSession && restoredQtSession.parts.length) ? restoredQtSession.parts : studies.filter(s => s.mode === match.mode), {
+            replaceState: true,
+            isBoot: true,
+            qtSession: restoredQtSession
+          });
         } else {
           try { history.replaceState({ bsfaView: 'home' }, '', window.location.pathname); } catch (_) {}
           await renderLibrary();
@@ -3830,14 +4225,13 @@
     })();
 
     // =========================================================================
-    // 12. v4.1 Daily 10-Min Q.T. (00:01 EST/EDT Disect Picker + Matthew 25:21)
+    // 12. v8.0 Living Life (생명의 삶) Curriculum Hub & Context-Aware Q.T. Phase
     // =========================================================================
     const QT_DONE_KEY = 'bsfa_qt_done_date';
-    let currentDailyQtId = null;
-    let currentDailyQtStudy = null;
+    let livingLifeCatalogCache = null;
 
     function getDailyQtDateKey() {
-      // Shift back 1 minute so the daily passage renews cleanly at 00:01 America/New_York
+      // Shift back 1 minute so the EST daily schedule flips cleanly at 00:01 America/New_York
       const shifted = new Date(Date.now() - 60000);
       try {
         const parts = new Intl.DateTimeFormat('en-US', {
@@ -3853,150 +4247,339 @@
       }
     }
 
-    function hashString32(str) {
-      let h = 2166136261 >>> 0;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619) >>> 0;
-      }
-      return h >>> 0;
+    function getActiveQtPlan() {
+      return state.activeQtPlan || 'living_life';
     }
 
-    function pickDailyQtStudy(studies) {
-      const disects = (studies || [])
-        .filter(s => (s.mode || '').toLowerCase() === 'disect')
-        .sort(compareStudies);
-      if (!disects.length) return null;
-
-      const dateKey = getDailyQtDateKey();
-      const bookOrders = [...new Set(disects.map(s => Number(s.bookOrder)))].sort((a, b) => a - b);
-      const chosenBook = bookOrders[hashString32(dateKey + ':book') % bookOrders.length];
-      const inBook = disects.filter(s => Number(s.bookOrder) === chosenBook);
-      const pool = inBook.length ? inBook : disects;
-      return pool[hashString32(dateKey + ':verse') % pool.length];
+    function getQtDoneStorageKey(plan) {
+      return `bsfa_qt_done_${plan || getActiveQtPlan()}`;
     }
 
-    function isDailyQtDoneToday() {
+    function isDailyQtDoneToday(plan, dateKeyOverride) {
+      const targetPlan = plan || (state.qtSession && state.qtSession.plan) || getActiveQtPlan();
+      const dateKey = dateKeyOverride || (state.qtSession && state.qtSession.date) || getDailyQtDateKey();
       try {
-        return localStorage.getItem(QT_DONE_KEY) === getDailyQtDateKey();
-      } catch (_) {
-        return false;
-      }
+        if (localStorage.getItem(getQtDoneStorageKey(targetPlan)) === dateKey) return true;
+        if (targetPlan === 'living_life' && localStorage.getItem(QT_DONE_KEY) === dateKey) return true;
+      } catch (_) {}
+      return false;
     }
 
-    function renderDailyQtCard(studies) {
+    async function loadLivingLifeCatalog() {
+      if (livingLifeCatalogCache) return livingLifeCatalogCache;
+      const bases = [ACTIVE_DATA_BASE || '.'];
+      if (typeof PROD_DATA_ORIGIN !== 'undefined' && !bases.includes(PROD_DATA_ORIGIN)) {
+        bases.push(PROD_DATA_ORIGIN);
+      }
+      for (const base of bases) {
+        try {
+          const res = await fetch(`${base}/data/living_life.json`, { cache: 'no-cache' });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.entries) {
+              livingLifeCatalogCache = data;
+              return data;
+            }
+          }
+        } catch (_) {}
+      }
+      // Graceful starter fallback until CI sync-living-life.yml commits data/living_life.json
+      const todayKey = getDailyQtDateKey();
+      livingLifeCatalogCache = {
+        source: 'duranno_living_life',
+        sourceUrl: 'https://www.duranno.com/qt/view/bible.asp',
+        isFallback: true,
+        entries: {
+          [todayKey]: {
+            date: todayKey,
+            bookOrder: 47,
+            bookKo: '고린도후서',
+            bookEn: '2 Corinthians',
+            refKo: '고린도후서 11:1~10',
+            refEn: '2 Corinthians 11:1-10',
+            titleKo: '값없이 전한 복음에 담긴 사랑',
+            ranges: [{ chapter: 11, start: 1, end: 10 }],
+            sourceUrl: 'https://www.duranno.com/qt/view/bible.asp'
+          }
+        }
+      };
+      return livingLifeCatalogCache;
+    }
+
+    function matchOverlappingStudies(entry, catalog) {
+      if (!entry || !catalog || !catalog.length) return { parts: [], matchType: 'none' };
+      const bookOrder = Number(entry.bookOrder);
+      const ranges = Array.isArray(entry.ranges) && entry.ranges.length
+        ? entry.ranges
+        : [{ chapter: Number(entry.chapter || 1), start: 1, end: 999 }];
+
+      const disects = catalog
+        .filter(s => Number(s.bookOrder) === bookOrder && (s.mode || '').toLowerCase() === 'disect')
+        .sort(compareStudies);
+
+      const matchedDisects = [];
+      const seenIds = new Set();
+      disects.forEach(s => {
+        const tup = parseVerseTuple(s);
+        const sCh = tup[1] || Number(s.chapter || 0);
+        const sStart = tup[2] || 1;
+        const sEnd = tup[3] || sStart;
+        const overlaps = ranges.some(r => Number(r.chapter) === sCh && sStart <= Number(r.end) && sEnd >= Number(r.start));
+        if (overlaps && !seenIds.has(s.id)) {
+          seenIds.add(s.id);
+          matchedDisects.push(s);
+        }
+      });
+
+      if (matchedDisects.length) {
+        return { parts: matchedDisects, matchType: 'disect' };
+      }
+
+      // Automatic Chapter fallback if no Disect guide covers those verses yet
+      const chapters = catalog
+        .filter(s => Number(s.bookOrder) === bookOrder && (s.mode || '').toLowerCase() === 'chapter')
+        .sort(compareStudies);
+      const targetChs = new Set(ranges.map(r => Number(r.chapter)));
+      const matchedChapters = chapters.filter(s => targetChs.has(parseVerseTuple(s)[1] || Number(s.chapter || 0)));
+      if (matchedChapters.length) {
+        return { parts: matchedChapters, matchType: 'chapter' };
+      }
+
+      // Full-book fallback
+      const fulls = catalog.filter(s => Number(s.bookOrder) === bookOrder && (s.mode || '').toLowerCase() === 'full');
+      return { parts: fulls, matchType: fulls.length ? 'full' : 'none' };
+    }
+
+    async function resolveLivingLifeSession(catalog, dateKeyOverride) {
+      const dateKey = dateKeyOverride || getDailyQtDateKey();
+      const llData = await loadLivingLifeCatalog();
+      const entries = (llData && llData.entries) || {};
+      const sortedKeys = Object.keys(entries).sort().reverse();
+      const entry = entries[dateKey] || (sortedKeys.length ? entries[sortedKeys[0]] : null);
+      if (!entry) return null;
+      const matched = matchOverlappingStudies(entry, catalog);
+      const isKo = state.lang === 'km';
+      return {
+        plan: 'living_life',
+        date: entry.date || dateKey,
+        refLabel: isKo ? (entry.refKo || entry.refEn) : (entry.refEn || entry.refKo),
+        titleKo: entry.titleKo || '',
+        sourceUrl: entry.sourceUrl || 'https://www.duranno.com/qt/view/bible.asp',
+        isFallback: !!llData.isFallback,
+        matchType: matched.matchType,
+        parts: matched.parts
+      };
+    }
+
+    async function openLivingLifePart(session, partIndex) {
+      if (!session || !session.parts || !session.parts.length) return;
+      const idx = Math.max(0, Math.min(Number(partIndex) || 0, session.parts.length - 1));
+      const target = session.parts[idx];
+      if (!target) return;
+      state.selectedBookOrder = Number(target.bookOrder) || state.selectedBookOrder;
+      await openStudy(target, session.parts, { qtSession: session });
+    }
+
+    async function openRegularStudyFromQt(study) {
+      if (!study) return;
+      if (typeof flushAnyOpenNoteInputs === 'function') flushAnyOpenNoteInputs();
+      const catalog = await loadLanguageCatalog(state.lang);
+      const targetMode = (study.mode || 'disect').toLowerCase();
+      state.mode = targetMode;
+      localStorage.setItem('bsfa_mode', targetMode);
+      state.selectedBookOrder = Number(study.bookOrder) || state.selectedBookOrder;
+      const modeList = (catalog || [])
+        .filter(s => Number(s.bookOrder) === Number(study.bookOrder) && (s.mode || '').toLowerCase() === targetMode)
+        .sort(compareStudies);
+      await openStudy(study, modeList.length ? modeList : [study], { qtSession: null });
+    }
+
+    async function renderDailyQtCard(studies) {
       const slot = document.getElementById('daily-qt-slot');
       if (!slot) return;
-      const qtStudy = pickDailyQtStudy(studies);
-      if (!qtStudy) {
-        slot.innerHTML = '';
-        currentDailyQtId = null;
-        currentDailyQtStudy = null;
-        return;
-      }
-      currentDailyQtId = qtStudy.id;
-      currentDailyQtStudy = qtStudy;
-
       const isKo = state.lang === 'km';
-      const done = isDailyQtDoneToday();
       const dateKey = getDailyQtDateKey();
-      const eyebrow = isKo
-        ? `✦ 오늘의 10분 Q.T. · ${dateKey}`
-        : `✦ Today's 10-Min Q.T. · ${dateKey}`;
-      const sub = isKo
-        ? '하루 10분, 짧게 나눈 본문으로 주님과 동행하세요 (매일 00:01 EST 갱신)'
-        : 'Spend 10 quiet minutes in a bite-sized Scripture passage (renews daily at 00:01 EST)';
-      const ctaText = done
-        ? (isKo ? '✓ 오늘 묵상 완료' : '✓ Completed Today')
-        : (isKo ? '10분 Q.T. 시작 →' : 'Start 10-Min Q.T. →');
+      const plan = getActiveQtPlan();
 
-      slot.innerHTML = `
-        <div class="daily-qt-card" id="daily-qt-card-btn" role="button" tabindex="0">
-          <div style="min-width:0;flex:1 1 240px;">
-            <div class="daily-qt-eyebrow">${escapeHtml(eyebrow)}</div>
-            <h2 class="daily-qt-title">${escapeHtml(qtStudy.label)}</h2>
-            <p class="daily-qt-sub">${escapeHtml(sub)}</p>
-          </div>
-          <button class="daily-qt-cta ${done ? 'done' : ''}" type="button">${escapeHtml(ctaText)}</button>
+      const planTabsHtml = `
+        <div class="qt-plan-tabs" role="tablist">
+          <button type="button" class="qt-plan-tab ${plan === 'living_life' ? 'active' : ''}" data-qt-plan="living_life">${isKo ? '📖 생명의 삶' : '📖 Living Life'}</button>
+          <button type="button" class="qt-plan-tab ${plan === 'maeil' ? 'active' : ''}" data-qt-plan="maeil">${isKo ? '📅 매일성경 (준비 중)' : '📅 Daily Bible (Soon)'}</button>
         </div>
       `;
 
-      const openQt = () => {
-        const disectList = (studies || [])
-          .filter(s => (s.mode || '').toLowerCase() === 'disect')
-          .sort(compareStudies);
-        openStudy(qtStudy, disectList);
-      };
-      const cardEl = document.getElementById('daily-qt-card-btn');
-      if (cardEl) {
-        cardEl.onclick = openQt;
-        cardEl.onkeydown = (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            openQt();
-          }
-        };
+      if (plan === 'maeil') {
+        slot.innerHTML = `
+          <div class="daily-qt-card" style="cursor:default;flex-direction:column;align-items:stretch;gap:8px;">
+            <div>${planTabsHtml}</div>
+            <div class="daily-qt-eyebrow">📅 ${escapeHtml(isKo ? `매일성경 · ${dateKey}` : `Daily Bible · ${dateKey}`)}</div>
+            <h2 class="daily-qt-title">${escapeHtml(isKo ? '매일성경 연동 준비 중 (v8.1)' : 'Daily Bible Integration Coming in v8.1')}</h2>
+            <p class="daily-qt-sub">${escapeHtml(isKo ? '생명의 삶과 동일한 방식으로 오늘의 매일성경 본문에 맞는 분할(Disect) 공과를 자동 연결할 예정입니다.' : 'Just like Living Life, Daily Bible will automatically match overlapping Disect study guides.')}</p>
+          </div>
+        `;
+        slot.querySelectorAll('[data-qt-plan]').forEach(b => {
+          b.onclick = (e) => {
+            e.stopPropagation();
+            state.activeQtPlan = b.dataset.qtPlan;
+            localStorage.setItem('bsfa_qt_plan', state.activeQtPlan);
+            renderDailyQtCard(studies);
+          };
+        });
+        return;
       }
+
+      const session = await resolveLivingLifeSession(studies, dateKey);
+      if (!session) {
+        slot.innerHTML = '';
+        return;
+      }
+
+      const done = isDailyQtDoneToday('living_life', session.date);
+      const eyebrow = isKo
+        ? `📖 오늘의 생명의 삶 · ${session.date}`
+        : `📖 Today's Living Life · ${session.date}`;
+      const sub = session.parts.length
+        ? (isKo
+            ? `${session.parts.length}개의 말씀 공과가 오늘 본문과 연결됩니다 · Q.T. 중 노트가 자동 이어집니다`
+            : `${session.parts.length} study guide(s) match today's reading · Your Q.T. note carries across all parts`)
+        : (isKo ? '연결 가능한 공과를 찾는 중입니다.' : 'No matching study guide found for this passage yet.');
+
+      const partsHtml = session.parts.map((p, idx) => `
+        <button type="button" class="qt-part-chip" data-ll-part="${idx}">
+          <span>${escapeHtml(formatQtPartLabel(p, state.lang))}</span>
+        </button>
+      `).join('');
+
+      const ctaText = done
+        ? (isKo ? '✓ 오늘 묵상 완료' : '✓ Completed Today')
+        : (isKo ? '오늘의 Q.T. 시작 →' : "Start Today's Q.T. →");
+
+      slot.innerHTML = `
+        <div class="daily-qt-card" id="daily-qt-card-btn" style="flex-direction:column;align-items:stretch;gap:10px;cursor:default;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+            <div style="min-width:0;flex:1 1 240px;">
+              ${planTabsHtml}
+              <div class="daily-qt-eyebrow">${escapeHtml(eyebrow)}</div>
+              <h2 class="daily-qt-title">${escapeHtml(session.refLabel)}${session.titleKo && isKo ? ` <span style="font-size:0.86rem;font-weight:500;color:var(--text-muted);">— ${escapeHtml(session.titleKo)}</span>` : ''}</h2>
+              <p class="daily-qt-sub">${escapeHtml(sub)}</p>
+            </div>
+            <button class="daily-qt-cta ${done ? 'done' : ''}" id="btn-start-living-life" type="button" ${session.parts.length ? '' : 'disabled'}>${escapeHtml(ctaText)}</button>
+          </div>
+          ${session.parts.length ? `<div class="qt-plan-parts-row">${partsHtml}</div>` : ''}
+        </div>
+      `;
+
+      slot.querySelectorAll('[data-qt-plan]').forEach(b => {
+        b.onclick = (e) => {
+          e.stopPropagation();
+          state.activeQtPlan = b.dataset.qtPlan;
+          localStorage.setItem('bsfa_qt_plan', state.activeQtPlan);
+          renderDailyQtCard(studies);
+        };
+      });
+      const startBtn = document.getElementById('btn-start-living-life');
+      if (startBtn) {
+        startBtn.onclick = () => openLivingLifePart(session, 0);
+      }
+      slot.querySelectorAll('[data-ll-part]').forEach(btn => {
+        btn.onclick = () => openLivingLifePart(session, Number(btn.dataset.llPart));
+      });
+    }
+
+    function renderQtStepperBar(study) {
+      const bar = document.getElementById('qt-stepper-bar');
+      if (!bar) return;
+      const sess = state.qtSession;
+      if (!sess || !study || !sess.parts || !sess.parts.length) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        bar.onclick = null;
+        return;
+      }
+      const isKo = state.lang === 'km';
+      const curIdx = Math.max(0, sess.parts.findIndex(p => p.id === study.id));
+      bar.classList.remove('hidden');
+      bar.innerHTML = `
+        <div class="qt-stepper-head">
+          <span>✦ ${escapeHtml(isKo ? `생명의 삶 Q.T. (${sess.date}) · ${sess.refLabel}` : `Living Life Q.T. (${sess.date}) · ${sess.refLabel}`)}</span>
+          <button type="button" class="qt-open-regular-btn" data-qt-open-regular="1">${isKo ? '원본 본문으로 열기 ↗' : 'Open Regular Study ↗'}</button>
+        </div>
+        <div class="qt-stepper-actions">
+          <div class="qt-plan-parts-row" style="margin-top:0;">
+            ${sess.parts.map((p, idx) => `
+              <button type="button" class="qt-part-chip ${p.id === study.id ? 'active' : ''}" data-qt-step="${idx}">
+                ${escapeHtml(formatQtPartLabel(p, state.lang))}
+              </button>
+            `).join('')}
+          </div>
+          <span style="font-size:0.74rem;color:var(--text-muted);">${isKo ? 'Q.T. 전용 노트 유지됨' : 'Dedicated daily Q.T. note'}</span>
+        </div>
+      `;
+      bar.onclick = (e) => {
+        const regBtn = e.target.closest('[data-qt-open-regular]');
+        if (regBtn) {
+          e.preventDefault();
+          openRegularStudyFromQt(state.currentStudy || study);
+          return;
+        }
+        const stepBtn = e.target.closest('[data-qt-step]');
+        if (!stepBtn) return;
+        e.preventDefault();
+        const targetIdx = Number(stepBtn.dataset.qtStep);
+        if (Number.isNaN(targetIdx) || !state.qtSession) return;
+        if (typeof flushAnyOpenNoteInputs === 'function') flushAnyOpenNoteInputs();
+        openLivingLifePart(state.qtSession, targetIdx);
+      };
     }
 
     function syncQtCompleteBox(study) {
       const box = document.getElementById('qt-complete-box');
       const inlineCard = document.getElementById('qt-inline-note-card');
+      renderQtStepperBar(study);
       if (!box) return;
-      // Ensure currentDailyQtId is resolved even after deep-link boot or language switch
-      if (!currentDailyQtId && state.studiesByLang && state.studiesByLang[state.lang]) {
-        const picked = pickDailyQtStudy(state.studiesByLang[state.lang]);
-        if (picked) {
-          currentDailyQtId = picked.id;
-          currentDailyQtStudy = picked;
-        }
-      }
-      const isTodayQt = !!(study && currentDailyQtId && study.id === currentDailyQtId);
-      box.classList.toggle('hidden', !isTodayQt);
-      if (inlineCard) inlineCard.classList.toggle('hidden', !isTodayQt);
-      if (!isTodayQt) return;
+
+      // Context-Aware Isolation: Q.T. UI shows ONLY when entered in Q.T. Phase (state.qtSession != null)!
+      const sess = state.qtSession;
+      const isQtPhase = !!(sess && study);
+      box.classList.toggle('hidden', !isQtPhase);
+      if (inlineCard) inlineCard.classList.toggle('hidden', !isQtPhase);
+      if (!isQtPhase) return;
 
       const isKoInline = state.lang === 'km';
-      const todayKey = getDailyQtDateKey();
-      const store = typeof loadNotesStore === 'function' ? loadNotesStore() : { qtEntries: {} };
-      const savedText = (store.qtEntries && store.qtEntries[todayKey] && store.qtEntries[todayKey].text) || '';
+      const qtDateKey = sess.date || getDailyQtDateKey();
+      const qtPlan = sess.plan || 'living_life';
+      const savedText = getSavedTodayQtText(qtDateKey, qtPlan);
       const inTitle = document.getElementById('lbl-qt-inline-title');
       const inStatus = document.getElementById('lbl-qt-inline-status');
       const inHint = document.getElementById('lbl-qt-inline-hint');
       const inSaveBtn = document.getElementById('btn-qt-inline-save');
       const inTa = document.getElementById('qt-inline-textarea');
-      if (inTitle) inTitle.textContent = isKoInline ? `📝 오늘의 Q.T. 묵상 노트 (${todayKey})` : `📝 Today's Q.T. Reflection (${todayKey})`;
+      if (inTitle) inTitle.textContent = isKoInline ? `📝 오늘의 생명의 삶 묵상 노트 (${qtDateKey})` : `📝 Living Life Q.T. Reflection (${qtDateKey})`;
       if (inStatus) inStatus.textContent = savedText.trim() ? (isKoInline ? '✓ 저장됨' : '✓ Saved') : (isKoInline ? '자동 저장' : 'Auto-save');
-      if (inHint) inHint.textContent = isKoInline ? '일반 말씀 노트와 분리 저장되며 Q.T. 나누기에 자동 포함됩니다.' : 'Saved separately from regular notes & auto-included when sharing.';
+      if (inHint) inHint.textContent = isKoInline ? '오늘의 모든 생명의 삶 본문에서 이어지며 Q.T. 나누기에 자동 포함됩니다 (개별 말씀 노트와 분리).' : 'Carries across all parts of today\'s Q.T. & auto-included when sharing (separate from regular notes).';
       if (inSaveBtn) inSaveBtn.textContent = isKoInline ? '✓ 노트 저장' : '✓ Save Note';
-      const effectiveSaved = savedText || (typeof liveQtDraftCache !== 'undefined' ? (liveQtDraftCache[todayKey] || '') : '');
       if (inTa) {
         inTa.placeholder = isKoInline ? '말씀을 읽으며 받은 은혜, 적용, 기도를 바로 적어보세요...' : "Write your reflections and prayer as you read today's Q.T....";
-        // NEVER wipe non-empty typed text with an empty string
-        if (effectiveSaved && inTa.value !== effectiveSaved) {
-          inTa.value = effectiveSaved;
-        } else if (!inTa.value && effectiveSaved) {
-          inTa.value = effectiveSaved;
-        }
+        if (savedText && inTa.value !== savedText) inTa.value = savedText;
       }
 
       const isKo = state.lang === 'km';
-      const done = isDailyQtDoneToday();
+      const done = isDailyQtDoneToday(qtPlan, qtDateKey);
       const titleEl = document.getElementById('lbl-qt-complete-title');
       const subEl = document.getElementById('lbl-qt-complete-sub');
       const btnEl = document.getElementById('btn-finish-qt');
 
-      if (titleEl) titleEl.textContent = isKo ? '오늘의 10분 Q.T.' : "Today's 10-Min Q.T.";
+      if (titleEl) titleEl.textContent = isKo ? `오늘의 생명의 삶 (${sess.refLabel})` : `Today's Living Life (${sess.refLabel})`;
       if (subEl) {
         subEl.textContent = done
-          ? (isKo ? '오늘의 말씀 묵상을 마쳤습니다. 내일 00:01 EST에 새 본문이 열립니다.' : "You've completed today's Q.T. A new passage arrives tomorrow at 00:01 EST.")
-          : (isKo ? '오늘의 짧은 본문과 기도를 마치셨나요?' : "Finished reading and praying through today's passage?");
+          ? (isKo ? '오늘의 생명의 삶 묵상을 마쳤습니다. 언제든 다시 나누기를 보낼 수 있습니다.' : "You've completed today's Living Life Q.T. Tap anytime to share.")
+          : (isKo ? '오늘의 생명의 삶 본문과 기도를 마치셨나요?' : "Finished reading and praying through today's Living Life Q.T.?");
       }
       if (btnEl) {
         btnEl.classList.toggle('done', done);
         btnEl.textContent = done
           ? (isKo ? '✓ Q.T. 완료 / 나누기' : '✓ Q.T. Complete / Share')
-          : (isKo ? '✓ 오늘의 10분 Q.T. 마침' : "✓ Finish Today's 10-Min Q.T.");
+          : (isKo ? '✓ 오늘의 Q.T. 마침' : "✓ Finish Today's Q.T.");
       }
     }
 
@@ -4010,7 +4593,8 @@
         if (node.nodeType !== 1) continue;
         const tag = node.tagName.toLowerCase();
         const txt = (node.textContent || '').replace(/\s+/g, ' ').trim();
-        if (tag === 'hr' || /리더용\s*해설|Leader'?s\s*Commentary/i.test(txt)) break;
+        if (node.hasAttribute('data-bsfa-leader-split') || (/^h[1-4]$/.test(tag) && /리더용\s*해설|리더\s*해설|Leader'?s?\s*(Commentary|Guide|Answers?)/i.test(txt))) break;
+        if (tag === 'hr') continue;
 
         if (/^h[1-4]$/.test(tag)) {
           if (/narrative|summary|context|overview|background|연결|흐름|배경|요약|개요/i.test(txt)) sectionKind = 'narrative';
@@ -4030,7 +4614,6 @@
       if (!raw) return '';
       if (raw.length <= maxLen) return raw;
 
-      // Prefer a clean sentence boundary within maxLen
       const slice = raw.slice(0, maxLen);
       const sentEnd = Math.max(slice.lastIndexOf('. '), slice.lastIndexOf('다.'), slice.lastIndexOf('! '), slice.lastIndexOf('? '));
       if (sentEnd >= 45) {
@@ -4042,6 +4625,10 @@
 
     const liveQtDraftCache = {};
 
+    function getQtNoteRecordId(plan, dateKey) {
+      return `qt_${plan || 'living_life'}_${dateKey || getDailyQtDateKey()}`;
+    }
+
     function syncAllQtTextareas(textValue, sourceEl) {
       ['qt-inline-textarea', 'qt-today-textarea', 'qt-blessing-textarea'].forEach(id => {
         const el = document.getElementById(id);
@@ -4051,27 +4638,36 @@
       });
     }
 
-    function saveTodayQtTextImmediate(textValue, dateKeyOverride, sourceEl) {
-      const dateKey = dateKeyOverride || getDailyQtDateKey();
+    function saveTodayQtTextImmediate(textValue, dateKeyOverride, sourceEl, planOverride) {
+      const sess = state.qtSession;
+      const plan = planOverride || (sess && sess.plan) || getActiveQtPlan();
+      const dateKey = dateKeyOverride || (sess && sess.date) || getDailyQtDateKey();
       const val = String(textValue == null ? '' : textValue);
-      liveQtDraftCache[dateKey] = val;
+      const cacheKey = `${plan}_${dateKey}`;
+      liveQtDraftCache[cacheKey] = val;
       syncAllQtTextareas(val, sourceEl);
 
-      if (typeof loadNotesStore === 'function' && typeof saveNotesStore === 'function') {
-        const cur = loadNotesStore();
-        const prev = (cur.qtEntries && cur.qtEntries[dateKey]) || {};
-        const st = (state.currentStudy && state.currentStudy.id === currentDailyQtId)
-          ? state.currentStudy
-          : currentDailyQtStudy;
-        cur.qtEntries[dateKey] = {
+      if (typeof loadNotesV2 === 'function' && typeof upsertNoteV2 === 'function') {
+        const v2 = loadNotesV2();
+        const nid = getQtNoteRecordId(plan, dateKey);
+        const prev = v2.notes.find(n => n.id === nid) || {};
+        const primaryStudy = (sess && sess.parts && sess.parts[0]) || state.currentStudy;
+        const anchor = primaryStudy ? extractScriptureAnchor(primaryStudy) : {};
+        upsertNoteV2({
+          id: nid,
+          type: 'qt',
+          plan,
           date: dateKey,
-          studyId: (st && st.id) || prev.studyId || currentDailyQtId || '',
-          title: (st && st.label) || prev.title || '',
+          studyId: (primaryStudy && primaryStudy.id) || prev.studyId || null,
+          studyIds: (sess && sess.parts ? sess.parts.map(p => p.id) : prev.studyIds) || [],
+          bookOrder: anchor.bookOrder || prev.bookOrder || null,
+          chapter: anchor.chapter || prev.chapter || null,
+          verseRange: (sess && sess.refLabel) || anchor.verseRange || prev.verseRange || '',
+          title: (sess && sess.refLabel) || prev.title || (primaryStudy && primaryStudy.label) || dateKey,
           text: val,
-          completedAt: prev.completedAt || (isDailyQtDoneToday() ? new Date().toISOString() : null),
+          completedAt: prev.completedAt || (isDailyQtDoneToday(plan, dateKey) ? new Date().toISOString() : null),
           updatedAt: new Date().toISOString()
-        };
-        saveNotesStore(cur);
+        });
       }
 
       const isKo = state.lang === 'km';
@@ -4081,72 +4677,67 @@
       if (savedBadge) savedBadge.textContent = isKo ? '저장됨' : 'Saved';
     }
 
-    function getSavedTodayQtText(dateKeyOverride) {
-      const dateKey = dateKeyOverride || getDailyQtDateKey();
-      const store = typeof loadNotesStore === 'function' ? loadNotesStore() : { qtEntries: {} };
-      const stored = (store.qtEntries && store.qtEntries[dateKey] && store.qtEntries[dateKey].text) || '';
-      return stored || liveQtDraftCache[dateKey] || '';
+    function getSavedTodayQtText(dateKeyOverride, planOverride) {
+      const sess = state.qtSession;
+      const plan = planOverride || (sess && sess.plan) || getActiveQtPlan();
+      const dateKey = dateKeyOverride || (sess && sess.date) || getDailyQtDateKey();
+      const cacheKey = `${plan}_${dateKey}`;
+      if (typeof loadNotesV2 === 'function') {
+        const v2 = loadNotesV2();
+        const rec = v2.notes.find(n => n.id === getQtNoteRecordId(plan, dateKey))
+          || v2.notes.find(n => n.type === 'qt' && n.date === dateKey && (!n.plan || n.plan === plan));
+        if (rec && rec.text) return rec.text;
+      }
+      return liveQtDraftCache[cacheKey] || '';
     }
 
-    async function buildTodayQtShareText(dateKeyOverride) {
-      const dateKey = dateKeyOverride || getDailyQtDateKey();
+    async function buildTodayQtShareText(dateKeyOverride, planOverride) {
+      const sess = state.qtSession;
+      const plan = planOverride || (sess && sess.plan) || getActiveQtPlan();
+      const dateKey = dateKeyOverride || (sess && sess.date) || getDailyQtDateKey();
       const isKo = state.lang === 'km';
-      const store = typeof loadNotesStore === 'function' ? loadNotesStore() : { qtEntries: {} };
-      const entry = (store.qtEntries && store.qtEntries[dateKey]) || {};
-      const qtStudy = (state.currentStudy && state.currentStudy.id === currentDailyQtId)
-        ? state.currentStudy
-        : currentDailyQtStudy;
-      const studyId = entry.studyId || (qtStudy && qtStudy.id) || currentDailyQtId || '';
-      const title = entry.title || (qtStudy && qtStudy.label) || '';
-      const modalTa = document.getElementById('qt-blessing-textarea');
-      const drawerTa = document.getElementById('qt-today-textarea');
-      const inlineTa = document.getElementById('qt-inline-textarea');
-      const liveModalText = (modalTa && !document.getElementById('qt-blessing-modal')?.classList.contains('hidden')) ? modalTa.value : '';
-      const liveDrawerText = (drawerTa && !document.getElementById('notes-drawer-backdrop')?.classList.contains('hidden')) ? drawerTa.value : '';
-      const liveInlineText = (inlineTa && !document.getElementById('qt-inline-note-card')?.classList.contains('hidden')) ? inlineTa.value : '';
-      const qtNote = (liveModalText || liveDrawerText || liveInlineText || entry.text || liveQtDraftCache[dateKey] || '').trim();
+
+      const v2 = typeof loadNotesV2 === 'function' ? loadNotesV2() : { notes: [] };
+      const entry = v2.notes.find(n => n.id === getQtNoteRecordId(plan, dateKey))
+        || v2.notes.find(n => n.type === 'qt' && n.date === dateKey)
+        || {};
+
+      const primaryStudy = (sess && sess.parts && sess.parts[0]) || state.currentStudy;
+      const studyId = entry.studyId || (primaryStudy && primaryStudy.id) || '';
+      const title = (sess && sess.refLabel) || entry.title || (primaryStudy && primaryStudy.label) || '';
+      const qtNote = (getSavedTodayQtText(dateKey, plan) || entry.text || '').trim();
       const baseUrl = window.location.origin + window.location.pathname;
-      const shareUrl = studyId ? `${baseUrl}?id=${encodeURIComponent(studyId)}` : baseUrl;
+      const shareUrl = studyId
+        ? `${baseUrl}?id=${encodeURIComponent(studyId)}&qt=${encodeURIComponent(plan)}&qdate=${encodeURIComponent(dateKey)}`
+        : baseUrl;
 
       let briefSummary = '';
       if (studyId) {
         try {
           let rawHtml = state.studyCache && state.studyCache.get(studyId);
           if (!rawHtml) {
-            const targetObj = (qtStudy && qtStudy.id === studyId) ? qtStudy : { id: studyId, label: title };
-            rawHtml = await fetchStudyHtml(targetObj);
+            rawHtml = await fetchStudyHtml(primaryStudy || { id: studyId, label: title });
           }
           briefSummary = extractBriefStudySummary(rawHtml);
         } catch (_) {}
       }
 
-      const lines = [
-        isKo ? `✦ 오늘의 10분 Q.T. (${dateKey})` : `✦ Today's 10-Min Q.T. (${dateKey})`
-      ];
-      if (title) {
-        lines.push(`📖 ${title}`);
-      }
-      if (briefSummary) {
-        lines.push('', isKo ? '💡 본문 요약' : '💡 Summary', briefSummary);
-      }
-      if (qtNote) {
-        lines.push('', isKo ? '📝 나의 묵상' : '📝 My Reflection', qtNote);
-      }
+      const planName = plan === 'maeil'
+        ? (isKo ? '매일성경' : 'Daily Bible')
+        : (isKo ? '생명의 삶' : 'Living Life');
+      const lines = [`✦ ${planName} Q.T. (${dateKey})`];
+      if (title) lines.push(`📖 ${title}`);
+      if (briefSummary) lines.push('', isKo ? '💡 본문 요약' : '💡 Summary', briefSummary);
+      if (qtNote) lines.push('', isKo ? '📝 나의 묵상' : '📝 My Reflection', qtNote);
       lines.push('', `🔗 ${shareUrl}`);
-      return {
-        text: lines.join('\n'),
-        url: shareUrl,
-        hasNote: !!qtNote,
-        hasSummary: !!briefSummary
-      };
+      return { text: lines.join('\n'), url: shareUrl, hasNote: !!qtNote, hasSummary: !!briefSummary };
     }
 
-    async function shareTodayQt(dateKeyOverride) {
+    async function shareTodayQt(dateKeyOverride, planOverride) {
       const isKo = state.lang === 'km';
-      const payload = await buildTodayQtShareText(dateKeyOverride);
+      const payload = await buildTodayQtShareText(dateKeyOverride, planOverride);
       if (navigator.share) {
         try {
-          // Omit title so iOS/Android/KakaoTalk do not duplicate the header line
           await navigator.share({ text: payload.text });
           return;
         } catch (err) {
@@ -4168,32 +4759,33 @@
       const noteEl = document.getElementById('lbl-qt-blessing-note');
       const noteLabelEl = document.getElementById('lbl-qt-blessing-note-label');
       const modalTa = document.getElementById('qt-blessing-textarea');
+      const previewEl = document.getElementById('qt-blessing-preview');
+      const toggleEditBtn = document.getElementById('btn-toggle-blessing-edit');
+      const pullPassageBtn = document.getElementById('btn-pull-passage-to-qt');
       const shareBtn = document.getElementById('btn-share-qt-blessing');
       const closeBtn = document.getElementById('btn-close-qt-blessing');
       const finishBtn = document.getElementById('btn-finish-qt');
 
-      const pullPassageBtn = document.getElementById('btn-pull-passage-to-qt');
-
-      function collectBestCurrentQtText(todayKey) {
+      function collectBestCurrentQtText(dateKey, plan) {
         const inEl = document.getElementById('qt-inline-textarea');
         const drEl = document.getElementById('qt-today-textarea');
         const mdEl = document.getElementById('qt-blessing-textarea');
-        const store = typeof loadNotesStore === 'function' ? loadNotesStore() : { qtEntries: {} };
-        const stored = (store.qtEntries && store.qtEntries[todayKey] && store.qtEntries[todayKey].text) || '';
+        const stored = getSavedTodayQtText(dateKey, plan);
         const candidates = [
           inEl ? inEl.value : '',
           drEl ? drEl.value : '',
           mdEl ? mdEl.value : '',
-          stored,
-          liveQtDraftCache[todayKey] || ''
+          stored
         ];
         return candidates.find(v => String(v || '').trim().length > 0) || stored || '';
       }
 
       function showBlessing() {
         const isKo = state.lang === 'km';
-        const todayKey = getDailyQtDateKey();
-        const qtText = collectBestCurrentQtText(todayKey);
+        const sess = state.qtSession;
+        const plan = (sess && sess.plan) || getActiveQtPlan();
+        const todayKey = (sess && sess.date) || getDailyQtDateKey();
+        const qtText = collectBestCurrentQtText(todayKey, plan);
 
         if (verseEl) {
           verseEl.textContent = isKo
@@ -4204,20 +4796,16 @@
         if (refEl) refEl.textContent = isKo ? '마태복음 25장 21절' : 'Matthew 25:21';
         if (noteEl) {
           noteEl.textContent = isKo
-            ? '오늘도 10분간 말씀 앞에 멈춰 선 귀한 발걸음을 주께서 기뻐하십니다.'
-            : "Thank you for pausing to spend 10 quiet minutes in God's Word today.";
+            ? '오늘도 생명의 말씀 앞에 멈춰 선 귀한 발걸음을 주께서 기뻐하십니다.'
+            : "Thank you for pausing to spend quiet time in God's Word today.";
         }
         if (noteLabelEl) {
           noteLabelEl.textContent = isKo
             ? '📝 나의 Q.T. 묵상 (나누기에 자동 포함)'
             : '📝 My Q.T. Reflection (included when sharing)';
         }
-        const previewEl = document.getElementById('qt-blessing-preview');
-        const toggleEditBtn = document.getElementById('btn-toggle-blessing-edit');
         if (modalTa) {
-          modalTa.placeholder = isKo
-            ? '오늘 말씀에서 받은 은혜나 기도를 짧게 적어보세요...'
-            : 'Write a brief reflection or prayer to share...';
+          modalTa.placeholder = isKo ? '오늘 말씀에서 받은 은혜나 기도를 짧게 적어보세요...' : 'Write a brief reflection or prayer to share...';
           modalTa.value = qtText;
         }
         if (previewEl && modalTa) {
@@ -4230,38 +4818,19 @@
           modalTa.classList.add('hidden');
           if (toggleEditBtn) toggleEditBtn.textContent = isKo ? '✏️ 수정' : '✏️ Edit';
         }
-        // Smart safety net: if Q.T. note is empty but user has a regular passage note on today's study, offer 1-tap pull
         if (pullPassageBtn) {
           const store = typeof loadNotesStore === 'function' ? loadNotesStore() : { passages: {} };
-          const sid = (state.currentStudy && state.currentStudy.id) || currentDailyQtId || '';
+          const sid = (state.currentStudy && state.currentStudy.id) || '';
           const regText = (sid && store.passages && store.passages[sid] && store.passages[sid].text || '').trim();
           const showPull = !qtText.trim() && !!regText;
           pullPassageBtn.classList.toggle('hidden', !showPull);
-          pullPassageBtn.textContent = isKo
-            ? '📋 이 본문의 일반 노트에서 가져오기'
-            : '📋 Pull my regular note from this passage';
+          pullPassageBtn.textContent = isKo ? '📋 이 본문의 일반 노트에서 가져오기' : '📋 Pull my regular note from this passage';
         }
         if (shareBtn) shareBtn.textContent = isKo ? '↗ Q.T. 나누기' : '↗ Share Q.T.';
         if (closeBtn) closeBtn.textContent = isKo ? '아멘' : 'Amen';
         if (modal) modal.classList.remove('hidden');
       }
 
-      if (pullPassageBtn) {
-        pullPassageBtn.addEventListener('click', () => {
-          const store = typeof loadNotesStore === 'function' ? loadNotesStore() : { passages: {} };
-          const sid = (state.currentStudy && state.currentStudy.id) || currentDailyQtId || '';
-          const regText = (sid && store.passages && store.passages[sid] && store.passages[sid].text || '').trim();
-          if (regText && modalTa) {
-            modalTa.value = regText;
-            saveTodayQtTextImmediate(regText, null, modalTa);
-            pullPassageBtn.classList.add('hidden');
-            showToast(state.lang === 'km' ? '✓ Q.T. 묵상 노트로 가져왔습니다.' : '✓ Copied into your Q.T. reflection.');
-          }
-        });
-      }
-
-      const toggleEditBtn = document.getElementById('btn-toggle-blessing-edit');
-      const previewEl = document.getElementById('qt-blessing-preview');
       if (toggleEditBtn && modalTa && previewEl) {
         toggleEditBtn.addEventListener('click', () => {
           const isEditing = !modalTa.classList.contains('hidden');
@@ -4284,6 +4853,25 @@
           }
         });
       }
+
+      if (pullPassageBtn) {
+        pullPassageBtn.addEventListener('click', () => {
+          const store = typeof loadNotesStore === 'function' ? loadNotesStore() : { passages: {} };
+          const sid = (state.currentStudy && state.currentStudy.id) || '';
+          const regText = (sid && store.passages && store.passages[sid] && store.passages[sid].text || '').trim();
+          if (regText && modalTa) {
+            modalTa.value = regText;
+            saveTodayQtTextImmediate(regText, null, modalTa);
+            if (previewEl) {
+              previewEl.textContent = regText;
+              previewEl.style.color = 'var(--text)';
+            }
+            pullPassageBtn.classList.add('hidden');
+            showToast(state.lang === 'km' ? '✓ Q.T. 묵상 노트로 가져왔습니다.' : '✓ Copied into your Q.T. reflection.');
+          }
+        });
+      }
+
       if (modalTa) {
         const flushModalTa = () => {
           saveTodayQtTextImmediate(modalTa.value, null, modalTa);
@@ -4304,33 +4892,38 @@
       if (inlineSaveBtn && inlineTa) {
         inlineSaveBtn.addEventListener('click', () => {
           saveTodayQtTextImmediate(inlineTa.value, null, inlineTa);
-          const isKo = state.lang === 'km';
-          showToast(isKo ? '✓ 오늘의 Q.T. 묵상 노트가 저장되었습니다.' : "✓ Today's Q.T. note saved.");
+          showToast(state.lang === 'km' ? '✓ 오늘의 Q.T. 묵상 노트가 저장되었습니다.' : "✓ Today's Q.T. note saved.");
         });
       }
 
       if (finishBtn) {
         finishBtn.addEventListener('click', () => {
-          const todayKey = getDailyQtDateKey();
-          const preservedText = collectBestCurrentQtText(todayKey);
-          try { localStorage.setItem(QT_DONE_KEY, todayKey); } catch (_) {}
-          if (typeof loadNotesStore === 'function' && typeof saveNotesStore === 'function') {
-            const cur = loadNotesStore();
-            const existing = cur.qtEntries[todayKey] || {};
-            const st = state.currentStudy || currentDailyQtStudy;
-            cur.qtEntries[todayKey] = {
+          const sess = state.qtSession;
+          const plan = (sess && sess.plan) || getActiveQtPlan();
+          const todayKey = (sess && sess.date) || getDailyQtDateKey();
+          const preservedText = collectBestCurrentQtText(todayKey, plan);
+          try { localStorage.setItem(getQtDoneStorageKey(plan), todayKey); } catch (_) {}
+          if (typeof upsertNoteV2 === 'function') {
+            const primaryStudy = (sess && sess.parts && sess.parts[0]) || state.currentStudy;
+            const anchor = primaryStudy ? extractScriptureAnchor(primaryStudy) : {};
+            const nid = getQtNoteRecordId(plan, todayKey);
+            const v2 = loadNotesV2();
+            const existing = v2.notes.find(n => n.id === nid) || {};
+            upsertNoteV2({
+              id: nid,
+              type: 'qt',
+              plan,
               date: todayKey,
-              studyId: (st && st.id) || existing.studyId || currentDailyQtId || '',
-              title: (st && st.label) || existing.title || '',
+              studyId: (primaryStudy && primaryStudy.id) || existing.studyId || null,
+              studyIds: (sess && sess.parts ? sess.parts.map(p => p.id) : existing.studyIds) || [],
+              bookOrder: anchor.bookOrder || existing.bookOrder || null,
+              chapter: anchor.chapter || existing.chapter || null,
+              verseRange: (sess && sess.refLabel) || anchor.verseRange || existing.verseRange || '',
+              title: (sess && sess.refLabel) || existing.title || (primaryStudy && primaryStudy.label) || todayKey,
               text: preservedText || existing.text || '',
               completedAt: existing.completedAt || new Date().toISOString(),
               updatedAt: new Date().toISOString()
-            };
-            saveNotesStore(cur);
-            if (preservedText) {
-              liveQtDraftCache[todayKey] = preservedText;
-              syncAllQtTextareas(preservedText, null);
-            }
+            });
           }
           if (state.currentStudy) syncQtCompleteBox(state.currentStudy);
           showBlessing();
@@ -4339,7 +4932,7 @@
 
       if (shareBtn) {
         shareBtn.addEventListener('click', () => {
-          if (modalTa) saveTodayQtTextImmediate(modalTa.value);
+          if (modalTa && !modalTa.classList.contains('hidden')) saveTodayQtTextImmediate(modalTa.value, null, modalTa);
           shareTodayQt();
         });
       }
@@ -5107,7 +5700,7 @@
         .filter(n => {
           if (n.type !== 'qt') return false;
           if (!((n.text || '').trim() || n.completedAt)) return false;
-          if (n.date === todayKey && study.id === currentDailyQtId) return false;
+          if (state.qtSession && n.date === state.qtSession.date && (!n.plan || n.plan === state.qtSession.plan)) return false;
           if (n.studyId && n.studyId === study.id) return true;
           if (anchor.bookOrder && n.bookOrder && Number(n.bookOrder) === Number(anchor.bookOrder)) {
             if (anchor.chapter && n.chapter && Number(n.chapter) === Number(anchor.chapter)) {
@@ -5260,7 +5853,30 @@
       const hadOverlayState = !!(history.state && history.state.bsfaOverlay === 'notes');
       if (bd) bd.classList.add('hidden');
       notesState.viewingNoteId = null;
-      await openStudy(match.study, match.list, { replaceOverlay: hadOverlayState });
+      if (noteMeta && noteMeta.type === 'qt') {
+        const catalog = await loadLanguageCatalog(state.lang);
+        let sess = await resolveLivingLifeSession(catalog, noteMeta.date);
+        if (!sess || sess.date !== noteMeta.date || !sess.parts || !sess.parts.length) {
+          const matchedParts = Array.isArray(noteMeta.studyIds) && noteMeta.studyIds.length
+            ? noteMeta.studyIds.map(id => (catalog || []).find(s => s.id === id)).filter(Boolean)
+            : [];
+          const parts = matchedParts.length ? matchedParts : [match.study];
+          sess = {
+            plan: noteMeta.plan || 'living_life',
+            date: noteMeta.date || getDailyQtDateKey(),
+            refLabel: noteMeta.title || match.study.label,
+            titleKo: '',
+            sourceUrl: 'https://www.duranno.com/qt/view/bible.asp',
+            isFallback: false,
+            matchType: (match.study.mode || 'disect').toLowerCase(),
+            parts
+          };
+        }
+        const pIdx = Math.max(0, sess.parts.findIndex(p => p.id === match.study.id));
+        await openStudy(sess.parts[pIdx], sess.parts, { qtSession: sess, replaceOverlay: hadOverlayState });
+        return;
+      }
+      await openStudy(match.study, match.list, { qtSession: null, replaceOverlay: hadOverlayState });
     }
 
     function syncNotesLabels() {
@@ -5268,7 +5884,9 @@
       const setT = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
       setT('lbl-dock-notes', isKo ? '노트' : 'Notes');
       setT('lbl-notes-heading', isKo ? '묵상 노트' : 'Study Notes');
-      setT('tab-notes-passage', isKo ? '현재 말씀' : 'This Passage');
+      setT('tab-notes-passage', state.qtSession
+        ? (isKo ? '오늘의 Q.T.' : "Today's Q.T.")
+        : (isKo ? '현재 말씀' : 'This Passage'));
       setT('tab-notes-qt', isKo ? 'Q.T. 기록' : 'Q.T. Log');
       setT('tab-notes-all', isKo ? '전체 노트' : 'All Notes');
       setT('lbl-notes-foot-hint', isKo ? '모든 말씀 페이지에서 자동 저장·유지됩니다' : 'Auto-saved on this device across all studies');
@@ -5479,106 +6097,72 @@
         }
 
         const sid = state.currentStudy.id;
-        const isViewingTodayQt = !!(currentDailyQtId && sid === currentDailyQtId);
+        const isViewingTodayQt = !!(state.qtSession);
 
         if (isViewingTodayQt) {
-          const todayKey = getDailyQtDateKey();
+          // Strictly containerized Daily Q.T. Note (zero regular-passage clutter)
+          const qtPlan = state.qtSession.plan || 'living_life';
+          const todayKey = state.qtSession.date || getDailyQtDateKey();
           const qtHdr = document.createElement('div');
-          qtHdr.style.cssText = 'font-size:0.86rem;font-weight:700;color:#9A7320;';
-          qtHdr.textContent = isKo ? `✦ 오늘의 Q.T. 묵상 (${todayKey})` : `✦ Today's Q.T. Reflection (${todayKey})`;
+          qtHdr.style.cssText = 'font-size:0.88rem;font-weight:700;color:#9A7320;';
+          qtHdr.textContent = isKo
+            ? `✦ 생명의 삶 Q.T. 묵상 노트 (${todayKey})`
+            : `✦ Living Life Q.T. Reflection (${todayKey})`;
+          const qtSub = document.createElement('div');
+          qtSub.style.cssText = 'font-size:0.76rem;color:var(--text-muted);margin-bottom:4px;';
+          qtSub.textContent = isKo
+            ? `${state.qtSession.refLabel || ''} · 오늘 Q.T.의 모든 분할 본문과 한·영 전환 시 자동 유지됩니다.`
+            : `${state.qtSession.refLabel || ''} · Carries across all Q.T. parts and KM/EM switches.`;
           const qtTa = document.createElement('textarea');
           qtTa.id = 'qt-today-textarea';
           qtTa.className = 'notes-textarea';
-          qtTa.style.minHeight = '120px';
-          qtTa.placeholder = isKo ? '오늘의 Q.T. 묵상을 적어보세요 (Q.T. 나누기에 자동 포함)...' : "Write today's Q.T. reflection (auto-included when sharing)...";
-          qtTa.value = getSavedTodayQtText(todayKey);
-          const flushQt = () => saveTodayQtTextImmediate(qtTa.value, todayKey, qtTa);
+          qtTa.style.minHeight = '220px';
+          qtTa.placeholder = isKo ? '오늘의 생명의 삶 묵상, 적용, 기도를 적어보세요...' : "Write today's Living Life reflection and prayer...";
+          qtTa.value = getSavedTodayQtText(todayKey, qtPlan);
+          const flushQt = () => saveTodayQtTextImmediate(qtTa.value, todayKey, qtTa, qtPlan);
           ['input', 'compositionend', 'change', 'blur'].forEach(ev => qtTa.addEventListener(ev, flushQt));
           bodyEl.appendChild(qtHdr);
+          bodyEl.appendChild(qtSub);
           bodyEl.appendChild(qtTa);
-        }
-
-        // Regular Study Note for this passage (always available & cleanly separated)
-        const existing = store.passages[sid] || { title: state.currentStudy.label, text: '', updatedAt: null };
-        const regHdr = document.createElement('div');
-        regHdr.style.cssText = 'font-size:0.84rem;font-weight:700;color:var(--accent);margin-top:4px;';
-        regHdr.textContent = isViewingTodayQt
-          ? (isKo ? '📖 이 본문의 일반 말씀 노트 (Q.T. 나눔 미포함)' : '📖 Regular Study Note (separate from Q.T. Share)')
-          : ((isKo ? '📖 말씀 노트: ' : '📖 Study Note: ') + (state.currentStudy.label || sid));
-        const regTa = document.createElement('textarea');
-        regTa.className = 'notes-textarea';
-        if (isViewingTodayQt) regTa.style.minHeight = '88px';
-        regTa.placeholder = isKo ? '이 본문의 일반 성경공부 메모를 적어보세요...' : 'Write regular study notes for this passage...';
-        regTa.value = existing.text || '';
-        const flushPassage = () => {
-          const anchor = extractScriptureAnchor(state.currentStudy);
-          upsertNoteV2({
-            id: 'study_' + sid,
-            type: 'study',
-            date: new Date().toISOString().slice(0, 10),
-            studyId: sid,
-            ...anchor,
-            title: state.currentStudy ? state.currentStudy.label : existing.title,
-            text: regTa.value,
-            completedAt: null,
-            updatedAt: new Date().toISOString()
-          });
-          if (savedBadge) savedBadge.textContent = isKo ? '저장됨' : 'Saved';
-        };
-        ['input', 'compositionend', 'change', 'blur'].forEach(ev => regTa.addEventListener(ev, flushPassage));
-        bodyEl.appendChild(regHdr);
-        bodyEl.appendChild(regTa);
-
-        // Automatically surface any past Q.T. reflections written on this passage!
-        const pastQts = getPastQtNotesForStudy(state.currentStudy);
-        if (pastQts.length) {
-          const pastBox = document.createElement('div');
-          pastBox.className = 'past-qt-box';
-          const pTitle = document.createElement('div');
-          pTitle.style.cssText = 'font-size:0.8rem;font-weight:700;color:#9A7320;';
-          pTitle.textContent = isKo ? `✦ 이 본문의 과거 Q.T. 기록 (${pastQts.length})` : `✦ Past Q.T. Reflections on This Passage (${pastQts.length})`;
-          pastBox.appendChild(pTitle);
-
-          pastQts.forEach(pq => {
-            const row = document.createElement('div');
-            row.style.cssText = 'display:flex;flex-direction:column;gap:5px;padding-top:6px;border-top:1px solid rgba(197,155,67,0.22);';
-            row.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--text-muted);"><strong>${escapeHtml(pq.date)}</strong><span>${escapeHtml(pq.title || '')}</span></div><div style="font-size:0.83rem;color:var(--text);white-space:pre-wrap;">${escapeHtml((pq.text || '').trim() || (isKo ? 'Q.T. 묵상 완료' : 'Q.T. Completed'))}</div>`;
-            const btnRow = document.createElement('div');
-            btnRow.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;';
-            const mergeBtn = document.createElement('button');
-            mergeBtn.type = 'button';
-            mergeBtn.className = 'bible-select';
-            mergeBtn.style.cssText = 'cursor:pointer;font-size:0.74rem;padding:4px 9px;';
-            mergeBtn.textContent = isKo ? '→ 일반 노트로 합치기' : '→ Merge to Regular';
-            mergeBtn.addEventListener('click', () => {
-              mergeNoteIntoRegular(pq.id);
-              renderNotesDrawer();
+        } else {
+          // Strictly isolated Regular Study Note for this passage (zero Q.T. clutter)
+          const existing = store.passages[sid] || { title: state.currentStudy.label, text: '', updatedAt: null };
+          const regHdr = document.createElement('div');
+          regHdr.style.cssText = 'font-size:0.86rem;font-weight:700;color:var(--accent);';
+          regHdr.textContent = (isKo ? '📖 말씀 노트: ' : '📖 Study Note: ') + (state.currentStudy.label || sid);
+          const regTa = document.createElement('textarea');
+          regTa.className = 'notes-textarea';
+          regTa.style.minHeight = '220px';
+          regTa.placeholder = isKo ? '이 본문의 일반 성경공부 메모를 적어보세요...' : 'Write regular study notes for this passage...';
+          regTa.value = existing.text || '';
+          const flushPassage = () => {
+            const anchor = extractScriptureAnchor(state.currentStudy);
+            upsertNoteV2({
+              id: 'study_' + sid,
+              type: 'study',
+              date: new Date().toISOString().slice(0, 10),
+              studyId: sid,
+              ...anchor,
+              title: state.currentStudy ? state.currentStudy.label : existing.title,
+              text: regTa.value,
+              completedAt: null,
+              updatedAt: new Date().toISOString()
             });
-            const viewBtn = document.createElement('button');
-            viewBtn.type = 'button';
-            viewBtn.className = 'bible-select';
-            viewBtn.style.cssText = 'cursor:pointer;font-size:0.74rem;padding:4px 9px;';
-            viewBtn.textContent = isKo ? '자세히 보기' : 'Open Note';
-            viewBtn.addEventListener('click', () => {
-              notesState.viewingNoteId = pq.id;
-              renderNotesDrawer();
-            });
-            btnRow.appendChild(mergeBtn);
-            btnRow.appendChild(viewBtn);
-            row.appendChild(btnRow);
-            pastBox.appendChild(row);
-          });
-          bodyEl.appendChild(pastBox);
+            if (savedBadge) savedBadge.textContent = isKo ? '저장됨' : 'Saved';
+          };
+          ['input', 'compositionend', 'change', 'blur'].forEach(ev => regTa.addEventListener(ev, flushPassage));
+          bodyEl.appendChild(regHdr);
+          bodyEl.appendChild(regTa);
         }
       } else if (notesState.activeTab === 'qt') {
-        const todayKey = getDailyQtDateKey();
-        const todayEntry = (store.qtEntries && store.qtEntries[todayKey]) || {};
-        const qtStudy = (state.currentStudy && state.currentStudy.id === currentDailyQtId)
-          ? state.currentStudy
-          : currentDailyQtStudy;
-        const todayTitle = todayEntry.title || (qtStudy && qtStudy.label) || (isKo ? '오늘의 10분 Q.T.' : "Today's 10-Min Q.T.");
-        const todayStudyId = todayEntry.studyId || (qtStudy && qtStudy.id) || currentDailyQtId || '';
-        const doneToday = isDailyQtDoneToday() || !!todayEntry.completedAt;
+        const todayKey = (state.qtSession && state.qtSession.date) || getDailyQtDateKey();
+        const activePlan = (state.qtSession && state.qtSession.plan) || getActiveQtPlan();
+        const todayEntry = v2.notes.find(n => n.id === getQtNoteRecordId(activePlan, todayKey))
+          || (store.qtEntries && store.qtEntries[todayKey])
+          || {};
+        const todayTitle = (state.qtSession && state.qtSession.refLabel) || todayEntry.title || (isKo ? '오늘의 생명의 삶' : "Today's Living Life");
+        const todayStudyId = todayEntry.studyId || (state.qtSession && state.qtSession.parts && state.qtSession.parts[0] && state.qtSession.parts[0].id) || '';
+        const doneToday = isDailyQtDoneToday(activePlan, todayKey) || !!todayEntry.completedAt;
 
         const todayCard = document.createElement('div');
         todayCard.className = 'qt-journal-card';
@@ -5940,7 +6524,7 @@
                 document.querySelectorAll('[data-lang-btn]').forEach(b => b.classList.toggle('active', b.dataset.langBtn === state.lang));
                 applyThemeAndFont();
               }
-              await openStudy(match.study, match.list, { fromPopstate: true });
+              await openStudy(match.study, match.list, { fromPopstate: true, qtSession: st.qtSession || null });
             }
           }
           return;
