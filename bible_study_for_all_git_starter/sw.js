@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bsfa-v7-7';
+const CACHE_NAME = 'bsfa-v8-0';
 const CORE_ASSETS = [
   './',
   './index.html',
