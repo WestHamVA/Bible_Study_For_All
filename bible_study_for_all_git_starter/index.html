@@ -2919,6 +2919,309 @@
       font-weight: 600;
       color: var(--text-muted);
     }
+    /* v1.2.0 Native-App Shell: Single-Row Topbar, Left Slide-Out Drawer, Update Badge, KakaoTalk Modal, 2-Tab Notes */
+    .brand {
+      gap: 8px;
+    }
+    .brand-menu-cue {
+      font-size: 1rem;
+      color: var(--text-muted);
+      line-height: 1;
+      padding: 4px 2px;
+    }
+    .brand-icon-wrap {
+      position: relative;
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+    .brand-update-dot {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #B55239;
+      border: 2px solid var(--surface);
+      animation: igPulseRing 1.6s infinite;
+    }
+    .brand-update-dot.hidden { display: none !important; }
+    .topbar-update-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid rgba(181, 82, 57, 0.38);
+      background: rgba(181, 82, 57, 0.12);
+      color: #A04128;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    [data-theme="dark"] .topbar-update-pill {
+      color: #F4A58E;
+      background: rgba(196, 99, 74, 0.22);
+    }
+    .topbar-update-pill.hidden { display: none !important; }
+    .update-pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #B55239;
+      display: inline-block;
+    }
+    @media (max-width: 640px) {
+      header.topbar .topbar-inner {
+        flex-wrap: nowrap !important;
+      }
+      .top-fav-label { display: none; }
+      .brand-title { font-size: 0.94rem; }
+      .brand-sub { font-size: 0.66rem; }
+    }
+
+    /* Hide static top-of-Home install banner cleanly (replaced by KakaoTalk/Install Popup + Left Drawer) */
+    #install-hero-banner { display: none !important; }
+
+    /* Left Slide-Out Navigation Drawer */
+    .left-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 220;
+      background: rgba(24, 20, 17, 0.48);
+      backdrop-filter: blur(3px);
+      display: flex;
+      justify-content: flex-start;
+    }
+    .left-drawer-backdrop.hidden { display: none !important; }
+    .left-drawer {
+      width: min(310px, 84vw);
+      height: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border-right: 1px solid var(--border);
+      box-shadow: 8px 0 32px rgba(24, 20, 17, 0.22);
+      display: flex;
+      flex-direction: column;
+      animation: leftSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes leftSlideIn {
+      from { transform: translateX(-100%); }
+      to   { transform: translateX(0); }
+    }
+    .left-drawer-panel {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    .left-drawer-panel.hidden { display: none !important; }
+    .left-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(16px + env(safe-area-inset-top)) 16px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .left-drawer-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .left-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 11px 12px;
+      border-radius: 11px;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.15s ease;
+    }
+    .left-nav-item:hover {
+      background: var(--surface-alt);
+    }
+    .left-nav-ico {
+      width: 22px;
+      text-align: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .left-nav-pill {
+      margin-left: auto;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+    }
+    .left-nav-arrow {
+      margin-left: auto;
+      font-size: 1.15rem;
+      color: var(--text-muted);
+    }
+    .left-nav-update-badge {
+      margin-left: auto;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #B55239;
+      color: #FAF7F2;
+    }
+    .left-nav-update-badge.hidden { display: none !important; }
+    .left-nav-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 8px 10px;
+    }
+    .left-drawer-foot {
+      padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+    .left-ver-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .left-back-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .left-about-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      font-size: 0.85rem;
+      line-height: 1.65;
+      color: var(--text);
+    }
+
+    /* Blocking KakaoTalk Redirect Popup */
+    .kakao-escape-card {
+      max-width: 390px !important;
+      text-align: center;
+      padding: 26px 22px 20px !important;
+    }
+    .kakao-escape-badge {
+      display: inline-block;
+      background: #FEE500;
+      color: #191919;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .kakao-escape-cta {
+      width: 100%;
+      border: none;
+      background: #FEE500;
+      color: #191919;
+      font-family: var(--font-sans);
+      font-size: 0.96rem;
+      font-weight: 800;
+      padding: 13px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 5px 16px rgba(210, 185, 0, 0.35);
+    }
+    .kakao-escape-copy {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-top: 12px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .ig-subtle-browser-link {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      opacity: 0.8;
+      cursor: pointer;
+      padding: 4px 8px;
+      text-decoration: underline;
+    }
+
+    /* 2-Tab Notes Context Pill & Single-Note Action Bar */
+    .notes-context-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: 0.82rem !important;
+      font-weight: 700 !important;
+      align-self: flex-start;
+    }
+    .notes-context-pill.qt {
+      background: rgba(197, 155, 67, 0.16);
+      color: #8F6818 !important;
+    }
+    .notes-context-pill.study {
+      background: rgba(53, 80, 91, 0.12);
+      color: #35505B !important;
+    }
+    .notes-context-pill.general {
+      background: rgba(132, 114, 94, 0.14);
+      color: #5C4E3F !important;
+    }
+    [data-theme="dark"] .notes-context-pill.qt { color: #E7C472 !important; }
+    [data-theme="dark"] .notes-context-pill.study { color: #A7C7D4 !important; }
+    [data-theme="dark"] .notes-context-pill.general { color: #D9CFC2 !important; }
+    .single-note-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .single-note-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 9px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .single-note-btn.primary {
+      background: #35505B;
+      border-color: #35505B;
+      color: #FAF7F2;
+    }
+    .single-note-btn.primary.qt {
+      background: #B5852A;
+      border-color: #B5852A;
+      color: #FAF7F2;
+    }
   </style>
 </head>
 <body>
@@ -2926,33 +3229,123 @@
 
   <header class="topbar" id="topbar">
     <div class="topbar-inner">
-      <div class="brand" id="btn-home" title="Home">
-        <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For All" />
+      <div class="brand" id="btn-home" title="Menu / Home" role="button" tabindex="0" aria-label="Open Navigation Menu">
+        <span class="brand-menu-cue" aria-hidden="true">☰</span>
+        <span class="brand-icon-wrap">
+          <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For All" />
+          <span class="brand-update-dot hidden" id="brand-update-dot" aria-hidden="true"></span>
+        </span>
         <div>
           <span class="brand-title">Bible Study For All</span>
-          <span class="brand-sub-row"><span class="brand-sub" id="brand-sub">Family Worship Guide</span><span class="app-ver-tag" id="app-ver-tag">v1.1.1</span></span>
+          <span class="brand-sub-row"><span class="brand-sub" id="brand-sub">Family Worship Guide</span><span class="app-ver-tag" id="app-ver-tag">v1.2.0</span></span>
         </div>
       </div>
       <div class="topbar-controls">
+        <button class="topbar-update-pill hidden" id="btn-topbar-update" type="button" title="What's New">
+          <span class="update-pulse-dot" aria-hidden="true"></span><span id="lbl-topbar-update">새 버전</span>
+        </button>
         <div class="seg-control" role="group" aria-label="Language">
           <button class="seg-btn" data-lang-btn="km">한국어</button>
           <button class="seg-btn" data-lang-btn="em">English</button>
         </div>
-        <button class="install-pill-btn" id="btn-install-app" type="button" title="Install App">
+        <button class="icon-btn" id="btn-bookmarks-filter" title="Favorites">
+          <span>☆</span><span id="lbl-top-favorites" class="top-fav-label">Favorites</span><span id="bm-count">0</span>
+        </button>
+        <!-- Preserved DOM proxies (moved cleanly into Left Slide-Out Drawer in v1.2.0) -->
+        <button class="install-pill-btn hidden" id="btn-install-app" type="button" aria-hidden="true" tabindex="-1">
           <span>↓</span><span id="lbl-install-app">Install App</span>
         </button>
-        <button class="icon-btn" id="btn-about-info" type="button" title="About &amp; Sources" aria-label="About and Sources">
-          <span style="font-weight:700;font-family:var(--font-serif-en);">ⓘ</span>
+        <button class="icon-btn hidden" id="btn-about-info" type="button" aria-hidden="true" tabindex="-1">
+          <span>ⓘ</span>
         </button>
-        <button class="icon-btn" id="dock-report" type="button" title="Feedback">
+        <button class="icon-btn hidden" id="dock-report" type="button" aria-hidden="true" tabindex="-1">
           <span>⚑</span><span id="lbl-dock-report">Feedback</span>
-        </button>
-        <button class="icon-btn" id="btn-bookmarks-filter" title="Favorites">
-          <span>☆</span><span id="lbl-top-favorites">Favorites</span><span id="bm-count">0</span>
         </button>
       </div>
     </div>
   </header>
+
+  <!-- v1.2.0 Left Slide-Out Navigation Drawer (Home, Today's Q.T., Favorites, About Panel, Updates, Feedback, Install) -->
+  <div class="left-drawer-backdrop hidden" id="left-nav-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Navigation Menu">
+    <aside class="left-drawer" id="left-nav-drawer">
+      <div class="left-drawer-panel" id="left-nav-main-panel">
+        <div class="left-drawer-head">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <img src="./icons/icon-192.png" alt="Bible Study For All" style="width:38px;height:38px;border-radius:10px;box-shadow:0 3px 10px rgba(44,34,30,0.18);" />
+            <div>
+              <div style="font-family:var(--font-serif-en);font-weight:700;font-size:1rem;line-height:1.2;">Bible Study For All</div>
+              <div id="lbl-left-drawer-sub" style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">가족예배 성경공부</div>
+            </div>
+          </div>
+          <button class="v31-close-btn" id="btn-close-left-drawer" type="button" aria-label="Close">✕</button>
+        </div>
+
+        <nav class="left-drawer-list">
+          <button type="button" class="left-nav-item" id="left-nav-home">
+            <span class="left-nav-ico">🏠</span>
+            <span id="lbl-left-home">홈 (메인 화면)</span>
+          </button>
+          <button type="button" class="left-nav-item" id="left-nav-qt">
+            <span class="left-nav-ico">📖</span>
+            <span id="lbl-left-qt">오늘의 생명의 삶 Q.T.</span>
+          </button>
+          <button type="button" class="left-nav-item" id="left-nav-favorites">
+            <span class="left-nav-ico">☆</span>
+            <span id="lbl-left-fav">즐겨찾기</span>
+            <span class="left-nav-pill" id="left-nav-bm-count">0</span>
+          </button>
+
+          <div class="left-nav-divider"></div>
+
+          <button type="button" class="left-nav-item" id="left-nav-about">
+            <span class="left-nav-ico">ℹ️</span>
+            <span id="lbl-left-about">앱 소개 및 주석 출처</span>
+            <span class="left-nav-arrow">›</span>
+          </button>
+          <button type="button" class="left-nav-item" id="left-nav-updates">
+            <span class="left-nav-ico">✨</span>
+            <span id="lbl-left-updates">업데이트 소식</span>
+            <span class="left-nav-update-badge hidden" id="left-nav-update-badge">NEW</span>
+          </button>
+          <button type="button" class="left-nav-item" id="left-nav-feedback">
+            <span class="left-nav-ico">⚑</span>
+            <span id="lbl-left-feedback">피드백 보내기</span>
+          </button>
+          <button type="button" class="left-nav-item" id="left-nav-install">
+            <span class="left-nav-ico">📲</span>
+            <span id="lbl-left-install">앱 설치 가이드</span>
+          </button>
+        </nav>
+
+        <div class="left-drawer-foot">
+          <button type="button" id="left-nav-ver-btn" class="left-ver-btn">Bible Study For All · v1.2.0</button>
+        </div>
+      </div>
+
+      <!-- Nested Slide-Over About & Sources Panel (replaces main screen ⓘ icon) -->
+      <div class="left-drawer-panel hidden" id="left-nav-about-panel">
+        <div class="left-drawer-head">
+          <button type="button" class="left-back-btn" id="btn-left-about-back">← <span id="lbl-left-about-back">메뉴</span></button>
+          <button class="v31-close-btn" id="btn-close-left-drawer-about" type="button" aria-label="Close">✕</button>
+        </div>
+        <div class="left-about-scroll" id="left-about-content"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- v1.2.0 Blocking KakaoTalk In-App Browser Redirect Popup -->
+  <div class="v31-modal-backdrop hidden" id="kakao-escape-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-kakao-modal-title">
+    <div class="v31-modal-card kakao-escape-card">
+      <div class="kakao-escape-badge">💬 KakaoTalk</div>
+      <img src="./icons/icon-192.png" alt="Bible Study For All" style="width:58px;height:58px;border-radius:14px;margin:10px auto 12px;display:block;box-shadow:0 6px 16px rgba(44,34,30,0.22);" />
+      <h3 class="v31-modal-title" id="lbl-kakao-modal-title" style="margin:0 0 8px;font-size:1.12rem;">외부 브라우저로 이동해 주세요</h3>
+      <p id="lbl-kakao-modal-desc" style="font-size:0.86rem;line-height:1.58;color:var(--text-muted);margin:0 0 18px;">
+        카카오톡 브라우저에서는 앱 설치와 일부 기능이 제한됩니다.<br/>아래 버튼을 눌러 <strong>Chrome 또는 Safari</strong>로 이동해 주세요!
+      </p>
+      <button type="button" class="kakao-escape-cta" id="btn-kakao-must-redirect">🌐 외부 브라우저로 이동하기</button>
+      <button type="button" class="kakao-escape-copy" id="btn-kakao-copy-fallback">🔗 이동이 안 되면 주소 복사하기</button>
+    </div>
+  </div>
 
   <!-- v7.2 Auto-Hiding Floating Bottom Pill Dock (Reader Only) -->
   <nav class="bottom-dock hidden" id="bottom-dock" aria-label="Reader controls">
@@ -3159,9 +3552,9 @@
 
       <div class="ig-action-row" id="ig-action-row"></div>
 
-      <div style="display:flex;gap:8px;margin-top:10px;">
-        <button class="v31-submit-btn" id="btn-installed-complete" type="button" style="flex:1;padding:11px 12px;font-size:14px;background:#35505B;">✓ 설치 완료했어요!</button>
-        <button class="ig-action-btn" id="btn-done-ios-install" type="button" style="flex:0 0 auto;padding:11px 14px;font-size:13.5px;">닫기</button>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:10px;">
+        <button class="v31-submit-btn" id="btn-installed-complete" type="button" style="width:100%;padding:11px 14px;font-size:14px;background:#35505B;">✓ 설치 완료했어요!</button>
+        <button type="button" id="btn-done-ios-install" class="ig-subtle-browser-link">아니요, 브라우저에서 계속 볼게요</button>
       </div>
     </div>
   </div>
@@ -3282,6 +3675,7 @@
   <!-- v4/v6.1 End-User Release Update Popup (CI/CD data/release.json Contract) -->
   <div class="v31-modal-backdrop hidden" id="release-update-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-release-title">
     <div class="v31-modal-card" style="max-width:430px;text-align:center;padding:24px 22px;">
+      <div style="display:flex;justify-content:flex-end;margin:-6px -4px 0 0;"><button class="v31-close-btn" id="btn-close-release-modal" type="button" aria-label="Close">✕</button></div>
       <img src="./icons/icon-192.png" alt="Bible Study For All" style="width:52px;height:52px;border-radius:13px;margin:0 auto 10px;display:block;box-shadow:0 4px 14px rgba(44,34,30,0.22);" />
       <div id="lbl-release-ver" style="display:inline-block;font-size:11.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:2px 10px;border-radius:999px;margin-bottom:6px;"></div>
       <h3 class="v31-modal-title" id="lbl-release-title" style="margin-bottom:8px;">Update Available</h3>
@@ -3307,9 +3701,9 @@
           <button class="v31-close-btn" id="btn-close-notes-drawer" type="button" aria-label="Close">✕</button>
         </div>
         <div class="notes-tabs" role="tablist">
-          <button class="notes-tab-btn active" data-notes-tab="passage" type="button" id="tab-notes-passage">This Passage</button>
-          <button class="notes-tab-btn" data-notes-tab="qt" type="button" id="tab-notes-qt">Q.T. Log</button>
-          <button class="notes-tab-btn" data-notes-tab="all" type="button" id="tab-notes-all">All Notes</button>
+          <button class="notes-tab-btn active" data-notes-tab="passage" type="button" id="tab-notes-passage">✏️ Write</button>
+          <button class="notes-tab-btn hidden" data-notes-tab="qt" type="button" id="tab-notes-qt" aria-hidden="true" tabindex="-1">Q.T. Log</button>
+          <button class="notes-tab-btn" data-notes-tab="all" type="button" id="tab-notes-all">🗂️ Archive</button>
         </div>
       </div>
       <div class="bible-drawer-body" id="notes-drawer-body" style="display:flex;flex-direction:column;gap:10px;"></div>
@@ -5073,6 +5467,7 @@
           if (!data || !data.version) return;
 
           // Respect userFacing === false contract: silently record version without modal or notification
+          window.__bsfaLatestRelease = data;
           if (data.userFacing === false) {
             try { localStorage.setItem(VERSION_KEY, String(data.version)); } catch (_) {}
             return;
@@ -5087,12 +5482,14 @@
             return;
           }
 
-          // Returning user with a newer version (or forced staging test): show popup + optional notification
+          window.__bsfaLatestRelease = data;
+          // v1.2.0 Zero-Popup Update Indicator: show subtle topbar & Left Drawer badge instead of interrupting with a popup
           if (FORCE_TEST_RELEASE || String(savedVersion) !== String(data.version)) {
             pendingRelease = data;
-            renderReleaseModalText();
-            if (modal) modal.classList.remove('hidden');
-            if (typeof notifyReleaseIfOptedIn === 'function') notifyReleaseIfOptedIn(data);
+            window.__bsfaHasPendingUpdate = true;
+            document.getElementById('btn-topbar-update')?.classList.remove('hidden');
+            document.getElementById('brand-update-dot')?.classList.remove('hidden');
+            document.getElementById('left-nav-update-badge')?.classList.remove('hidden');
           }
         } catch (_) {
           // Offline or release.json not present yet: fail silently
@@ -6804,20 +7201,15 @@
       const setT = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
       setT('lbl-dock-notes', isKo ? '노트' : 'Notes');
       setT('lbl-notes-heading', isKo ? '묵상 노트' : 'Study Notes');
-      setT('tab-notes-passage', state.qtSession
-        ? (isKo ? '오늘의 Q.T.' : "Today's Q.T.")
-        : (isKo ? '현재 말씀' : 'This Passage'));
+      setT('tab-notes-passage', isKo ? '✏️ 지금 쓰기' : '✏️ Write');
       setT('tab-notes-qt', isKo ? 'Q.T. 기록' : 'Q.T. Log');
-      setT('tab-notes-all', isKo ? '전체 노트' : 'All Notes');
-      setT('lbl-notes-foot-hint', isKo ? '모든 말씀 페이지에서 자동 저장·유지됩니다' : 'Auto-saved on this device across all studies');
+      setT('tab-notes-all', isKo ? '🗂️ 내 노트함' : '🗂️ Archive');
+      setT('lbl-notes-foot-hint', isKo ? '이 기기에 자동 저장됩니다' : 'Auto-saved on this device');
       setT('btn-notes-copy-all', isKo ? '전체 복사' : 'Copy All');
-      setT('btn-notes-export', isKo ? '다운로드' : 'Download');
+      setT('btn-notes-export', isKo ? '전체 다운로드' : 'Download All');
       setT('btn-notes-qt-share', isKo ? '↗ 공유' : '↗ Share');
       const qtShareBtn = document.getElementById('btn-notes-qt-share');
-      if (qtShareBtn) {
-        const showQtShare = !!(state.qtSession || (typeof notesState !== 'undefined' && notesState.activeTab === 'qt'));
-        qtShareBtn.classList.toggle('hidden', !showQtShare);
-      }
+      if (qtShareBtn) qtShareBtn.classList.add('hidden');
     }
 
     function openNotesDrawer(defaultTab) {
@@ -6825,9 +7217,9 @@
       if (!bd) return;
       notesState.viewingNoteId = null;
       if (defaultTab) {
-        notesState.activeTab = defaultTab === 'general' ? 'all' : defaultTab;
+        notesState.activeTab = (defaultTab === 'general' || defaultTab === 'qt') ? 'all' : defaultTab;
       } else {
-        notesState.activeTab = state.currentStudy ? 'passage' : 'all';
+        notesState.activeTab = 'passage';
       }
 
       const wasHidden = bd.classList.contains('hidden');
@@ -6968,6 +7360,67 @@
       bodyEl.appendChild(actions);
     }
 
+    function buildSingleNoteActionRow(getTextFn, noteTitle, isQtContext) {
+      const isKo = state.lang === 'km';
+      const row = document.createElement('div');
+      row.className = 'single-note-actions';
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'single-note-btn';
+      copyBtn.textContent = isKo ? '📋 이 노트 복사' : '📋 Copy Note';
+      copyBtn.addEventListener('click', async () => {
+        const txt = String(getTextFn() || '').trim();
+        if (!txt) {
+          showToast(isKo ? '복사할 메모 내용이 없습니다.' : 'Nothing to copy yet.');
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(`${noteTitle}\n\n${txt}`);
+          showToast(isKo ? '✓ 현재 노트를 복사했습니다.' : '✓ Note copied.');
+        } catch (_) {
+          showToast(isKo ? '복사에 실패했습니다.' : 'Could not copy.');
+        }
+      });
+
+      const shareBtn = document.createElement('button');
+      shareBtn.type = 'button';
+      shareBtn.className = 'single-note-btn primary' + (isQtContext ? ' qt' : '');
+      shareBtn.textContent = isQtContext
+        ? (isKo ? '↗ 오늘의 Q.T. 공유' : '↗ Share Q.T.')
+        : (isKo ? '↗ 이 노트 공유' : '↗ Share Note');
+      shareBtn.addEventListener('click', async () => {
+        if (typeof flushAnyOpenNoteInputs === 'function') flushAnyOpenNoteInputs();
+        if (isQtContext) {
+          if (typeof closeNotesDrawer === 'function') closeNotesDrawer();
+          const finishBtn = document.getElementById('btn-finish-qt');
+          if (finishBtn && !document.getElementById('qt-complete-box')?.classList.contains('hidden')) {
+            setTimeout(() => finishBtn.click(), 60);
+          } else if (typeof openQtBlessingModal === 'function') {
+            setTimeout(() => openQtBlessingModal(), 60);
+          }
+          return;
+        }
+        const txt = String(getTextFn() || '').trim();
+        if (!txt) {
+          showToast(isKo ? '공유할 메모 내용을 먼저 적어주세요.' : 'Write a note before sharing.');
+          return;
+        }
+        const payload = `📖 ${noteTitle}\n\n${txt}\n\n— Bible Study For All`;
+        if (navigator.share) {
+          try { await navigator.share({ text: payload }); return; } catch (_) {}
+        }
+        try {
+          await navigator.clipboard.writeText(payload);
+          showToast(isKo ? '✓ 공유할 노트를 복사했습니다.' : '✓ Note copied to share.');
+        } catch (_) {}
+      });
+
+      row.appendChild(copyBtn);
+      row.appendChild(shareBtn);
+      return row;
+    }
+
     function renderNotesDrawer() {
       syncNotesLabels();
       const isKo = state.lang === 'km';
@@ -7017,8 +7470,12 @@
             if (savedBadge) savedBadge.textContent = isKo ? '저장됨' : 'Saved';
           };
           ['input', 'compositionend', 'change', 'blur'].forEach(ev => ta.addEventListener(ev, flushGen));
+          hdr.className = 'notes-context-pill general';
+          hdr.textContent = isKo ? '📌 자유 메모 (공통 노트)' : '📌 General Scratchpad';
+          ta.style.minHeight = '220px';
           bodyEl.appendChild(hdr);
           bodyEl.appendChild(ta);
+          bodyEl.appendChild(buildSingleNoteActionRow(() => ta.value, isKo ? '자유 메모' : 'General Note', false));
           return;
         }
 
@@ -7047,9 +7504,11 @@
           qtTa.value = getSavedTodayQtText(todayKey, qtPlan);
           const flushQt = () => saveTodayQtTextImmediate(qtTa.value, todayKey, qtTa, qtPlan);
           ['input', 'compositionend', 'change', 'blur'].forEach(ev => qtTa.addEventListener(ev, flushQt));
+          qtHdr.className = 'notes-context-pill qt';
           bodyEl.appendChild(qtHdr);
           bodyEl.appendChild(qtSub);
           bodyEl.appendChild(qtTa);
+          bodyEl.appendChild(buildSingleNoteActionRow(() => qtTa.value, `${state.qtSession.refLabel || ''} (${todayKey})`, true));
         } else {
           // Strictly isolated Regular Study Note for this passage (zero Q.T. clutter)
           const existing = store.passages[sid] || { title: state.currentStudy.label, text: '', updatedAt: null };
@@ -7077,8 +7536,10 @@
             if (savedBadge) savedBadge.textContent = isKo ? '저장됨' : 'Saved';
           };
           ['input', 'compositionend', 'change', 'blur'].forEach(ev => regTa.addEventListener(ev, flushPassage));
+          regHdr.className = 'notes-context-pill study';
           bodyEl.appendChild(regHdr);
           bodyEl.appendChild(regTa);
+          bodyEl.appendChild(buildSingleNoteActionRow(() => regTa.value, state.currentStudy.label || sid, false));
         }
       } else if (notesState.activeTab === 'qt') {
         const todayKey = (state.qtSession && state.qtSession.date) || getDailyQtDateKey();
@@ -8055,8 +8516,251 @@
         }, 50);
       }));
 
+      // v1.2.0 Left Slide-Out Navigation Drawer, Nested About Panel, Blocking KakaoTalk Redirect, Auto-Install Popup & What's New Badge
+      const leftBackdrop = document.getElementById('left-nav-drawer-backdrop');
+      const leftMainPanel = document.getElementById('left-nav-main-panel');
+      const leftAboutPanel = document.getElementById('left-nav-about-panel');
+
+      function renderLeftAboutContent() {
+        const isKo = state.lang === 'km';
+        const box = document.getElementById('left-about-content');
+        if (!box) return;
+        box.innerHTML = isKo
+          ? `
+            <h3 style="margin:0 0 8px;font-size:1.05rem;">Bible Study For All</h3>
+            <p style="margin:0 0 12px;color:var(--text-muted);">모든 가정과 성도들이 매일 말씀 안에서 교제하고 예배할 수 있도록 제작된 무료 성경공부 가이드입니다.</p>
+            <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:14px;">
+              <div style="font-weight:700;margin-bottom:6px;color:#35505B;">📚 참고한 6대 보수 정통 주석 및 자료</div>
+              <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;">
+                <li>성경 말씀 (The Holy Bible)</li>
+                <li>박윤선 주석</li>
+                <li>호크마 주석</li>
+                <li>칼빈 주석</li>
+                <li>제이미슨 주석</li>
+                <li>김효성 강해</li>
+              </ul>
+            </div>
+            <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">약 3개월간 위 6가지 보수 정통 자료만을 엄선하여 정리한 가족예배·소그룹 전용 성경공부 공과입니다.</p>
+            <p style="margin:0;font-weight:700;color:#8F6818;">모든 영광을 성삼위 하나님께 올려드립니다.</p>
+          `
+          : `
+            <h3 style="margin:0 0 8px;font-size:1.05rem;">Bible Study For All</h3>
+            <p style="margin:0 0 12px;color:var(--text-muted);">A free family worship and small-group Bible study guide designed to help believers dwell in Scripture daily.</p>
+            <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:14px;">
+              <div style="font-weight:700;margin-bottom:6px;color:#35505B;">📚 6 Conservative Reference Sources</div>
+              <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;">
+                <li>The Holy Bible</li>
+                <li>Park Yoon-Sun Commentary</li>
+                <li>Hokma Commentary</li>
+                <li>John Calvin's Commentaries</li>
+                <li>Jamieson-Fausset-Brown Commentary</li>
+                <li>Kim Hyo-Sung Exposition</li>
+              </ul>
+            </div>
+            <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">Carefully compiled over 3 months exclusively from these six trusted conservative theological sources.</p>
+            <p style="margin:0;font-weight:700;color:#8F6818;">All glory to the Triune God.</p>
+          `;
+      }
+
+      function syncLeftDrawerCopy() {
+        const isKo = state.lang === 'km';
+        const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        setT('lbl-left-drawer-sub', isKo ? '가족예배 성경공부' : 'Family Worship Guide');
+        setT('lbl-left-home', isKo ? '홈 (메인 화면)' : 'Home');
+        setT('lbl-left-qt', isKo ? '오늘의 생명의 삶 Q.T.' : "Today's Living Life Q.T.");
+        setT('lbl-left-fav', isKo ? '즐겨찾기' : 'Favorites');
+        setT('lbl-left-about', isKo ? '앱 소개 및 주석 출처' : 'About & Sources');
+        setT('lbl-left-updates', isKo ? '업데이트 소식' : "What's New");
+        setT('lbl-left-feedback', isKo ? '피드백 보내기' : 'Send Feedback');
+        setT('lbl-left-install', isKo ? '앱 설치 가이드' : 'Install App Guide');
+        setT('lbl-left-about-back', isKo ? '메뉴' : 'Menu');
+        setT('lbl-topbar-update', isKo ? '새 버전' : 'NEW');
+        const bmCount = document.getElementById('bm-count')?.textContent || '0';
+        setT('left-nav-bm-count', bmCount);
+        setT('lbl-kakao-modal-title', isKo ? '외부 브라우저로 이동해 주세요' : 'Please Open in Chrome or Safari');
+        const kDesc = document.getElementById('lbl-kakao-modal-desc');
+        if (kDesc) {
+          kDesc.innerHTML = isKo
+            ? '카카오톡 브라우저에서는 앱 설치와 일부 기능이 제한됩니다.<br/>아래 버튼을 눌러 <strong>Chrome 또는 Safari</strong>로 이동해 주세요!'
+            : 'App installation is restricted inside KakaoTalk.<br/>Tap below to open in <strong>Chrome or Safari</strong>!';
+        }
+        setT('btn-kakao-must-redirect', isKo ? '🌐 외부 브라우저로 이동하기' : '🌐 Open External Browser');
+        setT('btn-kakao-copy-fallback', isKo ? '🔗 이동이 안 되면 주소 복사하기' : '🔗 Copy Link Instead');
+      }
+
+      function openLeftDrawer() {
+        syncLeftDrawerCopy();
+        leftMainPanel?.classList.remove('hidden');
+        leftAboutPanel?.classList.add('hidden');
+        leftBackdrop?.classList.remove('hidden');
+      }
+      function closeLeftDrawer() {
+        leftBackdrop?.classList.add('hidden');
+      }
+
+      // Clicking the top-left Bible App Icon opens the Left Slide-Out Drawer!
+      const brandHomeBtn = document.getElementById('btn-home');
+      if (brandHomeBtn) {
+        brandHomeBtn.onclick = (e) => {
+          e.preventDefault();
+          openLeftDrawer();
+        };
+      }
+      document.getElementById('btn-close-left-drawer')?.addEventListener('click', closeLeftDrawer);
+      document.getElementById('btn-close-left-drawer-about')?.addEventListener('click', closeLeftDrawer);
+      leftBackdrop?.addEventListener('click', (e) => { if (e.target === leftBackdrop) closeLeftDrawer(); });
+
+      document.getElementById('left-nav-home')?.addEventListener('click', () => {
+        closeLeftDrawer();
+        state.selectedBookOrder = null;
+        state.showBookmarksOnly = false;
+        state.searchQuery = '';
+        const si = document.getElementById('search-input');
+        if (si) si.value = '';
+        try {
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete('id'); cleanUrl.searchParams.delete('qt'); cleanUrl.searchParams.delete('qdate');
+          history.replaceState({ bsfaView: 'home' }, '', cleanUrl.pathname + cleanUrl.search);
+        } catch (_) {}
+        renderLibrary();
+      });
+
+      document.getElementById('left-nav-qt')?.addEventListener('click', async () => {
+        closeLeftDrawer();
+        const catalog = await loadLanguageCatalog(state.lang);
+        const sess = await resolveLivingLifeSession(catalog, getDailyQtDateKey());
+        if (sess && sess.parts && sess.parts.length) {
+          openLivingLifePart(sess, 0);
+        } else {
+          renderLibrary();
+        }
+      });
+
+      document.getElementById('left-nav-favorites')?.addEventListener('click', () => {
+        closeLeftDrawer();
+        state.showBookmarksOnly = true;
+        renderLibrary();
+      });
+
+      document.getElementById('left-nav-about')?.addEventListener('click', () => {
+        renderLeftAboutContent();
+        leftMainPanel?.classList.add('hidden');
+        leftAboutPanel?.classList.remove('hidden');
+      });
+      document.getElementById('btn-left-about-back')?.addEventListener('click', () => {
+        leftAboutPanel?.classList.add('hidden');
+        leftMainPanel?.classList.remove('hidden');
+      });
+
+      document.getElementById('left-nav-feedback')?.addEventListener('click', () => {
+        closeLeftDrawer();
+        document.getElementById('dock-report')?.click();
+      });
+
+      document.getElementById('left-nav-install')?.addEventListener('click', () => {
+        closeLeftDrawer();
+        openSmartInstallGuide();
+      });
+
+      function openWhatsNewSheet() {
+        const isKo = state.lang === 'km';
+        const rel = window.__bsfaLatestRelease || {
+          version: '1.2.0',
+          notes: isKo
+            ? '왼쪽 메뉴 패널(홈·앱 소개), 카카오톡 자동 이동 및 설치 가이드, 2탭 묵상 노트, 상단 업데이트 알림 배지 적용'
+            : 'Left navigation drawer (Home & About), KakaoTalk redirect & install guide, 2-tab Notes revamp, and subtle topbar update badge.'
+        };
+        const verEl = document.getElementById('lbl-release-ver');
+        const titleEl = document.getElementById('lbl-release-title');
+        const msgEl = document.getElementById('lbl-release-msg');
+        const listEl = document.getElementById('release-changelog-list');
+        const okBtn = document.getElementById('btn-release-okay');
+        if (verEl) verEl.textContent = 'v' + String(rel.version || '1.2.0');
+        if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
+          ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
+          : (isKo ? '업데이트 소식 (최신 버전)' : "What's New (Up to Date)");
+        if (msgEl) msgEl.textContent = rel.notes || (isKo ? '최신 기능이 반영되어 있습니다.' : 'You are running the latest version.');
+        if (listEl) {
+          const items = Array.isArray(rel.changelog) ? rel.changelog : [];
+          if (items.length) {
+            listEl.innerHTML = items.map(c => `<li>${escapeHtml(c)}</li>`).join('');
+            listEl.style.display = 'block';
+          } else {
+            listEl.style.display = 'none';
+          }
+        }
+        if (okBtn) {
+          okBtn.textContent = window.__bsfaHasPendingUpdate
+            ? (isKo ? '지금 최신 버전 적용' : 'Apply Update Now')
+            : (isKo ? '확인' : 'OK');
+        }
+        document.getElementById('release-update-modal')?.classList.remove('hidden');
+      }
+
+      document.getElementById('btn-topbar-update')?.addEventListener('click', openWhatsNewSheet);
+      document.getElementById('left-nav-updates')?.addEventListener('click', () => { closeLeftDrawer(); openWhatsNewSheet(); });
+      document.getElementById('left-nav-ver-btn')?.addEventListener('click', () => { closeLeftDrawer(); openWhatsNewSheet(); });
+      document.getElementById('btn-close-release-modal')?.addEventListener('click', () => {
+        document.getElementById('release-update-modal')?.classList.add('hidden');
+      });
+
+      // Override "No, keep using browser" link inside Install Guide to remember choice for 7 days
+      document.getElementById('btn-done-ios-install')?.addEventListener('click', () => {
+        try { localStorage.setItem('bsfa_install_popup_dismissed', String(Date.now() + 7 * 86400000)); } catch (_) {}
+      });
+
+      // Localize subtle browser link on every modal render
+      const _origRenderIgV120 = renderInstallGuideModal;
+      renderInstallGuideModal = function() {
+        _origRenderIgV120();
+        const isKo = state.lang === 'km';
+        const closeBtn = document.getElementById('btn-done-ios-install');
+        if (closeBtn) closeBtn.textContent = isKo ? '아니요, 브라우저에서 계속 볼게요' : "No, I'll keep using the browser";
+      };
+
+      // Blocking KakaoTalk Redirect Popup (appends ?install=1 so Chrome/Safari opens Install Guide right away!)
+      function launchExternalBrowserWithInstallFlag() {
+        const u = new URL(window.location.href);
+        u.searchParams.set('install', '1');
+        const dest = u.toString();
+        if (isKakaoInApp) {
+          window.location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(dest);
+        } else {
+          window.open(dest, '_blank', 'noopener');
+        }
+      }
+      document.getElementById('btn-kakao-must-redirect')?.addEventListener('click', launchExternalBrowserWithInstallFlag);
+      document.getElementById('btn-kakao-copy-fallback')?.addEventListener('click', copyAppLinkForInstall);
+
+      // Run onboarding popup logic on boot (only outside localhost/CI smoke tests unless ?install=1 is passed)
+      const urlParamsV120 = new URLSearchParams(window.location.search);
+      const forcedInstallPopup = urlParamsV120.get('install') === '1';
+      const isLocalSmoke = /^(127\.0\.0\.1|localhost)$/i.test(window.location.hostname || '');
+      const installPopupDismissedUntil = Number(localStorage.getItem('bsfa_install_popup_dismissed') || 0);
+
+      if (isKakaoInApp) {
+        syncLeftDrawerCopy();
+        document.getElementById('kakao-escape-modal')?.classList.remove('hidden');
+      } else if (!isStandalonePwa && !wasMarkedInstalled && (forcedInstallPopup || (!isLocalSmoke && Date.now() > installPopupDismissedUntil))) {
+        if (forcedInstallPopup) {
+          try {
+            const clean = new URL(window.location.href);
+            clean.searchParams.delete('install');
+            history.replaceState(history.state, '', clean.pathname + clean.search);
+          } catch (_) {}
+        }
+        setTimeout(() => openSmartInstallGuide(isAndroidDev ? 'android' : 'ios'), 350);
+      }
+
+      document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => {
+        setTimeout(() => {
+          syncLeftDrawerCopy();
+          if (leftAboutPanel && !leftAboutPanel.classList.contains('hidden')) renderLeftAboutContent();
+        }, 50);
+      }));
+
       syncV101Ui();
-      syncKakaoBannerUi();
+      syncLeftDrawerCopy();
       syncBibleExternalLinks();
     })();
   </script>
