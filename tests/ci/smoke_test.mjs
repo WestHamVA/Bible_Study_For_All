@@ -44,6 +44,19 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { "Content-Type": "application/json" });
     return res.end(JSON.stringify(MOCK_MANIFEST));
   }
+  if (urlPath === "/data/living_life.json") {
+    res.writeHead(200, { "Content-Type": "application/json" });
+    return res.end(JSON.stringify({
+      source: "duranno_living_life",
+      sourceUrl: "https://www.duranno.com/qt/view/bible.asp",
+      updatedAt: "2026-12-10T16:00:00Z",
+      entries: {}
+    }));
+  }
+  if (urlPath === "/data/release.json") {
+    res.writeHead(200, { "Content-Type": "application/json" });
+    return res.end(JSON.stringify({ version: "8.0.0", userFacing: false }));
+  }
   if (urlPath === "/data/studies/em_disect_gen_15_6.json") {
     res.writeHead(200, { "Content-Type": "application/json" });
     return res.end(JSON.stringify(MOCK_STUDY));
