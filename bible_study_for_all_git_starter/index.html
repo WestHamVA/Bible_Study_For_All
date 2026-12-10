@@ -2343,6 +2343,223 @@
       }
     }
     @media print { .section-index-rail { display: none !important; } }
+    /* v1.0.1 Hotfix Styles */
+    .leader-section {
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .leader-toggle-bar {
+      width: 100%;
+      border: none;
+      background: var(--surface-alt);
+    }
+    .leader-content-wrap.locked {
+      display: none !important;
+      filter: none !important;
+      user-select: auto !important;
+      pointer-events: auto !important;
+    }
+    .leader-content-wrap .leader-inner {
+      filter: none !important;
+      user-select: auto !important;
+      pointer-events: auto !important;
+      padding: 16px 18px;
+    }
+
+    /* Prominent Labeled Floating Pill FABs (📖 성경 & 📝 노트) */
+    .bible-fab, .notes-fab {
+      width: auto !important;
+      height: 46px !important;
+      padding: 0 16px !important;
+      gap: 7px !important;
+      border-radius: 999px !important;
+      font-size: 16px !important;
+      font-family: var(--font-sans) !important;
+      font-weight: 700 !important;
+      letter-spacing: -0.01em !important;
+      right: 14px !important;
+    }
+    .bible-fab {
+      background: #35505B !important;
+      color: #FAF7F2 !important;
+      border: 1.5px solid rgba(250, 247, 242, 0.35) !important;
+      box-shadow: 0 8px 22px rgba(53, 80, 91, 0.36) !important;
+    }
+    .notes-fab {
+      background: #B55239 !important;
+      color: #FAF7F2 !important;
+      border: 1.5px solid rgba(250, 247, 242, 0.35) !important;
+      box-shadow: 0 8px 22px rgba(181, 82, 57, 0.36) !important;
+      bottom: calc(74px + env(safe-area-inset-bottom)) !important;
+    }
+    body.qt-container-mode .notes-fab {
+      background: #B5852A !important;
+      box-shadow: 0 8px 22px rgba(181, 133, 42, 0.4) !important;
+    }
+    body.dock-visible .bible-fab {
+      bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+    }
+    body.dock-visible .notes-fab {
+      bottom: calc(144px + env(safe-area-inset-bottom)) !important;
+    }
+    .fab-pill-label {
+      font-size: 0.85rem;
+      line-height: 1;
+    }
+    [data-theme="dark"] .bible-fab {
+      background: #4E7282 !important;
+      color: #FAF7F2 !important;
+    }
+    [data-theme="dark"] .notes-fab {
+      background: #C4634A !important;
+      color: #FAF7F2 !important;
+    }
+
+    /* Mobile Stacked Index Tabs: Always show crisp 2-char/4-char mini-labels (never mystery dots!) */
+    .section-index-mini {
+      display: none;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    @media (max-width: 960px) {
+      .section-index-tab {
+        width: 58px !important;
+        padding: 7px 7px 7px 8px !important;
+        gap: 4px !important;
+        background: rgba(255, 253, 249, 0.94);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+      }
+      [data-theme="dark"] .section-index-tab {
+        background: rgba(34, 30, 27, 0.92);
+      }
+      .section-index-mini {
+        display: inline-block;
+      }
+      .section-index-label {
+        display: none !important;
+      }
+      .section-index-dot {
+        width: 5px;
+        height: 5px;
+      }
+    }
+
+    /* Prominent First-Visit Install Hero Banner + High-Visibility Header Install Button */
+    .install-pill-btn {
+      background: #B55239 !important;
+      color: #FAF7F2 !important;
+      border-color: #B55239 !important;
+      padding: 7px 13px !important;
+      font-weight: 700 !important;
+      box-shadow: 0 3px 10px rgba(181, 82, 57, 0.28) !important;
+    }
+    .install-hero-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, #35505B 0%, #263A43 100%);
+      color: #FAF7F2;
+      border-radius: 14px;
+      padding: 13px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(53, 80, 91, 0.22);
+    }
+    .install-hero-banner.hidden { display: none !important; }
+    .install-hero-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1 1 220px;
+    }
+    .install-hero-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      flex-shrink: 0;
+    }
+    .install-hero-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      line-height: 1.3;
+    }
+    .install-hero-sub {
+      font-size: 0.76rem;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+    .install-hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .install-hero-cta {
+      border: none;
+      background: #E8B85B;
+      color: #1E1A16;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 9px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    }
+    .install-hero-cta:hover { filter: brightness(1.06); }
+    .install-hero-close {
+      border: 1px solid rgba(250, 247, 242, 0.3);
+      background: transparent;
+      color: #FAF7F2;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    /* Bible Drawer Official Copyrighted Translation Quick Bar (개역개정 / ESV) */
+    .bible-ext-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .bible-ext-hint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .bible-ext-chip {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: #35505B;
+      background: rgba(53, 80, 91, 0.09);
+      border: 1px solid rgba(53, 80, 91, 0.24);
+      border-radius: 999px;
+      padding: 3px 10px;
+      text-decoration: none;
+    }
+    .bible-ext-chip:hover {
+      background: rgba(53, 80, 91, 0.18);
+    }
+    [data-theme="dark"] .bible-ext-chip {
+      color: #A7C7D4;
+      background: rgba(124, 165, 182, 0.14);
+      border-color: rgba(124, 165, 182, 0.35);
+    }
   </style>
 </head>
 <body>
@@ -2354,7 +2571,7 @@
         <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For All" />
         <div>
           <span class="brand-title">Bible Study For All</span>
-          <span class="brand-sub-row"><span class="brand-sub" id="brand-sub">Family Worship Guide</span><span class="app-ver-tag" id="app-ver-tag">v1.0.0</span></span>
+          <span class="brand-sub-row"><span class="brand-sub" id="brand-sub">Family Worship Guide</span><span class="app-ver-tag" id="app-ver-tag">v1.0.1</span></span>
         </div>
       </div>
       <div class="topbar-controls">
@@ -2430,6 +2647,19 @@
   <main id="app-main">
     <!-- Library View -->
     <section id="view-library">
+      <div class="install-hero-banner hidden" id="install-hero-banner" role="region" aria-label="Install App">
+        <div class="install-hero-left">
+          <img class="install-hero-icon" src="./icons/icon-192.png" alt="" />
+          <div>
+            <div class="install-hero-title" id="lbl-install-hero-title">앱으로 설치해서 더 편하게 사용하세요</div>
+            <div class="install-hero-sub" id="lbl-install-hero-sub">홈 화면에서 1초 만에 열기 · 오프라인 성경공부 지원</div>
+          </div>
+        </div>
+        <div class="install-hero-actions">
+          <button type="button" class="install-hero-cta" id="btn-install-hero-cta">↓ 앱 설치하기</button>
+          <button type="button" class="install-hero-close" id="btn-install-hero-close" aria-label="Dismiss">✕</button>
+        </div>
+      </div>
       <div class="nav-bar">
         <div class="search-wrap">
           <span class="search-icon">🔍</span>
@@ -2691,7 +2921,7 @@
   </div>
 
   <!-- v6 Floating Anywhere-on-Screen Study Notes Quick Icon -->
-  <button class="notes-fab" id="btn-fab-notes" type="button" title="Study Notes (묵상 노트)" aria-label="Open Study Notes">📝</button>
+  <button class="notes-fab" id="btn-fab-notes" type="button" title="Study Notes (묵상 노트)" aria-label="Open Study Notes"><span>📝</span><span class="fab-pill-label" id="lbl-fab-notes">노트</span></button>
 
   <!-- v6 Slide-Over Tabbed Study Notes Drawer -->
   <div class="bible-drawer-backdrop hidden" id="notes-drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="lbl-notes-heading">
@@ -2723,7 +2953,7 @@
   </div>
 
   <!-- v5 Floating Anywhere-on-Screen Bible Quick Icon -->
-  <button class="bible-fab" id="btn-fab-bible" type="button" title="Open Holy Bible (개역한글 / KJV)" aria-label="Open Holy Bible">📖</button>
+  <button class="bible-fab" id="btn-fab-bible" type="button" title="Open Holy Bible (성경 본문)" aria-label="Open Holy Bible"><span>📖</span><span class="fab-pill-label" id="lbl-fab-bible">성경</span></button>
 
   <!-- v5 Slide-Over Holy Bible Drawer (개역한글 + KJV + Parallel) -->
   <div class="bible-drawer-backdrop hidden" id="bible-drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="lbl-bible-drawer-title">
@@ -2749,6 +2979,12 @@
             <button class="seg-btn active" data-bible-view="em" type="button">KJV</button>
             <button class="seg-btn" data-bible-view="parallel" type="button">한/영</button>
           </div>
+        </div>
+        <div class="bible-ext-bar" id="bible-ext-bar">
+          <span class="bible-ext-hint" id="lbl-bible-ext-hint">저작권 번역본 바로 보기:</span>
+          <a class="bible-ext-chip" id="link-bible-nkrv" href="https://www.bskorea.or.kr/bible/korbibReadpage.php" target="_blank" rel="noopener">개역개정 ↗</a>
+          <a class="bible-ext-chip" id="link-bible-esv" href="https://www.esv.org/" target="_blank" rel="noopener">ESV ↗</a>
+          <a class="bible-ext-chip" id="link-bible-nkrv-esv" href="https://www.bible.com/" target="_blank" rel="noopener">한/영 (개역개정·ESV) ↗</a>
         </div>
       </div>
       <div class="bible-drawer-body" id="bible-drawer-body"></div>
@@ -3212,21 +3448,16 @@
       if (leaderNodes.length > 0) {
         const t = UI_TEXT[state.lang];
         const sec = document.createElement('section');
+        const isKoL = state.lang === 'km';
+        const showLeaderLbl = isKoL ? '해설 보기 ▾' : 'Show Answers ▾';
         sec.className = 'leader-section';
         sec.innerHTML = `
-          <div class="leader-bar">
-            <div class="leader-bar-title">💡 ${escapeHtml(t.leaderTitle)}</div>
-            <div class="leader-actions">
-              <button class="leader-btn" id="btn-leader-peek">${escapeHtml(t.peekBtn)}</button>
-              <button class="leader-btn primary" id="btn-leader-toggle">${escapeHtml(t.revealBtn)}</button>
-            </div>
-          </div>
+          <button type="button" class="prayer-toggle-bar leader-toggle-bar" id="btn-leader-toggle" aria-expanded="false">
+            <span class="prayer-toggle-title"><span>💡</span><span>${escapeHtml(t.leaderTitle)}</span></span>
+            <span class="prayer-toggle-pill" id="lbl-leader-pill">${escapeHtml(showLeaderLbl)}</span>
+          </button>
           <div class="leader-content-wrap locked" id="leader-wrap">
             <div class="leader-inner" id="leader-inner"></div>
-            <div class="leader-overlay">
-              <p>${escapeHtml(t.leaderHiddenMsg)}</p>
-              <button class="leader-btn primary" id="btn-leader-overlay-reveal">${escapeHtml(t.revealBtn)}</button>
-            </div>
           </div>
         `;
         const inner = sec.querySelector('#leader-inner');
@@ -3627,26 +3858,34 @@
         let kind = 'theme';
         let shortLabel = '';
 
+        let miniLabel = '';
         if (card.id === 'opening-prayer-card' || card.classList.contains('card-prayer') || /기도|prayer/i.test(rawText)) {
           kind = 'prayer';
           shortLabel = isKo ? '기도문' : 'Prayer';
+          miniLabel = isKo ? '기도' : 'Pray';
         } else if (card.classList.contains('card-narrative') || /서사|연결|흐름|배경|narrative/i.test(rawText)) {
           kind = 'narrative';
           shortLabel = isKo ? '서사 연결' : 'Narrative';
+          miniLabel = isKo ? '서사' : 'Flow';
         } else if (/핵심|주제|theme|core|key\s*point|overview|요약/i.test(rawText)) {
           kind = 'theme';
           shortLabel = isKo ? '핵심 주제' : 'Key Theme';
+          miniLabel = isKo ? '핵심' : 'Key';
         } else if (card.classList.contains('card-questions') || /말씀\s*질문|질문|question/i.test(rawText)) {
           kind = 'questions';
           shortLabel = isKo ? '말씀 질문' : 'Questions';
+          miniLabel = isKo ? '질문' : 'Q&A';
         } else if (card.classList.contains('card-thinking') || /critical|thinking|적용|생각/i.test(rawText)) {
           kind = 'thinking';
           shortLabel = 'Critical Thinking';
+          miniLabel = isKo ? '생각' : 'Think';
         } else if (card.classList.contains('leader-section') || /리더|leader/i.test(rawText)) {
           kind = 'leader';
           shortLabel = isKo ? '리더 해설' : 'Leader';
+          miniLabel = isKo ? '해설' : 'Lead';
         } else {
           shortLabel = rawText.replace(/^[^\w가-힣]+/, '').slice(0, 14) || (isKo ? `항목 ${idx + 1}` : `Part ${idx + 1}`);
+          miniLabel = shortLabel.slice(0, isKo ? 2 : 4);
         }
 
         const key = kind + '_' + shortLabel;
@@ -3654,7 +3893,7 @@
         seenKinds.add(key);
 
         if (!card.id) card.id = `bsfa-sec-${idx}`;
-        items.push({ el: card, id: card.id, kind, label: shortLabel });
+        items.push({ el: card, id: card.id, kind, label: shortLabel, mini: miniLabel });
       });
 
       if (items.length < 2) return;
@@ -3670,14 +3909,9 @@
         btn.style.setProperty('--idx', String(idx));
         btn.setAttribute('aria-label', item.label);
         btn.title = item.label;
-        btn.innerHTML = `<span class="section-index-dot" aria-hidden="true"></span><span class="section-index-label">${escapeHtml(item.label)}</span>`;
+        btn.innerHTML = `<span class="section-index-dot" aria-hidden="true"></span><span class="section-index-mini" aria-hidden="true">${escapeHtml(item.mini)}</span><span class="section-index-label">${escapeHtml(item.label)}</span>`;
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
-          const isMobile = window.innerWidth <= 960;
-          if (isMobile && !rail.classList.contains('expanded')) {
-            rail.classList.add('expanded');
-            return;
-          }
           if (item.kind === 'prayer' && item.el.classList.contains('prayer-collapsed')) {
             const pBtn = document.getElementById('btn-opening-prayer-toggle');
             if (pBtn) pBtn.click();
@@ -3686,9 +3920,6 @@
           const y = item.el.getBoundingClientRect().top + window.scrollY - topbarH;
           window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
           stack.querySelectorAll('.section-index-tab').forEach(b => b.classList.toggle('active', b === btn));
-          if (isMobile) {
-            setTimeout(() => rail.classList.remove('expanded'), 220);
-          }
         });
         stack.appendChild(btn);
       });
@@ -3728,28 +3959,23 @@
     function wireLeaderControls() {
       const wrap = document.getElementById('leader-wrap');
       if (!wrap) return;
-      const t = UI_TEXT[state.lang];
+      const isKoL = state.lang === 'km';
       const toggleBtn = document.getElementById('btn-leader-toggle');
-      const overlayBtn = document.getElementById('btn-leader-overlay-reveal');
-      const peekBtn = document.getElementById('btn-leader-peek');
+      const pill = document.getElementById('lbl-leader-pill');
+      const showLbl = isKoL ? '해설 보기 ▾' : 'Show Answers ▾';
+      const hideLbl = isKoL ? '해설 숨기기 ▴' : 'Hide Answers ▴';
 
       const setRevealed = (val) => {
         state.leaderRevealed = val;
         wrap.classList.toggle('locked', !val);
-        toggleBtn.textContent = val ? t.hideBtn : t.revealBtn;
-        document.getElementById('dock-leader').classList.toggle('active', val);
+        if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(!!val));
+        if (pill) pill.textContent = val ? hideLbl : showLbl;
+        document.getElementById('dock-leader')?.classList.toggle('active', val);
         const icoL = document.getElementById('ico-dock-leader');
         if (icoL) icoL.textContent = val ? '✓' : '👁';
       };
 
-      toggleBtn.onclick = () => setRevealed(!state.leaderRevealed);
-      overlayBtn.onclick = () => setRevealed(true);
-
-      const startPeek = () => { if (!state.leaderRevealed) wrap.classList.remove('locked'); };
-      const endPeek = () => { if (!state.leaderRevealed) wrap.classList.add('locked'); };
-      peekBtn.addEventListener('mousedown', startPeek);
-      peekBtn.addEventListener('touchstart', startPeek, { passive: true });
-      ['mouseup', 'mouseleave', 'touchend', 'touchcancel'].forEach(ev => peekBtn.addEventListener(ev, endPeek));
+      if (toggleBtn) toggleBtn.onclick = () => setRevealed(!state.leaderRevealed);
     }
 
     function updateDockState() {
@@ -4864,7 +5090,7 @@
       const sess = state.qtSession;
       const isQtPhase = !!(sess && study);
       box.classList.toggle('hidden', !isQtPhase);
-      if (inlineCard) inlineCard.classList.toggle('hidden', !isQtPhase);
+      if (inlineCard) inlineCard.classList.add('hidden');
       if (!isQtPhase) return;
 
       const isKoInline = state.lang === 'km';
@@ -7015,6 +7241,75 @@
       }
     })();
 
+      // v1.0.1 Hotfix: Labeled FAB Sync, Prominent Install Hero Banner, and Dynamic 개역개정/ESV Links
+      function syncV101Ui() {
+        const isKo = state.lang === 'km';
+        const bibleLbl = document.getElementById('lbl-fab-bible');
+        const notesLbl = document.getElementById('lbl-fab-notes');
+        if (bibleLbl) bibleLbl.textContent = isKo ? '성경' : 'Bible';
+        if (notesLbl) {
+          notesLbl.textContent = state.qtSession
+            ? (isKo ? 'Q.T. 노트' : 'Q.T. Note')
+            : (isKo ? '노트' : 'Notes');
+        }
+        const hTitle = document.getElementById('lbl-install-hero-title');
+        const hSub = document.getElementById('lbl-install-hero-sub');
+        const hCta = document.getElementById('btn-install-hero-cta');
+        if (hTitle) hTitle.textContent = isKo ? '앱으로 설치해서 더 편하게 사용하세요' : 'Install Bible Study For All';
+        if (hSub) hSub.textContent = isKo ? '홈 화면에서 1초 만에 열기 · 오프라인 성경공부 지원' : 'One-tap access from your Home Screen · Fast offline study';
+        if (hCta) hCta.textContent = isKo ? '↓ 앱 설치하기' : '↓ Install Now';
+        const extHint = document.getElementById('lbl-bible-ext-hint');
+        if (extHint) extHint.textContent = isKo ? '공식 번역본 바로 보기:' : 'Open Official Translations:';
+      }
+
+      const heroBanner = document.getElementById('install-hero-banner');
+      const heroCta = document.getElementById('btn-install-hero-cta');
+      const heroClose = document.getElementById('btn-install-hero-close');
+      const isStandalonePwa = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const dismissedUntil = Number(localStorage.getItem('bsfa_install_banner_dismissed') || 0);
+      if (heroBanner && !isStandalonePwa && Date.now() > dismissedUntil) {
+        heroBanner.classList.remove('hidden');
+      }
+      if (heroCta) {
+        heroCta.addEventListener('click', () => {
+          document.getElementById('btn-install-app')?.click();
+        });
+      }
+      if (heroClose && heroBanner) {
+        heroClose.addEventListener('click', () => {
+          heroBanner.classList.add('hidden');
+          try { localStorage.setItem('bsfa_install_banner_dismissed', String(Date.now() + 7 * 86400000)); } catch (_) {}
+        });
+      }
+
+      // Keep 개역개정 & ESV links synced to the currently open book & chapter in Bible Drawer
+      const BSKOREA_CODES = [
+        '', 'gen','exo','lev','num','deu','jos','jdg','rut','1sa','2sa','1ki','2ki','1ch','2ch','ezr','neh','est','job','psa','pro','ecc','sng','isa','jer','lam','ezk','dan','hos','jol','amo','oba','jon','mic','nam','hab','zep','hag','zec','mal',
+        'mat','mrk','luk','jhn','act','rom','1co','2co','gal','eph','php','col','1th','2th','1ti','2ti','tit','phm','heb','jas','1pe','2pe','1jn','2jn','3jn','jud','rev'
+      ];
+      function syncBibleExternalLinks() {
+        const order = Number(bibleState.bookOrder || 1);
+        const ch = Number(bibleState.chapter || 1);
+        const bookMeta = BIBLE_BOOKS.find(b => b.order === order) || { en: 'Genesis' };
+        const bsCode = BSKOREA_CODES[order] || 'gen';
+        const nkrvEl = document.getElementById('link-bible-nkrv');
+        const esvEl = document.getElementById('link-bible-esv');
+        const parEl = document.getElementById('link-bible-nkrv-esv');
+        if (nkrvEl) nkrvEl.href = `https://www.bskorea.or.kr/bible/korbibReadpage.php?version=GAE&book=${bsCode}&chap=${ch}`;
+        if (esvEl) esvEl.href = `https://www.esv.org/${encodeURIComponent(bookMeta.en + ' ' + ch)}/`;
+        if (parEl) parEl.href = `https://www.bible.com/bible/88/${bsCode.toUpperCase()}.${ch}.KRV`;
+      }
+      ['bible-book-select', 'bible-ch-select', 'bible-sec-select'].forEach(id => {
+        document.getElementById(id)?.addEventListener('change', () => setTimeout(syncBibleExternalLinks, 30));
+      });
+      document.getElementById('btn-fab-bible')?.addEventListener('click', () => setTimeout(syncBibleExternalLinks, 40));
+      document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => setTimeout(syncV101Ui, 40)));
+      const _origOpenStudyV101 = openStudy;
+      if (typeof MutationObserver !== 'undefined') {
+        new MutationObserver(syncV101Ui).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      }
+      syncV101Ui();
+      syncBibleExternalLinks();
     })();
   </script>
 </body>

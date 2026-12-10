@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.1",
   "releasedAt": "2026-12-10",
   "userFacing": false,
-  "notes": "Official v1.0.0 Public Launch — Living Life (생명의 삶) Daily Q.T. Container, uniform right-edge Stacked Bible Index Tabs, Warm Editorial OT/NT & depth palette, sticky navigation, and bilingual KM/EM Bible Study PWA."
+  "notes": "Hotfix v1.0.1: Clean hide/show Leader Commentary (no blur/peek), removed redundant inline Q.T. note box, prominent labeled Bible & Notes pill FABs, mobile mini-label Stacked Index Tabs, prominent first-visit Install banner, and official 개역개정/ESV quick links."
 }
