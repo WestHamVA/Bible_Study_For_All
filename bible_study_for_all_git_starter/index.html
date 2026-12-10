@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -2394,12 +2393,12 @@
         const res = await fetch(`./data/studies/${encodeURIComponent(study.id)}.json`);
         if (res.ok) {
           const payload = await res.json();
-          const html = payload.html || payload.content || payload.body || (payload.mainHtml ? payload.mainHtml + (payload.leaderHtml ? '\n<hr/>\n' + payload.leaderHtml : '') : '');
+          const html = payload.html || payload.content || payload.body || (payload.mainHtml ? payload.mainHtml + (payload.leaderHtml ? '\n<div data-bsfa-leader-split="1"></div>\n' + payload.leaderHtml : '') : '');
           state.studyCache.set(study.id, html);
           return html;
         }
       } catch (_) {}
-      const fallback = `<h2>Family Prayer</h2><p>Demo preview for <strong>${escapeHtml(study.label)}</strong>. Deploy to GitHub Pages to load all 10,212 synced guides.</p><hr/><h2>Leader's Commentary & Answers</h2><p>Single-verse sorting verified: 15:1-5 → 15:6 → 15:7-21.</p>`;
+      const fallback = `<h2>Family Prayer</h2><p>Demo preview for <strong>${escapeHtml(study.label)}</strong>. Deploy to GitHub Pages to load all 10,212 synced guides.</p><div data-bsfa-leader-split="1"></div><h2>Leader's Commentary & Answers</h2><p>Single-verse sorting verified: 15:1-5 → 15:6 → 15:7-21.</p>`;
       state.studyCache.set(study.id, fallback);
       return fallback;
     }
@@ -2443,9 +2442,14 @@
         if (!inLeader && node.nodeType === 1) {
           const tag = node.tagName.toLowerCase();
           const txt = (node.textContent || '').trim();
-          if (tag === 'hr' || /리더용\s*해설|Leader'?s\s*Commentary/i.test(txt)) {
+          if (node.hasAttribute('data-bsfa-leader-split')) {
             inLeader = true;
-            if (tag === 'hr') return;
+            return;
+          }
+          if (/^h[1-4]$/.test(tag) && /^\[?\s*(리더용\s*해설|리더\s*해설|Leader'?s?\s*(Commentary|Guide|Answers?))/i.test(txt)) {
+            inLeader = true;
+          } else if (tag === 'hr') {
+            return; // Ignore decorative <hr/> dividers inside mainHtml so sections after Prayer stay visible!
           }
         }
         if (inLeader) leaderNodes.push(node);
@@ -3737,7 +3741,47 @@
       }
     }
 
-    function buildTodayQtShareText(dateKeyOverride) {
+    function extractBriefStudySummary(rawHtml, maxLen = 175) {
+      if (!rawHtml) return '';
+      const body = sanitizeHtml(rawHtml);
+      let sectionKind = 'intro';
+      const buckets = { narrative: [], general: [], fallback: [] };
+
+      for (const node of [...body.childNodes]) {
+        if (node.nodeType !== 1) continue;
+        const tag = node.tagName.toLowerCase();
+        const txt = (node.textContent || '').replace(/\s+/g, ' ').trim();
+        if (tag === 'hr' || /리더용\s*해설|Leader'?s\s*Commentary/i.test(txt)) break;
+
+        if (/^h[1-4]$/.test(tag)) {
+          if (/narrative|summary|context|overview|background|연결|흐름|배경|요약|개요/i.test(txt)) sectionKind = 'narrative';
+          else if (/prayer|기도/i.test(txt)) sectionKind = 'prayer';
+          else if (/question|질문|critical|thinking|적용|생각/i.test(txt)) sectionKind = 'questions';
+          else sectionKind = 'general';
+          continue;
+        }
+
+        if (!txt || txt.length < 18) continue;
+        if (sectionKind === 'narrative') buckets.narrative.push(txt);
+        else if (sectionKind === 'general' || sectionKind === 'intro') buckets.general.push(txt);
+        else if (sectionKind !== 'prayer') buckets.fallback.push(txt);
+      }
+
+      const raw = (buckets.narrative[0] || buckets.general[0] || buckets.fallback[0] || '').trim();
+      if (!raw) return '';
+      if (raw.length <= maxLen) return raw;
+
+      // Prefer a clean sentence boundary within maxLen
+      const slice = raw.slice(0, maxLen);
+      const sentEnd = Math.max(slice.lastIndexOf('. '), slice.lastIndexOf('다.'), slice.lastIndexOf('! '), slice.lastIndexOf('? '));
+      if (sentEnd >= 45) {
+        return slice.slice(0, sentEnd + (slice.slice(sentEnd, sentEnd + 2) === '다.' ? 2 : 1)).trim();
+      }
+      const wordEnd = slice.lastIndexOf(' ');
+      return (wordEnd > 40 ? slice.slice(0, wordEnd) : slice).trim() + '…';
+    }
+
+    async function buildTodayQtShareText(dateKeyOverride) {
       const dateKey = dateKeyOverride || getDailyQtDateKey();
       const isKo = state.lang === 'km';
       const store = typeof loadNotesStore === 'function' ? loadNotesStore() : { qtEntries: {} };
@@ -3751,25 +3795,41 @@
       const baseUrl = window.location.origin + window.location.pathname;
       const shareUrl = studyId ? `${baseUrl}?id=${encodeURIComponent(studyId)}` : baseUrl;
 
+      let briefSummary = '';
+      if (studyId) {
+        try {
+          let rawHtml = state.studyCache && state.studyCache.get(studyId);
+          if (!rawHtml) {
+            const targetObj = (qtStudy && qtStudy.id === studyId) ? qtStudy : { id: studyId, label: title };
+            rawHtml = await fetchStudyHtml(targetObj);
+          }
+          briefSummary = extractBriefStudySummary(rawHtml);
+        } catch (_) {}
+      }
+
       const lines = [
         isKo ? `✦ 오늘의 5분 Q.T. (${dateKey})` : `✦ Today's 5-Min Q.T. (${dateKey})`,
         isKo ? `📖 말씀: ${title}` : `📖 Passage: ${title}`
       ];
+      if (briefSummary) {
+        lines.push('', isKo ? '💡 본문 요약:' : '💡 Passage Summary:', briefSummary);
+      }
       if (qtNote) {
         lines.push('', isKo ? '📝 나의 Q.T. 묵상:' : '📝 My Q.T. Reflection:', qtNote);
       }
-      lines.push('', shareUrl);
+      lines.push('', isKo ? `🔗 오늘의 Q.T. 바로가기:` : `🔗 Today's Q.T. Link:`, shareUrl);
       return {
         title: isKo ? `오늘의 5분 Q.T. - ${title}` : `Today's 5-Min Q.T. - ${title}`,
         text: lines.join('\n'),
         url: shareUrl,
-        hasNote: !!qtNote
+        hasNote: !!qtNote,
+        hasSummary: !!briefSummary
       };
     }
 
     async function shareTodayQt(dateKeyOverride) {
       const isKo = state.lang === 'km';
-      const payload = buildTodayQtShareText(dateKeyOverride);
+      const payload = await buildTodayQtShareText(dateKeyOverride);
       if (navigator.share) {
         try {
           await navigator.share({ title: payload.title, text: payload.text });
