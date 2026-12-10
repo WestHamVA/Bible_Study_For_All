@@ -1,17 +1,21 @@
 {
-  "version": "7.2.3",
+  "version": "7.3.0",
   "releasedAt": "2026-12-09",
-  "messageKo": "하단 메뉴(성경·노트·즐겨찾기·공유)와 상단 피드백·즐겨찾기 표시를 더욱 직관적으로 개편했습니다.",
-  "messageEn": "v7.2 streamlines the bottom reading bar (Bible · Notes · Favorites · Share) and top Feedback/Favorites buttons.",
+  "messageKo": "노트 바로가기 수정, Q.T. 전용 기록·나눔 기능, 전체 화면 뒤로가기(제스처)가 추가되었습니다.",
+  "messageEn": "v7.3 fixes All Notes links, adds a dedicated Q.T. Journal & Auto-Share, and enables full app-wide Back navigation.",
   "changesKo": [
-    "하단 플로팅 바를 성경 · 노트 · 즐겨찾기 · 공유 · 더보기 구성으로 개편",
-    "상단 바에 피드백(Feedback) 버튼과 즐겨찾기(Favorites) 라벨 표시, 알림 설정(🔔)은 더보기로 이동",
-    "모든 본문 끝(해설 위) 가족예배·성경공부 마치는 기도 카드 및 주 1회 앱 설치 안내 포함"
+    "전체 노트에서 말씀 노트를 누르면 해당 본문(한국어·영어 모두)으로 바로 이동하도록 수정",
+    "노트에 Q.T. 기록 탭 신설 (일반 말씀 노트와 분리 저장) 및 전체 탭에서 전체·말씀·Q.T. 필터 지원",
+    "오늘의 Q.T. 완료 창에 '오늘의 Q.T. 나누기' 버튼 추가 (오늘 날짜·말씀·Q.T. 묵상 노트만 자동 수집)",
+    "모바일 뒤로가기/스와이프가 장(Chapter) → 책 목록 → 홈 순서로 앱 전체에서 자연스럽게 동작",
+    "영어(EN) 전환 시 하단 메뉴 'More' 버튼이 화면 밖으로 넘치지 않도록 모바일 반응형 레이아웃 개선"
   ],
   "changesEn": [
-    "Bottom floating reading pill now shows Bible · Notes · Favorites · Share · More",
-    "Top header now displays Feedback (피드백) and Favorites (즐겨찾기); Notifications Bell moved into More",
-    "Includes global Closing Prayer card above Leader Guide and once-a-week visual Install App prompt"
+    "Fixed All Notes clicks to jump directly to the exact associated passage across both Korean & English catalogs",
+    "Added a dedicated Q.T. Journal tab (kept separate from regular passage study notes) plus All / Study / Q.T. filters",
+    "Added 'Share Today's Q.T.' on the Matthew 25:21 modal to auto-collect today's Q.T. date, passage, and Q.T. reflection only",
+    "Enabled full app-wide mobile Back / edge-swipe navigation (Overlays → Reader → Book Chapters → Library Home)",
+    "Fixed mobile bottom pill dock overflow in English so 'More' always fits cleanly inside the bar"
   ],
   "userFacing": true
 }
