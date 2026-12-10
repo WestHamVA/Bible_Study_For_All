@@ -54,7 +54,8 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('.html') ||
     url.pathname.endsWith('manifest.json') ||
     url.pathname.endsWith('manifest_km.json') ||
-    url.pathname.endsWith('manifest_em.json');
+    url.pathname.endsWith('manifest_em.json') ||
+    url.pathname.endsWith('living_life.json');
 
   if (isHtmlOrManifest) {
     event.respondWith(
