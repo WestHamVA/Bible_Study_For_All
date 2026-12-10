@@ -500,6 +500,54 @@
       margin: 16px 0;
     }
     .worship-card.card-prayer { border-left-color: var(--card-prayer); }
+    .worship-card.card-prayer.prayer-collapsible {
+      padding: 0;
+      overflow: hidden;
+    }
+    .prayer-toggle-bar {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      text-align: left;
+      transition: background 0.15s ease;
+    }
+    .prayer-toggle-bar:hover {
+      background: var(--accent-soft);
+    }
+    .prayer-toggle-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .prayer-toggle-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(197, 155, 67, 0.35);
+      padding: 4px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .prayer-collapsible-body {
+      padding: 4px 18px 16px;
+      border-top: 1px solid var(--border);
+    }
+    .worship-card.card-prayer.prayer-collapsed .prayer-collapsible-body {
+      display: none;
+    }
     .worship-card.card-narrative { border-left-color: var(--card-narrative); }
     .worship-card.card-questions { border-left-color: var(--card-questions); }
     .worship-card.card-thinking { border-left-color: var(--card-thinking); }
@@ -2620,6 +2668,43 @@
           frag.appendChild(node);
         }
       });
+
+      // v7.7 Collapse opening Family Prayer (가족 기도문 / Family Prayer) by default so readers start right at 서사 연결
+      const openingPrayerCard = frag.querySelector('.worship-card.card-prayer');
+      if (openingPrayerCard) {
+        const isKoP = state.lang === 'km';
+        const headingEl = openingPrayerCard.querySelector('h2, h3');
+        const rawHeading = headingEl ? (headingEl.textContent || '').trim() : (isKoP ? '가족 기도문' : 'Family Prayer');
+        const cleanHeading = rawHeading.replace(/^🙏\s*/, '');
+        const bodyNodes = [...openingPrayerCard.childNodes].filter(n => n !== headingEl);
+
+        openingPrayerCard.innerHTML = '';
+        openingPrayerCard.classList.add('prayer-collapsible', 'prayer-collapsed');
+        openingPrayerCard.id = 'opening-prayer-card';
+
+        const toggleBar = document.createElement('button');
+        toggleBar.type = 'button';
+        toggleBar.className = 'prayer-toggle-bar';
+        toggleBar.id = 'btn-opening-prayer-toggle';
+        toggleBar.setAttribute('aria-expanded', 'false');
+        const showLabel = isKoP ? '기도문 보기 ▾' : 'Show Prayer ▾';
+        const hideLabel = isKoP ? '기도문 숨기기 ▴' : 'Hide Prayer ▴';
+        toggleBar.innerHTML = `<span class="prayer-toggle-title"><span>🙏</span><span>${escapeHtml(cleanHeading)}</span></span><span class="prayer-toggle-pill">${escapeHtml(showLabel)}</span>`;
+
+        const bodyWrap = document.createElement('div');
+        bodyWrap.className = 'prayer-collapsible-body';
+        bodyNodes.forEach(n => bodyWrap.appendChild(n));
+
+        toggleBar.addEventListener('click', () => {
+          const isNowCollapsed = openingPrayerCard.classList.toggle('prayer-collapsed');
+          toggleBar.setAttribute('aria-expanded', String(!isNowCollapsed));
+          const pill = toggleBar.querySelector('.prayer-toggle-pill');
+          if (pill) pill.textContent = isNowCollapsed ? showLabel : hideLabel;
+        });
+
+        openingPrayerCard.appendChild(toggleBar);
+        openingPrayerCard.appendChild(bodyWrap);
+      }
 
       // v7.1 Global Closing Prayer Reminder (always placed right above 해설 / Leader Guide)
       {
