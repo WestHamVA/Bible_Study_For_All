@@ -1,6 +1,6 @@
 {
-  "version": "8.0.1",
+  "version": "1.0.0",
   "releasedAt": "2026-12-10",
   "userFacing": false,
-  "notes": "Silent UI polish patch: Warm Editorial OT/NT & depth palette, sticky top header & Library mode bar, and right-edge stacked Bible Index Tabs (기도문/서사 연결/핵심 주제/말씀 질문/Critical Thinking) with staggered reveal and scroll-spy."
+  "notes": "Official v1.0.0 Public Launch — Living Life (생명의 삶) Daily Q.T. Container, uniform right-edge Stacked Bible Index Tabs, Warm Editorial OT/NT & depth palette, sticky navigation, and bilingual KM/EM Bible Study PWA."
 }
