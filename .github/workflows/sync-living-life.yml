@@ -16,8 +16,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  build-and-deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -39,9 +42,6 @@ jobs:
           key: bsfa-drive-data-living-life-${{ github.run_id }}
           restore-keys: |
             bsfa-drive-data-
-
-      - name: Restore Git-tracked release.json (avoid stale cached release metadata)
-        run: git checkout -- bible_study_for_all_git_starter/data/release.json
 
       - name: Guard against cold cache (prevent wiping live guides)
         run: |
@@ -80,13 +80,6 @@ jobs:
         with:
           path: './bible_study_for_all_git_starter'
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
