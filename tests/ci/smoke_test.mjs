@@ -78,28 +78,45 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(filePath).pipe(res);
 });
 
-await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-const { port } = server.address();
-const baseUrl = "http" + "://127.0.0.1:" + port + "/";
+let browser;
+try {
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address();
+  const baseUrl = `http://127.0.0.1:${port}/`;
 
-const consoleErrors = [];
-const pageErrors = [];
+  const consoleErrors = [];
+  const pageErrors = [];
 
-const browser = await chromium.launch();
-const page = await browser.newPage();
-page.on("console", (msg) => {
-  if (msg.type() === "error") consoleErrors.push(msg.text());
-});
-page.on("pageerror", (err) => pageErrors.push(err.message));
+  console.log("[smoke_test] Launching Chromium...");
+  browser = await chromium.launch();
+  const context = await browser.newContext({ serviceWorkers: "block" });
+  const page = await context.newPage();
 
-await page.goto(baseUrl, { waitUntil: "networkidle" });
-const bodyText = (await page.textContent("body"))?.trim() || "";
+  page.on("console", (msg) => {
+    if (msg.type() === "error") consoleErrors.push(msg.text());
+  });
+  page.on("pageerror", (err) => pageErrors.push(err.message));
 
-await browser.close();
-server.close();
+  console.log(`[smoke_test] Loading ${baseUrl}...`);
+  await page.goto(baseUrl, { waitUntil: "load", timeout: 20000 });
+  await page.waitForTimeout(1500);
 
-if (!bodyText || consoleErrors.length > 0 || pageErrors.length > 0) {
-  console.error("SMOKE TEST FAILED", { hasBody: Boolean(bodyText), consoleErrors, pageErrors });
-  process.exit(1);
+  const bodyText = (await page.textContent("body"))?.trim() || "";
+  console.log("[smoke_test] DOM checked. Verifying errors...");
+
+  if (!bodyText || consoleErrors.length > 0 || pageErrors.length > 0) {
+    console.error("SMOKE TEST FAILED", { hasBody: Boolean(bodyText), consoleErrors, pageErrors });
+    process.exitCode = 1;
+  } else {
+    console.log("PASS: Headless smoke test rendered index.html with 0 console/page errors.");
+    process.exitCode = 0;
+  }
+} catch (err) {
+  console.error("SMOKE TEST EXCEPTION:", err);
+  process.exitCode = 1;
+} finally {
+  if (browser) await browser.close();
+  server.closeAllConnections?.();
+  server.close();
+  process.exit(process.exitCode ?? 0);
 }
-console.log("PASS: Headless smoke test rendered index.html with 0 console/page errors.");
