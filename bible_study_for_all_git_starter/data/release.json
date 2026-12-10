@@ -1,19 +1,17 @@
 {
-  "version": "7.6.0",
+  "version": "7.7.0",
   "releasedAt": "2026-12-10",
-  "messageKo": "노트 시스템을 통합 태그 저널(v2)로 개편했습니다. 과거 Q.T. 노트를 언제든 읽고·수정하고·일반 노트로 합칠 수 있습니다.",
-  "messageEn": "v7.6 introduces the Unified Tagged-Journal Notes (v2) with in-drawer Note Detail View, 1-tap Merge to Regular, and smart passage matching.",
+  "messageKo": "모든 본문 상단의 가족 기도문을 기본 접힘(보기/숨기기)으로 정리해 서사 연결부터 바로 읽을 수 있습니다.",
+  "messageEn": "v7.7 collapses the opening Family Prayer by default with a Show/Hide toggle so you start directly at the passage narrative.",
   "changesKo": [
-    "노트 저장 구조를 통합 태그 저널(bsfa_notes_v2)로 업그레이드 (기존 노트 자동 안전 이전)",
-    "노트 탭을 3개(현재 말씀 · Q.T. 기록 · 전체 노트)로 간소화하고, 과거 Q.T. 기록을 누르면 바로 읽고·수정·나누기·일반 노트로 합치기 가능",
-    "같은 본문을 나중에 일반 성경공부로 열면 과거 Q.T. 묵상 기록이 하단에 자동 표시되어 1탭으로 합칠 수 있음",
-    "성경 구절 앵커(책·장·절) 자동 매칭으로 이전 ID가 바뀌어도 본문 연결 복구 및 Q.T. 완료 창 미리보기/수정 토글 적용"
+    "모든 본문 상단의 '🙏 가족 기도문'을 리더 해설처럼 기본 숨김(접힘) 상태로 변경해 '서사 연결'부터 바로 시작",
+    "상단 기도문 바의 '기도문 보기 / 기도문 숨기기' 버튼으로 원할 때 언제든 펼치고 접을 수 있음",
+    "하단 '🙏 마치는 기도' 카드와 v7.6 통합 노트(bsfa_notes_v2) 기능 그대로 유지"
   ],
   "changesEn": [
-    "Upgraded notes to Unified Tagged-Journal (bsfa_notes_v2) with automatic, non-destructive migration from v1",
-    "Streamlined Notes drawer to 3 tabs (This Passage · Q.T. Log · All Notes) with an In-Drawer Note Detail View (Read, Edit, Share, Merge to Regular)",
-    "Past Q.T. reflections automatically surface when revisiting that passage in regular study mode, with 1-tap Merge to Regular",
-    "Added Canonical Scripture Anchors (book/chapter/verse) so older notes auto-heal across ID changes, plus a clean Share Preview in the Q.T. completion modal"
+    "Collapsed the opening '🙏 Family Prayer' at the top of every study by default so reading starts immediately at the Narrative/Flow section",
+    "Added a clean 'Show Prayer / Hide Prayer' toggle bar on the opening prayer card (just like Leader Mode)",
+    "Preserves the global Closing Prayer card and all v7.6 Unified Notes (bsfa_notes_v2) features"
   ],
   "userFacing": true
 }
