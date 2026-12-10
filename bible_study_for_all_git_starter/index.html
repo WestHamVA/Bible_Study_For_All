@@ -306,115 +306,115 @@
       color: var(--accent);
     }
 
-    /* Clear Testament Color Cue: OT (Blue) vs NT (Crimson-Red) */
+    /* Warm Editorial Testament Palette: OT (Muted Slate-Petrol) vs NT (Matte Terracotta) */
     .tab-btn[data-testament="OT"].active {
-      background: #1D5B9E;
-      color: #FFFFFF;
-      box-shadow: 0 3px 10px rgba(29, 91, 158, 0.28);
+      background: #35505B;
+      color: #FAF7F2;
+      box-shadow: 0 3px 10px rgba(53, 80, 91, 0.24);
     }
     .tab-btn[data-testament="NT"].active {
-      background: #B91C3C;
-      color: #FFFFFF;
-      box-shadow: 0 3px 10px rgba(185, 28, 60, 0.28);
+      background: #B55239;
+      color: #FAF7F2;
+      box-shadow: 0 3px 10px rgba(181, 82, 57, 0.24);
     }
     #view-library[data-testament="OT"] .testament-tabs {
-      border-bottom: 2px solid rgba(29, 91, 158, 0.35);
+      border-bottom: 2px solid rgba(53, 80, 91, 0.28);
     }
     #view-library[data-testament="NT"] .testament-tabs {
-      border-bottom: 2px solid rgba(185, 28, 60, 0.35);
+      border-bottom: 2px solid rgba(181, 82, 57, 0.28);
     }
     #view-library[data-testament="OT"] .section-label {
-      color: #1D4ED8;
+      color: #35505B;
     }
     #view-library[data-testament="OT"] .book-card {
-      border-color: #BFDBFE;
-      border-left: 4px solid #2563EB;
+      border-color: rgba(53, 80, 91, 0.22);
+      border-left: 4px solid #486875;
     }
     #view-library[data-testament="OT"] .book-card:hover {
-      border-color: #2563EB;
-      background: #DBEAFE;
+      border-color: #35505B;
+      background: #EDF2F4;
     }
     #view-library[data-testament="NT"] .section-label {
-      color: #B91C3C;
+      color: #A44831;
     }
     #view-library[data-testament="NT"] .book-card {
-      border-color: #FECDD3;
-      border-left: 4px solid #DC2626;
+      border-color: rgba(181, 82, 57, 0.22);
+      border-left: 4px solid #C2644B;
     }
     #view-library[data-testament="NT"] .book-card:hover {
-      border-color: #DC2626;
-      background: #FFE4E6;
+      border-color: #B55239;
+      background: #F9EFEA;
     }
     [data-theme="dark"] .tab-btn[data-testament="OT"].active {
-      background: #2563EB;
-      color: #FFFFFF;
-      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.4);
+      background: #4E7282;
+      color: #FAF7F2;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.38);
     }
     [data-theme="dark"] .tab-btn[data-testament="NT"].active {
-      background: #BE123C;
-      color: #FFFFFF;
-      box-shadow: 0 3px 10px rgba(190, 18, 60, 0.4);
+      background: #C4634A;
+      color: #FAF7F2;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.38);
     }
-    [data-theme="dark"] #view-library[data-testament="OT"] .testament-tabs { border-bottom-color: rgba(96, 165, 250, 0.45); }
-    [data-theme="dark"] #view-library[data-testament="NT"] .testament-tabs { border-bottom-color: rgba(251, 113, 133, 0.45); }
-    [data-theme="dark"] #view-library[data-testament="OT"] .section-label { color: #60A5FA; }
-    [data-theme="dark"] #view-library[data-testament="OT"] .book-card { border-color: rgba(96, 165, 250, 0.35); border-left: 4px solid #60A5FA; }
-    [data-theme="dark"] #view-library[data-testament="OT"] .book-card:hover { background: rgba(37, 99, 235, 0.22); border-color: #60A5FA; }
-    [data-theme="dark"] #view-library[data-testament="NT"] .section-label { color: #FB7185; }
-    [data-theme="dark"] #view-library[data-testament="NT"] .book-card { border-color: rgba(251, 113, 133, 0.35); border-left: 4px solid #FB7185; }
-    [data-theme="dark"] #view-library[data-testament="NT"] .book-card:hover { background: rgba(190, 18, 60, 0.22); border-color: #FB7185; }
+    [data-theme="dark"] #view-library[data-testament="OT"] .testament-tabs { border-bottom-color: rgba(124, 165, 182, 0.35); }
+    [data-theme="dark"] #view-library[data-testament="NT"] .testament-tabs { border-bottom-color: rgba(217, 134, 112, 0.35); }
+    [data-theme="dark"] #view-library[data-testament="OT"] .section-label { color: #8FB8C9; }
+    [data-theme="dark"] #view-library[data-testament="OT"] .book-card { border-color: rgba(124, 165, 182, 0.25); border-left: 4px solid #6E98AA; }
+    [data-theme="dark"] #view-library[data-testament="OT"] .book-card:hover { background: rgba(78, 114, 130, 0.22); border-color: #8FB8C9; }
+    [data-theme="dark"] #view-library[data-testament="NT"] .section-label { color: #E2947E; }
+    [data-theme="dark"] #view-library[data-testament="NT"] .book-card { border-color: rgba(217, 134, 112, 0.25); border-left: 4px solid #D47A62; }
+    [data-theme="dark"] #view-library[data-testament="NT"] .book-card:hover { background: rgba(196, 99, 74, 0.2); border-color: #E2947E; }
 
-    /* Clear 3-Step Depth Scale: Full (Pastel Mint) -> Chapter (Medium Teal) -> Disect (Deep Forest) */
+    /* Warm Editorial 3-Step Depth Scale: Full (Linen Sand) -> Chapter (Warm Taupe) -> Disect (Espresso Ink) */
     .seg-btn[data-mode-btn] {
       transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
     .seg-btn[data-mode-btn="full"].active {
-      background: #CCFBF1;
-      color: #0F5132;
-      box-shadow: inset 0 0 0 1.5px #2DD4BF;
+      background: #EFE9DF;
+      color: #463D33;
+      box-shadow: inset 0 0 0 1.5px #CFC3B0;
     }
     .seg-btn[data-mode-btn="chapter"].active {
-      background: #0D9488;
-      color: #FFFFFF;
-      box-shadow: 0 2px 8px rgba(13, 148, 136, 0.32);
+      background: #84725E;
+      color: #FAF7F2;
+      box-shadow: 0 2px 8px rgba(132, 114, 94, 0.3);
     }
     .seg-btn[data-mode-btn="disect"].active {
-      background: #064E3B;
-      color: #FFFFFF;
-      box-shadow: 0 3px 10px rgba(6, 78, 59, 0.42);
+      background: #2C2621;
+      color: #FAF7F2;
+      box-shadow: 0 3px 10px rgba(44, 38, 33, 0.36);
     }
     #view-library[data-mode="full"] .book-card {
-      background: #F4FDFB;
+      background: #FCFBF8;
     }
     #view-library[data-mode="chapter"] .book-card {
-      background: #E6F7F4;
+      background: #F5F0E6;
     }
     #view-library[data-mode="disect"] .book-card {
-      background: #D2EFE8;
+      background: #EAE2D4;
     }
     [data-theme="dark"] .seg-btn[data-mode-btn="full"].active {
-      background: rgba(45, 212, 191, 0.24);
-      color: #99F6E4;
-      box-shadow: inset 0 0 0 1.5px #2DD4BF;
+      background: #38332E;
+      color: #E5DDD2;
+      box-shadow: inset 0 0 0 1.5px #5E554B;
     }
     [data-theme="dark"] .seg-btn[data-mode-btn="chapter"].active {
-      background: #0F766E;
-      color: #FFFFFF;
-      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.45);
+      background: #6B5B4A;
+      color: #FAF7F2;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.38);
     }
     [data-theme="dark"] .seg-btn[data-mode-btn="disect"].active {
-      background: #065F46;
-      color: #FFFFFF;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+      background: #C5A059;
+      color: #1A1714;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42);
     }
     [data-theme="dark"] #view-library[data-mode="full"] .book-card {
-      background: rgba(45, 212, 191, 0.06);
+      background: rgba(255, 250, 240, 0.03);
     }
     [data-theme="dark"] #view-library[data-mode="chapter"] .book-card {
-      background: rgba(13, 148, 136, 0.14);
+      background: rgba(197, 160, 89, 0.08);
     }
     [data-theme="dark"] #view-library[data-mode="disect"] .book-card {
-      background: rgba(6, 95, 70, 0.26);
+      background: rgba(197, 160, 89, 0.16);
     }
 
     .section-group { margin-bottom: 20px; }
