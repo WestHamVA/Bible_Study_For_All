@@ -3248,10 +3248,10 @@
           <button class="seg-btn" data-lang-btn="km">한국어</button>
           <button class="seg-btn" data-lang-btn="em">English</button>
         </div>
-        <button class="icon-btn" id="btn-bookmarks-filter" title="Favorites">
+        <!-- Preserved DOM proxies (moved cleanly into Left Slide-Out Drawer in v1.2.0) -->
+        <button class="icon-btn hidden" id="btn-bookmarks-filter" type="button" title="Favorites" aria-hidden="true" tabindex="-1">
           <span>☆</span><span id="lbl-top-favorites" class="top-fav-label">Favorites</span><span id="bm-count">0</span>
         </button>
-        <!-- Preserved DOM proxies (moved cleanly into Left Slide-Out Drawer in v1.2.0) -->
         <button class="install-pill-btn hidden" id="btn-install-app" type="button" aria-hidden="true" tabindex="-1">
           <span>↓</span><span id="lbl-install-app">Install App</span>
         </button>
@@ -3291,7 +3291,7 @@
           </button>
           <button type="button" class="left-nav-item" id="left-nav-favorites">
             <span class="left-nav-ico">☆</span>
-            <span id="lbl-left-fav">즐겨찾기</span>
+            <span id="lbl-left-fav">내 즐겨찾기</span>
             <span class="left-nav-pill" id="left-nav-bm-count">0</span>
           </button>
 
@@ -3318,7 +3318,7 @@
         </nav>
 
         <div class="left-drawer-foot">
-          <button type="button" id="left-nav-ver-btn" class="left-ver-btn">Bible Study For All · v1.2.0</button>
+          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v1.2.0</div>
         </div>
       </div>
 
@@ -3363,7 +3363,7 @@
           <span>📝</span><span id="lbl-dock-notes">Notes</span>
         </button>
         <button class="dock-btn" id="dock-bookmark" type="button" title="Favorites" aria-label="Favorites">
-          <span id="ico-dock-bm">☆</span><span id="lbl-dock-bm">Favorites</span>
+          <span id="ico-dock-bm">☆</span><span id="lbl-dock-bm">Save</span>
         </button>
         <button class="dock-btn" id="dock-aa" type="button" title="Theme &amp; Font Size" aria-label="Display">
           <span>Aa+</span><span id="lbl-dock-aa">Display</span>
@@ -3857,7 +3857,7 @@
         hideBtn: 'Hide Answers',
         peekBtn: 'Hold to Peek',
         noResults: 'No matching study guides found.',
-        bookmarksEmpty: 'No saved bookmarks yet. Tap ☆ while reading to save a guide.',
+        bookmarksEmpty: 'No saved favorites yet. Tap ☆ Save while reading to add a study.',
         copied: 'Share link copied!',
         saved: 'Saved to bookmarks',
         removed: 'Removed from bookmarks'
@@ -3878,10 +3878,10 @@
         hideBtn: '해설 숨기기',
         peekBtn: '꾹 눌러 미리보기',
         noResults: '일치하는 성경 공부 가이드가 없습니다.',
-        bookmarksEmpty: '저장된 북마크가 없습니다. 읽기 화면에서 ☆을 눌러 저장하세요.',
+        bookmarksEmpty: '저장된 즐겨찾기가 없습니다. 말씀 읽기 화면 하단의 ☆ 저장을 눌러 추가하세요.',
         copied: '공유 링크가 복사되었습니다!',
-        saved: '북마크에 저장되었습니다',
-        removed: '북마크에서 제거되었습니다'
+        saved: '즐겨찾기에 저장되었습니다',
+        removed: '즐겨찾기에서 제거되었습니다'
       }
     };
 
@@ -4350,17 +4350,24 @@
             (s.verseRange || '').toLowerCase().includes(q)
           );
         }
+        const favBannerHtml = state.showBookmarksOnly ? `
+          <div class="fav-filter-banner" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;margin-bottom:14px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border);">
+            <span style="font-size:0.88rem;font-weight:700;color:var(--text);">☆ ${state.lang === 'km' ? '내 즐겨찾기' : 'My Favorites'} (${filtered.length})</span>
+            <button type="button" id="btn-exit-fav-filter" style="border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:5px 12px;font-size:0.78rem;font-weight:700;cursor:pointer;">${state.lang === 'km' ? '전체 보기 ✕' : 'Show All ✕'}</button>
+          </div>` : '';
         if (filtered.length === 0) {
-          container.innerHTML = `<p style="color:var(--text-muted);text-align:center;padding:36px 0;">${escapeHtml(state.showBookmarksOnly ? t.bookmarksEmpty : t.noResults)}</p>`;
+          container.innerHTML = favBannerHtml + `<p style="color:var(--text-muted);text-align:center;padding:36px 0;">${escapeHtml(state.showBookmarksOnly ? t.bookmarksEmpty : t.noResults)}</p>`;
+          document.getElementById('btn-exit-fav-filter')?.addEventListener('click', () => { state.showBookmarksOnly = false; renderLibrary(); });
           return;
         }
         const slice = filtered.slice(0, 120);
-        container.innerHTML = `<div class="result-list">${slice.map(s => `
+        container.innerHTML = favBannerHtml + `<div class="result-list">${slice.map(s => `
           <div class="result-item" data-study-id="${escapeHtml(s.id)}">
             <div class="result-title">${escapeHtml(s.label)}</div>
             <span class="result-badge">${escapeHtml(t.modes[(s.mode || '').toLowerCase()] || s.mode)}</span>
           </div>
         `).join('')}</div>`;
+        document.getElementById('btn-exit-fav-filter')?.addEventListener('click', () => { state.showBookmarksOnly = false; renderLibrary(); });
         container.querySelectorAll('[data-study-id]').forEach(el => {
           el.onclick = () => {
             const st = filtered.find(x => x.id === el.dataset.studyId);
@@ -4753,12 +4760,19 @@
         const el = document.getElementById(id);
         if (el) el.disabled = !hasStudy;
       });
+      ['dock-bookmark', 'dock-share'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !hasStudy);
+      });
       const isBm = hasStudy && state.bookmarks.has(state.currentStudy.id);
       const bmBtn = document.getElementById('dock-bookmark');
       if (bmBtn) {
         const icoBm = document.getElementById('ico-dock-bm');
+        const lblBm = document.getElementById('lbl-dock-bm');
+        const isKoDock = state.lang === 'km';
         if (icoBm) icoBm.textContent = isBm ? '★' : '☆';
         else bmBtn.textContent = isBm ? '★' : '☆';
+        if (lblBm) lblBm.textContent = isBm ? (isKoDock ? '저장됨' : 'Saved') : (isKoDock ? '저장' : 'Save');
         bmBtn.classList.toggle('active', !!isBm);
       }
       document.getElementById('dock-leader').classList.toggle('active', hasStudy && state.leaderRevealed);
@@ -5498,6 +5512,10 @@
 
       if (okayBtn) {
         okayBtn.addEventListener('click', async () => {
+          if (!window.__bsfaHasPendingUpdate) {
+            document.getElementById('release-update-modal')?.classList.add('hidden');
+            return;
+          }
           okayBtn.disabled = true;
           const isKo = state.lang === 'km';
           okayBtn.textContent = isKo ? '업데이트 적용 중...' : 'Updating...';
@@ -7948,7 +7966,7 @@
         const setT = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
         setT('lbl-dock-more', isKo ? '더보기' : 'More');
         setT('lbl-dock-aa', isKo ? '화면' : 'Display');
-        setT('lbl-dock-bm', isKo ? '즐겨찾기' : 'Favorites');
+        const isBmSync = !!(state.currentStudy && state.bookmarks.has(state.currentStudy.id)); setT('lbl-dock-bm', isBmSync ? (isKo ? '저장됨' : 'Saved') : (isKo ? '저장' : 'Save'));
         setT('lbl-top-favorites', isKo ? '즐겨찾기' : 'Favorites');
         setT('lbl-dock-noti', isKo ? '알림' : 'Alerts');
         setT('lbl-wk-inst-title', isKo ? '📲 홈 화면에 앱 저장하기' : '📲 Save App to Your Screen');
@@ -8530,9 +8548,8 @@
             <h3 style="margin:0 0 8px;font-size:1.05rem;">Bible Study For All</h3>
             <p style="margin:0 0 12px;color:var(--text-muted);">모든 가정과 성도들이 매일 말씀 안에서 교제하고 예배할 수 있도록 제작된 무료 성경공부 가이드입니다.</p>
             <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:14px;">
-              <div style="font-weight:700;margin-bottom:6px;color:#35505B;">📚 참고한 6대 보수 정통 주석 및 자료</div>
+              <div style="font-weight:700;margin-bottom:6px;color:#35505B;">📚 참고한 보수 정통 주석 및 자료</div>
               <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;">
-                <li>성경 말씀 (The Holy Bible)</li>
                 <li>박윤선 주석</li>
                 <li>호크마 주석</li>
                 <li>칼빈 주석</li>
@@ -8540,16 +8557,15 @@
                 <li>김효성 강해</li>
               </ul>
             </div>
-            <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">약 3개월간 위 6가지 보수 정통 자료만을 엄선하여 정리한 가족예배·소그룹 전용 성경공부 공과입니다.</p>
+            <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">약 3개월간 '성경책'과 위 5가지 보수 정통 자료만 엄선하여 정리한 가족예배·소그룹 전용 성경공부 공과입니다.</p>
             <p style="margin:0;font-weight:700;color:#8F6818;">모든 영광을 성삼위 하나님께 올려드립니다.</p>
           `
           : `
             <h3 style="margin:0 0 8px;font-size:1.05rem;">Bible Study For All</h3>
             <p style="margin:0 0 12px;color:var(--text-muted);">A free family worship and small-group Bible study guide designed to help believers dwell in Scripture daily.</p>
             <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:14px;">
-              <div style="font-weight:700;margin-bottom:6px;color:#35505B;">📚 6 Conservative Reference Sources</div>
+              <div style="font-weight:700;margin-bottom:6px;color:#35505B;">📚 Conservative Reference Commentaries</div>
               <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;">
-                <li>The Holy Bible</li>
                 <li>Park Yoon-Sun Commentary</li>
                 <li>Hokma Commentary</li>
                 <li>John Calvin's Commentaries</li>
@@ -8557,7 +8573,7 @@
                 <li>Kim Hyo-Sung Exposition</li>
               </ul>
             </div>
-            <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">Carefully compiled over 3 months exclusively from these six trusted conservative theological sources.</p>
+            <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">Carefully compiled over 3 months exclusively from the Holy Bible and these five trusted conservative theological commentaries.</p>
             <p style="margin:0;font-weight:700;color:#8F6818;">All glory to the Triune God.</p>
           `;
       }
@@ -8568,7 +8584,7 @@
         setT('lbl-left-drawer-sub', isKo ? '가족예배 성경공부' : 'Family Worship Guide');
         setT('lbl-left-home', isKo ? '홈 (메인 화면)' : 'Home');
         setT('lbl-left-qt', isKo ? '오늘의 생명의 삶 Q.T.' : "Today's Living Life Q.T.");
-        setT('lbl-left-fav', isKo ? '즐겨찾기' : 'Favorites');
+        setT('lbl-left-fav', isKo ? '내 즐겨찾기' : 'My Favorites');
         setT('lbl-left-about', isKo ? '앱 소개 및 주석 출처' : 'About & Sources');
         setT('lbl-left-updates', isKo ? '업데이트 소식' : "What's New");
         setT('lbl-left-feedback', isKo ? '피드백 보내기' : 'Send Feedback');
@@ -8605,7 +8621,18 @@
           e.preventDefault();
           openLeftDrawer();
         };
+        brandHomeBtn.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openLeftDrawer();
+          }
+        });
       }
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && leftBackdrop && !leftBackdrop.classList.contains('hidden')) {
+          closeLeftDrawer();
+        }
+      });
       document.getElementById('btn-close-left-drawer')?.addEventListener('click', closeLeftDrawer);
       document.getElementById('btn-close-left-drawer-about')?.addEventListener('click', closeLeftDrawer);
       leftBackdrop?.addEventListener('click', (e) => { if (e.target === leftBackdrop) closeLeftDrawer(); });
@@ -8638,6 +8665,10 @@
 
       document.getElementById('left-nav-favorites')?.addEventListener('click', () => {
         closeLeftDrawer();
+        state.selectedBookOrder = null;
+        state.searchQuery = '';
+        const si = document.getElementById('search-input');
+        if (si) si.value = '';
         state.showBookmarksOnly = true;
         renderLibrary();
       });
@@ -8699,7 +8730,6 @@
 
       document.getElementById('btn-topbar-update')?.addEventListener('click', openWhatsNewSheet);
       document.getElementById('left-nav-updates')?.addEventListener('click', () => { closeLeftDrawer(); openWhatsNewSheet(); });
-      document.getElementById('left-nav-ver-btn')?.addEventListener('click', () => { closeLeftDrawer(); openWhatsNewSheet(); });
       document.getElementById('btn-close-release-modal')?.addEventListener('click', () => {
         document.getElementById('release-update-modal')?.classList.add('hidden');
       });
