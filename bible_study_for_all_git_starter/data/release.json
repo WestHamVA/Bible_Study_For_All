@@ -1,17 +1,17 @@
 {
-  "version": "7.7.0",
+  "version": "8.0.0",
   "releasedAt": "2026-12-10",
-  "messageKo": "모든 본문 상단의 가족 기도문을 기본 접힘(보기/숨기기)으로 정리해 서사 연결부터 바로 읽을 수 있습니다.",
-  "messageEn": "v7.7 collapses the opening Family Prayer by default with a Show/Hide toggle so you start directly at the passage narrative.",
+  "messageKo": "v8.0 생명의 삶(Living Life) Q.T. 연동과 맥락 분리 노트(Q.T. 노트 자동 이어쓰기 · 개별 본문 노트 분리)가 적용되었습니다.",
+  "messageEn": "v8.0 replaces the placeholder 10-Min Q.T. with Living Life (생명의 삶) multi-part matching and context-aware Q.T. vs. study notes.",
   "changesKo": [
-    "모든 본문 상단의 '🙏 가족 기도문'을 리더 해설처럼 기본 숨김(접힘) 상태로 변경해 '서사 연결'부터 바로 시작",
-    "상단 기도문 바의 '기도문 보기 / 기도문 숨기기' 버튼으로 원할 때 언제든 펼치고 접을 수 있음",
-    "하단 '🙏 마치는 기도' 카드와 v7.6 통합 노트(bsfa_notes_v2) 기능 그대로 유지"
+    "기존 10분 Q.T.를 '생명의 삶' 오늘의 Q.T. 허브로 개편 (향후 '매일성경' 추가를 위한 탭 구조 포함)",
+    "오늘의 생명의 삶 본문 범위(예: 11:1~10)와 겹치는 모든 분할(Disect) 공과를 자동 검색해 1편·2편 등으로 연결",
+    "생명의 삶 Q.T. 중에는 여러 본문을 오가도 하나의 Q.T. 노트가 자동 이어지며, 일반 라이브러리에서 같은 본문을 열면 개별 말씀 노트로 깔끔하게 분리"
   ],
   "changesEn": [
-    "Collapsed the opening '🙏 Family Prayer' at the top of every study by default so reading starts immediately at the Narrative/Flow section",
-    "Added a clean 'Show Prayer / Hide Prayer' toggle bar on the opening prayer card (just like Leader Mode)",
-    "Preserves the global Closing Prayer card and all v7.6 Unified Notes (bsfa_notes_v2) features"
+    "Replaced placeholder 10-Min Q.T. with the Living Life (생명의 삶) curriculum hub + Daily Bible (매일성경) slot",
+    "Automatically matches all overlapping Disect guides for today's Living Life passage (with Chapter fallback) and adds a Q.T. Part Stepper",
+    "Context-aware Notes: Q.T. reflections carry seamlessly across all parts during Q.T. mode, while opening the same passage from the Library keeps regular individual study notes isolated"
   ],
   "userFacing": true
 }
