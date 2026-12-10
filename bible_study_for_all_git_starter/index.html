@@ -2842,6 +2842,83 @@
       background: #FEE500 !important;
       color: #191919 !important;
     }
+    /* v1.1.1 Notes Q.T. Share Button & Post-Install Handoff Screen */
+    .notes-qt-share-btn {
+      background: #B5852A !important;
+      color: #FAF7F2 !important;
+      border-color: #B5852A !important;
+      font-weight: 700 !important;
+    }
+    .notes-qt-share-btn.hidden { display: none !important; }
+    .handoff-card {
+      max-width: 400px !important;
+      text-align: center;
+      padding: 26px 22px 20px !important;
+    }
+    .handoff-badge {
+      display: inline-block;
+      background: rgba(53, 80, 91, 0.12);
+      color: #35505B;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    [data-theme="dark"] .handoff-badge {
+      background: rgba(124, 165, 182, 0.18);
+      color: #A7C7D4;
+    }
+    .handoff-homescreen-mock {
+      background: linear-gradient(160deg, #EFE9DF 0%, #E2D9C9 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    [data-theme="dark"] .handoff-homescreen-mock {
+      background: linear-gradient(160deg, #2A2520 0%, #1F1B18 100%);
+    }
+    .handoff-app-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .handoff-icon-glow {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      padding: 2px;
+      background: #FFFFFF;
+      box-shadow: 0 0 0 0 rgba(181, 82, 57, 0.65), 0 10px 24px rgba(44, 38, 33, 0.22);
+      animation: igPulseRing 1.5s infinite;
+    }
+    .handoff-icon-glow img {
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      display: block;
+    }
+    .handoff-icon-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .handoff-search-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
   </style>
 </head>
 <body>
@@ -2853,7 +2930,7 @@
         <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For All" />
         <div>
           <span class="brand-title">Bible Study For All</span>
-          <span class="brand-sub-row"><span class="brand-sub" id="brand-sub">Family Worship Guide</span><span class="app-ver-tag" id="app-ver-tag">v1.1.0</span></span>
+          <span class="brand-sub-row"><span class="brand-sub" id="brand-sub">Family Worship Guide</span><span class="app-ver-tag" id="app-ver-tag">v1.1.1</span></span>
         </div>
       </div>
       <div class="topbar-controls">
@@ -3082,7 +3159,35 @@
 
       <div class="ig-action-row" id="ig-action-row"></div>
 
-      <button class="v31-submit-btn" id="btn-done-ios-install" type="button" style="width:100%;padding:11px 16px;font-size:14.5px;margin-top:8px;">확인</button>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button class="v31-submit-btn" id="btn-installed-complete" type="button" style="flex:1;padding:11px 12px;font-size:14px;background:#35505B;">✓ 설치 완료했어요!</button>
+        <button class="ig-action-btn" id="btn-done-ios-install" type="button" style="flex:0 0 auto;padding:11px 14px;font-size:13.5px;">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v1.1.1 Post-Install "Leave Browser & Open App Icon" Handoff Screen -->
+  <div class="v31-modal-backdrop hidden" id="post-install-handoff" role="dialog" aria-modal="true" aria-labelledby="lbl-handoff-title">
+    <div class="v31-modal-card handoff-card">
+      <div class="handoff-badge" id="lbl-handoff-badge">🎉 설치 완료</div>
+      <h3 class="v31-modal-title" id="lbl-handoff-title" style="margin:6px 0 8px;font-size:1.15rem;">이제 브라우저를 닫고 앱으로 열어주세요!</h3>
+      <p id="lbl-handoff-sub" style="font-size:0.86rem;line-height:1.55;color:var(--text-muted);margin:0 0 14px;">
+        바탕화면에서 아래 아이콘을 찾거나, 휴대폰 검색창에 <strong>"Bible Study"</strong>를 검색해서 열어주세요.
+      </p>
+      <div class="handoff-homescreen-mock">
+        <div class="handoff-app-slot">
+          <div class="handoff-icon-glow">
+            <img src="./icons/icon-192.png" alt="Bible Study For All" />
+          </div>
+          <span class="handoff-icon-label">Bible Study</span>
+        </div>
+        <div class="handoff-search-pill">🔍 <span>Bible Study</span></div>
+      </div>
+      <p id="lbl-handoff-exit-note" class="hidden" style="font-size:0.82rem;font-weight:700;color:#B55239;margin:10px 0 4px;">
+        👆 지금 홈 화면으로 나가서 위 아이콘을 눌러 실행해 주세요!
+      </p>
+      <button type="button" class="v31-submit-btn" id="btn-handoff-close-tab" style="width:100%;padding:12px 16px;font-size:14.5px;margin-top:12px;">이 브라우저 창 닫기</button>
+      <button type="button" id="btn-handoff-stay" style="background:none;border:none;color:var(--text-muted);font-size:0.78rem;margin-top:10px;cursor:pointer;text-decoration:underline;">그냥 웹에서 계속 보기</button>
     </div>
   </div>
 
@@ -3210,9 +3315,10 @@
       <div class="bible-drawer-body" id="notes-drawer-body" style="display:flex;flex-direction:column;gap:10px;"></div>
       <div class="bible-drawer-foot">
         <span id="lbl-notes-foot-hint">Auto-saved on this device across all studies</span>
-        <div style="display:flex;gap:6px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
           <button class="bible-select" id="btn-notes-copy-all" type="button" style="cursor:pointer;">Copy All</button>
-          <button class="bible-select" id="btn-notes-export" type="button" style="cursor:pointer;">Export .txt</button>
+          <button class="bible-select" id="btn-notes-export" type="button" style="cursor:pointer;">Download</button>
+          <button class="bible-select notes-qt-share-btn hidden" id="btn-notes-qt-share" type="button" style="cursor:pointer;">↗ Share</button>
         </div>
       </div>
     </div>
@@ -6705,7 +6811,13 @@
       setT('tab-notes-all', isKo ? '전체 노트' : 'All Notes');
       setT('lbl-notes-foot-hint', isKo ? '모든 말씀 페이지에서 자동 저장·유지됩니다' : 'Auto-saved on this device across all studies');
       setT('btn-notes-copy-all', isKo ? '전체 복사' : 'Copy All');
-      setT('btn-notes-export', isKo ? '내보내기' : 'Export .txt');
+      setT('btn-notes-export', isKo ? '다운로드' : 'Download');
+      setT('btn-notes-qt-share', isKo ? '↗ 공유' : '↗ Share');
+      const qtShareBtn = document.getElementById('btn-notes-qt-share');
+      if (qtShareBtn) {
+        const showQtShare = !!(state.qtSession || (typeof notesState !== 'undefined' && notesState.activeTab === 'qt'));
+        qtShareBtn.classList.toggle('hidden', !showQtShare);
+      }
     }
 
     function openNotesDrawer(defaultTab) {
@@ -7851,14 +7963,90 @@
         }).observe(_igModalEl, { attributes: true, attributeFilter: ['class'] });
       }
 
-      // If in KakaoTalk, clicking Hero CTA launches external browser + opens KakaoTalk guide
+      // If in KakaoTalk, clicking Hero CTA cleanly redirects to external browser WITHOUT stacking a popup on top
       if (isKakaoInApp && heroCta) {
         heroCta.addEventListener('click', (e) => {
           e.stopImmediatePropagation();
           openInExternalBrowserFromKakao();
-          openSmartInstallGuide('kakao');
+          // Only open fallback guide if still stuck inside KakaoTalk after 1.6s
+          setTimeout(() => {
+            if (!document.hidden && isKakaoInApp) openSmartInstallGuide('kakao');
+          }, 1600);
         }, true);
       }
+
+      // v1.1.1 Remember Installed State + Post-Install Handoff Screen (stop repeat install prompts!)
+      const INSTALLED_FLAG_KEY = 'bsfa_pwa_installed';
+      const wasMarkedInstalled = localStorage.getItem(INSTALLED_FLAG_KEY) === '1';
+      if (wasMarkedInstalled && !isStandalonePwa) {
+        if (heroBanner) heroBanner.classList.add('hidden');
+        document.getElementById('btn-install-app')?.classList.add('hidden');
+      }
+
+      function showPostInstallHandoff() {
+        try { localStorage.setItem(INSTALLED_FLAG_KEY, '1'); } catch (_) {}
+        if (heroBanner) heroBanner.classList.add('hidden');
+        document.getElementById('btn-install-app')?.classList.add('hidden');
+        stopIgLoop();
+        document.getElementById('ios-install-modal')?.classList.add('hidden');
+
+        const isKo = state.lang === 'km';
+        const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        setT('lbl-handoff-badge', isKo ? '🎉 앱 설치 완료' : '🎉 App Installed');
+        setT('lbl-handoff-title', isKo ? '이제 브라우저를 닫고 앱으로 열어주세요!' : 'Close This Browser & Open the App!');
+        const subEl = document.getElementById('lbl-handoff-sub');
+        if (subEl) {
+          subEl.innerHTML = isKo
+            ? '휴대폰 바탕화면에서 아래 아이콘을 찾거나,<br/>검색창에 <strong>"Bible Study"</strong>를 검색해서 열어주세요.'
+            : 'Look for this icon on your Home Screen,<br/>or search <strong>"Bible Study"</strong> on your phone.';
+        }
+        setT('btn-handoff-close-tab', isKo ? '이 브라우저 창 닫기' : 'Close This Browser Tab');
+        setT('btn-handoff-stay', isKo ? '그냥 웹에서 계속 보기' : 'Continue in browser anyway');
+        setT('lbl-handoff-exit-note', isKo ? '👆 지금 홈 화면으로 나가서 위 아이콘을 눌러 실행해 주세요!' : '👆 Go to your Home Screen now and tap the Bible Study icon!');
+        document.getElementById('lbl-handoff-exit-note')?.classList.add('hidden');
+        document.getElementById('post-install-handoff')?.classList.remove('hidden');
+      }
+
+      window.addEventListener('appinstalled', () => {
+        showPostInstallHandoff();
+      });
+
+      document.getElementById('btn-installed-complete')?.addEventListener('click', () => {
+        showPostInstallHandoff();
+      });
+
+      document.getElementById('btn-handoff-close-tab')?.addEventListener('click', () => {
+        try { window.close(); } catch (_) {}
+        // If browser blocks programmatic tab close, guide user cleanly to Home Screen
+        document.getElementById('lbl-handoff-exit-note')?.classList.remove('hidden');
+      });
+
+      document.getElementById('btn-handoff-stay')?.addEventListener('click', () => {
+        document.getElementById('post-install-handoff')?.classList.add('hidden');
+      });
+
+      // Keep "✓ 설치 완료했어요!" button localized
+      const _origRenderIg = renderInstallGuideModal;
+      renderInstallGuideModal = function() {
+        _origRenderIg();
+        const isKo = state.lang === 'km';
+        const compBtn = document.getElementById('btn-installed-complete');
+        const closeBtn = document.getElementById('btn-done-ios-install');
+        if (compBtn) compBtn.textContent = isKo ? '✓ 설치 완료했어요!' : "✓ I've Installed It!";
+        if (closeBtn) closeBtn.textContent = isKo ? '닫기' : 'Close';
+      };
+
+      // v1.1.1 Wire Q.T. Share button inside Notes Drawer footer (전체 복사 / 다운로드 / 공유)
+      document.getElementById('btn-notes-qt-share')?.addEventListener('click', () => {
+        if (typeof flushAnyOpenNoteInputs === 'function') flushAnyOpenNoteInputs();
+        if (typeof closeNotesDrawer === 'function') closeNotesDrawer();
+        const finishBtn = document.getElementById('btn-finish-qt');
+        if (finishBtn && !document.getElementById('qt-complete-box')?.classList.contains('hidden')) {
+          setTimeout(() => finishBtn.click(), 60);
+        } else if (typeof openQtBlessingModal === 'function') {
+          setTimeout(() => openQtBlessingModal(), 60);
+        }
+      });
 
       document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => {
         setTimeout(() => {
