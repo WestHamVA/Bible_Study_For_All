@@ -1,6 +1,12 @@
 {
-  "version": "1.1.1",
+  "version": "1.2.0",
   "releasedAt": "2026-12-10",
-  "userFacing": false,
-  "notes": "v1.1.1: Streamlined single-popup KakaoTalk redirect, Post-Install 'Look for This App Icon & Close Browser' handoff screen with persistent installed state, Notes footer renamed to 다운로드, and 1-tap Q.T. 공유 button inside Notes drawer."
+  "userFacing": true,
+  "notes": "왼쪽 슬라이드 메뉴(홈·오늘의 Q.T.·앱 소개), 깔끔한 2탭 묵상 노트, 카카오톡 자동 이동 및 설치 안내, 비침해형 상단 업데이트 배지가 적용되었습니다.",
+  "changelog": [
+    "왼쪽 앱 아이콘 클릭 시 슬라이드 메뉴(홈, 오늘의 생명의 삶 Q.T., 앱 소개 및 주석 출처, 피드백, 앱 설치 가이드) 지원",
+    "묵상 노트를 '✏️ 지금 쓰기'와 '🗂️ 내 노트함' 2탭으로 단순화 (현재 노트 복사·공유 지원)",
+    "카카오톡 인앱 브라우저 자동 안내 팝업 → 외부 브라우저 이동 시 설치 가이드 자동 표시",
+    "방해되는 업데이트 팝업 제거 → 상단 '새 버전' 배지 클릭 시 업데이트 소식 확인"
+  ]
 }
