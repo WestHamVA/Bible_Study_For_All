@@ -1,3 +1,5 @@
+
+```html
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -604,7 +606,9 @@
       transform: translateX(-50%) translateY(0);
       z-index: 160;
       width: auto;
-      max-width: calc(100vw - 20px);
+      max-width: calc(100vw - 16px);
+      box-sizing: border-box;
+      overflow: hidden;
       background: var(--dock-bg);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
@@ -670,8 +674,41 @@
       color: var(--text);
     }
     .dock-btn-bible:hover { background: rgba(197, 155, 67, 0.28); color: var(--text); }
-    @media (max-width: 430px) {
-      .dock-btn { padding: 8px 9px; font-size: 0.78rem; gap: 4px; }
+    @media (max-width: 560px) {
+      .bottom-dock {
+        border-radius: 24px;
+        padding: 4px 6px;
+        max-width: calc(100vw - 14px);
+      }
+      .reader-bar-inner,
+      .reader-bar-left,
+      .reader-bar-actions {
+        gap: 2px;
+      }
+      .dock-sep {
+        margin: 0 2px;
+      }
+      .dock-btn {
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        padding: 6px 8px;
+        font-size: 0.66rem;
+        line-height: 1.1;
+        border-radius: 16px;
+        min-width: 44px;
+      }
+      .dock-btn > span:first-child {
+        font-size: 1rem;
+        line-height: 1;
+      }
+    }
+    @media (max-width: 375px) {
+      .dock-btn {
+        padding: 5px 6px;
+        font-size: 0.62rem;
+        min-width: 40px;
+      }
     }
     /* Hide duplicate corner FABs while in Reader since the floating pill dock has Bible & Notes */
     body.in-reader .bible-fab,
@@ -1544,12 +1581,110 @@
       background: transparent;
       color: var(--text-muted);
       font-family: var(--font-sans);
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 600;
-      padding: 7px 8px;
+      padding: 7px 4px;
       border-radius: 8px;
       cursor: pointer;
+      white-space: nowrap;
       transition: all 0.15s ease;
+    }
+    .notes-filter-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .notes-filter-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .notes-filter-chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .notes-kind-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .notes-kind-badge.qt {
+      background: rgba(197, 155, 67, 0.16);
+      color: #9A7320;
+    }
+    [data-theme="dark"] .notes-kind-badge.qt {
+      background: rgba(197, 155, 67, 0.24);
+      color: #E7C472;
+    }
+    .notes-kind-badge.study {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .notes-kind-badge.general {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+    }
+    .qt-journal-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .qt-journal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .qt-journal-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .qt-share-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    .qt-share-btn:hover { opacity: 0.88; }
+    .qt-blessing-actions {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+    .qt-blessing-actions > button {
+      flex: 1;
+      padding: 12px 12px;
+      font-size: 14px;
     }
     .notes-tab-btn.active {
       background: var(--surface);
@@ -1660,7 +1795,7 @@
   <nav class="bottom-dock hidden" id="bottom-dock" aria-label="Reader controls">
     <div class="reader-bar-inner">
       <div class="reader-bar-left">
-        <button class="dock-btn" id="btn-back-library" type="button" title="Back to Books">← <span id="lbl-back">Books</span></button>
+        <button class="dock-btn" id="btn-back-library" type="button" title="Back to Books"><span>←</span><span id="lbl-back">Books</span></button>
         <span class="reader-bar-title" id="sticky-passage-title"></span>
       </div>
       <span class="dock-sep" aria-hidden="true"></span>
@@ -1862,8 +1997,12 @@
       <div style="width:48px;height:48px;border-radius:999px;background:var(--accent-soft);color:#C59B43;font-size:22px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px;">✦</div>
       <p class="qt-blessing-verse" id="lbl-qt-blessing-verse">“Well done, good and faithful servant.”</p>
       <div class="qt-blessing-ref" id="lbl-qt-blessing-ref">Matthew 25:21</div>
-      <p id="lbl-qt-blessing-note" style="font-size:14px;line-height:1.6;color:var(--text-muted);margin:0 0 22px;">Thank you for pausing to spend 5 quiet minutes in God's Word today.</p>
-      <button class="v31-submit-btn" id="btn-close-qt-blessing" type="button" style="width:100%;padding:12px 16px;font-size:14.5px;">Amen</button>
+      <p id="lbl-qt-blessing-note" style="font-size:14px;line-height:1.6;color:var(--text-muted);margin:0 0 12px;">Thank you for pausing to spend 5 quiet minutes in God's Word today.</p>
+      <p id="lbl-qt-blessing-share-hint" style="font-size:12.5px;line-height:1.5;color:var(--accent);margin:0 0 18px;"></p>
+      <div class="qt-blessing-actions">
+        <button class="qt-share-btn" id="btn-share-qt-blessing" type="button">↗ Share Q.T.</button>
+        <button class="v31-submit-btn" id="btn-close-qt-blessing" type="button">Amen</button>
+      </div>
     </div>
   </div>
 
@@ -1961,8 +2100,9 @@
         </div>
         <div class="notes-tabs" role="tablist">
           <button class="notes-tab-btn active" data-notes-tab="passage" type="button" id="tab-notes-passage">This Passage</button>
-          <button class="notes-tab-btn" data-notes-tab="general" type="button" id="tab-notes-general">General Notes</button>
-          <button class="notes-tab-btn" data-notes-tab="all" type="button" id="tab-notes-all">All Notes</button>
+          <button class="notes-tab-btn" data-notes-tab="qt" type="button" id="tab-notes-qt">Q.T.</button>
+          <button class="notes-tab-btn" data-notes-tab="general" type="button" id="tab-notes-general">General</button>
+          <button class="notes-tab-btn" data-notes-tab="all" type="button" id="tab-notes-all">All</button>
         </div>
       </div>
       <div class="bible-drawer-body" id="notes-drawer-body" style="display:flex;flex-direction:column;gap:10px;"></div>
@@ -2551,7 +2691,15 @@
 
         container.innerHTML = innerHtml;
         document.getElementById('btn-clear-book').onclick = () => {
+          if (history.state && history.state.bsfaView === 'book' && history.state.bsfaFromApp) {
+            try { history.back(); return; } catch (_) {}
+          }
           state.selectedBookOrder = null;
+          try {
+            const cleanUrl = new URL(window.location.href);
+            cleanUrl.searchParams.delete('id');
+            history.replaceState({ bsfaView: 'home' }, '', cleanUrl.pathname + cleanUrl.search);
+          } catch (_) {}
           renderLibrary();
         };
         container.querySelectorAll('[data-study-id]').forEach(el => {
@@ -2614,6 +2762,11 @@
             openStudy(bookStudies[0], modeStudies);
           } else {
             state.selectedBookOrder = order;
+            try {
+              const bookUrl = new URL(window.location.href);
+              bookUrl.searchParams.delete('id');
+              history.pushState({ bsfaView: 'book', bookOrder: order, mode: state.mode, bsfaFromApp: true }, '', bookUrl.pathname + bookUrl.search);
+            } catch (_) {}
             renderLibrary();
           }
         };
@@ -2623,7 +2776,8 @@
     // =========================================================================
     // 7. Reader View & Background Prefetching
     // =========================================================================
-    async function openStudy(study, list) {
+    async function openStudy(study, list, opts = {}) {
+      const wasInReader = !document.getElementById('view-reader').classList.contains('hidden');
       state.currentStudy = study;
       state.currentList = list || [];
       state.leaderRevealed = false;
@@ -2632,7 +2786,22 @@
 
       const url = new URL(window.location.href);
       url.searchParams.set('id', study.id);
-      history.replaceState(null, '', url.toString());
+      const navState = {
+        bsfaView: 'reader',
+        studyId: study.id,
+        bookOrder: state.selectedBookOrder,
+        lang: state.lang,
+        bsfaFromApp: !opts.isBoot
+      };
+      if (!opts.fromPopstate) {
+        try {
+          if (opts.replaceState || opts.replaceOverlay || wasInReader) {
+            history.replaceState(navState, '', url.toString());
+          } else {
+            history.pushState(navState, '', url.toString());
+          }
+        } catch (_) {}
+      }
 
       document.getElementById('view-library').classList.add('hidden');
       document.getElementById('view-reader').classList.remove('hidden');
@@ -2850,10 +3019,28 @@
       state.showBookmarksOnly = false;
       state.searchQuery = '';
       document.getElementById('search-input').value = '';
+      try {
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete('id');
+        history.replaceState({ bsfaView: 'home' }, '', cleanUrl.pathname + cleanUrl.search);
+      } catch (_) {}
       renderLibrary();
     };
 
-    document.getElementById('btn-back-library').onclick = () => renderLibrary();
+    document.getElementById('btn-back-library').onclick = () => {
+      if (history.state && history.state.bsfaView === 'reader' && history.state.bsfaFromApp) {
+        try { history.back(); return; } catch (_) {}
+      }
+      try {
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete('id');
+        const nextView = state.selectedBookOrder != null
+          ? { bsfaView: 'book', bookOrder: state.selectedBookOrder, mode: state.mode }
+          : { bsfaView: 'home' };
+        history.replaceState(nextView, '', cleanUrl.pathname + cleanUrl.search);
+      } catch (_) {}
+      renderLibrary();
+    };
 
     document.getElementById('btn-bookmarks-filter').onclick = () => {
       state.showBookmarksOnly = !state.showBookmarksOnly;
@@ -2939,11 +3126,14 @@
         const studies = await loadLanguageCatalog(state.lang);
         const match = studies.find(s => s.id === deepId);
         if (match) {
-          await openStudy(match, studies.filter(s => s.mode === match.mode));
+          state.selectedBookOrder = Number(match.bookOrder) || null;
+          await openStudy(match, studies.filter(s => s.mode === match.mode), { replaceState: true, isBoot: true });
         } else {
+          try { history.replaceState({ bsfaView: 'home' }, '', window.location.pathname); } catch (_) {}
           await renderLibrary();
         }
       } else {
+        try { history.replaceState({ bsfaView: 'home' }, '', window.location.pathname + window.location.search); } catch (_) {}
         await renderLibrary();
       }
 
@@ -3416,6 +3606,7 @@
     // =========================================================================
     const QT_DONE_KEY = 'bsfa_qt_done_date';
     let currentDailyQtId = null;
+    let currentDailyQtStudy = null;
 
     function getDailyQtDateKey() {
       // Shift back 1 minute so the daily passage renews cleanly at 00:01 America/New_York
@@ -3472,9 +3663,11 @@
       if (!qtStudy) {
         slot.innerHTML = '';
         currentDailyQtId = null;
+        currentDailyQtStudy = null;
         return;
       }
       currentDailyQtId = qtStudy.id;
+      currentDailyQtStudy = qtStudy;
 
       const isKo = state.lang === 'km';
       const done = isDailyQtDoneToday();
@@ -3545,16 +3738,71 @@
       }
     }
 
+    function buildTodayQtShareText(dateKeyOverride) {
+      const dateKey = dateKeyOverride || getDailyQtDateKey();
+      const isKo = state.lang === 'km';
+      const store = typeof loadNotesStore === 'function' ? loadNotesStore() : { qtEntries: {} };
+      const entry = (store.qtEntries && store.qtEntries[dateKey]) || {};
+      const qtStudy = (state.currentStudy && state.currentStudy.id === currentDailyQtId)
+        ? state.currentStudy
+        : currentDailyQtStudy;
+      const studyId = entry.studyId || (qtStudy && qtStudy.id) || currentDailyQtId || '';
+      const title = entry.title || (qtStudy && qtStudy.label) || (isKo ? '오늘의 5분 Q.T.' : "Today's 5-Min Q.T.");
+      const qtNote = (entry.text || '').trim();
+      const baseUrl = window.location.origin + window.location.pathname;
+      const shareUrl = studyId ? `${baseUrl}?id=${encodeURIComponent(studyId)}` : baseUrl;
+
+      const lines = [
+        isKo ? `✦ 오늘의 5분 Q.T. (${dateKey})` : `✦ Today's 5-Min Q.T. (${dateKey})`,
+        isKo ? `📖 말씀: ${title}` : `📖 Passage: ${title}`
+      ];
+      if (qtNote) {
+        lines.push('', isKo ? '📝 나의 Q.T. 묵상:' : '📝 My Q.T. Reflection:', qtNote);
+      }
+      lines.push('', shareUrl);
+      return {
+        title: isKo ? `오늘의 5분 Q.T. - ${title}` : `Today's 5-Min Q.T. - ${title}`,
+        text: lines.join('\n'),
+        url: shareUrl,
+        hasNote: !!qtNote
+      };
+    }
+
+    async function shareTodayQt(dateKeyOverride) {
+      const isKo = state.lang === 'km';
+      const payload = buildTodayQtShareText(dateKeyOverride);
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: payload.title, text: payload.text });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(payload.text);
+        showToast(isKo ? '오늘의 Q.T. 나눔 내용이 복사되었습니다.' : "Today's Q.T. copied for sharing.");
+      } catch (_) {
+        showToast(isKo ? '복사에 실패했습니다.' : 'Could not copy Q.T. text.');
+      }
+    }
+
     (function initQtBlessingModal() {
       const modal = document.getElementById('qt-blessing-modal');
       const verseEl = document.getElementById('lbl-qt-blessing-verse');
       const refEl = document.getElementById('lbl-qt-blessing-ref');
       const noteEl = document.getElementById('lbl-qt-blessing-note');
+      const hintEl = document.getElementById('lbl-qt-blessing-share-hint');
+      const shareBtn = document.getElementById('btn-share-qt-blessing');
       const closeBtn = document.getElementById('btn-close-qt-blessing');
       const finishBtn = document.getElementById('btn-finish-qt');
 
       function showBlessing() {
         const isKo = state.lang === 'km';
+        const todayKey = getDailyQtDateKey();
+        const store = typeof loadNotesStore === 'function' ? loadNotesStore() : { qtEntries: {} };
+        const qtText = ((store.qtEntries && store.qtEntries[todayKey] && store.qtEntries[todayKey].text) || '').trim();
+
         if (verseEl) {
           verseEl.textContent = isKo
             ? '“잘하였도다 착하고 충성된 종아”'
@@ -3567,17 +3815,42 @@
             ? '오늘도 5분간 말씀 앞에 멈춰 선 귀한 발걸음을 주께서 기뻐하십니다.'
             : "Thank you for pausing to spend 5 quiet minutes in God's Word today.";
         }
+        if (hintEl) {
+          hintEl.textContent = qtText
+            ? (isKo ? '✓ 오늘 작성한 Q.T. 묵상 노트가 나눔에 자동 포함됩니다.' : "✓ Today's Q.T. reflection note will be included automatically.")
+            : (isKo ? '노트 → Q.T. 기록 탭에 묵상을 적으면 함께 나눌 수 있습니다.' : 'Tip: Add a note in Notes → Q.T. to include your reflection when sharing.');
+        }
+        if (shareBtn) shareBtn.textContent = isKo ? '↗ 오늘의 Q.T. 나누기' : "↗ Share Today's Q.T.";
         if (closeBtn) closeBtn.textContent = isKo ? '아멘' : 'Amen';
         if (modal) modal.classList.remove('hidden');
       }
 
       if (finishBtn) {
         finishBtn.addEventListener('click', () => {
-          const alreadyDone = isDailyQtDoneToday();
-          try { localStorage.setItem(QT_DONE_KEY, getDailyQtDateKey()); } catch (_) {}
+          const todayKey = getDailyQtDateKey();
+          try { localStorage.setItem(QT_DONE_KEY, todayKey); } catch (_) {}
+          // Record completedAt in separated qtEntries journal without touching passages[studyId]
+          if (typeof loadNotesStore === 'function' && typeof saveNotesStore === 'function') {
+            const cur = loadNotesStore();
+            const existing = cur.qtEntries[todayKey] || {};
+            const st = state.currentStudy || currentDailyQtStudy;
+            cur.qtEntries[todayKey] = {
+              date: todayKey,
+              studyId: (st && st.id) || existing.studyId || currentDailyQtId || '',
+              title: (st && st.label) || existing.title || '',
+              text: existing.text || '',
+              completedAt: existing.completedAt || new Date().toISOString(),
+              updatedAt: existing.updatedAt || new Date().toISOString()
+            };
+            saveNotesStore(cur);
+          }
           if (state.currentStudy) syncQtCompleteBox(state.currentStudy);
-          if (!alreadyDone) showBlessing();
+          showBlessing();
         });
+      }
+
+      if (shareBtn) {
+        shareBtn.addEventListener('click', () => shareTodayQt());
       }
 
       const closeModal = () => modal && modal.classList.add('hidden');
@@ -4123,7 +4396,7 @@
     // 15. v6 Mobile Hardware Back Handler + Persistent Cross-Study Tabbed Notes
     // =========================================================================
     const NOTES_STORAGE_KEY = 'bsfa_notes_v1';
-    const notesState = { activeTab: 'passage', searchQuery: '' };
+    const notesState = { activeTab: 'passage', searchQuery: '', allFilter: 'all' };
 
     function loadNotesStore() {
       try {
@@ -4133,12 +4406,13 @@
           if (parsed && typeof parsed === 'object') {
             return {
               general: parsed.general || { text: '', updatedAt: null },
-              passages: parsed.passages || {}
+              passages: parsed.passages || {},
+              qtEntries: parsed.qtEntries || {}
             };
           }
         }
       } catch (_) {}
-      return { general: { text: '', updatedAt: null }, passages: {} };
+      return { general: { text: '', updatedAt: null }, passages: {}, qtEntries: {} };
     }
 
     function saveNotesStore(store) {
@@ -4153,14 +4427,53 @@
       } catch (_) { return ''; }
     }
 
+    async function findStudyAcrossLanguages(studyId) {
+      if (!studyId) return null;
+      const langs = state.lang === 'km' ? ['km', 'em'] : ['em', 'km'];
+      for (const lang of langs) {
+        const list = (state.studiesByLang && state.studiesByLang[lang] && state.studiesByLang[lang].length)
+          ? state.studiesByLang[lang]
+          : await loadLanguageCatalog(lang);
+        const found = (list || []).find(s => s.id === studyId);
+        if (found) {
+          const sameModeBook = list
+            .filter(s => (s.mode || '').toLowerCase() === (found.mode || '').toLowerCase() && Number(s.bookOrder) === Number(found.bookOrder))
+            .sort(compareStudies);
+          return { study: found, lang, list: sameModeBook.length ? sameModeBook : list };
+        }
+      }
+      return null;
+    }
+
+    async function navigateToStudyFromNotes(studyId) {
+      const isKo = state.lang === 'km';
+      const match = await findStudyAcrossLanguages(studyId);
+      if (!match) {
+        showToast(isKo ? '해당 말씀 본문을 찾을 수 없습니다.' : 'Could not locate that study passage.');
+        return;
+      }
+      if (match.lang !== state.lang) {
+        state.lang = match.lang;
+        localStorage.setItem('bsfa_lang', state.lang);
+        document.querySelectorAll('[data-lang-btn]').forEach(b => b.classList.toggle('active', b.dataset.langBtn === state.lang));
+        applyThemeAndFont();
+      }
+      state.selectedBookOrder = Number(match.study.bookOrder) || state.selectedBookOrder;
+      const bd = document.getElementById('notes-drawer-backdrop');
+      const hadOverlayState = !!(history.state && history.state.bsfaOverlay === 'notes');
+      if (bd) bd.classList.add('hidden');
+      await openStudy(match.study, match.list, { replaceOverlay: hadOverlayState });
+    }
+
     function syncNotesLabels() {
       const isKo = state.lang === 'km';
       const setT = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
       setT('lbl-dock-notes', isKo ? '노트' : 'Notes');
       setT('lbl-notes-heading', isKo ? '묵상 노트' : 'Study Notes');
       setT('tab-notes-passage', isKo ? '현재 말씀' : 'This Passage');
-      setT('tab-notes-general', isKo ? '공통 노트' : 'General Notes');
-      setT('tab-notes-all', isKo ? '전체 노트' : 'All Notes');
+      setT('tab-notes-qt', isKo ? 'Q.T. 기록' : 'Q.T.');
+      setT('tab-notes-general', isKo ? '공통' : 'General');
+      setT('tab-notes-all', isKo ? '전체' : 'All');
       setT('lbl-notes-foot-hint', isKo ? '모든 말씀 페이지에서 자동 저장·유지됩니다' : 'Auto-saved on this device across all studies');
       setT('btn-notes-copy-all', isKo ? '전체 복사' : 'Copy All');
       setT('btn-notes-export', isKo ? '내보내기' : 'Export .txt');
@@ -4169,8 +4482,14 @@
     function openNotesDrawer(defaultTab) {
       const bd = document.getElementById('notes-drawer-backdrop');
       if (!bd) return;
-      if (defaultTab) notesState.activeTab = defaultTab;
-      else if (!state.currentStudy && notesState.activeTab === 'passage') notesState.activeTab = 'general';
+      const isViewingTodayQt = !!(state.currentStudy && currentDailyQtId && state.currentStudy.id === currentDailyQtId);
+      if (defaultTab) {
+        notesState.activeTab = defaultTab;
+      } else if (isViewingTodayQt) {
+        notesState.activeTab = 'qt';
+      } else if (!state.currentStudy && notesState.activeTab === 'passage') {
+        notesState.activeTab = 'general';
+      }
 
       const wasHidden = bd.classList.contains('hidden');
       bd.classList.remove('hidden');
@@ -4206,7 +4525,7 @@
       if (notesState.activeTab === 'passage') {
         if (!state.currentStudy) {
           bodyEl.innerHTML = `<div class="worship-card" style="margin:0;">
-            <p style="margin:0 0 10px;font-size:0.92rem;color:var(--text-muted);">${isKo ? '현재 열려 있는 성경공부 본문이 없습니다. 공통 노트 탭에서 자유롭게 기록하거나 말씀을 선택해 주세요.' : 'No study passage is currently open. Switch to General Notes or open a study first.'}</p>
+            <p style="margin:0 0 10px;font-size:0.92rem;color:var(--text-muted);">${isKo ? '현재 열려 있는 성경공부 본문이 없습니다. Q.T. 기록이나 공통 노트 탭에서 기록하거나 말씀을 먼저 열어주세요.' : 'No study passage is currently open. Switch to Q.T. or General Notes, or open a study first.'}</p>
             <button class="v31-submit-btn" type="button" id="btn-go-general-note">${isKo ? '공통 노트로 이동' : 'Go to General Notes'}</button>
           </div>`;
           document.getElementById('btn-go-general-note')?.addEventListener('click', () => {
@@ -4219,10 +4538,10 @@
         const existing = store.passages[sid] || { title: state.currentStudy.label, text: '', updatedAt: null };
         const hdr = document.createElement('div');
         hdr.style.cssText = 'font-size:0.86rem;font-weight:700;color:var(--accent);';
-        hdr.textContent = (isKo ? '📖 본문: ' : '📖 Passage: ') + (state.currentStudy.label || sid);
+        hdr.textContent = (isKo ? '📖 일반 말씀 노트: ' : '📖 Study Note: ') + (state.currentStudy.label || sid);
         const ta = document.createElement('textarea');
         ta.className = 'notes-textarea';
-        ta.placeholder = isKo ? '이 말씀을 통해 깨달은 점, 적용, 기도 제목을 적어보세요...' : 'Write your reflections, key takeaways, or prayer for this passage...';
+        ta.placeholder = isKo ? '이 본문의 일반 성경공부 메모를 적어보세요 (Q.T. 기록과는 별도로 저장됩니다)...' : 'Write regular study notes for this passage (kept separate from Q.T. entries)...';
         ta.value = existing.text || '';
         let tmr = null;
         ta.addEventListener('input', () => {
@@ -4242,6 +4561,109 @@
         });
         bodyEl.appendChild(hdr);
         bodyEl.appendChild(ta);
+      } else if (notesState.activeTab === 'qt') {
+        const todayKey = getDailyQtDateKey();
+        const todayEntry = (store.qtEntries && store.qtEntries[todayKey]) || {};
+        const qtStudy = (state.currentStudy && state.currentStudy.id === currentDailyQtId)
+          ? state.currentStudy
+          : currentDailyQtStudy;
+        const todayTitle = todayEntry.title || (qtStudy && qtStudy.label) || (isKo ? '오늘의 5분 Q.T.' : "Today's 5-Min Q.T.");
+        const todayStudyId = todayEntry.studyId || (qtStudy && qtStudy.id) || currentDailyQtId || '';
+        const doneToday = isDailyQtDoneToday() || !!todayEntry.completedAt;
+
+        const todayCard = document.createElement('div');
+        todayCard.className = 'qt-journal-card';
+        todayCard.innerHTML = `
+          <div class="qt-journal-head">
+            <div>
+              <div style="font-size:0.74rem;font-weight:700;color:#9A7320;">✦ ${escapeHtml(isKo ? `오늘의 Q.T. 묵상 · ${todayKey}` : `Today's Q.T. Reflection · ${todayKey}`)}</div>
+              <div style="font-size:0.9rem;font-weight:700;color:var(--text);margin-top:2px;">${escapeHtml(todayTitle)}</div>
+            </div>
+            <span class="notes-kind-badge qt">${doneToday ? (isKo ? '✓ 완료' : '✓ Done') : (isKo ? '진행 중' : 'In Progress')}</span>
+          </div>
+        `;
+
+        const ta = document.createElement('textarea');
+        ta.className = 'notes-textarea';
+        ta.style.minHeight = '130px';
+        ta.placeholder = isKo
+          ? '오늘의 Q.T.에서 받은 은혜와 적용, 기도를 적어보세요 (일반 말씀 노트와 분리되어 저장됩니다)...'
+          : "Write today's Q.T. reflection & prayer (kept separate from regular study notes)...";
+        ta.value = todayEntry.text || '';
+        let tmr = null;
+        ta.addEventListener('input', () => {
+          if (savedBadge) savedBadge.textContent = isKo ? '저장 중...' : 'Saving...';
+          clearTimeout(tmr);
+          tmr = setTimeout(() => {
+            const cur = loadNotesStore();
+            const prev = cur.qtEntries[todayKey] || {};
+            cur.qtEntries[todayKey] = {
+              date: todayKey,
+              studyId: todayStudyId || prev.studyId || '',
+              title: todayTitle || prev.title || '',
+              text: ta.value,
+              completedAt: prev.completedAt || (isDailyQtDoneToday() ? new Date().toISOString() : null),
+              updatedAt: new Date().toISOString()
+            };
+            saveNotesStore(cur);
+            if (savedBadge) savedBadge.textContent = isKo ? '저장됨' : 'Saved';
+          }, 220);
+        });
+        todayCard.appendChild(ta);
+
+        const actionRow = document.createElement('div');
+        actionRow.className = 'qt-journal-actions';
+        const shareBtn = document.createElement('button');
+        shareBtn.type = 'button';
+        shareBtn.className = 'qt-share-btn';
+        shareBtn.style.padding = '7px 12px';
+        shareBtn.style.fontSize = '0.78rem';
+        shareBtn.textContent = isKo ? '↗ 오늘의 Q.T. 나누기' : "↗ Share Today's Q.T.";
+        shareBtn.addEventListener('click', () => shareTodayQt(todayKey));
+        actionRow.appendChild(shareBtn);
+
+        if (todayStudyId && (!state.currentStudy || state.currentStudy.id !== todayStudyId)) {
+          const openBtn = document.createElement('button');
+          openBtn.type = 'button';
+          openBtn.className = 'bible-select';
+          openBtn.style.cursor = 'pointer';
+          openBtn.textContent = isKo ? '오늘 말씀 열기 →' : 'Open Passage →';
+          openBtn.addEventListener('click', () => navigateToStudyFromNotes(todayStudyId));
+          actionRow.appendChild(openBtn);
+        }
+        todayCard.appendChild(actionRow);
+        bodyEl.appendChild(todayCard);
+
+        const pastHeading = document.createElement('div');
+        pastHeading.style.cssText = 'font-size:0.8rem;font-weight:700;color:var(--text-muted);margin-top:6px;';
+        pastHeading.textContent = isKo ? '완료한 Q.T. 기록' : 'Completed & Saved Q.T. Log';
+        bodyEl.appendChild(pastHeading);
+
+        const qtList = Object.keys(store.qtEntries || {})
+          .map(k => ({ date: k, ...store.qtEntries[k] }))
+          .filter(e => e.completedAt || (e.text && e.text.trim()))
+          .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+
+        if (!qtList.length) {
+          const empty = document.createElement('p');
+          empty.style.cssText = 'font-size:0.85rem;color:var(--text-muted);text-align:center;margin:14px 0;';
+          empty.textContent = isKo ? '아직 완료되거나 기록된 Q.T.가 없습니다.' : 'No completed or saved Q.T. entries yet.';
+          bodyEl.appendChild(empty);
+        } else {
+          qtList.forEach(entry => {
+            const card = document.createElement('div');
+            card.className = 'notes-list-card';
+            const badgeText = entry.completedAt ? (isKo ? '✓ Q.T.' : '✓ Q.T.') : 'Q.T.';
+            const previewText = (entry.text && entry.text.trim())
+              ? entry.text.trim()
+              : (isKo ? '묵상 완료 (작성된 노트 없음)' : 'Q.T. completed (no written note)');
+            card.innerHTML = `<div class="notes-list-head"><span class="notes-list-title"><span class="notes-kind-badge qt">${escapeHtml(badgeText)}</span>${escapeHtml(entry.title || entry.date)}</span><span class="notes-list-date">${escapeHtml(entry.date)}</span></div><div class="notes-list-preview">${escapeHtml(previewText)}</div>`;
+            card.addEventListener('click', () => {
+              if (entry.studyId) navigateToStudyFromNotes(entry.studyId);
+            });
+            bodyEl.appendChild(card);
+          });
+        }
       } else if (notesState.activeTab === 'general') {
         const hdr = document.createElement('div');
         hdr.style.cssText = 'font-size:0.84rem;color:var(--text-muted);';
@@ -4273,8 +4695,32 @@
           notesState.searchQuery = searchInput.value;
           renderAllNotesList();
         });
+
+        const filterRow = document.createElement('div');
+        filterRow.className = 'notes-filter-row';
+        const filterDefs = [
+          { key: 'all', label: isKo ? '전체 보기' : 'All' },
+          { key: 'study', label: isKo ? '말씀 노트' : 'Study Notes' },
+          { key: 'qt', label: isKo ? 'Q.T. 기록' : 'Q.T. Journal' }
+        ];
+        filterDefs.forEach(f => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'notes-filter-chip' + (notesState.allFilter === f.key ? ' active' : '');
+          chip.textContent = f.label;
+          chip.addEventListener('click', () => {
+            notesState.allFilter = f.key;
+            filterRow.querySelectorAll('.notes-filter-chip').forEach((c, idx) => {
+              c.classList.toggle('active', filterDefs[idx].key === notesState.allFilter);
+            });
+            renderAllNotesList();
+          });
+          filterRow.appendChild(chip);
+        });
+
         const listWrap = document.createElement('div');
         bodyEl.appendChild(searchInput);
+        bodyEl.appendChild(filterRow);
         bodyEl.appendChild(listWrap);
 
         function renderAllNotesList() {
@@ -4282,17 +4728,47 @@
           const cur = loadNotesStore();
           const q = (notesState.searchQuery || '').trim().toLowerCase();
           const entries = [];
-          if (cur.general && cur.general.text && cur.general.text.trim()) {
-            entries.push({ isGeneral: true, title: isKo ? '📌 공통 노트' : '📌 General Notes', text: cur.general.text, updatedAt: cur.general.updatedAt });
+
+          if (notesState.allFilter !== 'qt' && cur.general && cur.general.text && cur.general.text.trim()) {
+            entries.push({
+              kind: 'general',
+              title: isKo ? '공통 노트' : 'General Notes',
+              text: cur.general.text,
+              updatedAt: cur.general.updatedAt
+            });
           }
-          Object.keys(cur.passages || {}).forEach(k => {
-            const p = cur.passages[k];
-            if (p && p.text && p.text.trim()) {
-              entries.push({ isGeneral: false, id: k, title: p.title || k, text: p.text, updatedAt: p.updatedAt });
-            }
-          });
+          if (notesState.allFilter !== 'qt') {
+            Object.keys(cur.passages || {}).forEach(k => {
+              const p = cur.passages[k];
+              if (p && p.text && p.text.trim()) {
+                entries.push({
+                  kind: 'study',
+                  id: k,
+                  title: p.title || k,
+                  text: p.text,
+                  updatedAt: p.updatedAt
+                });
+              }
+            });
+          }
+          if (notesState.allFilter !== 'study') {
+            Object.keys(cur.qtEntries || {}).forEach(dateKey => {
+              const qt = cur.qtEntries[dateKey];
+              if (qt && (qt.completedAt || (qt.text && qt.text.trim()))) {
+                entries.push({
+                  kind: 'qt',
+                  date: dateKey,
+                  id: qt.studyId || '',
+                  title: `${qt.title || dateKey}`,
+                  text: (qt.text && qt.text.trim()) ? qt.text.trim() : (isKo ? 'Q.T. 묵상 완료' : 'Q.T. Completed'),
+                  updatedAt: qt.updatedAt || qt.completedAt || dateKey
+                });
+              }
+            });
+          }
+
           entries.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
-          const filtered = q ? entries.filter(e => (e.title + ' ' + e.text).toLowerCase().includes(q)) : entries;
+          const filtered = q ? entries.filter(e => (e.title + ' ' + e.text + ' ' + (e.date || '')).toLowerCase().includes(q)) : entries;
 
           if (!filtered.length) {
             listWrap.innerHTML = `<p style="font-size:0.88rem;color:var(--text-muted);text-align:center;margin:20px 0;">${isKo ? '저장된 노트가 없습니다.' : 'No saved notes yet.'}</p>`;
@@ -4301,20 +4777,20 @@
           filtered.forEach(entry => {
             const card = document.createElement('div');
             card.className = 'notes-list-card';
-            card.innerHTML = `<div class="notes-list-head"><span class="notes-list-title">${escapeHtml(entry.title)}</span><span class="notes-list-date">${escapeHtml(formatNoteDate(entry.updatedAt))}</span></div><div class="notes-list-preview">${escapeHtml(entry.text)}</div>`;
-            card.addEventListener('click', () => {
-              if (entry.isGeneral) {
+            const badgeLabel = entry.kind === 'qt'
+              ? 'Q.T.'
+              : (entry.kind === 'general' ? (isKo ? '공통' : 'General') : (isKo ? '말씀' : 'Study'));
+            const dateStr = entry.kind === 'qt' ? entry.date : formatNoteDate(entry.updatedAt);
+            card.innerHTML = `<div class="notes-list-head"><span class="notes-list-title"><span class="notes-kind-badge ${entry.kind}">${escapeHtml(badgeLabel)}</span>${escapeHtml(entry.title)}</span><span class="notes-list-date">${escapeHtml(dateStr)}</span></div><div class="notes-list-preview">${escapeHtml(entry.text)}</div>`;
+            card.addEventListener('click', async () => {
+              if (entry.kind === 'general') {
                 notesState.activeTab = 'general';
                 renderNotesDrawer();
-              } else {
-                const targetStudy = (state.studies || []).find(s => s.id === entry.id);
-                if (targetStudy) {
-                  closeNotesDrawer(false);
-                  openStudy(targetStudy, state.currentList);
-                } else {
-                  notesState.activeTab = 'passage';
-                  renderNotesDrawer();
-                }
+              } else if (entry.id) {
+                await navigateToStudyFromNotes(entry.id);
+              } else if (entry.kind === 'qt') {
+                notesState.activeTab = 'qt';
+                renderNotesDrawer();
               }
             });
             listWrap.appendChild(card);
@@ -4330,12 +4806,27 @@
       if (store.general && store.general.text && store.general.text.trim()) {
         lines.push('[General Notes]', store.general.text.trim(), '');
       }
-      Object.keys(store.passages || {}).forEach(k => {
-        const p = store.passages[k];
-        if (p && p.text && p.text.trim()) {
+      const qtKeys = Object.keys(store.qtEntries || {}).sort().reverse();
+      const validQts = qtKeys.filter(k => store.qtEntries[k] && (store.qtEntries[k].completedAt || (store.qtEntries[k].text || '').trim()));
+      if (validQts.length) {
+        lines.push('=== Q.T. Journal ===', '');
+        validQts.forEach(k => {
+          const qt = store.qtEntries[k];
+          lines.push(`[Q.T. ${k} — ${qt.title || qt.studyId || ''}]`);
+          if (qt.text && qt.text.trim()) lines.push(qt.text.trim());
+          else lines.push('(Completed)');
+          lines.push('');
+        });
+      }
+      const pKeys = Object.keys(store.passages || {});
+      const validPassages = pKeys.filter(k => store.passages[k] && store.passages[k].text && store.passages[k].text.trim());
+      if (validPassages.length) {
+        lines.push('=== Passage Study Notes ===', '');
+        validPassages.forEach(k => {
+          const p = store.passages[k];
           lines.push(`[${p.title || k}]`, p.text.trim(), '');
-        }
-      });
+        });
+      }
       return lines.join('\n');
     }
 
@@ -4433,19 +4924,58 @@
       document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => setTimeout(syncAboutInfoCopy, 0)));
       syncAboutInfoCopy();
 
-      // Mobile hardware Back / iOS edge-swipe Back closes Bible, Notes, or About drawer/modal instead of exiting app
-      window.addEventListener('popstate', () => {
+      // v7.3 App-wide Mobile Hardware Back / iOS Edge-Swipe Navigation:
+      // Overlays (Bible/Notes/About) -> Reader -> Book Chapters -> Library Home
+      window.addEventListener('popstate', async (e) => {
         const bibleBd = document.getElementById('bible-drawer-backdrop');
         const notesBd = document.getElementById('notes-drawer-backdrop');
+        const aboutMd = document.getElementById('about-info-modal');
+        let closedOverlay = false;
+
         if (bibleBd && !bibleBd.classList.contains('hidden') && window.closeBibleDrawer) {
           window.closeBibleDrawer(true);
+          closedOverlay = true;
         }
         if (notesBd && !notesBd.classList.contains('hidden')) {
           closeNotesDrawer(true);
+          closedOverlay = true;
         }
-        const aboutMd = document.getElementById('about-info-modal');
         if (aboutMd && !aboutMd.classList.contains('hidden')) {
           closeAboutModal(true);
+          closedOverlay = true;
+        }
+        if (closedOverlay) return;
+
+        const st = e.state || {};
+        const inReader = !document.getElementById('view-reader').classList.contains('hidden');
+
+        if (st.bsfaView === 'reader' && st.studyId) {
+          if (!state.currentStudy || state.currentStudy.id !== st.studyId) {
+            const match = await findStudyAcrossLanguages(st.studyId);
+            if (match) {
+              if (match.lang !== state.lang) {
+                state.lang = match.lang;
+                localStorage.setItem('bsfa_lang', state.lang);
+                document.querySelectorAll('[data-lang-btn]').forEach(b => b.classList.toggle('active', b.dataset.langBtn === state.lang));
+                applyThemeAndFont();
+              }
+              await openStudy(match.study, match.list, { fromPopstate: true });
+            }
+          }
+          return;
+        }
+
+        if (st.bsfaView === 'book' && st.bookOrder != null) {
+          if (st.mode) state.mode = st.mode;
+          state.selectedBookOrder = Number(st.bookOrder);
+          await renderLibrary();
+          return;
+        }
+
+        // Default: Library Home (close Reader if open, clear selectedBookOrder)
+        if (inReader || state.selectedBookOrder !== null) {
+          state.selectedBookOrder = null;
+          await renderLibrary();
         }
       });
     })();
