@@ -1646,6 +1646,59 @@
       flex-direction: column;
       gap: 8px;
     }
+    .qt-inline-note-card {
+      margin: 22px 0 14px;
+      background: var(--surface);
+      border: 1.5px solid rgba(197, 155, 67, 0.45);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 4px 16px rgba(44, 34, 30, 0.06);
+    }
+    .qt-inline-note-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .qt-inline-note-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .qt-inline-note-status {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .qt-inline-note-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .qt-inline-save-btn {
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    .qt-inline-save-btn:hover { opacity: 0.9; }
     .qt-journal-head {
       display: flex;
       justify-content: space-between;
@@ -1867,6 +1920,17 @@
           <h1 class="reader-title" id="reader-title"></h1>
         </div>
         <article class="reader-body" id="reader-body"></article>
+        <div class="qt-inline-note-card hidden" id="qt-inline-note-card">
+          <div class="qt-inline-note-head">
+            <span class="qt-inline-note-title" id="lbl-qt-inline-title">📝 Today's Q.T. Note</span>
+            <span class="qt-inline-note-status" id="lbl-qt-inline-status">Auto-saved</span>
+          </div>
+          <textarea id="qt-inline-textarea" class="notes-textarea" style="min-height:110px;" placeholder="Jot down your Q.T. reflections and prayer as you read..."></textarea>
+          <div class="qt-inline-note-foot">
+            <span id="lbl-qt-inline-hint" style="font-size:0.76rem;color:var(--text-muted);">Saved separately from regular study notes &amp; auto-included when sharing.</span>
+            <button type="button" class="qt-inline-save-btn" id="btn-qt-inline-save">✓ Save Note</button>
+          </div>
+        </div>
         <div class="qt-complete-box hidden" id="qt-complete-box">
           <div class="qt-complete-text">
             <strong id="lbl-qt-complete-title">Today's 10-Min Q.T.</strong>
@@ -3720,10 +3784,38 @@
 
     function syncQtCompleteBox(study) {
       const box = document.getElementById('qt-complete-box');
+      const inlineCard = document.getElementById('qt-inline-note-card');
       if (!box) return;
+      // Ensure currentDailyQtId is resolved even after deep-link boot or language switch
+      if (!currentDailyQtId && state.studiesByLang && state.studiesByLang[state.lang]) {
+        const picked = pickDailyQtStudy(state.studiesByLang[state.lang]);
+        if (picked) {
+          currentDailyQtId = picked.id;
+          currentDailyQtStudy = picked;
+        }
+      }
       const isTodayQt = !!(study && currentDailyQtId && study.id === currentDailyQtId);
       box.classList.toggle('hidden', !isTodayQt);
+      if (inlineCard) inlineCard.classList.toggle('hidden', !isTodayQt);
       if (!isTodayQt) return;
+
+      const isKoInline = state.lang === 'km';
+      const todayKey = getDailyQtDateKey();
+      const store = typeof loadNotesStore === 'function' ? loadNotesStore() : { qtEntries: {} };
+      const savedText = (store.qtEntries && store.qtEntries[todayKey] && store.qtEntries[todayKey].text) || '';
+      const inTitle = document.getElementById('lbl-qt-inline-title');
+      const inStatus = document.getElementById('lbl-qt-inline-status');
+      const inHint = document.getElementById('lbl-qt-inline-hint');
+      const inSaveBtn = document.getElementById('btn-qt-inline-save');
+      const inTa = document.getElementById('qt-inline-textarea');
+      if (inTitle) inTitle.textContent = isKoInline ? `📝 오늘의 Q.T. 묵상 노트 (${todayKey})` : `📝 Today's Q.T. Reflection (${todayKey})`;
+      if (inStatus) inStatus.textContent = savedText.trim() ? (isKoInline ? '✓ 저장됨' : '✓ Saved') : (isKoInline ? '자동 저장' : 'Auto-save');
+      if (inHint) inHint.textContent = isKoInline ? '일반 말씀 노트와 분리 저장되며 Q.T. 나누기에 자동 포함됩니다.' : 'Saved separately from regular notes & auto-included when sharing.';
+      if (inSaveBtn) inSaveBtn.textContent = isKoInline ? '✓ 노트 저장' : '✓ Save Note';
+      if (inTa) {
+        inTa.placeholder = isKoInline ? '말씀을 읽으며 받은 은혜, 적용, 기도를 바로 적어보세요...' : 'Write your reflections and prayer as you read today\'s Q.T....';
+        if (inTa.value !== savedText) inTa.value = savedText;
+      }
 
       const isKo = state.lang === 'km';
       const done = isDailyQtDoneToday();
@@ -3785,23 +3877,52 @@
       return (wordEnd > 40 ? slice.slice(0, wordEnd) : slice).trim() + '…';
     }
 
-    function saveTodayQtTextImmediate(textValue, dateKeyOverride) {
-      if (typeof loadNotesStore !== 'function' || typeof saveNotesStore !== 'function') return;
+    const liveQtDraftCache = {};
+
+    function syncAllQtTextareas(textValue, sourceEl) {
+      ['qt-inline-textarea', 'qt-today-textarea', 'qt-blessing-textarea'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el !== sourceEl && el.value !== textValue) {
+          el.value = textValue;
+        }
+      });
+    }
+
+    function saveTodayQtTextImmediate(textValue, dateKeyOverride, sourceEl) {
       const dateKey = dateKeyOverride || getDailyQtDateKey();
-      const cur = loadNotesStore();
-      const prev = (cur.qtEntries && cur.qtEntries[dateKey]) || {};
-      const st = (state.currentStudy && state.currentStudy.id === currentDailyQtId)
-        ? state.currentStudy
-        : currentDailyQtStudy;
-      cur.qtEntries[dateKey] = {
-        date: dateKey,
-        studyId: (st && st.id) || prev.studyId || currentDailyQtId || '',
-        title: (st && st.label) || prev.title || '',
-        text: String(textValue || ''),
-        completedAt: prev.completedAt || (isDailyQtDoneToday() ? new Date().toISOString() : null),
-        updatedAt: new Date().toISOString()
-      };
-      saveNotesStore(cur);
+      const val = String(textValue == null ? '' : textValue);
+      liveQtDraftCache[dateKey] = val;
+      syncAllQtTextareas(val, sourceEl);
+
+      if (typeof loadNotesStore === 'function' && typeof saveNotesStore === 'function') {
+        const cur = loadNotesStore();
+        const prev = (cur.qtEntries && cur.qtEntries[dateKey]) || {};
+        const st = (state.currentStudy && state.currentStudy.id === currentDailyQtId)
+          ? state.currentStudy
+          : currentDailyQtStudy;
+        cur.qtEntries[dateKey] = {
+          date: dateKey,
+          studyId: (st && st.id) || prev.studyId || currentDailyQtId || '',
+          title: (st && st.label) || prev.title || '',
+          text: val,
+          completedAt: prev.completedAt || (isDailyQtDoneToday() ? new Date().toISOString() : null),
+          updatedAt: new Date().toISOString()
+        };
+        saveNotesStore(cur);
+      }
+
+      const isKo = state.lang === 'km';
+      const inStatus = document.getElementById('lbl-qt-inline-status');
+      if (inStatus) inStatus.textContent = isKo ? '✓ 저장됨' : '✓ Saved';
+      const savedBadge = document.getElementById('lbl-notes-saved');
+      if (savedBadge) savedBadge.textContent = isKo ? '저장됨' : 'Saved';
+    }
+
+    function getSavedTodayQtText(dateKeyOverride) {
+      const dateKey = dateKeyOverride || getDailyQtDateKey();
+      const store = typeof loadNotesStore === 'function' ? loadNotesStore() : { qtEntries: {} };
+      const stored = (store.qtEntries && store.qtEntries[dateKey] && store.qtEntries[dateKey].text) || '';
+      return stored || liveQtDraftCache[dateKey] || '';
     }
 
     async function buildTodayQtShareText(dateKeyOverride) {
@@ -3816,9 +3937,11 @@
       const title = entry.title || (qtStudy && qtStudy.label) || '';
       const modalTa = document.getElementById('qt-blessing-textarea');
       const drawerTa = document.getElementById('qt-today-textarea');
+      const inlineTa = document.getElementById('qt-inline-textarea');
       const liveModalText = (modalTa && !document.getElementById('qt-blessing-modal')?.classList.contains('hidden')) ? modalTa.value : '';
       const liveDrawerText = (drawerTa && !document.getElementById('notes-drawer-backdrop')?.classList.contains('hidden')) ? drawerTa.value : '';
-      const qtNote = (liveModalText || liveDrawerText || entry.text || '').trim();
+      const liveInlineText = (inlineTa && !document.getElementById('qt-inline-note-card')?.classList.contains('hidden')) ? inlineTa.value : '';
+      const qtNote = (liveModalText || liveDrawerText || liveInlineText || entry.text || liveQtDraftCache[dateKey] || '').trim();
       const baseUrl = window.location.origin + window.location.pathname;
       const shareUrl = studyId ? `${baseUrl}?id=${encodeURIComponent(studyId)}` : baseUrl;
 
@@ -3921,10 +4044,21 @@
       }
 
       if (modalTa) {
-        modalTa.addEventListener('input', () => {
-          saveTodayQtTextImmediate(modalTa.value);
-          const drawerTa = document.getElementById('qt-today-textarea');
-          if (drawerTa) drawerTa.value = modalTa.value;
+        const flushModalTa = () => saveTodayQtTextImmediate(modalTa.value, null, modalTa);
+        ['input', 'compositionend', 'change', 'blur'].forEach(ev => modalTa.addEventListener(ev, flushModalTa));
+      }
+
+      const inlineTa = document.getElementById('qt-inline-textarea');
+      const inlineSaveBtn = document.getElementById('btn-qt-inline-save');
+      if (inlineTa) {
+        const flushInlineTa = () => saveTodayQtTextImmediate(inlineTa.value, null, inlineTa);
+        ['input', 'compositionend', 'change', 'blur'].forEach(ev => inlineTa.addEventListener(ev, flushInlineTa));
+      }
+      if (inlineSaveBtn && inlineTa) {
+        inlineSaveBtn.addEventListener('click', () => {
+          saveTodayQtTextImmediate(inlineTa.value, null, inlineTa);
+          const isKo = state.lang === 'km';
+          showToast(isKo ? '✓ 오늘의 Q.T. 묵상 노트가 저장되었습니다.' : "✓ Today's Q.T. note saved.");
         });
       }
 
@@ -4604,12 +4738,25 @@
       renderNotesDrawer();
     }
 
+    let bsfaIgnoreNextPopstate = false;
+
+    function flushAnyOpenNoteInputs() {
+      const qtTa = document.getElementById('qt-today-textarea');
+      if (qtTa) saveTodayQtTextImmediate(qtTa.value, null, qtTa);
+      const inTa = document.getElementById('qt-inline-textarea');
+      if (inTa && !document.getElementById('qt-inline-note-card')?.classList.contains('hidden')) {
+        saveTodayQtTextImmediate(inTa.value, null, inTa);
+      }
+    }
+
     function closeNotesDrawer(fromPopstate) {
+      flushAnyOpenNoteInputs();
       const bd = document.getElementById('notes-drawer-backdrop');
       if (!bd || bd.classList.contains('hidden')) return;
       bd.classList.add('hidden');
       if (!fromPopstate && history.state && history.state.bsfaOverlay === 'notes') {
-        try { history.back(); } catch (_) {}
+        bsfaIgnoreNextPopstate = true;
+        try { history.back(); } catch (_) { bsfaIgnoreNextPopstate = false; }
       }
     }
 
@@ -4648,22 +4795,18 @@
         ta.className = 'notes-textarea';
         ta.placeholder = isKo ? '이 본문의 일반 성경공부 메모를 적어보세요 (Q.T. 기록과는 별도로 저장됩니다)...' : 'Write regular study notes for this passage (kept separate from Q.T. entries)...';
         ta.value = existing.text || '';
-        let tmr = null;
-        ta.addEventListener('input', () => {
-          if (savedBadge) savedBadge.textContent = isKo ? '저장 중...' : 'Saving...';
-          clearTimeout(tmr);
-          tmr = setTimeout(() => {
-            const cur = loadNotesStore();
-            cur.passages[sid] = {
-              id: sid,
-              title: state.currentStudy ? state.currentStudy.label : existing.title,
-              text: ta.value,
-              updatedAt: new Date().toISOString()
-            };
-            saveNotesStore(cur);
-            if (savedBadge) savedBadge.textContent = isKo ? '저장됨' : 'Saved';
-          }, 220);
-        });
+        const flushPassageNote = () => {
+          const cur = loadNotesStore();
+          cur.passages[sid] = {
+            id: sid,
+            title: state.currentStudy ? state.currentStudy.label : existing.title,
+            text: ta.value,
+            updatedAt: new Date().toISOString()
+          };
+          saveNotesStore(cur);
+          if (savedBadge) savedBadge.textContent = isKo ? '저장됨' : 'Saved';
+        };
+        ['input', 'compositionend', 'change', 'blur'].forEach(ev => ta.addEventListener(ev, flushPassageNote));
         bodyEl.appendChild(hdr);
         bodyEl.appendChild(ta);
       } else if (notesState.activeTab === 'qt') {
@@ -4695,13 +4838,9 @@
         ta.placeholder = isKo
           ? '오늘의 Q.T.에서 받은 은혜와 적용, 기도를 적어보세요 (일반 말씀 노트와 분리되어 저장됩니다)...'
           : "Write today's Q.T. reflection & prayer (kept separate from regular study notes)...";
-        ta.value = todayEntry.text || '';
-        ta.addEventListener('input', () => {
-          saveTodayQtTextImmediate(ta.value, todayKey);
-          const modalTa = document.getElementById('qt-blessing-textarea');
-          if (modalTa) modalTa.value = ta.value;
-          if (savedBadge) savedBadge.textContent = isKo ? '저장됨' : 'Saved';
-        });
+        ta.value = getSavedTodayQtText(todayKey);
+        const flushDrawerQt = () => saveTodayQtTextImmediate(ta.value, todayKey, ta);
+        ['input', 'compositionend', 'change', 'blur'].forEach(ev => ta.addEventListener(ev, flushDrawerQt));
         todayCard.appendChild(ta);
 
         const actionRow = document.createElement('div');
@@ -4765,17 +4904,13 @@
         ta.className = 'notes-textarea';
         ta.placeholder = isKo ? '기도 제목, 설교 요약, 자주 찾는 구절 등을 자유롭게 기록하세요...' : 'Jot down ongoing prayer requests, cross-book themes, or family worship notes...';
         ta.value = (store.general && store.general.text) || '';
-        let tmr = null;
-        ta.addEventListener('input', () => {
-          if (savedBadge) savedBadge.textContent = isKo ? '저장 중...' : 'Saving...';
-          clearTimeout(tmr);
-          tmr = setTimeout(() => {
-            const cur = loadNotesStore();
-            cur.general = { text: ta.value, updatedAt: new Date().toISOString() };
-            saveNotesStore(cur);
-            if (savedBadge) savedBadge.textContent = isKo ? '저장됨' : 'Saved';
-          }, 220);
-        });
+        const flushGeneralNote = () => {
+          const cur = loadNotesStore();
+          cur.general = { text: ta.value, updatedAt: new Date().toISOString() };
+          saveNotesStore(cur);
+          if (savedBadge) savedBadge.textContent = isKo ? '저장됨' : 'Saved';
+        };
+        ['input', 'compositionend', 'change', 'blur'].forEach(ev => ta.addEventListener(ev, flushGeneralNote));
         bodyEl.appendChild(hdr);
         bodyEl.appendChild(ta);
       } else {
@@ -5006,7 +5141,8 @@
         if (!m || m.classList.contains('hidden')) return;
         m.classList.add('hidden');
         if (!fromPopstate && history.state && history.state.bsfaOverlay === 'about') {
-          try { history.back(); } catch (_) {}
+          bsfaIgnoreNextPopstate = true;
+          try { history.back(); } catch (_) { bsfaIgnoreNextPopstate = false; }
         }
       }
       document.getElementById('btn-about-info')?.addEventListener('click', openAboutModal);
@@ -5017,9 +5153,19 @@
       document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => setTimeout(syncAboutInfoCopy, 0)));
       syncAboutInfoCopy();
 
-      // v7.3 App-wide Mobile Hardware Back / iOS Edge-Swipe Navigation:
+      // Flush any open notes on tab hide / page exit so mobile Safari never drops a draft
+      window.addEventListener('pagehide', flushAnyOpenNoteInputs);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') flushAnyOpenNoteInputs();
+      });
+
+      // v7.5 App-wide Mobile Hardware Back / iOS Edge-Swipe Navigation:
       // Overlays (Bible/Notes/About) -> Reader -> Book Chapters -> Library Home
       window.addEventListener('popstate', async (e) => {
+        if (bsfaIgnoreNextPopstate) {
+          bsfaIgnoreNextPopstate = false;
+          return;
+        }
         const bibleBd = document.getElementById('bible-drawer-backdrop');
         const notesBd = document.getElementById('notes-drawer-backdrop');
         const aboutMd = document.getElementById('about-info-modal');
