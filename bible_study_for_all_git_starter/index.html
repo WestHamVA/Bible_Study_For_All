@@ -96,14 +96,24 @@
       transition: width 0.1s linear;
     }
 
-    /* Top Header */
+    /* Top Header — Pinned on both Main Library & Reader views */
     header.topbar {
-      position: relative;
-      z-index: 90;
+      position: sticky;
+      top: 0;
+      z-index: 105;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
       transition: background 0.25s ease;
+    }
+    @media (max-width: 640px) {
+      header.topbar {
+        padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+      }
+      header.topbar .topbar-inner {
+        gap: 6px;
+      }
     }
     header.topbar.hidden-chrome { transform: translateY(-100%); }
 
@@ -142,11 +152,24 @@
       font-size: 1.08rem;
       letter-spacing: -0.01em;
     }
+    .brand-sub-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-top: -2px;
+    }
     .brand-sub {
       font-size: 0.72rem;
       color: var(--text-muted);
-      display: block;
-      margin-top: -2px;
+      display: inline-block;
+    }
+    .app-ver-tag {
+      font-size: 0.64rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+      opacity: 0.58;
+      user-select: none;
     }
 
     .topbar-controls {
@@ -212,14 +235,29 @@
       padding: 18px 16px calc(110px + env(safe-area-inset-bottom));
     }
 
-    /* Search & Mode Bar */
+    /* Search & Mode Bar — Sticky right below topbar on Main Library */
     .nav-bar {
+      position: sticky;
+      top: var(--topbar-h, 60px);
+      z-index: 100;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 18px;
+      background: var(--bg);
+      margin: -10px -16px 16px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.035);
+      transition: background 0.25s ease;
+    }
+    @media (max-width: 640px) {
+      .nav-bar {
+        gap: 8px;
+        padding: 8px 12px;
+        margin: -8px -16px 14px;
+      }
     }
     .search-wrap {
       flex: 1 1 260px;
@@ -2159,6 +2197,152 @@
       color: var(--text-muted);
       flex-shrink: 0;
     }
+    /* v8.0.1 Stacked Bible Index Tabs (포개지듯 Right-Edge Section Navigator) */
+    .section-index-rail {
+      position: fixed;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 108;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+    .section-index-rail.visible {
+      opacity: 1;
+    }
+    .section-index-rail.hidden {
+      display: none !important;
+    }
+    .section-index-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      padding: 6px 0;
+      pointer-events: auto;
+    }
+    .section-index-tab {
+      --tab-color: #84725E;
+      --idx: 0;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      width: 148px;
+      box-sizing: border-box;
+      gap: 7px;
+      margin-top: -5px;
+      padding: 8px 12px;
+      border: 1px solid rgba(44, 38, 33, 0.14);
+      border-right: none;
+      border-left: 4px solid var(--tab-color);
+      border-radius: 11px 0 0 11px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.77rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: -3px 3px 10px rgba(44, 38, 33, 0.10);
+      transform: translateX(110%);
+      opacity: 0;
+      z-index: calc(1 + var(--idx));
+      transition:
+        transform 0.36s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--idx) * 55ms),
+        opacity 0.28s ease calc(var(--idx) * 55ms),
+        background-color 0.18s ease,
+        color 0.18s ease,
+        box-shadow 0.18s ease;
+    }
+    .section-index-tab:first-child {
+      margin-top: 0;
+    }
+    .section-index-rail.visible .section-index-tab {
+      transform: translateX(6px);
+      opacity: 0.94;
+    }
+    .section-index-rail.visible .section-index-tab:hover {
+      transform: translateX(0);
+      opacity: 1;
+      z-index: 20;
+      box-shadow: -5px 4px 14px rgba(44, 38, 33, 0.16);
+    }
+    .section-index-rail.visible .section-index-tab.active {
+      transform: translateX(0);
+      opacity: 1;
+      z-index: 25;
+      background: var(--tab-color);
+      color: #FAF7F2;
+      border-color: var(--tab-color);
+      box-shadow: -6px 5px 16px rgba(44, 38, 33, 0.22);
+    }
+    .section-index-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--tab-color);
+      flex-shrink: 0;
+      transition: background-color 0.18s ease;
+    }
+    .section-index-tab.active .section-index-dot {
+      background: #FAF7F2;
+    }
+    .section-index-label {
+      line-height: 1.2;
+    }
+    .section-index-tab[data-sec-kind="prayer"]   { --tab-color: #C59B43; }
+    .section-index-tab[data-sec-kind="narrative"]{ --tab-color: #35505B; }
+    .section-index-tab[data-sec-kind="theme"]    { --tab-color: #84725E; }
+    .section-index-tab[data-sec-kind="questions"]{ --tab-color: #B55239; }
+    .section-index-tab[data-sec-kind="thinking"] { --tab-color: #2C2621; }
+    .section-index-tab[data-sec-kind="leader"]   { --tab-color: #4A6B5D; }
+    [data-theme="dark"] .section-index-tab {
+      border-color: rgba(255, 250, 240, 0.12);
+      box-shadow: -3px 3px 12px rgba(0, 0, 0, 0.36);
+    }
+    [data-theme="dark"] .section-index-tab[data-sec-kind="thinking"] { --tab-color: #C5A059; }
+    [data-theme="dark"] .section-index-rail.visible .section-index-tab[data-sec-kind="thinking"].active {
+      color: #1A1714;
+    }
+    [data-theme="dark"] .section-index-rail.visible .section-index-tab[data-sec-kind="thinking"].active .section-index-dot {
+      background: #1A1714;
+    }
+
+    /* Mobile (< 960px): Compact stacked edge-tongues that fan out smoothly on tap (zero text obstruction) */
+    @media (max-width: 960px) {
+      .section-index-tab {
+        width: auto;
+        padding: 8px 8px 8px 9px;
+        gap: 0;
+      }
+      .section-index-rail.expanded .section-index-tab {
+        width: 148px;
+      }
+      .section-index-label {
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        margin-left: 0;
+        transition: max-width 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, margin-left 0.2s ease;
+      }
+      .section-index-rail.expanded .section-index-tab {
+        padding: 8px 13px 8px 11px;
+      }
+      .section-index-rail.expanded .section-index-label {
+        max-width: 140px;
+        opacity: 1;
+        margin-left: 7px;
+      }
+      .section-index-rail.visible .section-index-tab {
+        transform: translateX(2px);
+      }
+    }
+    @media print { .section-index-rail { display: none !important; } }
   </style>
 </head>
 <body>
@@ -2170,7 +2354,7 @@
         <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For All" />
         <div>
           <span class="brand-title">Bible Study For All</span>
-          <span class="brand-sub" id="brand-sub">Family Worship Guide</span>
+          <span class="brand-sub-row"><span class="brand-sub" id="brand-sub">Family Worship Guide</span><span class="app-ver-tag" id="app-ver-tag">v1.0.0</span></span>
         </div>
       </div>
       <div class="topbar-controls">
@@ -2289,6 +2473,7 @@
           </div>
           <button class="daily-qt-cta" id="btn-finish-qt" type="button">✓ Finish Today's Q.T.</button>
         </div>
+        <nav id="reader-section-tabs" class="section-index-rail hidden" aria-label="Study Section Index"></nav>
         <div class="reader-nav-footer">
           <button class="reader-nav-btn" id="dock-prev" type="button">← <span id="lbl-dock-prev">Previous</span></button>
           <button class="reader-nav-btn" id="dock-next" type="button"><span id="lbl-dock-next">Next</span> →</button>
@@ -3128,6 +3313,7 @@
       state.currentStudy = null;
       state.qtSession = null;
       document.body.classList.remove('qt-container-mode');
+      if (typeof teardownReaderSectionTabs === 'function') teardownReaderSectionTabs();
       const libViewEl = document.getElementById('view-library');
       libViewEl.classList.remove('hidden');
       libViewEl.setAttribute('data-testament', state.testament || 'OT');
@@ -3395,12 +3581,148 @@
       wireLeaderControls();
       if (typeof syncQtCompleteBox === 'function') syncQtCompleteBox(study);
       if (typeof injectPerQuestionBibleButtons === 'function') injectPerQuestionBibleButtons(study);
+      if (typeof buildReaderSectionTabs === 'function') buildReaderSectionTabs();
 
       // Silent background prefetch of next guide
       const idx = state.currentList.findIndex(x => x.id === study.id);
       if (idx >= 0 && idx + 1 < state.currentList.length) {
         fetchStudyHtml(state.currentList[idx + 1]).catch(() => {});
       }
+    }
+
+    let _sectionTabsScrollHandler = null;
+    let _sectionTabsOutsideHandler = null;
+
+    function teardownReaderSectionTabs() {
+      const rail = document.getElementById('reader-section-tabs');
+      if (rail) {
+        rail.classList.remove('visible', 'expanded');
+        rail.classList.add('hidden');
+        rail.innerHTML = '';
+      }
+      if (_sectionTabsScrollHandler) {
+        window.removeEventListener('scroll', _sectionTabsScrollHandler);
+        _sectionTabsScrollHandler = null;
+      }
+      if (_sectionTabsOutsideHandler) {
+        document.removeEventListener('click', _sectionTabsOutsideHandler);
+        _sectionTabsOutsideHandler = null;
+      }
+    }
+
+    function buildReaderSectionTabs() {
+      teardownReaderSectionTabs();
+      const rail = document.getElementById('reader-section-tabs');
+      const bodyEl = document.getElementById('reader-body');
+      if (!rail || !bodyEl) return;
+
+      const isKo = state.lang === 'km';
+      const items = [];
+      const seenKinds = new Set();
+
+      const cards = bodyEl.querySelectorAll('.worship-card, .leader-section');
+      cards.forEach((card, idx) => {
+        const rawEl = card.querySelector('.prayer-toggle-title, h2, h3, .leader-bar-title');
+        const rawText = rawEl ? (rawEl.textContent || '').trim() : '';
+        let kind = 'theme';
+        let shortLabel = '';
+
+        if (card.id === 'opening-prayer-card' || card.classList.contains('card-prayer') || /기도|prayer/i.test(rawText)) {
+          kind = 'prayer';
+          shortLabel = isKo ? '기도문' : 'Prayer';
+        } else if (card.classList.contains('card-narrative') || /서사|연결|흐름|배경|narrative/i.test(rawText)) {
+          kind = 'narrative';
+          shortLabel = isKo ? '서사 연결' : 'Narrative';
+        } else if (/핵심|주제|theme|core|key\s*point|overview|요약/i.test(rawText)) {
+          kind = 'theme';
+          shortLabel = isKo ? '핵심 주제' : 'Key Theme';
+        } else if (card.classList.contains('card-questions') || /말씀\s*질문|질문|question/i.test(rawText)) {
+          kind = 'questions';
+          shortLabel = isKo ? '말씀 질문' : 'Questions';
+        } else if (card.classList.contains('card-thinking') || /critical|thinking|적용|생각/i.test(rawText)) {
+          kind = 'thinking';
+          shortLabel = 'Critical Thinking';
+        } else if (card.classList.contains('leader-section') || /리더|leader/i.test(rawText)) {
+          kind = 'leader';
+          shortLabel = isKo ? '리더 해설' : 'Leader';
+        } else {
+          shortLabel = rawText.replace(/^[^\w가-힣]+/, '').slice(0, 14) || (isKo ? `항목 ${idx + 1}` : `Part ${idx + 1}`);
+        }
+
+        const key = kind + '_' + shortLabel;
+        if (seenKinds.has(key)) return;
+        seenKinds.add(key);
+
+        if (!card.id) card.id = `bsfa-sec-${idx}`;
+        items.push({ el: card, id: card.id, kind, label: shortLabel });
+      });
+
+      if (items.length < 2) return;
+
+      const stack = document.createElement('div');
+      stack.className = 'section-index-stack';
+      items.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'section-index-tab' + (idx === 0 ? ' active' : '');
+        btn.dataset.secTarget = item.id;
+        btn.dataset.secKind = item.kind;
+        btn.style.setProperty('--idx', String(idx));
+        btn.setAttribute('aria-label', item.label);
+        btn.title = item.label;
+        btn.innerHTML = `<span class="section-index-dot" aria-hidden="true"></span><span class="section-index-label">${escapeHtml(item.label)}</span>`;
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isMobile = window.innerWidth <= 960;
+          if (isMobile && !rail.classList.contains('expanded')) {
+            rail.classList.add('expanded');
+            return;
+          }
+          if (item.kind === 'prayer' && item.el.classList.contains('prayer-collapsed')) {
+            const pBtn = document.getElementById('btn-opening-prayer-toggle');
+            if (pBtn) pBtn.click();
+          }
+          const topbarH = (document.getElementById('topbar')?.offsetHeight || 60) + 14;
+          const y = item.el.getBoundingClientRect().top + window.scrollY - topbarH;
+          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+          stack.querySelectorAll('.section-index-tab').forEach(b => b.classList.toggle('active', b === btn));
+          if (isMobile) {
+            setTimeout(() => rail.classList.remove('expanded'), 220);
+          }
+        });
+        stack.appendChild(btn);
+      });
+
+      rail.appendChild(stack);
+      rail.classList.remove('hidden');
+
+      const updateActiveAndVisibility = () => {
+        if (document.getElementById('view-reader')?.classList.contains('hidden')) {
+          rail.classList.remove('visible');
+          return;
+        }
+        const shouldShow = window.scrollY > 90 || window.innerWidth >= 1180;
+        rail.classList.toggle('visible', shouldShow);
+        if (!shouldShow) rail.classList.remove('expanded');
+
+        const topOffset = (document.getElementById('topbar')?.offsetHeight || 60) + 90;
+        let activeIdx = 0;
+        for (let i = 0; i < items.length; i++) {
+          const rect = items[i].el.getBoundingClientRect();
+          if (rect.top <= topOffset) activeIdx = i;
+        }
+        stack.querySelectorAll('.section-index-tab').forEach((b, i) => {
+          b.classList.toggle('active', i === activeIdx);
+        });
+      };
+
+      _sectionTabsScrollHandler = updateActiveAndVisibility;
+      window.addEventListener('scroll', _sectionTabsScrollHandler, { passive: true });
+      _sectionTabsOutsideHandler = (e) => {
+        if (!rail.contains(e.target)) rail.classList.remove('expanded');
+      };
+      document.addEventListener('click', _sectionTabsOutsideHandler);
+      requestAnimationFrame(updateActiveAndVisibility);
     }
 
     function wireLeaderControls() {
@@ -6612,6 +6934,18 @@
         new MutationObserver(syncFabLift).observe(dock, { attributes: true, attributeFilter: ['class'] });
       }
       syncFabLift();
+
+      // Keep --topbar-h synced to exact #topbar height so sticky .nav-bar never overlaps or gaps
+      const topbarEl = document.getElementById('topbar');
+      function syncTopbarHeight() {
+        if (!topbarEl) return;
+        document.documentElement.style.setProperty('--topbar-h', topbarEl.offsetHeight + 'px');
+      }
+      syncTopbarHeight();
+      window.addEventListener('resize', syncTopbarHeight, { passive: true });
+      if (topbarEl && typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(syncTopbarHeight).observe(topbarEl);
+      }
 
       // Smart Auto-Hide on scroll down, pop back up on scroll up (or near top/bottom)
       let lastScrollY = window.scrollY;
