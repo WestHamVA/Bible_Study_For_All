@@ -3,9 +3,13 @@
 Generate bible_study_for_all_git_starter/data/release.json on main deploys.
 
 Chair Policy:
+- Reads Git-committed data/release.json via `git show HEAD:...` so actions/cache@v4
+  restoring bible_study_for_all_git_starter/data never clobbers curated release notes.
 - Every PR merged to main is USER-FACING by default (userFacing: true).
+- When data/release.json was edited in HEAD or carries a newer semver (e.g. 7.4.0),
+  preserves its semver base (`7.4.0+{sha}`), messageKo/messageEn, and changesKo/changesEn.
 - To ship a silent hotfix, post `user-facing:false` in any PR comment,
-  the PR description, or the commit message -> preserves previous version
+  the PR description, or the commit message -> preserves previous live version
   and release notes untouched (userFacing: false).
 - Scheduled 06:00 UTC Drive syncs are ALWAYS silent (userFacing: false).
 - Never falls back to raw Git commit subjects.
@@ -20,6 +24,7 @@ import subprocess
 import urllib.request
 
 APP_DIR = pathlib.Path("bible_study_for_all_git_starter")
+GIT_RELEASE_PATH = "bible_study_for_all_git_starter/data/release.json"
 OUT_PATH = APP_DIR / "data" / "release.json"
 MANIFEST_PATH = APP_DIR / "data" / "manifest.json"
 STATE_PATH = APP_DIR / "data" / ".release_state.json"
@@ -30,6 +35,7 @@ DEFAULT_EN = "New Bible study updates and app improvements are now available."
 
 VOLATILE_MANIFEST_KEYS = {"generatedAt", "updatedAt", "syncedAt", "timestamp", "buildTime"}
 SILENT_FLAG_RE = re.compile(r"(?i)\buser[-_\s]*facing\s*:\s*false\b")
+SEMVER_RE = re.compile(r"^v?(\d+)\.(\d+)(?:\.(\d+))?$")
 
 
 def run_git(args):
@@ -45,6 +51,44 @@ def get_commit_info():
     )
     files = [line.strip().replace("\\", "/") for line in changed.splitlines() if line.strip()]
     return sha, short_sha, body, files
+
+
+def load_git_committed_release() -> dict:
+    """Read data/release.json straight from Git HEAD so actions/cache@v4 cannot clobber it."""
+    try:
+        raw = run_git(["show", f"HEAD:{GIT_RELEASE_PATH}"])
+        data = json.loads(raw)
+        return data if isinstance(data, dict) else {}
+    except Exception as exc:
+        print(f"Warning: Could not read {GIT_RELEASE_PATH} from Git HEAD: {exc}")
+        return {}
+
+
+def parse_semver(version: str):
+    if not version:
+        return None
+    match = SEMVER_RE.match(version.strip())
+    if not match:
+        return None
+    major, minor, patch = match.group(1), match.group(2), match.group(3) or "0"
+    return (int(major), int(minor), int(patch))
+
+
+def is_newer_semver(candidate_base: str, previous_base: str) -> bool:
+    cand = parse_semver(candidate_base)
+    if not cand:
+        return False
+    prev = parse_semver(previous_base)
+    if not prev:
+        # Any valid semver (e.g. 7.4.0) is newer than a raw commit SHA (e.g. 55db7b6)
+        return True
+    return cand > prev
+
+
+def clean_str_list(value) -> list[str]:
+    if not isinstance(value, list):
+        return []
+    return [str(item).strip() for item in value if str(item).strip()]
 
 
 def github_api_get(url: str, token: str):
@@ -110,13 +154,15 @@ def normalize_app_path(path: str) -> str:
     return low[len(prefix):] if low.startswith(prefix) else low
 
 
-def extract_base_version(prev_version: str) -> str:
-    if not prev_version or prev_version == "starter":
+def extract_base_version(version_str: str) -> str:
+    if not version_str:
         return ""
-    return prev_version.split("+", 1)[0].strip()
+    base = str(version_str).split("+", 1)[0].strip()
+    return "" if base.lower() == "starter" else base
 
 
 def load_previous_release() -> dict:
+    """Load the last deployed release.json (cached on disk or live on GitHub Pages)."""
     local_data = {}
     if OUT_PATH.is_file():
         try:
@@ -206,9 +252,37 @@ def build_user_facing_notes(files, drive_changed: bool, note_ko, note_en):
     return msg_ko, msg_en, changes_ko, changes_en
 
 
+def resolve_curated_notes(git_release: dict, note_ko, note_en):
+    curated_msg_ko = str(git_release.get("messageKo") or "").strip()
+    curated_msg_en = str(git_release.get("messageEn") or "").strip()
+    curated_changes_ko = clean_str_list(git_release.get("changesKo"))
+    curated_changes_en = clean_str_list(git_release.get("changesEn"))
+
+    if not (curated_msg_ko or curated_msg_en or curated_changes_ko or curated_changes_en):
+        return None
+
+    msg_ko = note_ko or curated_msg_ko or (curated_changes_ko[0] if curated_changes_ko else DEFAULT_KO)
+    msg_en = note_en or curated_msg_en or (curated_changes_en[0] if curated_changes_en else DEFAULT_EN)
+
+    changes_ko = list(curated_changes_ko)
+    changes_en = list(curated_changes_en)
+    if note_ko and note_ko not in changes_ko:
+        changes_ko.insert(0, note_ko)
+    if note_en and note_en not in changes_en:
+        changes_en.insert(0, note_en)
+
+    if not changes_ko:
+        changes_ko = [msg_ko]
+    if not changes_en:
+        changes_en = [msg_en]
+
+    return msg_ko, msg_en, changes_ko, changes_en
+
+
 def main():
     full_sha, short_sha, commit_body, files = get_commit_info()
     prev = load_previous_release()
+    git_release = load_git_committed_release()
     event_name = os.getenv("GITHUB_EVENT_NAME", "push")
 
     pr_texts = fetch_pr_texts(full_sha)
@@ -238,19 +312,43 @@ def main():
             "userFacing": False,
             "messageKo": prev.get("messageKo") or DEFAULT_KO,
             "messageEn": prev.get("messageEn") or DEFAULT_EN,
-            "changesKo": prev.get("changesKo") or [prev.get("messageKo") or DEFAULT_KO],
-            "changesEn": prev.get("changesEn") or [prev.get("messageEn") or DEFAULT_EN],
+            "changesKo": clean_str_list(prev.get("changesKo")) or [prev.get("messageKo") or DEFAULT_KO],
+            "changesEn": clean_str_list(prev.get("changesEn")) or [prev.get("messageEn") or DEFAULT_EN],
             "updatedAt": prev.get("updatedAt") or now_utc,
         }
         status_label = f"SILENT ({reason}; preserved version={prev_version})"
     else:
-        base_ver = extract_base_version(prev.get("version", ""))
+        prev_base = extract_base_version(prev.get("version", ""))
+        git_base = extract_base_version(git_release.get("version", ""))
+        release_edited_in_head = any(normalize_app_path(f) == "data/release.json" for f in files)
+        newer_semver_in_git = is_newer_semver(git_base, prev_base)
+        use_curated = bool(git_release and (release_edited_in_head or newer_semver_in_git))
+
+        # Choose version base: prefer curated Git semver when edited/newer, else keep semver base
+        if use_curated and git_base:
+            base_ver = git_base
+        elif parse_semver(prev_base):
+            base_ver = prev_base
+        elif parse_semver(git_base):
+            base_ver = git_base
+        else:
+            base_ver = prev_base or git_base
+
         new_version = f"{base_ver}+{short_sha}" if base_ver else short_sha
+
         note_ko = extract_note(all_texts, "User Note (KO)")
         note_en = extract_note(all_texts, "User Note (EN)")
-        msg_ko, msg_en, changes_ko, changes_en = build_user_facing_notes(
-            files, drive_changed, note_ko, note_en
-        )
+
+        curated = resolve_curated_notes(git_release, note_ko, note_en) if use_curated else None
+        if curated:
+            msg_ko, msg_en, changes_ko, changes_en = curated
+            note_source = "curated Git release.json"
+        else:
+            msg_ko, msg_en, changes_ko, changes_en = build_user_facing_notes(
+                files, drive_changed, note_ko, note_en
+            )
+            note_source = "auto path/PR notes"
+
         payload = {
             "version": new_version,
             "userFacing": True,
@@ -260,7 +358,7 @@ def main():
             "changesEn": changes_en,
             "updatedAt": now_utc,
         }
-        status_label = f"USER-FACING ({reason}; bumped version={new_version})"
+        status_label = f"USER-FACING ({reason}; {note_source}; version={new_version})"
 
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATH.write_text(
