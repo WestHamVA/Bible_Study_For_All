@@ -1,23 +1,23 @@
 {
-  "version": "7.3.0",
+  "version": "7.4.0",
   "releasedAt": "2026-12-09",
-  "messageKo": "노트 바로가기 수정, Q.T. 전용 기록·나눔 기능, 전체 화면 뒤로가기(제스처)가 추가되었습니다.",
-  "messageEn": "v7.3 fixes All Notes links, adds a dedicated Q.T. Journal & Auto-Share, and enables full app-wide Back navigation.",
+  "messageKo": "오늘의 10분 Q.T. 개편, Q.T. 묵상 기록·나눔, 전체 화면 뒤로가기, 전체 개요 숨김 버그 수정이 적용되었습니다.",
+  "messageEn": "v7.4 introduces Today's 10-Min Q.T. Journal & Auto-Share, full app-wide Back navigation, and major reader/notes fixes.",
   "changesKo": [
+    "오늘의 Q.T.를 '오늘의 10분 Q.T.'로 개편하고 나눔 문구를 깔끔하게 정리 (중복 문구 제거)",
+    "Q.T. 완료 창과 노트 'Q.T. 기록' 탭에서 작성한 나의 묵상이 본문 요약·링크와 함께 자동 공유되도록 개선 (일반 말씀 노트와 분리)",
     "전체 노트에서 말씀 노트를 누르면 해당 본문(한국어·영어 모두)으로 바로 이동하도록 수정",
-    "노트에 Q.T. 기록 탭 신설 (일반 말씀 노트와 분리 저장) 및 전체 탭에서 전체·말씀·Q.T. 필터 지원",
-    "오늘의 Q.T. 완료 창에 '오늘의 Q.T. 나누기' 버튼 추가 (오늘 날짜·말씀 요약·Q.T. 묵상 노트·바로가기 링크 자동 수집)",
     "모바일 뒤로가기/스와이프가 장(Chapter) → 책 목록 → 홈 순서로 앱 전체에서 자연스럽게 동작",
     "영어(EN) 전환 시 하단 메뉴 'More' 버튼이 화면 밖으로 넘치지 않도록 모바일 반응형 레이아웃 개선",
     "전체 개요(Full) 등에서 기도문 아래 서사 연결·핵심 주제·말씀질문·Critical Thinking이 리더 해설로 잘못 숨겨지던 버그 수정"
   ],
   "changesEn": [
+    "Updated Daily Q.T. to 'Today's 10-Min Q.T.' with a cleaner, non-repetitive share format",
+    "Added a live Q.T. reflection box inside the completion modal (synced with Notes → Q.T.) so your Q.T. note is always included with the brief summary and link",
     "Fixed All Notes clicks to jump directly to the exact associated passage across both Korean & English catalogs",
-    "Added a dedicated Q.T. Journal tab (kept separate from regular passage study notes) plus All / Study / Q.T. filters",
-    "Added 'Share Today's Q.T.' on the Matthew 25:21 modal to auto-collect today's date, brief passage summary, Q.T. reflection, and direct link",
     "Enabled full app-wide mobile Back / edge-swipe navigation (Overlays → Reader → Book Chapters → Library Home)",
     "Fixed mobile bottom pill dock overflow in English so 'More' always fits cleanly inside the bar",
-    "Fixed critical Full-Book reader bug where decorative <hr> dividers after Prayer accidentally hid Narrative, Key Themes, Questions, and Critical Thinking inside the Leader lock"
+    "Fixed Full-Book reader bug where decorative <hr> dividers after Prayer accidentally hid Narrative, Key Themes, Questions, and Critical Thinking inside the Leader lock"
   ],
   "userFacing": true
 }
