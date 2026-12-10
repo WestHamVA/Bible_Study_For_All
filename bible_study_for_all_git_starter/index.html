@@ -2560,6 +2560,288 @@
       background: rgba(124, 165, 182, 0.14);
       border-color: rgba(124, 165, 182, 0.35);
     }
+    /* v1.1.0 3-Tab Animated Install Walkthrough Modal */
+    .install-guide-card {
+      max-width: 440px !important;
+      padding: 20px 18px !important;
+    }
+    .ig-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 14px;
+    }
+    .ig-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 8px 4px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+      white-space: nowrap;
+    }
+    .ig-tab.active {
+      background: #35505B;
+      color: #FAF7F2;
+      box-shadow: 0 2px 8px rgba(53, 80, 91, 0.25);
+    }
+    .ig-tab[data-ig-tab="kakao"].active {
+      background: #FEE500;
+      color: #191919;
+      box-shadow: 0 2px 8px rgba(200, 175, 0, 0.3);
+    }
+    .ig-stage {
+      background: linear-gradient(180deg, var(--surface-alt) 0%, var(--bg) 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .ig-phone {
+      width: 210px;
+      height: 196px;
+      background: #1C1917;
+      border-radius: 22px;
+      padding: 7px;
+      box-shadow: 0 10px 26px rgba(28, 25, 23, 0.24);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .ig-phone-notch {
+      width: 52px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      margin: 2px auto 6px;
+      flex-shrink: 0;
+    }
+    .ig-phone-screen {
+      flex: 1;
+      background: #FAF7F2;
+      color: #1C1917;
+      border-radius: 15px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-family: var(--font-sans);
+    }
+    .ig-bar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 9px;
+      background: #EFE9DF;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .ig-bar-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 6px 8px;
+      background: #EFE9DF;
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .ig-mock-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      text-align: center;
+      gap: 4px;
+      position: relative;
+    }
+    .ig-mock-sheet {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 8px;
+      background: #FFFFFF;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      border-radius: 11px;
+      padding: 7px 9px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      animation: igSheetUp 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ig-mock-menu {
+      position: absolute;
+      right: 8px;
+      top: 6px;
+      width: 124px;
+      background: #FFFFFF;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      border-radius: 10px;
+      padding: 6px 8px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: left;
+      animation: igSheetUp 0.3s ease;
+    }
+    .ig-mock-row {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 4px 6px;
+      border-radius: 6px;
+      color: #57534E;
+    }
+    .ig-mock-row.hot {
+      background: #FEF3C7;
+      color: #92400E;
+      font-weight: 800;
+      border: 1.5px solid #D97706;
+    }
+    .ig-pulse-target {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 6px;
+      border-radius: 7px;
+      background: #B55239;
+      color: #FFFFFF !important;
+      font-weight: 800;
+      box-shadow: 0 0 0 0 rgba(181, 82, 57, 0.7);
+      animation: igPulseRing 1.3s infinite;
+    }
+    @keyframes igPulseRing {
+      0%   { box-shadow: 0 0 0 0 rgba(181, 82, 57, 0.72); transform: scale(1); }
+      65%  { box-shadow: 0 0 0 9px rgba(181, 82, 57, 0); transform: scale(1.06); }
+      100% { box-shadow: 0 0 0 0 rgba(181, 82, 57, 0); transform: scale(1); }
+    }
+    @keyframes igSheetUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .ig-step-dots {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+    .ig-dot {
+      width: 24px;
+      height: 6px;
+      border-radius: 999px;
+      border: none;
+      background: var(--border);
+      cursor: pointer;
+      padding: 0;
+      transition: background-color 0.2s ease, width 0.2s ease;
+    }
+    .ig-dot.active {
+      width: 34px;
+      background: #B55239;
+    }
+    .ig-caption {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      text-align: center;
+      line-height: 1.4;
+      min-height: 2.4em;
+    }
+    .ig-steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .ig-step-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.8rem;
+      line-height: 1.4;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+    }
+    .ig-step-item.active {
+      border-color: #B55239;
+      background: rgba(181, 82, 57, 0.08);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .ig-step-num {
+      width: 21px;
+      height: 21px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .ig-step-item.active .ig-step-num {
+      background: #B55239;
+      color: #FAF7F2;
+    }
+    .ig-action-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ig-action-btn {
+      flex: 1 1 140px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 9px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .ig-action-btn.primary {
+      background: #35505B;
+      border-color: #35505B;
+      color: #FAF7F2;
+    }
+    .ig-action-btn.kakao {
+      background: #FEE500;
+      border-color: #E6CE00;
+      color: #191919;
+    }
+    .install-hero-banner.kakao-mode {
+      background: linear-gradient(135deg, #3C1E1E 0%, #2B1810 100%) !important;
+      border: 1.5px solid #FEE500;
+    }
+    .install-hero-banner.kakao-mode .install-hero-cta {
+      background: #FEE500 !important;
+      color: #191919 !important;
+    }
   </style>
 </head>
 <body>
@@ -2571,7 +2853,7 @@
         <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For All" />
         <div>
           <span class="brand-title">Bible Study For All</span>
-          <span class="brand-sub-row"><span class="brand-sub" id="brand-sub">Family Worship Guide</span><span class="app-ver-tag" id="app-ver-tag">v1.0.1</span></span>
+          <span class="brand-sub-row"><span class="brand-sub" id="brand-sub">Family Worship Guide</span><span class="app-ver-tag" id="app-ver-tag">v1.1.0</span></span>
         </div>
       </div>
       <div class="topbar-controls">
@@ -2769,54 +3051,38 @@
     </div>
   </div>
 
-  <!-- v6.2 Easy 1-2-3 Visual Safari Install Guide (Mom-Friendly) -->
+  <!-- v1.1.0 Smart 3-Tab Animated Install Guide (KakaoTalk / Android / iOS) -->
   <div class="v31-modal-backdrop hidden" id="ios-install-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-ios-install-title">
-    <div class="v31-modal-card" style="max-width:450px;padding:22px 20px;">
+    <div class="v31-modal-card install-guide-card">
       <div class="v31-modal-head" style="margin-bottom:10px;">
-        <h3 class="v31-modal-title" id="lbl-ios-install-title">Save App to Home Screen</h3>
+        <h3 class="v31-modal-title" id="lbl-ios-install-title">앱 설치 방법 (Install Guide)</h3>
         <button class="v31-close-btn" id="btn-close-ios-install" type="button" aria-label="Close">✕</button>
       </div>
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
-        <img src="./icons/icon-192.png" alt="Bible Study For All" style="width:54px;height:54px;border-radius:13px;box-shadow:0 4px 12px rgba(44,34,30,0.22);" />
-        <div style="font-size:13.8px;line-height:1.5;color:var(--text-muted);" id="lbl-ios-install-intro">Follow these 3 easy steps to put this icon right on your iPhone or iPad screen.</div>
+
+      <div class="ig-tabs" role="tablist" aria-label="Device Install Guide">
+        <button type="button" class="ig-tab" data-ig-tab="kakao" id="tab-ig-kakao">💬 카카오톡</button>
+        <button type="button" class="ig-tab" data-ig-tab="android" id="tab-ig-android">🤖 안드로이드</button>
+        <button type="button" class="ig-tab" data-ig-tab="ios" id="tab-ig-ios">🍎 아이폰</button>
       </div>
 
-      <div class="ez-step-card" style="background:var(--accent-soft);border-color:#C59B43;font-size:13.5px;padding:10px 12px;">
-        <span style="font-size:18px;line-height:1;">💡</span>
-        <div id="lbl-ios-step-0"></div>
-      </div>
-
-      <div class="ez-step-card">
-        <span class="ez-step-badge">1</span>
-        <div>
-          <div id="lbl-ios-step-1"></div>
-          <div class="ez-visual-pill">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#007AFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
-            <span id="lbl-ios-pill-1">Share</span>
-          </div>
+      <div class="ig-stage" id="ig-stage" aria-live="polite">
+        <div class="ig-phone">
+          <div class="ig-phone-notch"></div>
+          <div class="ig-phone-screen" id="ig-phone-screen"></div>
         </div>
-      </div>
-
-      <div class="ez-step-card">
-        <span class="ez-step-badge">2</span>
-        <div>
-          <div id="lbl-ios-step-2"></div>
-          <div class="ez-visual-pill">
-            <span style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:1.8px solid currentColor;border-radius:5px;font-size:15px;font-weight:700;line-height:1;">+</span>
-            <span id="lbl-ios-pill-2">Add to Home Screen</span>
-          </div>
+        <div class="ig-step-dots" id="ig-step-dots">
+          <button type="button" class="ig-dot active" data-ig-step="0" aria-label="Step 1"></button>
+          <button type="button" class="ig-dot" data-ig-step="1" aria-label="Step 2"></button>
+          <button type="button" class="ig-dot" data-ig-step="2" aria-label="Step 3"></button>
         </div>
+        <div class="ig-caption" id="ig-caption"></div>
       </div>
 
-      <div class="ez-step-card">
-        <span class="ez-step-badge">3</span>
-        <div>
-          <div id="lbl-ios-step-3"></div>
-          <div class="ez-blue-pill" id="lbl-ios-pill-3">Add</div>
-        </div>
-      </div>
+      <div class="ig-steps-list" id="ig-steps-list"></div>
 
-      <button class="v31-submit-btn" id="btn-done-ios-install" type="button" style="width:100%;padding:12px 16px;font-size:15px;margin-top:4px;">Got It</button>
+      <div class="ig-action-row" id="ig-action-row"></div>
+
+      <button class="v31-submit-btn" id="btn-done-ios-install" type="button" style="width:100%;padding:11px 16px;font-size:14.5px;margin-top:8px;">확인</button>
     </div>
   </div>
 
@@ -7308,7 +7574,301 @@
       if (typeof MutationObserver !== 'undefined') {
         new MutationObserver(syncV101Ui).observe(document.body, { attributes: true, attributeFilter: ['class'] });
       }
+      // v1.1.0 KakaoTalk Auto-Escape & 3-Tab Animated Install Walkthrough Engine
+      const isKakaoInApp = /KAKAOTALK/i.test(navigator.userAgent || '');
+      const isAndroidDev = /Android/i.test(navigator.userAgent || '');
+      const isIosDev = /iPad|iPhone|iPod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+      let igActiveTab = isKakaoInApp ? 'kakao' : (isAndroidDev ? 'android' : 'ios');
+      let igActiveStep = 0;
+      let igTimer = null;
+
+      function openInExternalBrowserFromKakao() {
+        const targetUrl = window.location.href;
+        if (isKakaoInApp) {
+          window.location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(targetUrl);
+        } else {
+          window.open(targetUrl, '_blank', 'noopener');
+        }
+      }
+
+      async function copyAppLinkForInstall() {
+        const isKo = state.lang === 'km';
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          showToast(isKo ? '✓ 주소가 복사되었습니다! Chrome 또는 Safari 주소창에 붙여넣으세요.' : '✓ Link copied! Paste it into Chrome or Safari.');
+        } catch (_) {
+          showToast(isKo ? '주소창의 링크를 복사해 Chrome/Safari에서 열어주세요.' : 'Copy the URL and open it in Chrome or Safari.');
+        }
+      }
+
+      function getInstallGuideData(tab, isKo) {
+        if (tab === 'kakao') {
+          return {
+            steps: isKo
+              ? [
+                  '카카오톡 화면 오른쪽 아래 ⋮ (더보기) 버튼을 누르세요.',
+                  '메뉴에서 "다른 브라우저로 열기"를 선택하세요.',
+                  'Chrome 또는 Safari가 열리면 거기서 앱을 설치할 수 있어요!'
+                ]
+              : [
+                  'Tap the bottom-right ⋮ (More) button inside KakaoTalk.',
+                  'Choose "Open in Other Browser" (Chrome or Safari).',
+                  'Once opened in Chrome/Safari, tap Install App!'
+                ],
+            frames: [
+              `<div class="ig-bar-top"><span>✕ 카카오톡</span><span>bible_study...</span><span></span></div>
+               <div class="ig-mock-body"><div style="font-size:11px;font-weight:700;color:#35505B;">Bible Study For All</div><div style="font-size:9px;color:#78716C;">${isKo ? '인앱 브라우저에서는 설치 불가' : 'Cannot install inside KakaoTalk'}</div></div>
+               <div class="ig-bar-bottom"><span>‹</span><span>›</span><span>↻</span><span class="ig-pulse-target">⋮</span></div>`,
+              `<div class="ig-bar-top"><span>✕ 카카오톡</span><span>bible_study...</span><span></span></div>
+               <div class="ig-mock-body">
+                 <div class="ig-mock-sheet">
+                   <div class="ig-mock-row">${isKo ? 'URL 복사' : 'Copy Link'}</div>
+                   <div class="ig-mock-row hot"><span class="ig-pulse-target" style="font-size:9.5px;">🌐 ${isKo ? '다른 브라우저로 열기' : 'Open in Other Browser'}</span></div>
+                 </div>
+               </div>
+               <div class="ig-bar-bottom"><span>‹</span><span>›</span><span>↻</span><span>⋮</span></div>`,
+              `<div class="ig-bar-top" style="background:#35505B;color:#FAF7F2;"><span>🌐 Chrome / Safari</span><span>✓</span></div>
+               <div class="ig-mock-body">
+                 <div style="font-size:24px;">✅</div>
+                 <div style="font-size:11px;font-weight:800;color:#35505B;">${isKo ? '외부 브라우저로 전환 완료!' : 'Opened in Main Browser!'}</div>
+                 <div style="font-size:9.5px;color:#57534E;">${isKo ? '이제 안드로이드 / 아이폰 탭에서 설치하세요' : 'Now follow the Android or iPhone tab'}</div>
+               </div>
+               <div class="ig-bar-bottom"><span style="font-size:9.5px;color:#B55239;">↓ ${isKo ? '앱 설치 가능' : 'Ready to Install'}</span></div>`
+            ]
+          };
+        }
+        if (tab === 'android') {
+          return {
+            steps: isKo
+              ? [
+                  'Chrome 브라우저 오른쪽 위 ⋮ 메뉴 버튼을 누르세요.',
+                  '메뉴에서 "앱 설치" 또는 "홈 화면에 추가"를 누르세요.',
+                  '팝업 창에서 "설치"를 누르면 홈 화면에 아이콘이 생겨요!'
+                ]
+              : [
+                  'In Chrome, tap the top-right ⋮ menu button.',
+                  'Tap "Install app" or "Add to Home screen".',
+                  'Tap "Install" to place the icon on your Home screen!'
+                ],
+            frames: [
+              `<div class="ig-bar-top"><span>🔒 westhamva.github.io</span><span class="ig-pulse-target">⋮</span></div>
+               <div class="ig-mock-body"><div style="font-size:11px;font-weight:700;color:#35505B;">Bible Study For All</div><div style="font-size:9px;color:#78716C;">Chrome</div></div>
+               <div class="ig-bar-bottom"><span>◁</span><span>○</span><span>▢</span></div>`,
+              `<div class="ig-bar-top"><span>🔒 westhamva.github.io</span><span>⋮</span></div>
+               <div class="ig-mock-body">
+                 <div class="ig-mock-menu">
+                   <div class="ig-mock-row">${isKo ? '북마크' : 'Bookmark'}</div>
+                   <div class="ig-mock-row hot"><span class="ig-pulse-target" style="font-size:9px;">📲 ${isKo ? '앱 설치' : 'Install app'}</span></div>
+                   <div class="ig-mock-row">${isKo ? '공유' : 'Share'}</div>
+                 </div>
+               </div>
+               <div class="ig-bar-bottom"><span>◁</span><span>○</span><span>▢</span></div>`,
+              `<div class="ig-bar-top"><span>🔒 westhamva.github.io</span><span>⋮</span></div>
+               <div class="ig-mock-body">
+                 <div class="ig-mock-sheet" style="text-align:center;">
+                   <div style="font-size:10.5px;font-weight:800;">${isKo ? 'Bible Study For All 설치?' : 'Install Bible Study For All?'}</div>
+                   <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;align-items:center;">
+                     <span style="font-size:9.5px;color:#78716C;">${isKo ? '취소' : 'Cancel'}</span>
+                     <span class="ig-pulse-target" style="font-size:9.5px;">${isKo ? '설치' : 'Install'}</span>
+                   </div>
+                 </div>
+               </div>
+               <div class="ig-bar-bottom"><span>◁</span><span>○</span><span>▢</span></div>`
+            ]
+          };
+        }
+        return {
+          steps: isKo
+            ? [
+                'Safari 화면 맨 아래 가운데 공유(□↑) 아이콘을 누르세요.',
+                '아래로 살짝 내려 "홈 화면에 추가 (+)"를 누르세요.',
+                '오른쪽 위 "추가"를 누르면 아이폰 바탕화면에 저장돼요!'
+              ]
+            : [
+                'In Safari, tap the bottom-center Share (□↑) icon.',
+                'Scroll down slightly and tap "Add to Home Screen (+)".',
+                'Tap "Add" at the top-right to save it to your Home Screen!'
+              ],
+          frames: [
+            `<div class="ig-bar-top"><span>Safari</span><span>westhamva.github.io</span></div>
+             <div class="ig-mock-body"><div style="font-size:11px;font-weight:700;color:#35505B;">Bible Study For All</div><div style="font-size:9px;color:#78716C;">iPhone / iPad Safari</div></div>
+             <div class="ig-bar-bottom"><span>‹</span><span>›</span><span class="ig-pulse-target">□↑</span><span>📖</span><span>▢</span></div>`,
+            `<div class="ig-bar-top"><span>Safari</span><span>westhamva.github.io</span></div>
+             <div class="ig-mock-body">
+               <div class="ig-mock-sheet">
+                 <div class="ig-mock-row">${isKo ? '복사하기' : 'Copy'}</div>
+                 <div class="ig-mock-row hot"><span class="ig-pulse-target" style="font-size:9px;">＋ ${isKo ? '홈 화면에 추가' : 'Add to Home Screen'}</span></div>
+               </div>
+             </div>
+             <div class="ig-bar-bottom"><span>‹</span><span>›</span><span>□↑</span><span>📖</span><span>▢</span></div>`,
+            `<div class="ig-bar-top"><span>${isKo ? '취소' : 'Cancel'}</span><span>${isKo ? '홈 화면에 추가' : 'Add to Home'}</span><span class="ig-pulse-target" style="font-size:9.5px;">${isKo ? '추가' : 'Add'}</span></div>
+             <div class="ig-mock-body">
+               <div style="width:36px;height:36px;border-radius:9px;background:#35505B;color:#FAF7F2;display:grid;place-items:center;font-weight:800;font-size:14px;">✝</div>
+               <div style="font-size:10px;font-weight:700;">Bible Study For All</div>
+             </div>
+             <div class="ig-bar-bottom"><span style="font-size:9px;color:#57534E;">${isKo ? '바탕화면 아이콘 완성!' : 'Icon added to Home Screen!'}</span></div>`
+          ]
+        };
+      }
+
+      function renderInstallGuideModal() {
+        const isKo = state.lang === 'km';
+        const titleEl = document.getElementById('lbl-ios-install-title');
+        if (titleEl) titleEl.textContent = isKo ? '앱 설치 방법 (따라 하기)' : 'How to Install App';
+        const tK = document.getElementById('tab-ig-kakao');
+        const tA = document.getElementById('tab-ig-android');
+        const tI = document.getElementById('tab-ig-ios');
+        if (tK) tK.textContent = isKo ? '💬 카카오톡' : '💬 KakaoTalk';
+        if (tA) tA.textContent = isKo ? '🤖 안드로이드' : '🤖 Android';
+        if (tI) tI.textContent = isKo ? '🍎 아이폰' : '🍎 iPhone';
+        const doneBtn = document.getElementById('btn-done-ios-install');
+        if (doneBtn) doneBtn.textContent = isKo ? '확인' : 'Got It';
+
+        document.querySelectorAll('[data-ig-tab]').forEach(b => {
+          b.classList.toggle('active', b.dataset.igTab === igActiveTab);
+        });
+
+        const data = getInstallGuideData(igActiveTab, isKo);
+        const screenEl = document.getElementById('ig-phone-screen');
+        const capEl = document.getElementById('ig-caption');
+        const listEl = document.getElementById('ig-steps-list');
+        const actEl = document.getElementById('ig-action-row');
+
+        if (screenEl) screenEl.innerHTML = data.frames[igActiveStep] || data.frames[0];
+        if (capEl) capEl.textContent = `${igActiveStep + 1}. ${data.steps[igActiveStep] || ''}`;
+
+        document.querySelectorAll('[data-ig-step]').forEach(d => {
+          d.classList.toggle('active', Number(d.dataset.igStep) === igActiveStep);
+        });
+
+        if (listEl) {
+          listEl.innerHTML = data.steps.map((txt, idx) => `
+            <div class="ig-step-item ${idx === igActiveStep ? 'active' : ''}" data-ig-pick="${idx}">
+              <span class="ig-step-num">${idx + 1}</span>
+              <span>${escapeHtml(txt)}</span>
+            </div>
+          `).join('');
+          listEl.querySelectorAll('[data-ig-pick]').forEach(el => {
+            el.onclick = () => {
+              igActiveStep = Number(el.dataset.igPick);
+              renderInstallGuideModal();
+              restartIgLoop();
+            };
+          });
+        }
+
+        if (actEl) {
+          if (igActiveTab === 'kakao') {
+            actEl.innerHTML = `
+              <button type="button" class="ig-action-btn kakao" id="btn-ig-kakao-escape">🌐 ${isKo ? '외부 브라우저로 바로 열기' : 'Open External Browser'}</button>
+              <button type="button" class="ig-action-btn" id="btn-ig-copy-url">🔗 ${isKo ? '주소 복사' : 'Copy Link'}</button>
+            `;
+            document.getElementById('btn-ig-kakao-escape')?.addEventListener('click', openInExternalBrowserFromKakao);
+            document.getElementById('btn-ig-copy-url')?.addEventListener('click', copyAppLinkForInstall);
+          } else {
+            actEl.innerHTML = `
+              <button type="button" class="ig-action-btn" id="btn-ig-copy-url">🔗 ${isKo ? '앱 주소 복사하기' : 'Copy App Link'}</button>
+            `;
+            document.getElementById('btn-ig-copy-url')?.addEventListener('click', copyAppLinkForInstall);
+          }
+        }
+      }
+
+      function stopIgLoop() {
+        if (igTimer) { clearInterval(igTimer); igTimer = null; }
+      }
+      function restartIgLoop() {
+        stopIgLoop();
+        igTimer = setInterval(() => {
+          const modal = document.getElementById('ios-install-modal');
+          if (!modal || modal.classList.contains('hidden')) { stopIgLoop(); return; }
+          igActiveStep = (igActiveStep + 1) % 3;
+          renderInstallGuideModal();
+        }, 2600);
+      }
+
+      function openSmartInstallGuide(preferredTab) {
+        if (preferredTab) igActiveTab = preferredTab;
+        else igActiveTab = isKakaoInApp ? 'kakao' : (isAndroidDev ? 'android' : 'ios');
+        igActiveStep = 0;
+        const modal = document.getElementById('ios-install-modal');
+        if (modal) modal.classList.remove('hidden');
+        renderInstallGuideModal();
+        restartIgLoop();
+      }
+
+      document.querySelectorAll('[data-ig-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          igActiveTab = btn.dataset.igTab;
+          igActiveStep = 0;
+          renderInstallGuideModal();
+          restartIgLoop();
+        });
+      });
+      document.querySelectorAll('[data-ig-step]').forEach(dot => {
+        dot.addEventListener('click', () => {
+          igActiveStep = Number(dot.dataset.igStep);
+          renderInstallGuideModal();
+          restartIgLoop();
+        });
+      });
+      document.getElementById('btn-done-ios-install')?.addEventListener('click', () => {
+        stopIgLoop();
+        document.getElementById('ios-install-modal')?.classList.add('hidden');
+      });
+      document.getElementById('btn-close-ios-install')?.addEventListener('click', stopIgLoop);
+
+      // Enhance Hero Banner for KakaoTalk In-App Browser automatically
+      function syncKakaoBannerUi() {
+        const isKo = state.lang === 'km';
+        if (isKakaoInApp && heroBanner) {
+          heroBanner.classList.remove('hidden');
+          heroBanner.classList.add('kakao-mode');
+          const hTitle = document.getElementById('lbl-install-hero-title');
+          const hSub = document.getElementById('lbl-install-hero-sub');
+          const hCta = document.getElementById('btn-install-hero-cta');
+          if (hTitle) hTitle.textContent = isKo ? '💬 카카오톡 브라우저에서는 설치가 안 돼요' : '💬 Open in Chrome or Safari to Install';
+          if (hSub) hSub.textContent = isKo ? '아래 버튼으로 외부 브라우저를 열면 1초 만에 앱 설치가 가능해요' : 'Tap below to open in your main browser first';
+          if (hCta) hCta.textContent = isKo ? '🌐 외부 브라우저로 열기' : '🌐 Open External Browser';
+        }
+      }
+
+      // Hook install modal opening so animation starts whenever #ios-install-modal becomes visible
+      const _igModalEl = document.getElementById('ios-install-modal');
+      if (_igModalEl && typeof MutationObserver !== 'undefined') {
+        new MutationObserver(() => {
+          if (!_igModalEl.classList.contains('hidden')) {
+            if (!igTimer) {
+              igActiveTab = isKakaoInApp ? 'kakao' : (isAndroidDev ? 'android' : 'ios');
+              igActiveStep = 0;
+              renderInstallGuideModal();
+              restartIgLoop();
+            }
+          } else {
+            stopIgLoop();
+          }
+        }).observe(_igModalEl, { attributes: true, attributeFilter: ['class'] });
+      }
+
+      // If in KakaoTalk, clicking Hero CTA launches external browser + opens KakaoTalk guide
+      if (isKakaoInApp && heroCta) {
+        heroCta.addEventListener('click', (e) => {
+          e.stopImmediatePropagation();
+          openInExternalBrowserFromKakao();
+          openSmartInstallGuide('kakao');
+        }, true);
+      }
+
+      document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => {
+        setTimeout(() => {
+          syncKakaoBannerUi();
+          if (_igModalEl && !_igModalEl.classList.contains('hidden')) renderInstallGuideModal();
+        }, 50);
+      }));
+
       syncV101Ui();
+      syncKakaoBannerUi();
       syncBibleExternalLinks();
     })();
   </script>
