@@ -2064,6 +2064,7 @@
       <div style="text-align:left;margin:0 0 14px;">
         <label for="qt-blessing-textarea" id="lbl-qt-blessing-note-label" style="display:block;font-size:12px;font-weight:700;color:var(--accent);margin-bottom:6px;">📝 My Q.T. Reflection (included when sharing)</label>
         <textarea id="qt-blessing-textarea" class="notes-textarea" style="min-height:92px;font-size:13.5px;" placeholder="Write a brief reflection or prayer to include when sharing..."></textarea>
+        <button type="button" class="bible-select hidden" id="btn-pull-passage-to-qt" style="margin-top:8px;width:100%;cursor:pointer;font-size:12.5px;padding:7px 10px;">📋 Pull my regular note from this passage</button>
       </div>
       <div class="qt-blessing-actions">
         <button class="qt-share-btn" id="btn-share-qt-blessing" type="button">↗ Share Q.T.</button>
@@ -2407,31 +2408,52 @@
       return [];
     }
 
+    const PROD_DATA_ORIGIN = 'https://westhamva.github.io/Bible_Study_For_All';
+    const IS_STAGING_DATA_HOST = /(?:workers\.dev|pages\.dev|localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+    let ACTIVE_DATA_BASE = '.';
+
     async function loadLanguageCatalog(lang) {
       if (state.studiesByLang[lang]) return state.studiesByLang[lang];
 
       // 1) Try split per-language manifest first (Phase 2 CI/CD optimization)
       try {
-        const res = await fetch(`./data/manifest_${lang}.json`, { cache: 'no-cache' });
+        const res = await fetch(`${ACTIVE_DATA_BASE}/data/manifest_${lang}.json`, { cache: 'no-cache' });
         if (res.ok) {
           const data = normalizeManifestArray(await res.json());
-          state.studiesByLang[lang] = data.sort(compareStudies);
-          return state.studiesByLang[lang];
+          if (!IS_STAGING_DATA_HOST || data.length >= 50) {
+            state.studiesByLang[lang] = data.sort(compareStudies);
+            return state.studiesByLang[lang];
+          }
         }
       } catch (_) {}
 
-      // 2) Fallback to unified data/manifest.json
+      // 2) Fallback to unified data/manifest.json (on staging with <50 starter files, mirror live prod catalog)
       if (!state.fullManifestLoaded) {
+        let loadedAll = null;
         try {
-          const res = await fetch('./data/manifest.json', { cache: 'no-cache' });
-          if (res.ok) {
-            const all = normalizeManifestArray(await res.json());
-            state.studiesByLang.km = all.filter(s => (s.lang || '').toLowerCase() === 'km').sort(compareStudies);
-            state.studiesByLang.em = all.filter(s => (s.lang || '').toLowerCase() === 'em').sort(compareStudies);
-            state.fullManifestLoaded = true;
-            return state.studiesByLang[lang];
-          }
+          const res = await fetch(`${ACTIVE_DATA_BASE}/data/manifest.json`, { cache: 'no-cache' });
+          if (res.ok) loadedAll = normalizeManifestArray(await res.json());
         } catch (_) {}
+
+        if (IS_STAGING_DATA_HOST && (!loadedAll || loadedAll.length < 50)) {
+          try {
+            const prodRes = await fetch(`${PROD_DATA_ORIGIN}/data/manifest.json`, { cache: 'no-cache' });
+            if (prodRes.ok) {
+              const prodAll = normalizeManifestArray(await prodRes.json());
+              if (prodAll.length >= 50) {
+                ACTIVE_DATA_BASE = PROD_DATA_ORIGIN;
+                loadedAll = prodAll;
+              }
+            }
+          } catch (_) {}
+        }
+
+        if (loadedAll && loadedAll.length) {
+          state.studiesByLang.km = loadedAll.filter(s => (s.lang || '').toLowerCase() === 'km').sort(compareStudies);
+          state.studiesByLang.em = loadedAll.filter(s => (s.lang || '').toLowerCase() === 'em').sort(compareStudies);
+          state.fullManifestLoaded = true;
+          return state.studiesByLang[lang];
+        }
       }
 
       // 3) Graceful demo fallback (if opened offline without /data)
@@ -2458,7 +2480,7 @@
     async function fetchStudyHtml(study) {
       if (state.studyCache.has(study.id)) return state.studyCache.get(study.id);
       try {
-        const res = await fetch(`./data/studies/${encodeURIComponent(study.id)}.json`);
+        const res = await fetch(`${ACTIVE_DATA_BASE}/data/studies/${encodeURIComponent(study.id)}.json`);
         if (res.ok) {
           const payload = await res.json();
           const html = payload.html || payload.content || payload.body || (payload.mainHtml ? payload.mainHtml + (payload.leaderHtml ? '\n<div data-bsfa-leader-split="1"></div>\n' + payload.leaderHtml : '') : '');
@@ -3812,9 +3834,15 @@
       if (inStatus) inStatus.textContent = savedText.trim() ? (isKoInline ? '✓ 저장됨' : '✓ Saved') : (isKoInline ? '자동 저장' : 'Auto-save');
       if (inHint) inHint.textContent = isKoInline ? '일반 말씀 노트와 분리 저장되며 Q.T. 나누기에 자동 포함됩니다.' : 'Saved separately from regular notes & auto-included when sharing.';
       if (inSaveBtn) inSaveBtn.textContent = isKoInline ? '✓ 노트 저장' : '✓ Save Note';
+      const effectiveSaved = savedText || (typeof liveQtDraftCache !== 'undefined' ? (liveQtDraftCache[todayKey] || '') : '');
       if (inTa) {
-        inTa.placeholder = isKoInline ? '말씀을 읽으며 받은 은혜, 적용, 기도를 바로 적어보세요...' : 'Write your reflections and prayer as you read today\'s Q.T....';
-        if (inTa.value !== savedText) inTa.value = savedText;
+        inTa.placeholder = isKoInline ? '말씀을 읽으며 받은 은혜, 적용, 기도를 바로 적어보세요...' : "Write your reflections and prayer as you read today's Q.T....";
+        // NEVER wipe non-empty typed text with an empty string
+        if (effectiveSaved && inTa.value !== effectiveSaved) {
+          inTa.value = effectiveSaved;
+        } else if (!inTa.value && effectiveSaved) {
+          inTa.value = effectiveSaved;
+        }
       }
 
       const isKo = state.lang === 'km';
@@ -3832,7 +3860,7 @@
       if (btnEl) {
         btnEl.classList.toggle('done', done);
         btnEl.textContent = done
-          ? (isKo ? '✓ 오늘의 Q.T. 완료됨' : "✓ Today's Q.T. Completed")
+          ? (isKo ? '✓ Q.T. 완료 / 나누기' : '✓ Q.T. Complete / Share')
           : (isKo ? '✓ 오늘의 10분 Q.T. 마침' : "✓ Finish Today's 10-Min Q.T.");
       }
     }
@@ -4009,11 +4037,28 @@
       const closeBtn = document.getElementById('btn-close-qt-blessing');
       const finishBtn = document.getElementById('btn-finish-qt');
 
+      const pullPassageBtn = document.getElementById('btn-pull-passage-to-qt');
+
+      function collectBestCurrentQtText(todayKey) {
+        const inEl = document.getElementById('qt-inline-textarea');
+        const drEl = document.getElementById('qt-today-textarea');
+        const mdEl = document.getElementById('qt-blessing-textarea');
+        const store = typeof loadNotesStore === 'function' ? loadNotesStore() : { qtEntries: {} };
+        const stored = (store.qtEntries && store.qtEntries[todayKey] && store.qtEntries[todayKey].text) || '';
+        const candidates = [
+          inEl ? inEl.value : '',
+          drEl ? drEl.value : '',
+          mdEl ? mdEl.value : '',
+          stored,
+          liveQtDraftCache[todayKey] || ''
+        ];
+        return candidates.find(v => String(v || '').trim().length > 0) || stored || '';
+      }
+
       function showBlessing() {
         const isKo = state.lang === 'km';
         const todayKey = getDailyQtDateKey();
-        const store = typeof loadNotesStore === 'function' ? loadNotesStore() : { qtEntries: {} };
-        const qtText = (store.qtEntries && store.qtEntries[todayKey] && store.qtEntries[todayKey].text) || '';
+        const qtText = collectBestCurrentQtText(todayKey);
 
         if (verseEl) {
           verseEl.textContent = isKo
@@ -4038,9 +4083,34 @@
             : 'Write a brief reflection or prayer to share...';
           modalTa.value = qtText;
         }
+        // Smart safety net: if Q.T. note is empty but user has a regular passage note on today's study, offer 1-tap pull
+        if (pullPassageBtn) {
+          const store = typeof loadNotesStore === 'function' ? loadNotesStore() : { passages: {} };
+          const sid = (state.currentStudy && state.currentStudy.id) || currentDailyQtId || '';
+          const regText = (sid && store.passages && store.passages[sid] && store.passages[sid].text || '').trim();
+          const showPull = !qtText.trim() && !!regText;
+          pullPassageBtn.classList.toggle('hidden', !showPull);
+          pullPassageBtn.textContent = isKo
+            ? '📋 이 본문의 일반 노트에서 가져오기'
+            : '📋 Pull my regular note from this passage';
+        }
         if (shareBtn) shareBtn.textContent = isKo ? '↗ Q.T. 나누기' : '↗ Share Q.T.';
         if (closeBtn) closeBtn.textContent = isKo ? '아멘' : 'Amen';
         if (modal) modal.classList.remove('hidden');
+      }
+
+      if (pullPassageBtn) {
+        pullPassageBtn.addEventListener('click', () => {
+          const store = typeof loadNotesStore === 'function' ? loadNotesStore() : { passages: {} };
+          const sid = (state.currentStudy && state.currentStudy.id) || currentDailyQtId || '';
+          const regText = (sid && store.passages && store.passages[sid] && store.passages[sid].text || '').trim();
+          if (regText && modalTa) {
+            modalTa.value = regText;
+            saveTodayQtTextImmediate(regText, null, modalTa);
+            pullPassageBtn.classList.add('hidden');
+            showToast(state.lang === 'km' ? '✓ Q.T. 묵상 노트로 가져왔습니다.' : '✓ Copied into your Q.T. reflection.');
+          }
+        });
       }
 
       if (modalTa) {
@@ -4065,6 +4135,7 @@
       if (finishBtn) {
         finishBtn.addEventListener('click', () => {
           const todayKey = getDailyQtDateKey();
+          const preservedText = collectBestCurrentQtText(todayKey);
           try { localStorage.setItem(QT_DONE_KEY, todayKey); } catch (_) {}
           if (typeof loadNotesStore === 'function' && typeof saveNotesStore === 'function') {
             const cur = loadNotesStore();
@@ -4074,11 +4145,15 @@
               date: todayKey,
               studyId: (st && st.id) || existing.studyId || currentDailyQtId || '',
               title: (st && st.label) || existing.title || '',
-              text: existing.text || '',
+              text: preservedText || existing.text || '',
               completedAt: existing.completedAt || new Date().toISOString(),
-              updatedAt: existing.updatedAt || new Date().toISOString()
+              updatedAt: new Date().toISOString()
             };
             saveNotesStore(cur);
+            if (preservedText) {
+              liveQtDraftCache[todayKey] = preservedText;
+              syncAllQtTextareas(preservedText, null);
+            }
           }
           if (state.currentStudy) syncQtCompleteBox(state.currentStudy);
           showBlessing();
@@ -4634,7 +4709,7 @@
     // =========================================================================
     // 15. v6 Mobile Hardware Back Handler + Persistent Cross-Study Tabbed Notes
     // =========================================================================
-    const NOTES_STORAGE_KEY = 'bsfa_notes_v1';
+    var NOTES_STORAGE_KEY = 'bsfa_notes_v1';
     const notesState = { activeTab: 'passage', searchQuery: '', allFilter: 'all' };
 
     function loadNotesStore() {
@@ -4834,7 +4909,7 @@
         const ta = document.createElement('textarea');
         ta.id = 'qt-today-textarea';
         ta.className = 'notes-textarea';
-        ta.style.minHeight = '130px';
+        ta.style.minHeight = '92px';
         ta.placeholder = isKo
           ? '오늘의 Q.T.에서 받은 은혜와 적용, 기도를 적어보세요 (일반 말씀 노트와 분리되어 저장됩니다)...'
           : "Write today's Q.T. reflection & prayer (kept separate from regular study notes)...";
@@ -4868,7 +4943,7 @@
 
         const pastHeading = document.createElement('div');
         pastHeading.style.cssText = 'font-size:0.8rem;font-weight:700;color:var(--text-muted);margin-top:6px;';
-        pastHeading.textContent = isKo ? '완료한 Q.T. 기록' : 'Completed & Saved Q.T. Log';
+        const qtCount = Object.keys(store.qtEntries || {}).filter(k => store.qtEntries[k] && (store.qtEntries[k].completedAt || (store.qtEntries[k].text || '').trim())).length; pastHeading.textContent = isKo ? `완료한 Q.T. 기록 (${qtCount})` : `Completed & Saved Q.T. Log (${qtCount})`;
         bodyEl.appendChild(pastHeading);
 
         const qtList = Object.keys(store.qtEntries || {})
