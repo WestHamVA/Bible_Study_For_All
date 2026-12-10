@@ -1,5 +1,6 @@
 {
-  "version": "8.0.0",
+  "version": "8.0.1",
   "releasedAt": "2026-12-10",
-  "notes": "Living Life (생명의 삶) Daily Q.T. Container with strict note isolation, book-abbreviated part bubbles (KM/EM), seamless KM/EM language carry-over, fixed Q.T. part navigation, and subtle OT/NT & Full/Chapter/Disect depth color cues."
+  "userFacing": false,
+  "notes": "Silent UI polish patch: Warm Editorial OT/NT & depth palette, sticky top header & Library mode bar, and right-edge stacked Bible Index Tabs (기도문/서사 연결/핵심 주제/말씀 질문/Critical Thinking) with staggered reveal and scroll-spy."
 }
