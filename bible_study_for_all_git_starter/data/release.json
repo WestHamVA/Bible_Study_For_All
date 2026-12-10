@@ -1,17 +1,17 @@
 {
-  "version": "7.5.0",
-  "releasedAt": "2026-12-09",
-  "messageKo": "Q.T. 화면 안에서 바로 묵상 노트를 쓰고 자동 저장하는 기능과 뒤로가기 노트 초기화 버그를 수정했습니다.",
-  "messageEn": "v7.5 adds an inline live-saving Q.T. note box right inside Today's Q.T. and fixes the overlay Back reset bug.",
+  "version": "7.5.1",
+  "releasedAt": "2026-12-10",
+  "messageKo": "'오늘의 Q.T. 완료됨' 클릭 시 작성한 Q.T. 노트가 사라지던 버그를 완전히 수정하고, Q.T. 노트에서 바로 나누기 버튼을 추가했습니다.",
+  "messageEn": "v7.5.1 fixes the bug where clicking 'Today's Q.T. Completed' could clear your Q.T. note, and adds direct Share right on the Q.T. note box.",
   "changesKo": [
-    "오늘의 10분 Q.T. 본문 화면 안에 '📝 오늘의 Q.T. 묵상 노트' 입력창을 직접 배치해 말씀을 보며 바로 기록 및 저장 가능",
-    "노트 창을 닫고 본문으로 돌아갈 때 화면·노트가 초기화되던 popstate 충돌 버그 수정",
-    "한글 키보드(IME) 입력·창 닫기·화면 전환 시에도 묵상 노트가 즉시 저장되고 Q.T. 탭·완료 창과 3방향 실시간 동기화"
+    "'오늘의 Q.T. 완료됨' 버튼을 눌러도 작성한 Q.T. 묵상 노트가 절대 지워지거나 초기화되지 않도록 영구 보존 로직 적용",
+    "완료 버튼 문구를 '✓ Q.T. 완료 / 나누기'로 직관화하고 노트 카드의 중복 나누기 버튼을 제거해 깔끔하게 정리",
+    "일반 말씀 노트와 Q.T. 노트를 분리 유지하되, Q.T. 노트가 비어 있을 때만 일반 노트에서 원터치로 가져올 수 있는 안전장치 추가"
   ],
   "changesEn": [
-    "Added an inline '📝 Today's Q.T. Reflection' box directly inside Today's Q.T. page so you can write & save without leaving the passage",
-    "Fixed the overlay-close popstate race bug that could reset the Q.T. view when closing Notes to continue reading",
-    "Added instant save with Korean IME (compositionend) & pagehide flushing, live-synced across the inline box, Notes → Q.T. tab, and completion modal"
+    "Fixed 'Today's Q.T. Completed' button so clicking it never clears or resets your Q.T. reflection note",
+    "Renamed completed button to '✓ Q.T. Complete / Share' and removed the duplicate share button from the inline note card for a cleaner flow",
+    "Kept regular passage notes strictly separate from Q.T. notes, with a 1-tap 'Pull regular note' helper if your Q.T. box is empty"
   ],
   "userFacing": true
 }
