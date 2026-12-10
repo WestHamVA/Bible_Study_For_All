@@ -708,10 +708,12 @@
         min-width: 40px;
       }
     }
-    /* Hide duplicate corner FABs while in Reader since the floating pill dock has Bible & Notes */
-    body.in-reader .bible-fab,
-    body.in-reader .notes-fab {
-      display: none !important;
+    /* v7.4 Dynamic FAB Clearance Lift: keep 📖 & 📝 floating everywhere and lift smoothly above #bottom-dock */
+    body.dock-visible .bible-fab {
+      bottom: calc(90px + env(safe-area-inset-bottom));
+    }
+    body.dock-visible .notes-fab {
+      bottom: calc(154px + env(safe-area-inset-bottom));
     }
 
     /* Bottom-Anchored Floating Popovers (More Sheet & Appearance) */
@@ -1370,7 +1372,7 @@
       justify-content: center;
       box-shadow: 0 10px 26px rgba(44, 34, 30, 0.34);
       cursor: pointer;
-      transition: transform 0.16s ease;
+      transition: bottom 0.26s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s ease;
     }
     .bible-fab:hover { transform: translateY(-2px) scale(1.04); }
     [data-theme="dark"] .bible-fab {
@@ -1557,7 +1559,7 @@
       justify-content: center;
       box-shadow: 0 8px 22px rgba(44, 34, 30, 0.24);
       cursor: pointer;
-      transition: transform 0.16s ease;
+      transition: bottom 0.26s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s ease;
     }
     .notes-fab:hover { transform: translateY(-2px) scale(1.04); border-color: var(--accent); }
     [data-theme="dark"] .notes-fab {
@@ -1798,14 +1800,17 @@
       </div>
       <span class="dock-sep" aria-hidden="true"></span>
       <div class="reader-bar-actions">
-        <button class="dock-btn dock-btn-bible" id="dock-bible" type="button" title="Open Holy Bible (개역한글 / KJV)">
+        <button class="dock-btn hidden" id="dock-bible" type="button" aria-hidden="true" tabindex="-1">
           <span>📖</span><span id="lbl-dock-bible">Bible</span>
         </button>
-        <button class="dock-btn" id="dock-notes" type="button" title="Study Notes">
+        <button class="dock-btn hidden" id="dock-notes" type="button" aria-hidden="true" tabindex="-1">
           <span>📝</span><span id="lbl-dock-notes">Notes</span>
         </button>
         <button class="dock-btn" id="dock-bookmark" type="button" title="Favorites" aria-label="Favorites">
           <span id="ico-dock-bm">☆</span><span id="lbl-dock-bm">Favorites</span>
+        </button>
+        <button class="dock-btn" id="dock-aa" type="button" title="Theme &amp; Font Size" aria-label="Display">
+          <span>Aa+</span><span id="lbl-dock-aa">Display</span>
         </button>
         <button class="dock-btn" id="dock-share" type="button" title="Share Link">
           <span>↗</span><span id="lbl-dock-share">Share</span>
@@ -1817,16 +1822,12 @@
     </div>
   </nav>
 
-  <!-- v7.2 Compact More Tools Sheet (Leader, Display, Print, Notifications Bell) -->
+  <!-- v7.4 Compact More Tools Sheet (Print, Alerts) -->
   <div class="popover bottom-anchored" id="more-popover" role="menu">
     <div class="more-grid" style="grid-template-columns: repeat(2, 1fr);">
-      <button class="more-tile" id="dock-leader" type="button" title="Toggle Leader Mode">
+      <button class="more-tile hidden" id="dock-leader" type="button" aria-hidden="true" tabindex="-1">
         <span class="more-tile-ico" id="ico-dock-leader">👁</span>
         <span id="lbl-dock-leader">Leader</span>
-      </button>
-      <button class="more-tile" id="dock-aa" type="button" title="Theme &amp; Font Size">
-        <span class="more-tile-ico">Aa+</span>
-        <span id="lbl-dock-aa">Display</span>
       </button>
       <button class="more-tile" id="dock-print" type="button" title="Print Handout">
         <span class="more-tile-ico">🖨</span>
@@ -5129,6 +5130,16 @@
           morePop.classList.remove('open');
         }
       });
+
+      // v7.4 Keep floating 📖 & 📝 FABs lifted above #bottom-dock whenever it is visible
+      function syncFabLift() {
+        const isDockShowing = !!(dock && !dock.classList.contains('hidden') && !dock.classList.contains('dock-hidden'));
+        document.body.classList.toggle('dock-visible', isDockShowing);
+      }
+      if (dock && typeof MutationObserver !== 'undefined') {
+        new MutationObserver(syncFabLift).observe(dock, { attributes: true, attributeFilter: ['class'] });
+      }
+      syncFabLift();
 
       // Smart Auto-Hide on scroll down, pop back up on scroll up (or near top/bottom)
       let lastScrollY = window.scrollY;
