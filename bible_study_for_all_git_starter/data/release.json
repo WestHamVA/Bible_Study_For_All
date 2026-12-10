@@ -1,6 +1,6 @@
 {
-  "version": "1.0.1",
+  "version": "1.1.0",
   "releasedAt": "2026-12-10",
   "userFacing": false,
-  "notes": "Hotfix v1.0.1: Clean hide/show Leader Commentary (no blur/peek), removed redundant inline Q.T. note box, prominent labeled Bible & Notes pill FABs, mobile mini-label Stacked Index Tabs, prominent first-visit Install banner, and official 개역개정/ESV quick links."
+  "notes": "v1.1.0: KakaoTalk in-app browser auto-detection + 1-tap external browser escape, plus interactive 3-tab animated install walkthroughs (KakaoTalk, Android Chrome, iOS Safari)."
 }
