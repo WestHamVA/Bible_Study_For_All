@@ -8,7 +8,7 @@
     "Q.T. 완료 창과 노트 'Q.T. 기록' 탭에서 작성한 나의 묵상이 본문 요약·링크와 함께 자동 공유되도록 개선 (일반 말씀 노트와 분리)",
     "전체 노트에서 말씀 노트를 누르면 해당 본문(한국어·영어 모두)으로 바로 이동하도록 수정",
     "모바일 뒤로가기/스와이프가 장(Chapter) → 책 목록 → 홈 순서로 앱 전체에서 자연스럽게 동작",
-    "영어(EN) 전환 시 하단 메뉴 'More' 버튼이 화면 밖으로 넘치지 않도록 모바일 반응형 레이아웃 개선",
+    "하단 바를 즐겨찾기·화면(Aa+)·공유·더보기(인쇄·알림)로 간소화하고, 하단 바 표시 시 우측 성경(📖)·노트(📝) 플로팅 버튼이 위로 자동 이동해 겹침 방지",
     "전체 개요(Full) 등에서 기도문 아래 서사 연결·핵심 주제·말씀질문·Critical Thinking이 리더 해설로 잘못 숨겨지던 버그 수정"
   ],
   "changesEn": [
@@ -16,7 +16,7 @@
     "Added a live Q.T. reflection box inside the completion modal (synced with Notes → Q.T.) so your Q.T. note is always included with the brief summary and link",
     "Fixed All Notes clicks to jump directly to the exact associated passage across both Korean & English catalogs",
     "Enabled full app-wide mobile Back / edge-swipe navigation (Overlays → Reader → Book Chapters → Library Home)",
-    "Fixed mobile bottom pill dock overflow in English so 'More' always fits cleanly inside the bar",
+    "Streamlined bottom bar to Favorites · Display (Aa+) · Share · More (Print & Alerts) and smoothly lifted floating Bible (📖) & Notes (📝) buttons above the bar whenever it appears",
     "Fixed Full-Book reader bug where decorative <hr> dividers after Prayer accidentally hid Narrative, Key Themes, Questions, and Critical Thinking inside the Leader lock"
   ],
   "userFacing": true
