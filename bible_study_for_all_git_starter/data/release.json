@@ -1,6 +1,6 @@
 {
-  "version": "1.1.0",
+  "version": "1.1.1",
   "releasedAt": "2026-12-10",
   "userFacing": false,
-  "notes": "v1.1.0: KakaoTalk in-app browser auto-detection + 1-tap external browser escape, plus interactive 3-tab animated install walkthroughs (KakaoTalk, Android Chrome, iOS Safari)."
+  "notes": "v1.1.1: Streamlined single-popup KakaoTalk redirect, Post-Install 'Look for This App Icon & Close Browser' handoff screen with persistent installed state, Notes footer renamed to 다운로드, and 1-tap Q.T. 공유 button inside Notes drawer."
 }
