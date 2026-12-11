@@ -3317,20 +3317,20 @@
     header.topbar .topbar-inner {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start !important;
       flex-wrap: nowrap;
-      gap: 10px;
+      gap: 12px;
     }
     header.topbar .brand {
       display: flex;
       align-items: center;
       gap: 8px;
       min-width: 0;
-      flex: 1 1 auto;
+      flex: 0 1 auto !important;
     }
     header.topbar .brand > div {
       min-width: 0;
-      flex: 1 1 auto;
+      flex: 0 1 auto !important;
     }
     header.topbar .brand-icon-wrap {
       flex-shrink: 0;
@@ -3618,6 +3618,46 @@
     .ig-hero-install-btn {
       animation: bsfaInstallPulse 1.65s ease-in-out infinite;
     }
+  
+    /* v1.5.0 Zero-Knowledge Cloud Note Sync (Cloudflare D1 Vault) */
+    .notes-cloud-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .notes-cloud-btn.synced {
+      border-color: rgba(53, 80, 91, 0.45);
+      background: rgba(53, 80, 91, 0.1);
+      color: #35505B;
+    }
+    [data-theme="dark"] .notes-cloud-btn.synced {
+      color: #9EC4D4;
+      border-color: rgba(158, 196, 212, 0.4);
+      background: rgba(158, 196, 212, 0.12);
+    }
+    .cloud-code-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-align: center;
+      padding: 14px 12px;
+      border-radius: 14px;
+      background: var(--surface-alt);
+      border: 2px dashed rgba(53, 80, 91, 0.45);
+      color: var(--text);
+      user-select: all;
+    }
   </style>
   <script>
     (function(){
@@ -3647,7 +3687,7 @@
         </span>
         <div>
           <span class="brand-title">Bible Study For All</span>
-          <span class="brand-sub-row"><span class="brand-sub" id="brand-sub">Family Worship Guide</span><span class="app-ver-tag" id="app-ver-tag">v1.4.2</span></span>
+          <span class="brand-sub-row"><span class="brand-sub" id="brand-sub">Family Worship Guide</span><span class="app-ver-tag" id="app-ver-tag">v1.5.0</span></span>
         </div>
       </div>
       <div class="topbar-controls">
@@ -3704,6 +3744,11 @@
             <span id="lbl-left-fav">내 즐겨찾기</span>
             <span class="left-nav-pill" id="left-nav-bm-count">0</span>
           </button>
+          <button type="button" class="left-nav-item" id="left-nav-cloud-sync">
+            <span class="left-nav-ico">☁️</span>
+            <span id="lbl-left-cloud-sync">노트 클라우드 동기화</span>
+            <span class="left-nav-pill hidden" id="left-nav-sync-badge" style="background:rgba(53,80,91,0.14);color:#35505B;">ON</span>
+          </button>
 
           <div class="left-nav-divider"></div>
 
@@ -3728,7 +3773,7 @@
         </nav>
 
         <div class="left-drawer-foot">
-          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v1.4.2</div>
+          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v1.5.0</div>
         </div>
       </div>
 
@@ -3983,6 +4028,18 @@
     </div>
   </div>
 
+  <!-- v1.5.0 Zero-Knowledge Cloud Note Sync Modal (Cloudflare D1 Vault) -->
+  <div class="v31-modal-backdrop hidden" id="cloud-sync-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-cloud-sync-title">
+    <div class="v31-modal-card" style="max-width:440px;">
+      <div class="v31-modal-head" style="margin-bottom:10px;">
+        <h3 class="v31-modal-title" id="lbl-cloud-sync-title">☁️ 노트 클라우드 동기화</h3>
+        <button class="v31-close-btn" id="btn-close-cloud-sync" type="button" aria-label="Close">✕</button>
+      </div>
+      <div id="cloud-sync-body"></div>
+      <input type="file" id="cloud-sync-file-input" accept=".json,application/json" class="hidden" />
+    </div>
+  </div>
+
   <!-- v1.1.1 Post-Install "Leave Browser & Open App Icon" Handoff Screen -->
   <div class="v31-modal-backdrop hidden" id="post-install-handoff" role="dialog" aria-modal="true" aria-labelledby="lbl-handoff-title">
     <div class="v31-modal-card handoff-card">
@@ -4125,7 +4182,10 @@
             <span id="lbl-notes-heading">Study Notes</span>
             <span id="lbl-notes-saved" style="font-size:0.72rem;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:999px;">Saved</span>
           </h3>
-          <button class="v31-close-btn" id="btn-close-notes-drawer" type="button" aria-label="Close">✕</button>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button type="button" class="notes-cloud-btn" id="btn-notes-cloud-sync" title="Cloud Note Sync">☁️ <span id="lbl-notes-cloud-btn">동기화</span></button>
+            <button class="v31-close-btn" id="btn-close-notes-drawer" type="button" aria-label="Close">✕</button>
+          </div>
         </div>
         <div class="notes-tabs" role="tablist">
           <button class="notes-tab-btn active" data-notes-tab="passage" type="button" id="tab-notes-passage">✏️ Write</button>
@@ -9517,7 +9577,7 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '1.4.2',
+          version: '1.5.0',
           notes: isKo
             ? '왼쪽 메뉴 패널(홈·앱 소개), 카카오톡 자동 이동 및 설치 가이드, 2탭 묵상 노트, 상단 업데이트 알림 배지 적용'
             : 'Left navigation drawer (Home & About), KakaoTalk redirect & install guide, 2-tab Notes revamp, and subtle topbar update badge.'
@@ -9527,7 +9587,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        if (verEl) verEl.textContent = 'v' + String(rel.version || '1.4.2');
+        if (verEl) verEl.textContent = 'v' + String(rel.version || '1.5.0');
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
           : (isKo ? '업데이트 소식 (최신 버전)' : "What's New (Up to Date)");
@@ -9699,6 +9759,447 @@
       syncLeftDrawerCopy();
       syncBibleExternalLinks();
     })();
-  </script>
+  
+      // =========================================================================
+      // v1.5.0 Zero-Knowledge Cloud Note Sync (Cloudflare Worker + D1 Vault)
+      // - Zero Google login, zero email, zero passwords
+      // - Memorable Sync Code (e.g. GRACE-4829) -> SHA-256 vault_id + PBKDF2/AES-GCM-256 encryption
+      // - Auto-syncs bsfa_notes_v2, bsfa_bookmarks, and Q.T. completion on changes
+      // =========================================================================
+      const BSFA_VAULT_API = 'https://bsfa-vault-api.dntrlwlak2929.workers.dev';
+      const SYNC_CODE_KEY = 'bsfa_sync_code';
+      const SYNC_LAST_AT_KEY = 'bsfa_sync_last_at';
+      const SYNC_WORDS = [
+        'GRACE','PEACE','FAITH','LIGHT','TRUTH','MERCY','PSALM','GLORY','HOPE','WORD',
+        'BLESS','PRAISE','AMEN','ZION','CROWN','RIVER','OLIVE','CEDAR','JOY','LOVE'
+      ];
+      let cloudSyncDebounceTimer = null;
+      let cloudSyncBusy = false;
+
+      function normalizeSyncCode(raw) {
+        const cleaned = String(raw || '').toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        return cleaned;
+      }
+
+      function generateSyncCode() {
+        const arr = new Uint32Array(2);
+        (window.crypto || window.msCrypto).getRandomValues(arr);
+        const word = SYNC_WORDS[arr[0] % SYNC_WORDS.length];
+        const num = String(1000 + (arr[1] % 9000));
+        return `${word}-${num}`;
+      }
+
+      function bufToHex(buf) {
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      function bufToB64(buf) {
+        let bin = '';
+        const bytes = new Uint8Array(buf);
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+      function b64ToBytes(b64) {
+        const bin = atob(b64);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      async function deriveVaultCredentials(code) {
+        const norm = normalizeSyncCode(code);
+        const enc = new TextEncoder();
+        const idHash = await crypto.subtle.digest('SHA-256', enc.encode('bsfa-vault-id:' + norm));
+        const vaultId = bufToHex(idHash);
+        const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(norm), { name: 'PBKDF2' }, false, ['deriveKey']);
+        const aesKey = await crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: enc.encode('bsfa-e2ee-salt-v1'), iterations: 100000, hash: 'SHA-256' },
+          keyMaterial,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+        return { vaultId, aesKey, norm };
+      }
+
+      function collectLocalVaultPayload() {
+        let notes = {};
+        let bookmarks = [];
+        try { notes = JSON.parse(localStorage.getItem('bsfa_notes_v2') || '{}') || {}; } catch (_) {}
+        try { bookmarks = JSON.parse(localStorage.getItem('bsfa_bookmarks') || '[]') || []; } catch (_) {}
+        const qtDone = {};
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith('bsfa_qt_done')) qtDone[k] = localStorage.getItem(k);
+          }
+        } catch (_) {}
+        return { v: 1, notes, bookmarks, qtDone, savedAt: Date.now() };
+      }
+
+      function mergeVaultPayload(remote) {
+        if (!remote || typeof remote !== 'object') return false;
+        let changed = false;
+        // 1. Merge notes (per-key newest updatedAt wins)
+        let localNotes = {};
+        try { localNotes = JSON.parse(localStorage.getItem('bsfa_notes_v2') || '{}') || {}; } catch (_) {}
+        const remoteNotes = (remote.notes && typeof remote.notes === 'object') ? remote.notes : {};
+        for (const [k, rVal] of Object.entries(remoteNotes)) {
+          if (!rVal || typeof rVal !== 'object') continue;
+          const lVal = localNotes[k];
+          const rTs = Number(rVal.updatedAt || 0);
+          const lTs = lVal ? Number(lVal.updatedAt || 0) : -1;
+          if (!lVal || rTs > lTs || (rTs === lTs && (rVal.text || '').length > (lVal.text || '').length)) {
+            localNotes[k] = rVal;
+            changed = true;
+          }
+        }
+        // 2. Union bookmarks
+        let localBm = [];
+        try { localBm = JSON.parse(localStorage.getItem('bsfa_bookmarks') || '[]') || []; } catch (_) {}
+        const remoteBm = Array.isArray(remote.bookmarks) ? remote.bookmarks : [];
+        const bmSet = new Set([...localBm, ...remoteBm]);
+        if (bmSet.size !== localBm.length) changed = true;
+
+        // 3. Merge Q.T. done flags (keep latest YYYY-MM-DD)
+        if (remote.qtDone && typeof remote.qtDone === 'object') {
+          for (const [k, v] of Object.entries(remote.qtDone)) {
+            if (k.startsWith('bsfa_qt_done') && typeof v === 'string') {
+              const cur = localStorage.getItem(k) || '';
+              if (v > cur) {
+                _origLocalStorageSetItem(k, v);
+                changed = true;
+              }
+            }
+          }
+        }
+
+        if (changed) {
+          _origLocalStorageSetItem('bsfa_notes_v2', JSON.stringify(localNotes));
+          _origLocalStorageSetItem('bsfa_bookmarks', JSON.stringify(Array.from(bmSet)));
+          if (typeof state !== 'undefined') {
+            state.bookmarks = bmSet;
+            if (typeof updateBookmarkCount === 'function') updateBookmarkCount();
+          }
+        }
+        return changed;
+      }
+
+      async function encryptVaultPayload(aesKey, payloadObj) {
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const plain = new TextEncoder().encode(JSON.stringify(payloadObj));
+        const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, plain);
+        return {
+          ciphertext: bufToB64(cipherBuf),
+          iv: bufToB64(iv),
+          updatedAt: Date.now()
+        };
+      }
+
+      async function decryptVaultPayload(aesKey, ciphertextB64, ivB64) {
+        const cipherBytes = b64ToBytes(ciphertextB64);
+        const ivBytes = b64ToBytes(ivB64);
+        const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ivBytes }, aesKey, cipherBytes);
+        return JSON.parse(new TextDecoder().decode(plainBuf));
+      }
+
+      function updateCloudSyncIndicators() {
+        const isKo = state.lang === 'km';
+        const code = localStorage.getItem(SYNC_CODE_KEY) || '';
+        const linked = !!code;
+        const leftLbl = document.getElementById('lbl-left-cloud-sync');
+        const leftBadge = document.getElementById('left-nav-sync-badge');
+        const notesBtn = document.getElementById('btn-notes-cloud-sync');
+        const notesLbl = document.getElementById('lbl-notes-cloud-btn');
+        if (leftLbl) leftLbl.textContent = isKo ? '노트 클라우드 동기화' : 'Cloud Note Sync';
+        if (leftBadge) {
+          leftBadge.classList.toggle('hidden', !linked);
+          leftBadge.textContent = isKo ? '동기화 중' : 'SYNCED';
+        }
+        if (notesBtn) notesBtn.classList.toggle('synced', linked);
+        if (notesLbl) notesLbl.textContent = linked ? (isKo ? '동기화 중' : 'Synced') : (isKo ? '클라우드' : 'Sync');
+      }
+
+      async function pullAndMergeCloudVault(codeOverride, silent = true) {
+        const code = normalizeSyncCode(codeOverride || localStorage.getItem(SYNC_CODE_KEY) || '');
+        if (!code || !window.crypto || !crypto.subtle) return { ok: false, reason: 'no_code' };
+        try {
+          const { vaultId, aesKey } = await deriveVaultCredentials(code);
+          const res = await fetch(`${BSFA_VAULT_API}/v1/vault/${vaultId}`, { cache: 'no-store' });
+          if (res.status === 404) {
+            return { ok: true, empty: true, merged: false };
+          }
+          if (!res.ok) return { ok: false, reason: `http_${res.status}` };
+          const data = await res.json();
+          if (!data || !data.ciphertext || !data.iv) return { ok: false, reason: 'bad_data' };
+          const remotePayload = await decryptVaultPayload(aesKey, data.ciphertext, data.iv);
+          const merged = mergeVaultPayload(remotePayload);
+          _origLocalStorageSetItem(SYNC_LAST_AT_KEY, String(Date.now()));
+          updateCloudSyncIndicators();
+          return { ok: true, empty: false, merged };
+        } catch (err) {
+          if (!silent) console.warn('Cloud sync pull failed:', err);
+          return { ok: false, reason: 'error' };
+        }
+      }
+
+      async function pushCloudVault(codeOverride, allowRetry = true) {
+        const code = normalizeSyncCode(codeOverride || localStorage.getItem(SYNC_CODE_KEY) || '');
+        if (!code || !window.crypto || !crypto.subtle || cloudSyncBusy) return { ok: false };
+        cloudSyncBusy = true;
+        try {
+          const { vaultId, aesKey } = await deriveVaultCredentials(code);
+          const payload = collectLocalVaultPayload();
+          const body = await encryptVaultPayload(aesKey, payload);
+          const res = await fetch(`${BSFA_VAULT_API}/v1/vault/${vaultId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+          if (res.status === 409 && allowRetry) {
+            cloudSyncBusy = false;
+            await pullAndMergeCloudVault(code, true);
+            return await pushCloudVault(code, false);
+          }
+          if (!res.ok) return { ok: false, status: res.status };
+          _origLocalStorageSetItem(SYNC_LAST_AT_KEY, String(Date.now()));
+          updateCloudSyncIndicators();
+          return { ok: true };
+        } catch (_) {
+          return { ok: false };
+        } finally {
+          cloudSyncBusy = false;
+        }
+      }
+
+      function scheduleCloudVaultPush() {
+        if (!localStorage.getItem(SYNC_CODE_KEY)) return;
+        if (cloudSyncDebounceTimer) clearTimeout(cloudSyncDebounceTimer);
+        cloudSyncDebounceTimer = setTimeout(() => {
+          pushCloudVault();
+        }, 2200);
+      }
+
+      // Hook localStorage.setItem cleanly so any note or favorite save auto-syncs without modifying existing callers
+      const _origLocalStorageSetItem = Storage.prototype.setItem.bind(localStorage);
+      try {
+        const origSet = localStorage.setItem.bind(localStorage);
+        localStorage.setItem = function(k, v) {
+          origSet(k, v);
+          if (k === 'bsfa_notes_v2' || k === 'bsfa_bookmarks' || (typeof k === 'string' && k.startsWith('bsfa_qt_done'))) {
+            scheduleCloudVaultPush();
+          }
+        };
+      } catch (_) {}
+
+      function formatSyncTimeAgo(ts, isKo) {
+        if (!ts) return isKo ? '동기화 기록 없음' : 'Not synced yet';
+        const diffSec = Math.max(0, Math.floor((Date.now() - Number(ts)) / 1000));
+        if (diffSec < 60) return isKo ? '방금 동기화됨' : 'Synced just now';
+        const diffMin = Math.floor(diffSec / 60);
+        if (diffMin < 60) return isKo ? `${diffMin}분 전 동기화됨` : `Synced ${diffMin}m ago`;
+        const d = new Date(Number(ts));
+        return isKo ? `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} 동기화` : `Synced ${d.toLocaleString()}`;
+      }
+
+      function renderCloudSyncModal() {
+        const isKo = state.lang === 'km';
+        const titleEl = document.getElementById('lbl-cloud-sync-title');
+        if (titleEl) titleEl.textContent = isKo ? '☁️ 노트 클라우드 동기화' : '☁️ Cloud Note Sync';
+        const body = document.getElementById('cloud-sync-body');
+        if (!body) return;
+        const code = localStorage.getItem(SYNC_CODE_KEY) || '';
+        const lastAt = localStorage.getItem(SYNC_LAST_AT_KEY) || '';
+
+        if (code) {
+          const magicUrl = `${window.location.origin}${window.location.pathname}?sync=${encodeURIComponent(code)}`;
+          body.innerHTML = `
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div style="text-align:center;font-size:0.86rem;color:var(--text-muted);line-height:1.5;">
+                ${isKo ? '이 기기의 모든 묵상 노트와 즐겨찾기가 자동으로 암호화 저장됩니다.<br/>새 휴대폰이나 태블릿에서 아래 코드를 입력하면 바로 복원돼요.' : 'All notes and favorites auto-sync with end-to-end encryption.<br/>Enter this code on any other phone or tablet to restore.'}
+              </div>
+              <div class="cloud-code-box" id="cloud-active-code">${escapeHtml(code)}</div>
+              <div style="text-align:center;font-size:0.8rem;font-weight:700;color:#35505B;">✓ ${escapeHtml(formatSyncTimeAgo(lastAt, isKo))}</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button type="button" id="btn-cloud-copy-code" class="v31-submit-btn" style="padding:10px;font-size:13.5px;background:#35505B;">📋 ${isKo ? '코드 복사' : 'Copy Code'}</button>
+                <button type="button" id="btn-cloud-share-link" class="v31-submit-btn" style="padding:10px;font-size:13.5px;background:#B55239;">🔗 ${isKo ? '복원 링크 공유' : 'Share Link'}</button>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button type="button" id="btn-cloud-sync-now" style="padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font-size:13px;font-weight:700;cursor:pointer;">🔄 ${isKo ? '지금 동기화' : 'Sync Now'}</button>
+                <button type="button" id="btn-cloud-disconnect" style="padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text-muted);font-size:13px;font-weight:700;cursor:pointer;">${isKo ? '연결 해제' : 'Disconnect'}</button>
+              </div>
+              <div style="font-size:0.78rem;color:var(--text-muted);background:var(--surface-alt);border-radius:10px;padding:9px 11px;line-height:1.45;">
+                🔒 ${isKo ? '내 동기화 코드는 기기 암호화 키로만 사용되므로 서버에서도 개인 기도제목이나 노트를 볼 수 없습니다.' : 'Encrypted on your device before upload—even the server cannot read your notes.'}
+              </div>
+              <div style="display:flex;justify-content:center;gap:14px;padding-top:4px;border-top:1px solid var(--border);">
+                <button type="button" id="btn-cloud-export-json" style="background:none;border:none;color:var(--text-muted);font-size:0.8rem;text-decoration:underline;cursor:pointer;">💾 ${isKo ? '파일 백업 (.json)' : 'Export File'}</button>
+                <button type="button" id="btn-cloud-import-json" style="background:none;border:none;color:var(--text-muted);font-size:0.8rem;text-decoration:underline;cursor:pointer;">📂 ${isKo ? '파일 복원' : 'Import File'}</button>
+              </div>
+            </div>
+          `;
+          document.getElementById('btn-cloud-copy-code')?.addEventListener('click', async () => {
+            try { await navigator.clipboard.writeText(code); showToast(isKo ? `✓ 코드(${code})가 복사되었습니다!` : `✓ Code (${code}) copied!`); } catch (_) {}
+          });
+          document.getElementById('btn-cloud-share-link')?.addEventListener('click', async () => {
+            const shareText = isKo
+              ? `내 Bible Study For All 노트 동기화 코드: ${code}\n아래 링크를 열면 내 노트가 자동 복원됩니다:`
+              : `My Bible Study For All Sync Code: ${code}\nOpen this link to restore my notes:`;
+            if (navigator.share) {
+              try { await navigator.share({ title: 'Bible Study For All Sync', text: shareText, url: magicUrl }); return; } catch (_) {}
+            }
+            try { await navigator.clipboard.writeText(`${shareText}\n${magicUrl}`); showToast(isKo ? '✓ 복원 링크가 복사되었습니다!' : '✓ Restore link copied!'); } catch (_) {}
+          });
+          document.getElementById('btn-cloud-sync-now')?.addEventListener('click', async () => {
+            showToast(isKo ? '☁️ 동기화 중...' : '☁️ Syncing...');
+            await pullAndMergeCloudVault(code, false);
+            const r = await pushCloudVault(code, true);
+            renderCloudSyncModal();
+            showToast(r.ok ? (isKo ? '✓ 클라우드 동기화 완료!' : '✓ Cloud sync complete!') : (isKo ? '동기화에 실패했습니다. 잠시 후 다시 시도해 주세요.' : 'Sync failed. Please try again.'));
+          });
+          document.getElementById('btn-cloud-disconnect')?.addEventListener('click', () => {
+            localStorage.removeItem(SYNC_CODE_KEY);
+            localStorage.removeItem(SYNC_LAST_AT_KEY);
+            updateCloudSyncIndicators();
+            renderCloudSyncModal();
+            showToast(isKo ? '클라우드 연결이 해제되었습니다. (기기 노트는 유지됩니다)' : 'Disconnected. Local notes are kept.');
+          });
+        } else {
+          body.innerHTML = `
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <p style="margin:0;font-size:0.88rem;color:var(--text-muted);line-height:1.55;">
+                ${isKo ? '구글 로그인이나 회원가입 없이 <strong>나만의 동기화 코드</strong> 하나로 휴대폰·태블릿 간에 묵상 노트와 즐겨찾기를 자동 저장하세요.' : 'Sync your notes and favorites across devices with one personal <strong>Sync Code</strong>—no Google login, email, or password needed.'}
+              </p>
+              <button type="button" id="btn-cloud-create-code" class="v31-submit-btn" style="width:100%;padding:13px 16px;font-size:15px;font-weight:800;background:#35505B;">
+                ✨ ${isKo ? '내 동기화 코드 만들기 (1초 시작)' : 'Create My Sync Code'}
+              </button>
+              <div style="border-top:1px solid var(--border);padding-top:12px;">
+                <label for="inp-cloud-sync-code" style="display:block;font-size:0.82rem;font-weight:700;color:var(--text);margin-bottom:6px;">
+                  ${isKo ? '이미 동기화 코드가 있으신가요?' : 'Already have a Sync Code?'}
+                </label>
+                <div style="display:flex;gap:8px;">
+                  <input id="inp-cloud-sync-code" type="text" placeholder="GRACE-4829" autocomplete="off" style="flex:1;padding:10px 12px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:14px;font-weight:700;text-transform:uppercase;" />
+                  <button type="button" id="btn-cloud-connect-code" class="v31-submit-btn" style="padding:10px 14px;font-size:13.5px;white-space:nowrap;background:#B55239;">🔗 ${isKo ? '연결' : 'Connect'}</button>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:center;gap:14px;padding-top:6px;border-top:1px solid var(--border);">
+                <button type="button" id="btn-cloud-export-json" style="background:none;border:none;color:var(--text-muted);font-size:0.8rem;text-decoration:underline;cursor:pointer;">💾 ${isKo ? '파일 백업 (.json)' : 'Export File'}</button>
+                <button type="button" id="btn-cloud-import-json" style="background:none;border:none;color:var(--text-muted);font-size:0.8rem;text-decoration:underline;cursor:pointer;">📂 ${isKo ? '파일 복원' : 'Import File'}</button>
+              </div>
+            </div>
+          `;
+          document.getElementById('btn-cloud-create-code')?.addEventListener('click', async () => {
+            const newCode = generateSyncCode();
+            _origLocalStorageSetItem(SYNC_CODE_KEY, newCode);
+            updateCloudSyncIndicators();
+            renderCloudSyncModal();
+            const r = await pushCloudVault(newCode, true);
+            renderCloudSyncModal();
+            showToast(r.ok ? (isKo ? `✓ 동기화 코드(${newCode}) 생성 및 저장 완료!` : `✓ Created & synced (${newCode})!`) : (isKo ? '코드가 생성되었습니다. 온라인 시 자동 동기화됩니다.' : 'Code created. Will sync once online.'));
+          });
+          document.getElementById('btn-cloud-connect-code')?.addEventListener('click', async () => {
+            const raw = document.getElementById('inp-cloud-sync-code')?.value || '';
+            const norm = normalizeSyncCode(raw);
+            if (norm.length < 5) {
+              showToast(isKo ? '올바른 동기화 코드(예: GRACE-4829)를 입력해 주세요.' : 'Please enter a valid Sync Code (e.g. GRACE-4829).');
+              return;
+            }
+            showToast(isKo ? '☁️ 클라우드 노트 불러오는 중...' : '☁️ Restoring cloud notes...');
+            const pullRes = await pullAndMergeCloudVault(norm, false);
+            if (!pullRes.ok) {
+              showToast(isKo ? '코드를 확인하거나 잠시 후 다시 시도해 주세요.' : 'Could not connect. Check the code and try again.');
+              return;
+            }
+            _origLocalStorageSetItem(SYNC_CODE_KEY, norm);
+            await pushCloudVault(norm, true);
+            updateCloudSyncIndicators();
+            renderCloudSyncModal();
+            showToast(pullRes.empty
+              ? (isKo ? `✓ 새 코드(${norm})로 클라우드 동기화를 시작했습니다!` : `✓ Started cloud sync with ${norm}!`)
+              : (isKo ? `✓ 클라우드 노트를 성공적으로 복원했습니다!` : `✓ Notes restored & synced!`));
+          });
+        }
+
+        // Wire offline JSON export / import safety net
+        document.getElementById('btn-cloud-export-json')?.addEventListener('click', () => {
+          const data = collectLocalVaultPayload();
+          const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `bible_study_notes_backup_${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+          showToast(isKo ? '✓ 백업 파일(.json)이 저장되었습니다!' : '✓ Backup file downloaded!');
+        });
+        document.getElementById('btn-cloud-import-json')?.addEventListener('click', () => {
+          document.getElementById('cloud-sync-file-input')?.click();
+        });
+      }
+
+      function openCloudSyncModal() {
+        renderCloudSyncModal();
+        document.getElementById('cloud-sync-modal')?.classList.remove('hidden');
+      }
+      function closeCloudSyncModal() {
+        document.getElementById('cloud-sync-modal')?.classList.add('hidden');
+      }
+
+      document.getElementById('btn-close-cloud-sync')?.addEventListener('click', closeCloudSyncModal);
+      document.getElementById('cloud-sync-modal')?.addEventListener('click', (e) => {
+        if (e.target === document.getElementById('cloud-sync-modal')) closeCloudSyncModal();
+      });
+      document.getElementById('left-nav-cloud-sync')?.addEventListener('click', () => {
+        closeLeftDrawer();
+        openCloudSyncModal();
+      });
+      document.getElementById('btn-notes-cloud-sync')?.addEventListener('click', openCloudSyncModal);
+
+      document.getElementById('cloud-sync-file-input')?.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const isKo = state.lang === 'km';
+        try {
+          const parsed = JSON.parse(await file.text());
+          mergeVaultPayload(parsed);
+          if (localStorage.getItem(SYNC_CODE_KEY)) await pushCloudVault();
+          showToast(isKo ? '✓ 백업 파일에서 노트를 복원했습니다!' : '✓ Notes restored from backup file!');
+        } catch (_) {
+          showToast(isKo ? '올바른 백업(.json) 파일이 아닙니다.' : 'Invalid backup (.json) file.');
+        }
+        e.target.value = '';
+      });
+
+      // Boot: handle ?sync=GRACE-4829 magic link OR silent background pull if already linked
+      (async function initCloudSyncOnBoot() {
+        updateCloudSyncIndicators();
+        try {
+          const u = new URL(window.location.href);
+          const magicCode = normalizeSyncCode(u.searchParams.get('sync') || '');
+          if (magicCode && magicCode.length >= 5) {
+            u.searchParams.delete('sync');
+            history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+            _origLocalStorageSetItem(SYNC_CODE_KEY, magicCode);
+            updateCloudSyncIndicators();
+            const r = await pullAndMergeCloudVault(magicCode, false);
+            if (r.ok) {
+              await pushCloudVault(magicCode, true);
+              const isKo = state.lang === 'km';
+              showToast(isKo ? `☁️ 클라우드 노트(${magicCode}) 동기화 완료!` : `☁️ Cloud notes synced (${magicCode})!`);
+            }
+            return;
+          }
+        } catch (_) {}
+        if (localStorage.getItem(SYNC_CODE_KEY)) {
+          await pullAndMergeCloudVault(null, true);
+        }
+      })();
+
+      document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => {
+        setTimeout(() => {
+          updateCloudSyncIndicators();
+          const m = document.getElementById('cloud-sync-modal');
+          if (m && !m.classList.contains('hidden')) renderCloudSyncModal();
+        }, 60);
+      }));
+
+    </script>
 </body>
 </html>
