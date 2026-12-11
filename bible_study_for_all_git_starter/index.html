@@ -4321,7 +4321,7 @@
       .qt-float-fab, .qt-float-backdrop, .v16-float-menu-tab { display: none !important; }
     }
     /* =========================================================================
-       v1.6.0 Calm-Sanctuary UI Revamp (Graphic Design + UX Consolidation)
+       v1.6.1 Calm-Sanctuary UI Revamp (Graphic Design + UX Consolidation)
        ========================================================================= */
     /* 1. Topbar is NO LONGER sticky/fixed all the time — scrolls away naturally for calm reading */
     header.topbar {
@@ -4533,7 +4533,188 @@
     #view-reader {
       padding-bottom: 96px !important;
     }
-    /* v1.6.0 Always-Visible 1-Tap Mark Complete button inside #bottom-dock */
+    /* v1.6.1 Always-Visible 1-Tap Mark Complete button inside #bottom-dock */
+    /* =====================================================================
+       v1.6.1: Centered Topbar Title, Main-Page Lang Toggle, Per-Question 💡 해설
+       ===================================================================== */
+    header.topbar .topbar-inner {
+      position: relative;
+    }
+    .v161-topbar-center-title {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-serif-en, Georgia, serif);
+      font-weight: 800;
+      font-size: clamp(0.96rem, 2.8vw, 1.18rem);
+      letter-spacing: -0.015em;
+      color: var(--text);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      pointer-events: auto;
+      z-index: 2;
+    }
+    .nav-toggles-row {
+      flex-wrap: wrap !important;
+      gap: 6px 8px !important;
+    }
+    .nav-toggles-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+    #main-lang-switcher .seg-btn {
+      font-size: 12.5px !important;
+      padding: 6px 10px !important;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    @media (max-width: 420px) {
+      #main-lang-switcher .seg-btn {
+        font-size: 11.5px !important;
+        padding: 5px 8px !important;
+      }
+      .v161-topbar-center-title {
+        font-size: 0.92rem;
+      }
+    }
+    .left-drawer-lang-row {
+      padding: 10px 14px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .left-drawer-lang-row .seg-btn {
+      font-size: 11.5px !important;
+      padding: 4px 10px !important;
+    }
+
+    /* Per-Question 💡 해설 (Answer) Chip & Calm Inline Popover */
+    .q-answer-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(154, 115, 32, 0.32);
+      background: rgba(154, 115, 32, 0.08);
+      color: #8A6518;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.14s ease;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    [data-theme="dark"] .q-answer-chip {
+      color: #E3BE6F;
+      border-color: rgba(227, 190, 111, 0.35);
+      background: rgba(227, 190, 111, 0.12);
+    }
+    .q-answer-chip:hover {
+      background: rgba(154, 115, 32, 0.16);
+      transform: translateY(-1px);
+    }
+    .q-answer-chip.is-open {
+      background: #9A7320;
+      color: #ffffff !important;
+      border-color: #9A7320;
+    }
+    .q-answer-popover {
+      margin-top: 8px;
+      padding: 11px 13px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(154, 115, 32, 0.28);
+      border-left: 3.5px solid #9A7320;
+      background: var(--surface, #FAF8F3);
+      box-shadow: 0 6px 20px rgba(44, 34, 30, 0.08);
+      font-size: 0.9rem;
+      line-height: 1.62;
+      color: var(--text);
+      animation: qAnsFadeIn 0.18s ease;
+    }
+    [data-theme="dark"] .q-answer-popover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(227, 190, 111, 0.28);
+      border-left-color: #E3BE6F;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+    }
+    @keyframes qAnsFadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .q-answer-pop-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      padding-bottom: 5px;
+      border-bottom: 1px dashed rgba(154, 115, 32, 0.22);
+    }
+    .q-answer-pop-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #9A7320;
+      letter-spacing: -0.01em;
+    }
+    [data-theme="dark"] .q-answer-pop-title { color: #E3BE6F; }
+    .q-answer-pop-close {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 999px;
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.74rem;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+    }
+    .q-answer-pop-close:hover {
+      background: rgba(154, 115, 32, 0.14);
+      color: var(--text);
+    }
+    .q-answer-pop-body p {
+      margin: 0 0 6px;
+    }
+    .q-answer-pop-body p:last-child {
+      margin-bottom: 0;
+    }
+    .q-answer-pop-body blockquote {
+      margin: 4px 0 0;
+      padding: 0 0 0 10px;
+      border-left: 2px solid rgba(154, 115, 32, 0.3);
+      color: var(--text);
+    }
+    .q-answer-pop-foot {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 7px;
+    }
+    .q-answer-pop-collapse {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .q-answer-pop-collapse:hover {
+      background: rgba(154, 115, 32, 0.12);
+      color: var(--text);
+    }
+
     #dock-complete.is-done {
       background: #2E7D5B !important;
       color: #ffffff !important;
@@ -4639,17 +4820,14 @@
           <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For All" />
           <span class="brand-update-dot hidden" id="brand-update-dot" aria-hidden="true"></span>
         </span>
-        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v1.6.0</span>
+        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v1.6.1</span>
         <span class="brand-sub hidden" id="brand-sub" aria-hidden="true">Family Worship Guide</span>
       </div>
+      <span class="v161-topbar-center-title" id="topbar-center-title" role="button" tabindex="0" title="Bible Study For All">Bible Study For All</span>
       <div class="topbar-controls">
         <button class="topbar-update-pill hidden" id="btn-topbar-update" type="button" title="What's New">
           <span class="update-pulse-dot" aria-hidden="true"></span><span id="lbl-topbar-update">새 버전</span>
         </button>
-        <div class="seg-control" role="group" aria-label="Language">
-          <button class="seg-btn" data-lang-btn="km">한국어</button>
-          <button class="seg-btn" data-lang-btn="em">English</button>
-        </div>
         <!-- Preserved DOM proxies (moved cleanly into Left Slide-Out Drawer in v1.2.0) -->
         <button class="icon-btn hidden" id="btn-bookmarks-filter" type="button" title="Favorites" aria-hidden="true" tabindex="-1">
           <span>☆</span><span id="lbl-top-favorites" class="top-fav-label">Favorites</span><span id="bm-count">0</span>
@@ -4666,12 +4844,12 @@
       </div>
     </div>
   </header>
-  <!-- v1.6.0 Floating Auto-Tuck Left-Edge Menu Tab (mirrors right-side section rail 2.2s timing) -->
+  <!-- v1.6.1 Floating Auto-Tuck Left-Edge Menu Tab (mirrors right-side section rail 2.2s timing) -->
   <button type="button" class="v16-float-menu-tab" id="btn-float-menu-tab" aria-label="Open Menu">
     <span class="v16-burger-ico" aria-hidden="true">☰</span>
     <img src="./icons/icon-192.png" alt="" />
   </button>
-  <!-- v1.6.0 Separate Q.T. Left-Edge Tab (appears right below Menu after user clicks floating Q.T. bubble once) -->
+  <!-- v1.6.1 Separate Q.T. Left-Edge Tab (appears right below Menu after user clicks floating Q.T. bubble once) -->
   <button type="button" class="v16-float-qt-tab" id="btn-float-qt-tab" aria-label="Today's Q.T.">
     <span aria-hidden="true">📖</span>
     <span id="lbl-float-qt-tab">Q.T.</span>
@@ -4747,8 +4925,15 @@
           </button>
         </nav>
 
+        <div class="left-drawer-lang-row">
+          <span style="font-size:0.78rem;font-weight:700;color:var(--text-muted);">🌐 Language</span>
+          <div class="seg-control" role="group" aria-label="Menu Language">
+            <button type="button" class="seg-btn" data-lang-btn="km">한국어</button>
+            <button type="button" class="seg-btn" data-lang-btn="em">English</button>
+          </div>
+        </div>
         <div class="left-drawer-foot">
-          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v1.5.0</div>
+          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v1.6.1</div>
         </div>
       </div>
 
@@ -4858,9 +5043,15 @@
           <input type="search" id="search-input" placeholder="Search book, chapter, or verse (e.g. Genesis 15, 창세기 1)..." autocomplete="off" />
         </div>
         <div class="nav-toggles-row">
-          <div class="seg-control testament-seg" id="testament-switcher" role="group" aria-label="Testament">
-            <button type="button" class="seg-btn active" data-testament="OT" id="btn-sticky-ot">구약</button>
-            <button type="button" class="seg-btn" data-testament="NT" id="btn-sticky-nt">신약</button>
+          <div class="nav-toggles-left">
+            <div class="seg-control testament-seg" id="testament-switcher" role="group" aria-label="Testament">
+              <button type="button" class="seg-btn active" data-testament="OT" id="btn-sticky-ot">구약</button>
+              <button type="button" class="seg-btn" data-testament="NT" id="btn-sticky-nt">신약</button>
+            </div>
+            <div class="seg-control lang-seg" id="main-lang-switcher" role="group" aria-label="Language">
+              <button type="button" class="seg-btn" data-lang-btn="km">한국어</button>
+              <button type="button" class="seg-btn" data-lang-btn="em">English</button>
+            </div>
           </div>
           <div class="seg-control" id="mode-switcher" role="group" aria-label="Study Mode"></div>
         </div>
@@ -8181,22 +8372,122 @@
       return results.map(({ ch, startV, endV }) => ({ ch, startV, endV }));
     }
 
+    function parseLeaderAnswersMap() {
+      const result = { questions: new Map(), thinking: new Map() };
+      const leaderContent = document.getElementById('leader-inner') || document.querySelector('#leader-wrap .leader-inner') || document.getElementById('leader-wrap');
+      if (!leaderContent) return result;
+
+      let bucket = 'questions';
+      let currentNum = null;
+      let currentNodes = [];
+
+      const flush = () => {
+        if (currentNum != null && currentNodes.length) {
+          const target = result[bucket];
+          if (!target.has(currentNum)) {
+            target.set(currentNum, currentNodes.join(''));
+          }
+        }
+        currentNum = null;
+        currentNodes = [];
+      };
+
+      const children = Array.from(leaderContent.children);
+      children.forEach(el => {
+        const tag = el.tagName ? el.tagName.toLowerCase() : '';
+        const txt = (el.textContent || '').trim();
+        if (!txt) return;
+
+        // Skip top leader section title
+        if (tag === 'h2' || tag === 'h1') {
+          if (/critical\s*thinking|생각해|성찰/i.test(txt)) {
+            flush();
+            bucket = 'thinking';
+          }
+          return;
+        }
+
+        // Detect sub-section header inside leader content
+        if (/^\[?\s*(?:critical\s*thinking|삶을\s*성찰|생각해\s*보기)/i.test(txt) && txt.length < 90) {
+          flush();
+          bucket = 'thinking';
+          return;
+        }
+        if (/^\[?\s*(?:말씀\s*질문|bible\s*question|scripture\s*question)/i.test(txt) && txt.length < 90) {
+          flush();
+          bucket = 'questions';
+          return;
+        }
+
+        // Handle ordered/unordered list of answers directly
+        if (tag === 'ol' || tag === 'ul') {
+          const lis = Array.from(el.querySelectorAll(':scope > li'));
+          if (lis.length && currentNum == null) {
+            lis.forEach((li, idx) => {
+              const liTxt = (li.textContent || '').trim();
+              const mNum = liTxt.match(/^(?:Q\s*)?(\d+)\s*[.)\]:]/i);
+              const qn = mNum ? parseInt(mNum[1], 10) : (idx + 1);
+              if (!result[bucket].has(qn)) {
+                result[bucket].set(qn, `<p>${li.innerHTML}</p>`);
+              }
+            });
+            return;
+          }
+        }
+
+        // Detect numbered answer header: e.g., <p><strong>1. ...</strong></p> or <p><strong>Q1 가이드:</strong></p>
+        const mLead = txt.match(/^(?:Q\s*)?(\d+)\s*(?:[.)\]:]|번|가이드|guide|\s*[-–—])/i);
+        const leadStrong = el.querySelector(':scope > strong, :scope > b');
+        const isNumberedStart = !!(mLead && (tag === 'p' || tag === 'h3' || tag === 'h4' || tag === 'div') && (leadStrong || txt.length < 180));
+
+        if (isNumberedStart) {
+          flush();
+          currentNum = parseInt(mLead[1], 10);
+          currentNodes.push(el.outerHTML);
+        } else if (currentNum != null) {
+          currentNodes.push(el.outerHTML);
+        }
+      });
+      flush();
+      return result;
+    }
+
+    function closeAllInlineAnswerPopovers() {
+      document.querySelectorAll('#reader-body .q-answer-popover').forEach(p => p.remove());
+      document.querySelectorAll('#reader-body .q-answer-chip.is-open').forEach(b => {
+        b.classList.remove('is-open');
+        b.setAttribute('aria-expanded', 'false');
+      });
+    }
+
     function injectPerQuestionBibleButtons(study) {
       const tup = parseVerseTuple(study);
       const baseBook = Number(study.bookOrder) || tup[0] || 1;
       const baseCh = tup[1] || study.chapter || 1;
       const isKo = state.lang === 'km';
-      const bookMeta = BIBLE_BOOKS.find(b => b.order === baseBook);
-      const bookName = bookMeta ? (isKo ? bookMeta.ko : bookMeta.en) : (study.book || '');
+      const leaderMap = parseLeaderAnswersMap();
 
       const cards = document.querySelectorAll('#reader-body .card-questions, #reader-body .card-thinking');
       cards.forEach(card => {
+        const cardHeadTxt = (card.querySelector('h2, h3, .card-title')?.textContent || '');
+        const isThinkingCard = card.classList.contains('card-thinking') || /critical\s*thinking|성찰|생각해/i.test(cardHeadTxt);
         const items = card.querySelectorAll('li, p');
+        let seqIdx = 0;
+
         items.forEach(item => {
           const txt = (item.textContent || '').trim();
-          if (txt.length < 10 || item.querySelector('.q-bible-chip')) return;
+          if (txt.length < 10 || item.querySelector('.q-bible-chips-row')) return;
 
-          // Scope extraction strictly to citation tags (never scrape middle narrative prose)
+          // Determine question number (explicit 1. / Q1. or sequential index)
+          const mQNum = txt.match(/^(?:Q\s*)?(\d+)\s*[.)\]:]/i);
+          if (!mQNum && item.tagName.toLowerCase() === 'p') {
+            // Skip non-question intro paragraphs inside question cards
+            return;
+          }
+          seqIdx += 1;
+          const qNum = mQNum ? parseInt(mQNum[1], 10) : seqIdx;
+
+          // Scope verse extraction strictly to citation tags (never scrape middle narrative prose)
           let refs = [];
           const leadStrong = item.querySelector(':scope > strong, :scope > b');
           if (leadStrong) {
@@ -8211,11 +8502,15 @@
               refs = extractVersesFromText(trailMatch[1], baseCh);
             }
           }
-          if (!refs.length) return; // No citation tag -> render 0 chips
+
+          const isThinkingItem = isThinkingCard || (/^Q\s*\d+/i.test(txt) && leaderMap.thinking.has(qNum));
+          const croppedAnswerHtml = (isThinkingItem ? leaderMap.thinking.get(qNum) : leaderMap.questions.get(qNum)) || null;
+          if (!refs.length && !croppedAnswerHtml) return;
 
           const row = document.createElement('div');
           row.className = 'q-bible-chips-row';
 
+          // 1. Per-question Bible verse chip(s)
           refs.forEach(ref => {
             const vRangeStr = ref.endV && ref.endV > ref.startV ? `${ref.startV}-${ref.endV}` : `${ref.startV}`;
             const btn = document.createElement('button');
@@ -8225,6 +8520,55 @@
             btn.addEventListener('click', () => openBibleDrawer(baseBook, ref.ch, ref.startV, ref.endV));
             row.appendChild(btn);
           });
+
+          // 2. Per-question 💡 해설 / 💡 Answer chip right next to the verse chip(s)
+          if (croppedAnswerHtml) {
+            const ansBtn = document.createElement('button');
+            ansBtn.type = 'button';
+            ansBtn.className = 'q-answer-chip';
+            ansBtn.dataset.qAnswerNum = String(qNum);
+            ansBtn.setAttribute('aria-expanded', 'false');
+            ansBtn.textContent = isThinkingItem
+              ? (isKo ? '💡 가이드' : '💡 Guide')
+              : (isKo ? '💡 해설' : '💡 Answer');
+
+            ansBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const alreadyOpen = ansBtn.classList.contains('is-open');
+              closeAllInlineAnswerPopovers();
+              if (alreadyOpen) return;
+
+              ansBtn.classList.add('is-open');
+              ansBtn.setAttribute('aria-expanded', 'true');
+
+              const pop = document.createElement('div');
+              pop.className = 'q-answer-popover';
+              pop.setAttribute('role', 'region');
+              const popTitle = isThinkingItem
+                ? (isKo ? `💡 Q${qNum} 가이드` : `💡 Q${qNum} Guide`)
+                : (isKo ? `💡 ${qNum}번 해설` : `💡 Q.${qNum} Answer`);
+              pop.innerHTML = `
+                <div class="q-answer-pop-head">
+                  <span class="q-answer-pop-title">${escapeHtml(popTitle)}</span>
+                  <button type="button" class="q-answer-pop-close" aria-label="Close">✕</button>
+                </div>
+                <div class="q-answer-pop-body">${croppedAnswerHtml}</div>
+                <div class="q-answer-pop-foot">
+                  <button type="button" class="q-answer-pop-collapse">${isKo ? '▴ 닫기' : '▴ Close'}</button>
+                </div>
+              `;
+              const closeFn = (ev) => {
+                if (ev) ev.stopPropagation();
+                pop.remove();
+                ansBtn.classList.remove('is-open');
+                ansBtn.setAttribute('aria-expanded', 'false');
+              };
+              pop.querySelector('.q-answer-pop-close')?.addEventListener('click', closeFn);
+              pop.querySelector('.q-answer-pop-collapse')?.addEventListener('click', closeFn);
+              row.insertAdjacentElement('afterend', pop);
+            });
+            row.appendChild(ansBtn);
+          }
 
           item.appendChild(row);
         });
@@ -10326,7 +10670,7 @@ ${ta.value.trim()}`.trim();
           scrollDelta = 0;
           return;
         }
-        // v1.6.0 Always-visible bottom dock: close popovers on scroll down, never hide the dock itself
+        // v1.6.1 Always-visible bottom dock: close popovers on scroll down, never hide the dock itself
         dock.classList.remove('dock-hidden');
         if (diff > 24) {
           if (morePop) morePop.classList.remove('open');
@@ -12562,7 +12906,7 @@ ${ta.value.trim()}`.trim();
               : 'Tap this combined <strong>☰ + Bible icon</strong> (auto-tucks cleanly on the left edge as you scroll) for <strong>Today\'s Q.T.</strong>, <strong>📊 Progress Calendar</strong>, <strong>☁️ Cloud Sync</strong>, and this <strong>Tips Tour</strong>!'
           },
           {
-            selector: 'header.topbar .seg-control[aria-label="Language"]',
+            selector: '#main-lang-switcher',
             scrollTop: true,
             title: isKo ? '🌐 한국어 · English 원터치 전환' : '🌐 Instant Korean & English Switch',
             desc: isKo
@@ -13043,7 +13387,7 @@ ${ta.value.trim()}`.trim();
       syncQtFloatBubble();
 
       // =========================================================================
-      // v1.6.0 Auto-Tuck Left-Edge Menu Tab (2.2s idle timing) + Reader FAB Declutter
+      // v1.6.1 Auto-Tuck Left-Edge Menu Tab (2.2s idle timing) + Reader FAB Declutter
       // =========================================================================
       (function initV16MenuAndQtTabs() {
         const floatTab = document.getElementById('btn-float-menu-tab');
@@ -13113,7 +13457,16 @@ ${ta.value.trim()}`.trim();
         updateTabsVisibility();
       })();
 
-      // v1.6.0 Scope Bridge: expose progress, notes, and Q.T. helpers to top-level reader/library callers
+      // v1.6.1 Scope Bridge: expose progress, notes, and Q.T. helpers to top-level reader/library callers
+      document.getElementById('topbar-center-title')?.addEventListener('click', () => {
+        if (typeof goBackToLibrary === 'function') goBackToLibrary();
+        else window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && typeof closeAllInlineAnswerPopovers === 'function') {
+          closeAllInlineAnswerPopovers();
+        }
+      });
       window.syncStudyCompleteBox = syncStudyCompleteBox;
       window.isStudyDone = isStudyDone;
       window.recordQtDateDone = recordQtDateDone;
