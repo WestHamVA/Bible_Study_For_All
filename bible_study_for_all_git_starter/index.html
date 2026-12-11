@@ -4318,7 +4318,136 @@
       background: transparent !important;
     }
     @media print {
-      .qt-float-fab, .qt-float-backdrop { display: none !important; }
+      .qt-float-fab, .qt-float-backdrop, .v16-float-menu-tab { display: none !important; }
+    }
+    /* =========================================================================
+       v1.6.0 Calm-Sanctuary UI Revamp (Graphic Design + UX Consolidation)
+       ========================================================================= */
+    /* 1. Topbar is NO LONGER sticky/fixed all the time — scrolls away naturally for calm reading */
+    header.topbar {
+      position: relative !important;
+      top: auto !important;
+      background: transparent !important;
+      border-bottom: 1px solid rgba(53, 80, 91, 0.10) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: none !important;
+    }
+    /* Combined ☰ + Bible Icon Menu Pill */
+    header.topbar .v16-menu-pill {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 7px !important;
+      padding: 5px 10px 5px 11px !important;
+      border-radius: 999px !important;
+      background: var(--surface) !important;
+      border: 1.5px solid rgba(53, 80, 91, 0.32) !important;
+      box-shadow: 0 2px 10px rgba(44, 34, 30, 0.09) !important;
+      cursor: pointer !important;
+      transition: transform 0.16s ease, box-shadow 0.16s ease !important;
+    }
+    header.topbar .v16-menu-pill:active {
+      transform: scale(0.95) !important;
+    }
+    header.topbar .v16-burger-ico {
+      font-size: 18px !important;
+      font-weight: 900 !important;
+      color: #35505B !important;
+      line-height: 1 !important;
+    }
+    [data-theme="dark"] header.topbar .v16-burger-ico {
+      color: #E6C79C !important;
+    }
+    header.topbar .v16-menu-pill .brand-icon {
+      width: 26px !important;
+      height: 26px !important;
+      border-radius: 7px !important;
+    }
+    /* 2. Auto-Tuck Left-Edge Menu Tab (mirrors right-side section rail 2.2s timing!) */
+    .v16-float-menu-tab {
+      position: fixed;
+      top: 14px;
+      left: 0;
+      z-index: 940;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px 6px 11px;
+      border-radius: 0 999px 999px 0;
+      border: 1.5px solid rgba(53, 80, 91, 0.34);
+      border-left: none;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 6px 20px rgba(44, 34, 30, 0.18);
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-110%);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+    .v16-float-menu-tab.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+    .v16-float-menu-tab.visible.tucked {
+      opacity: 0.72;
+      transform: translateX(calc(-100% + 16px));
+    }
+    .v16-float-menu-tab img {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: block;
+    }
+    /* 3. Reader Declutter: Hide redundant floating 📖 성경 & 📝 노트 FABs inside Reader (already in always-visible #bottom-dock!) */
+    body.v16-reading-active #btn-fab-bible,
+    body.v16-reading-active #btn-fab-notes {
+      display: none !important;
+    }
+    /* Always-visible #bottom-dock — never hide off-screen */
+    .bottom-dock.dock-hidden {
+      transform: none !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+    /* 4. Slim 1-Line Study Complete Pill inside .reader-nav-footer */
+    .reader-nav-footer.v16-nav-footer {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 8px !important;
+      flex-wrap: nowrap !important;
+    }
+    .study-complete-inline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+    .study-complete-inline.hidden {
+      display: none !important;
+    }
+    .study-complete-pill {
+      border: 1.5px solid rgba(53, 80, 91, 0.38);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .study-complete-inline.is-done .study-complete-pill {
+      background: #2E7D5B;
+      border-color: #2E7D5B;
+      color: #ffffff;
+    }
+    /* Extra bottom padding in reader so always-visible dock never covers the last line */
+    #view-reader {
+      padding-bottom: 96px !important;
     }
     .tips-tour-card {
       position: fixed;
@@ -4386,16 +4515,14 @@
 
   <header class="topbar" id="topbar">
     <div class="topbar-inner">
-      <div class="brand" id="btn-home" title="Menu / Home" role="button" tabindex="0" aria-label="Open Navigation Menu">
-        <span class="brand-menu-cue" aria-hidden="true"><span>☰</span><span class="brand-menu-txt" id="lbl-brand-menu">메뉴</span></span>
+      <div class="brand v16-menu-pill" id="btn-home" title="Menu / Home" role="button" tabindex="0" aria-label="Open Navigation Menu">
+        <span class="v16-burger-ico" aria-hidden="true">☰</span>
         <span class="brand-icon-wrap">
           <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For All" />
           <span class="brand-update-dot hidden" id="brand-update-dot" aria-hidden="true"></span>
         </span>
-        <div>
-          <span class="brand-title">Bible Study For All</span>
-          <span class="brand-sub-row"><span class="brand-sub" id="brand-sub">Family Worship Guide</span><span class="app-ver-tag" id="app-ver-tag">v1.5.0</span></span>
-        </div>
+        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v1.6.0</span>
+        <span class="brand-sub hidden" id="brand-sub" aria-hidden="true">Family Worship Guide</span>
       </div>
       <div class="topbar-controls">
         <button class="topbar-update-pill hidden" id="btn-topbar-update" type="button" title="What's New">
@@ -4421,6 +4548,11 @@
       </div>
     </div>
   </header>
+  <!-- v1.6.0 Floating Auto-Tuck Left-Edge Menu Tab (mirrors right-side section rail 2.2s timing) -->
+  <button type="button" class="v16-float-menu-tab" id="btn-float-menu-tab" aria-label="Open Menu">
+    <span class="v16-burger-ico" aria-hidden="true">☰</span>
+    <img src="./icons/icon-192.png" alt="" />
+  </button>
 
   <!-- v1.2.0 Left Slide-Out Navigation Drawer (Home, Today's Q.T., Favorites, About Panel, Updates, Feedback, Install) -->
   <div class="left-drawer-backdrop hidden" id="left-nav-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Navigation Menu">
@@ -4644,16 +4776,12 @@
           </div>
           <button class="daily-qt-cta" id="btn-finish-qt" type="button">✓ Finish Today's Q.T.</button>
         </div>
-        <div class="study-complete-box hidden" id="study-complete-box">
-          <div style="min-width:0;flex:1;">
-            <strong id="lbl-study-complete-title" style="display:block;font-size:0.9rem;color:var(--text);">이 말씀 공부를 마치셨나요?</strong>
-            <span id="lbl-study-complete-sub" style="font-size:0.78rem;color:var(--text-muted);">완료 표시를 누르면 나의 말씀 기록에 저장됩니다.</span>
-          </div>
-          <button class="study-complete-btn" id="btn-toggle-study-complete" type="button">✓ 완료 표시</button>
-        </div>
         <nav id="reader-section-tabs" class="section-index-rail hidden" aria-label="Study Section Index"></nav>
-        <div class="reader-nav-footer">
+        <div class="reader-nav-footer v16-nav-footer">
           <button class="reader-nav-btn" id="dock-prev" type="button">← <span id="lbl-dock-prev">Previous</span></button>
+          <div class="study-complete-inline hidden" id="study-complete-box">
+            <button class="study-complete-pill" id="btn-toggle-study-complete" type="button">○ 완료 표시</button>
+          </div>
           <button class="reader-nav-btn" id="dock-next" type="button"><span id="lbl-dock-next">Next</span> →</button>
         </div>
 
@@ -9627,18 +9755,11 @@
           scrollDelta = 0;
           return;
         }
-        if (diff > 0) {
-          scrollDelta = Math.max(0, scrollDelta) + diff;
-          if (scrollDelta > 28) {
-            dock.classList.add('dock-hidden');
-            if (morePop) morePop.classList.remove('open');
-            if (aaPop) aaPop.classList.remove('open');
-          }
-        } else if (diff < 0) {
-          scrollDelta = Math.min(0, scrollDelta) + diff;
-          if (scrollDelta < -18) {
-            dock.classList.remove('dock-hidden');
-          }
+        // v1.6.0 Always-visible bottom dock: close popovers on scroll down, never hide the dock itself
+        dock.classList.remove('dock-hidden');
+        if (diff > 24) {
+          if (morePop) morePop.classList.remove('open');
+          if (aaPop) aaPop.classList.remove('open');
         }
       }, { passive: true });
 
@@ -10515,7 +10636,7 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '1.5.0',
+          version: '1.6.0',
           notes: isKo
             ? '왼쪽 메뉴 패널(홈·앱 소개), 카카오톡 자동 이동 및 설치 가이드, 2탭 묵상 노트, 상단 업데이트 알림 배지 적용'
             : 'Left navigation drawer (Home & About), KakaoTalk redirect & install guide, 2-tab Notes revamp, and subtle topbar update badge.'
@@ -10525,7 +10646,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        if (verEl) verEl.textContent = 'v' + String(rel.version || '1.5.0');
+        if (verEl) verEl.textContent = 'v' + String(rel.version || '1.6.0');
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
           : (isKo ? '업데이트 소식 (최신 버전)' : "What's New (Up to Date)");
@@ -11450,7 +11571,6 @@
       function syncStudyCompleteBox(study) {
         const box = document.getElementById('study-complete-box');
         if (!box) return;
-        // Hide in Q.T. sessions because #qt-complete-box handles Q.T. completion
         if (!study || state.qtSession) {
           box.classList.add('hidden');
           return;
@@ -11460,17 +11580,11 @@
         const info = p.studies[study.id];
         box.classList.remove('hidden');
         box.classList.toggle('is-done', !!info);
-        const titleEl = document.getElementById('lbl-study-complete-title');
-        const subEl = document.getElementById('lbl-study-complete-sub');
         const btnEl = document.getElementById('btn-toggle-study-complete');
-        if (info) {
-          if (titleEl) titleEl.textContent = isKo ? '✓ 이 말씀 공부를 완료했어요!' : '✓ Study Completed!';
-          if (subEl) subEl.textContent = isKo ? `완료일: ${info.doneAt || ''} · 나의 말씀 기록에 저장됨` : `Completed on ${info.doneAt || ''} · Saved to My Progress`;
-          if (btnEl) btnEl.textContent = isKo ? '✓ 완료됨 (취소)' : '✓ Completed (Undo)';
-        } else {
-          if (titleEl) titleEl.textContent = isKo ? '이 말씀 공부를 마치셨나요?' : 'Finished this Bible study?';
-          if (subEl) subEl.textContent = isKo ? '완료 표시를 누르면 나의 말씀 기록에 저장됩니다.' : 'Mark it done to track your progress across all 66 books.';
-          if (btnEl) btnEl.textContent = isKo ? '✓ 완료 표시' : '✓ Mark Complete';
+        if (btnEl) {
+          btnEl.textContent = info
+            ? (isKo ? '✓ 완료됨' : '✓ Done')
+            : (isKo ? '○ 완료 표시' : '○ Mark Done');
         }
       }
 
@@ -12247,6 +12361,62 @@
       }
       document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => setTimeout(syncQtFloatBubble, 80)));
       syncQtFloatBubble();
+
+      // =========================================================================
+      // v1.6.0 Auto-Tuck Left-Edge Menu Tab (2.2s idle timing) + Reader FAB Declutter
+      // =========================================================================
+      (function initV16MenuTabAndDeclutter() {
+        const floatTab = document.getElementById('btn-float-menu-tab');
+        const readerEl = document.getElementById('view-reader');
+        let menuIdleTimer = null;
+        let pointerOnTab = false;
+
+        function syncReadingActiveClass() {
+          const isReading = !!(readerEl && !readerEl.classList.contains('hidden'));
+          document.body.classList.toggle('v16-reading-active', isReading);
+        }
+        if (readerEl && typeof MutationObserver !== 'undefined') {
+          new MutationObserver(syncReadingActiveClass).observe(readerEl, { attributes: true, attributeFilter: ['class'] });
+        }
+        syncReadingActiveClass();
+
+        if (floatTab) {
+          const scheduleMenuTuck = () => {
+            if (menuIdleTimer) clearTimeout(menuIdleTimer);
+            menuIdleTimer = setTimeout(() => {
+              if (!pointerOnTab && floatTab.classList.contains('visible')) {
+                floatTab.classList.add('tucked');
+              }
+            }, 2200);
+          };
+          const wakeMenuTab = () => {
+            floatTab.classList.remove('tucked');
+            scheduleMenuTuck();
+          };
+          const updateMenuTabVisibility = () => {
+            const shouldShow = window.scrollY > 72;
+            floatTab.classList.toggle('visible', shouldShow);
+            if (!shouldShow) {
+              floatTab.classList.remove('tucked');
+              if (menuIdleTimer) clearTimeout(menuIdleTimer);
+            } else {
+              wakeMenuTab();
+            }
+          };
+
+          floatTab.addEventListener('mouseenter', () => { pointerOnTab = true; floatTab.classList.remove('tucked'); });
+          floatTab.addEventListener('mouseleave', () => { pointerOnTab = false; scheduleMenuTuck(); });
+          floatTab.addEventListener('click', () => {
+            if (floatTab.classList.contains('tucked')) {
+              wakeMenuTab();
+            } else {
+              openLeftDrawer();
+            }
+          });
+          window.addEventListener('scroll', updateMenuTabVisibility, { passive: true });
+          updateMenuTabVisibility();
+        }
+      })();
 
       // Auto-launch BIG "💡 TIPS!" Walkthrough once for brand-new users
       setTimeout(() => {
