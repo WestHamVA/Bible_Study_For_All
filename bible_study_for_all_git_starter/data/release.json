@@ -1,22 +1,17 @@
 {
-  "version": "1.6.0",
+  "version": "1.6.1",
+  "userFacing": true,
   "releasedAt": "2026-12-11",
-  "titleKo": "Bible Study For All v1.6.0 업데이트",
-  "titleEn": "Bible Study For All v1.6.0 Update",
-  "messageKo": "더 깔끔해진 읽기 화면, 자동 숨김 메뉴 탭, 상시 하단 바, 클라우드 노트 동기화, 나의 말씀 기록(달력·66권 진도) 및 인터랙티브 가이드를 만나보세요.",
-  "messageEn": "Enjoy a calmer reading layout, auto-tuck menu tab, always-visible bottom bar, zero-login Cloud Note Sync, My Progress Calendar & 66-book tracker, and interactive Quick Tips.",
-  "changesKo": [
-    "메뉴(☰)+성경 아이콘 통합 및 스크롤 시 왼쪽 자동 숨김 탭(2.2초) 적용",
-    "읽기 화면 하단 바 상시 표시 및 중복 플로팅 버튼 정리",
-    "말씀 공과 하단 1-탭 완료 표시(○ 완료 표시 / ✓ 완료됨) 슬림화",
-    "로그인 없는 ☁️ 클라우드 노트 동기화 & 📊 나의 말씀 기록(Q.T. 달력·66권 진도)",
-    "오늘의 Q.T.(생명의 삶·매일성경) 플로팅 버블 & 질문별 성경 구절 칩 정확도 개선"
+  "titleKo": "v1.6.1 업데이트 — 질문별 💡 해설 팝업 & 깔끔한 메인 화면",
+  "titleEn": "v1.6.1 Update — Per-Question 💡 Answer Popups & Cleaner Main Layout",
+  "highlightsKo": [
+    "💡 질문별 해설 팝업: 각 말씀질문과 Critical Thinking 옆의 [💡 해설 / 가이드] 버튼을 누르면 해당 질문의 정답과 해설만 질문 바로 아래에 깔끔하게 열립니다. (전체 리더용 해설은 기본 숨김 유지)",
+    "🧭 깔끔한 상단 & 메인 바: 상단 중앙에 'Bible Study For All'을 배치하고, '한국어 | English' 전환 버튼을 '구약 | 신약' 바로 옆으로 옮겼습니다.",
+    "📝 스마트 노트 & 성경 진도: 최신 생명의 삶/매일성경 Q.T. 자동 입력, 66권 말씀 노트 선택, 개인 노트(0/30), 한·영 통합 완료 기록을 지원합니다."
   ],
-  "changesEn": [
-    "Combined ☰ + Bible icon menu pill with smooth 2.2s auto-tuck left tab on scroll",
-    "Always-visible reader bottom dock with redundant floating pills removed during reading",
-    "Slim 1-tap Mark Done pill cleanly centered between Previous & Next",
-    "Zero-login ☁️ Cloud Note Sync & 📊 My Progress (Q.T. Calendar + 66-Book Tracker)",
-    "Floating Today's Q.T. bubble (Living Life & Daily Bible) + exact per-question verse chips"
+  "highlightsEn": [
+    "💡 Per-Question Answer Popups: Tap [💡 Answer / Guide] right next to each question's verse bubble to view only that question's cropped answer inline below the question—easy to close while keeping full Leader Mode hidden by default.",
+    "🧭 Cleaner Header & Main Controls: Centered 'Bible Study For All' in the top bar and placed the '한국어 | English' switcher right next to Old/New Testament.",
+    "📝 Smart Notes & Unified Progress: Auto-fill latest Q.T. plans, 66-book study note picker, up to 30 Personal Notes, and unified Korean/English completion tracking."
   ]
 }
