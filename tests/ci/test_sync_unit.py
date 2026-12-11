@@ -38,6 +38,10 @@ class TestSyncDriveParsing(unittest.TestCase):
             ("disect", "다니엘", "다니엘_8_9_14_23_25.html", "km", (8, "8:9-14, 23-25", "다니엘 8:9-14, 23-25")),
             ("disect", "Daniel", "Daniel_8_15_19_26_27.html", "em", (8, "8:15-19, 26-27", "Daniel 8:15-19, 26-27")),
             ("disect", "다니엘", "다니엘_8_15_19_26_27.html", "km", (8, "8:15-19, 26-27", "다니엘 8:15-19, 26-27")),
+            ("disect", "Daniel", "Daniel_8_1_8_20_22.html", "em", (8, "8:1-8, 20-22", "Daniel 8:1-8, 20-22")),
+            ("disect", "다니엘", "다니엘_8_1_8_20_22.html", "km", (8, "8:1-8, 20-22", "다니엘 8:1-8, 20-22")),
+            ("disect", "Matthew", "Matthew_26_1_5_14_16.html", "em", (26, "26:1-5, 14-16", "Matthew 26:1-5, 14-16")),
+            ("disect", "마태복음", "마태복음_26_1_5_14_16.html", "km", (26, "26:1-5, 14-16", "마태복음 26:1-5, 14-16")),
         ]
         for mode, book, filename, lang, expected in cases:
             with self.subTest(filename=filename, mode=mode):
