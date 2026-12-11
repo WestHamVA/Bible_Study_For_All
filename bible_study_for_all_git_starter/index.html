@@ -3940,11 +3940,11 @@
       </div>
 
       <div class="ig-tabs" role="tablist" aria-label="Device Install Guide">
-        <button type="button" class="ig-tab" data-ig-tab="kakao" id="tab-ig-kakao">💬 카카오톡</button>
         <button type="button" class="ig-tab" data-ig-tab="android" id="tab-ig-android">🤖 안드로이드</button>
-        <button type="button" class="ig-tab" data-ig-tab="ios" id="tab-ig-ios">🍎 아이폰 Safari</button>
-        <button type="button" class="ig-tab" data-ig-tab="other" id="tab-ig-other">🌐 Chrome</button>
+        <button type="button" class="ig-tab" data-ig-tab="ios" id="tab-ig-ios">🍎 아이폰</button>
+        <button type="button" class="ig-tab" data-ig-tab="kakao" id="tab-ig-kakao">💬 카카오톡</button>
       </div>
+      <div id="ig-direct-install-card" class="hidden" style="text-align:center;padding:16px 14px;margin:6px 0 10px;background:var(--surface-alt);border:1.5px solid var(--border);border-radius:16px;"></div>
 
       <div class="ig-stage" id="ig-stage" aria-live="polite">
         <div class="ig-phone">
@@ -5800,20 +5800,33 @@
         deferredInstallPrompt = e;
         window.__bsfaDeferredPrompt = e;
         if (!isStandalone && installBtn) installBtn.classList.remove('hidden');
+        if (typeof window.__bsfaOnInstallPromptReady === 'function') {
+          window.__bsfaOnInstallPromptReady();
+        }
       });
       window.addEventListener('appinstalled', () => {
         deferredInstallPrompt = null;
+        window.__bsfaDeferredPrompt = null;
         if (installBtn) installBtn.classList.add('hidden');
       });
 
       if (installBtn) {
         installBtn.addEventListener('click', async () => {
           syncV31Copy();
-          if (deferredInstallPrompt) {
-            deferredInstallPrompt.prompt();
-            try { await deferredInstallPrompt.userChoice; } catch (_) {}
-            deferredInstallPrompt = null;
-            installBtn.classList.add('hidden');
+          const promptEvt = deferredInstallPrompt || window.__bsfaDeferredPrompt;
+          if (promptEvt) {
+            try {
+              promptEvt.prompt();
+              const choice = await promptEvt.userChoice;
+              deferredInstallPrompt = null;
+              window.__bsfaDeferredPrompt = null;
+              if (choice && choice.outcome === 'accepted') {
+                installBtn.classList.add('hidden');
+                if (typeof window.__bsfaShowPostInstallHandoff === 'function') {
+                  window.__bsfaShowPostInstallHandoff(false);
+                }
+              }
+            } catch (_) {}
           } else if (iosModal) {
             iosModal.classList.remove('hidden');
           }
@@ -8794,25 +8807,19 @@
           return {
             steps: isKo
               ? [
-                  'Chrome 브라우저 오른쪽 위 ⋮ 메뉴 버튼을 누르세요.',
-                  '메뉴에서 "앱 설치" 또는 "홈 화면에 추가"를 누르세요.',
-                  '팝업 창에서 "설치"를 누르면 홈 화면에 아이콘이 생겨요!'
+                  '오른쪽 위 메뉴(⋮)를 누르고 맨 아래쪽으로 내리세요.',
+                  '"앱 설치"를 누른 뒤 팝업에서 "설치"를 누르세요!'
                 ]
               : [
-                  'In Chrome, tap the top-right ⋮ menu button.',
-                  'Tap "Install app" or "Add to Home screen".',
-                  'Tap "Install" to place the icon on your Home screen!'
+                  'Tap the top-right menu (⋮) and scroll near the bottom.',
+                  'Tap "Install app", then tap "Install" on the popup!'
                 ],
             frames: [
               `<div class="ig-bar-top"><span>🔒 westhamva.github.io</span><span class="ig-pulse-target">⋮</span></div>
-               <div class="ig-mock-body"><div style="font-size:11px;font-weight:700;color:#35505B;">Bible Study For All</div><div style="font-size:9px;color:#78716C;">Chrome</div></div>
-               <div class="ig-bar-bottom"><span>◁</span><span>○</span><span>▢</span></div>`,
-              `<div class="ig-bar-top"><span>🔒 westhamva.github.io</span><span>⋮</span></div>
                <div class="ig-mock-body">
                  <div class="ig-mock-menu">
-                   <div class="ig-mock-row">${isKo ? '북마크' : 'Bookmark'}</div>
-                   <div class="ig-mock-row hot"><span class="ig-pulse-target" style="font-size:9px;">📲 ${isKo ? '앱 설치' : 'Install app'}</span></div>
-                   <div class="ig-mock-row">${isKo ? '공유' : 'Share'}</div>
+                   <div class="ig-mock-row" style="opacity:0.55;">${isKo ? '북마크 · 공유 ···' : 'Bookmark · Share ···'}</div>
+                   <div class="ig-mock-row hot"><span class="ig-pulse-target" style="font-size:9.5px;">📲 ${isKo ? '앱 설치' : 'Install app'}</span></div>
                  </div>
                </div>
                <div class="ig-bar-bottom"><span>◁</span><span>○</span><span>▢</span></div>`,
@@ -8820,50 +8827,13 @@
                <div class="ig-mock-body">
                  <div class="ig-mock-sheet" style="text-align:center;">
                    <div style="font-size:10.5px;font-weight:800;">${isKo ? 'Bible Study For All 설치?' : 'Install Bible Study For All?'}</div>
-                   <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;align-items:center;">
+                   <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;align-items:center;">
                      <span style="font-size:9.5px;color:#78716C;">${isKo ? '취소' : 'Cancel'}</span>
                      <span class="ig-pulse-target" style="font-size:9.5px;">${isKo ? '설치' : 'Install'}</span>
                    </div>
                  </div>
                </div>
                <div class="ig-bar-bottom"><span>◁</span><span>○</span><span>▢</span></div>`
-            ]
-          };
-        }
-        if (tab === 'other') {
-          return {
-            steps: isKo
-              ? [
-                  'Chrome 오른쪽 위 점 3개(⋮)를 누르고 메뉴 맨 아래쪽으로 내리세요.',
-                  '맨 아래쪽의 "앱 설치" 또는 "바로가기 만들기 (홈 화면에 추가)"를 누르세요.',
-                  '"설치"를 누르면 바탕화면에 앱 아이콘이 생성됩니다! (10초~2분 소요)'
-                ]
-              : [
-                  'In Chrome, tap the top-right menu (⋮) and scroll near the bottom.',
-                  'Tap "Install app" or "Create shortcut / Add to Home screen".',
-                  'Tap "Install"—the app icon will appear on your screen (10s–2 min)!'
-                ],
-            frames: [
-              `<div class="ig-bar-top"><span>Chrome (Android)</span><span class="ig-pulse-target">⋮</span></div>
-               <div class="ig-mock-body">
-                 <div class="ig-mock-sheet">
-                   <div class="ig-mock-row hot"><span class="ig-pulse-target" style="font-size:9px;">📲 ${isKo ? '앱 설치 / 홈 화면에 추가' : 'Install app / Add to Home'}</span></div>
-                 </div>
-               </div>
-               <div class="ig-bar-bottom"><span style="font-size:9px;color:#57534E;">Chrome Browser</span></div>`,
-              `<div class="ig-bar-top"><span>Chrome (iPhone)</span><span class="ig-pulse-target">□↑</span></div>
-               <div class="ig-mock-body">
-                 <div class="ig-mock-sheet">
-                   <div class="ig-mock-row hot"><span class="ig-pulse-target" style="font-size:9px;">＋ ${isKo ? '홈 화면에 추가' : 'Add to Home Screen'}</span></div>
-                 </div>
-               </div>
-               <div class="ig-bar-bottom"><span style="font-size:9px;color:#57534E;">${isKo ? '오른쪽 위 공유(□↑) 버튼' : 'Top-right Share (□↑) button'}</span></div>`,
-              `<div class="ig-bar-top"><span>westhamva.github.io</span><span class="ig-pulse-target">⊕</span></div>
-               <div class="ig-mock-body">
-                 <div style="width:36px;height:36px;border-radius:9px;background:#35505B;color:#FAF7F2;display:grid;place-items:center;font-weight:800;font-size:14px;">✝</div>
-                 <div style="font-size:10px;font-weight:700;">${isKo ? 'Chrome 앱 설치 완료!' : 'Chrome App Installed!'}</div>
-               </div>
-               <div class="ig-bar-bottom"><span style="font-size:9px;color:#57534E;">Desktop / Tablet Chrome</span></div>`
             ]
           };
         }
@@ -8916,76 +8886,58 @@
         };
       }
 
+      let igShowManualAndroid = false;
+
       function renderInstallGuideModal() {
         const isKo = state.lang === 'km';
         const titleEl = document.getElementById('lbl-ios-install-title');
-        if (titleEl) titleEl.textContent = isKo ? '앱 설치 방법 (따라 하기)' : 'How to Install App';
+        if (titleEl) titleEl.textContent = isKo ? '앱 설치하기' : 'Install App';
         const tK = document.getElementById('tab-ig-kakao');
         const tA = document.getElementById('tab-ig-android');
         const tI = document.getElementById('tab-ig-ios');
         if (tK) tK.textContent = isKo ? '💬 카카오톡' : '💬 KakaoTalk';
         if (tA) tA.textContent = isKo ? '🤖 안드로이드' : '🤖 Android';
-        if (tI) tI.textContent = isKo ? '🍎 아이폰 Safari' : '🍎 iPhone Safari';
-        const tO = document.getElementById('tab-ig-other');
-        if (tO) tO.textContent = '🌐 Chrome';
+        if (tI) tI.textContent = isKo ? '🍎 아이폰' : '🍎 iPhone';
         const pBtn = document.getElementById('btn-ig-prev-step');
         const nBtn = document.getElementById('btn-ig-next-step');
         if (pBtn) pBtn.textContent = isKo ? '◀ 이전' : '◀ Prev';
         if (nBtn) nBtn.textContent = isKo ? '다음 ▶' : 'Next ▶';
-        const doneBtn = document.getElementById('btn-done-ios-install');
-        if (doneBtn) doneBtn.textContent = isKo ? '확인' : 'Got It';
 
         document.querySelectorAll('[data-ig-tab]').forEach(b => {
           b.classList.toggle('active', b.dataset.igTab === igActiveTab);
         });
 
-        const data = getInstallGuideData(igActiveTab, isKo);
+        const directCardEl = document.getElementById('ig-direct-install-card');
+        const stageEl = document.getElementById('ig-stage');
         const screenEl = document.getElementById('ig-phone-screen');
         const capEl = document.getElementById('ig-caption');
         const listEl = document.getElementById('ig-steps-list');
         const actEl = document.getElementById('ig-action-row');
+        const compBtn = document.getElementById('btn-installed-complete');
 
-        if (screenEl) screenEl.innerHTML = data.frames[igActiveStep] || data.frames[0];
-        if (capEl) capEl.textContent = `${igActiveStep + 1}. ${data.steps[igActiveStep] || ''}`;
+        const hasNative = !!window.__bsfaDeferredPrompt;
+        const useDirectCard = (igActiveTab === 'android' && hasNative && !igShowManualAndroid);
 
-        const totalIgSteps = data.frames.length || 3;
-        if (igActiveStep >= totalIgSteps) igActiveStep = 0;
-        document.querySelectorAll('[data-ig-step]').forEach(d => {
-          const stepIdx = Number(d.dataset.igStep);
-          d.classList.toggle('hidden', stepIdx >= totalIgSteps);
-          d.classList.toggle('active', stepIdx === igActiveStep);
-        });
-
-        if (listEl) {
-          listEl.innerHTML = data.steps.map((txt, idx) => `
-            <div class="ig-step-item ${idx === igActiveStep ? 'active' : ''}" data-ig-pick="${idx}">
-              <span class="ig-step-num">${idx + 1}</span>
-              <span>${escapeHtml(txt)}</span>
-            </div>
-          `).join('');
-          listEl.querySelectorAll('[data-ig-pick]').forEach(el => {
-            el.onclick = () => {
-              igActiveStep = Number(el.dataset.igPick);
-              renderInstallGuideModal();
-              restartIgLoop();
-            };
-          });
-        }
-
-        if (actEl) {
-          if (igActiveTab === 'kakao') {
-            actEl.innerHTML = `
-              <button type="button" class="ig-action-btn kakao" id="btn-ig-kakao-escape">🌐 ${isKo ? '외부 브라우저로 바로 열기' : 'Open External Browser'}</button>
-              <button type="button" class="ig-action-btn" id="btn-ig-copy-url">🔗 ${isKo ? '주소 복사' : 'Copy Link'}</button>
-            `;
-            document.getElementById('btn-ig-kakao-escape')?.addEventListener('click', openInExternalBrowserFromKakao);
-            document.getElementById('btn-ig-copy-url')?.addEventListener('click', copyAppLinkForInstall);
-          } else {
-            const hasNative = !!window.__bsfaDeferredPrompt;
-            actEl.innerHTML = (hasNative
-              ? `<button type="button" class="ig-action-btn" id="btn-ig-native-install" style="background:#35505B;color:#FAF9F6;border-color:#35505B;">📲 ${isKo ? '지금 바로 1초 설치하기' : 'Install Now (1-Tap)'}</button>`
-              : '') + `
-              <button type="button" class="ig-action-btn" id="btn-ig-copy-url">🔗 ${isKo ? '앱 주소 복사하기' : 'Copy App Link'}</button>
+        if (directCardEl) {
+          if (useDirectCard) {
+            directCardEl.classList.remove('hidden');
+            directCardEl.innerHTML = `
+              <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+                <img src="./icons/icon-192.png" alt="Bible Study For All" style="width:58px;height:58px;border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,0.12);" />
+                <div style="font-size:1.05rem;font-weight:800;color:var(--text);">Bible Study For All</div>
+                <button type="button" id="btn-ig-native-install" class="v31-submit-btn" style="width:100%;padding:14px 16px;font-size:1.05rem;font-weight:800;background:#35505B;color:#FAF9F6;border-radius:12px;">
+                  📲 ${isKo ? '지금 바로 앱 설치하기' : 'Install App Now'}
+                </button>
+                <p style="margin:0;font-size:0.9rem;color:var(--text-muted);line-height:1.45;">
+                  ${isKo ? '위 버튼을 누르고 팝업에서 <strong>"설치"</strong>만 누르면 끝!' : 'Tap the button above, then tap <strong>"Install"</strong> — done!'}
+                </p>
+                <div style="width:100%;background:rgba(181,82,57,0.11);border:2px solid #B55239;border-radius:12px;padding:10px 12px;font-size:0.95rem;line-height:1.45;font-weight:800;color:#8E3621;">
+                  ⏳ ${isKo ? '설치 후 앱 아이콘이 바탕화면에 생성되기까지<br/>10초~2분 정도 걸릴 수 있어요!' : 'After tapping Install, the app icon may take<br/>10 seconds to 2 minutes to appear!'}
+                </div>
+                <button type="button" id="btn-ig-show-manual" style="background:none;border:none;color:var(--text-muted);font-size:0.8rem;text-decoration:underline;cursor:pointer;margin-top:2px;">
+                  ${isKo ? '버튼이 안 뜨나요? 메뉴에서 직접 설치하기' : 'Button not working? Show manual steps'}
+                </button>
+              </div>
             `;
             document.getElementById('btn-ig-native-install')?.addEventListener('click', async () => {
               const p = window.__bsfaDeferredPrompt;
@@ -8996,13 +8948,94 @@
                 window.__bsfaDeferredPrompt = null;
                 if (choice && choice.outcome === 'accepted') {
                   showPostInstallHandoff(false);
+                } else {
+                  renderInstallGuideModal();
                 }
               } catch (_) {}
             });
+            document.getElementById('btn-ig-show-manual')?.addEventListener('click', () => {
+              igShowManualAndroid = true;
+              renderInstallGuideModal();
+              restartIgLoop();
+            });
+          } else {
+            directCardEl.classList.add('hidden');
+            directCardEl.innerHTML = '';
+          }
+        }
+
+        if (stageEl) stageEl.classList.toggle('hidden', useDirectCard);
+        if (listEl) listEl.classList.toggle('hidden', useDirectCard);
+        if (compBtn) compBtn.classList.toggle('hidden', useDirectCard);
+
+        if (!useDirectCard) {
+          const data = getInstallGuideData(igActiveTab, isKo);
+          const totalIgSteps = data.frames.length || 2;
+          if (igActiveStep >= totalIgSteps) igActiveStep = 0;
+
+          if (screenEl) screenEl.innerHTML = data.frames[igActiveStep] || data.frames[0];
+          if (capEl) capEl.textContent = `${igActiveStep + 1}. ${data.steps[igActiveStep] || ''}`;
+
+          document.querySelectorAll('[data-ig-step]').forEach(d => {
+            const stepIdx = Number(d.dataset.igStep);
+            d.classList.toggle('hidden', stepIdx >= totalIgSteps);
+            d.classList.toggle('active', stepIdx === igActiveStep);
+          });
+
+          if (listEl) {
+            const waitNotice = (igActiveTab === 'android')
+              ? `<div style="margin-top:8px;background:rgba(181,82,57,0.11);border:2px solid #B55239;border-radius:10px;padding:9px 11px;font-size:0.9rem;line-height:1.42;font-weight:800;color:#8E3621;">⏳ ${isKo ? '앱 아이콘이 바탕화면에 생성되기까지 10초~2분 정도 걸릴 수 있어요!' : 'The app icon can take 10s–2 min to appear on your phone!'}</div>`
+              : '';
+            listEl.innerHTML = data.steps.map((txt, idx) => `
+              <div class="ig-step-item ${idx === igActiveStep ? 'active' : ''}" data-ig-pick="${idx}">
+                <span class="ig-step-num">${idx + 1}</span>
+                <span>${escapeHtml(txt)}</span>
+              </div>
+            `).join('') + waitNotice;
+            listEl.querySelectorAll('[data-ig-pick]').forEach(el => {
+              el.onclick = () => {
+                igActiveStep = Number(el.dataset.igPick);
+                renderInstallGuideModal();
+                restartIgLoop();
+              };
+            });
+          }
+        }
+
+        if (actEl) {
+          if (useDirectCard) {
+            actEl.innerHTML = '';
+          } else if (igActiveTab === 'kakao') {
+            actEl.innerHTML = `
+              <button type="button" class="ig-action-btn kakao" id="btn-ig-kakao-escape">🌐 ${isKo ? '외부 브라우저로 바로 열기' : 'Open External Browser'}</button>
+              <button type="button" class="ig-action-btn" id="btn-ig-copy-url">🔗 ${isKo ? '주소 복사' : 'Copy Link'}</button>
+            `;
+            document.getElementById('btn-ig-kakao-escape')?.addEventListener('click', openInExternalBrowserFromKakao);
+            document.getElementById('btn-ig-copy-url')?.addEventListener('click', copyAppLinkForInstall);
+          } else if (igActiveTab === 'android' && hasNative) {
+            actEl.innerHTML = `
+              <button type="button" class="ig-action-btn" id="btn-ig-back-direct" style="background:#35505B;color:#FAF9F6;border-color:#35505B;">📲 ${isKo ? '1초 바로 설치 버튼으로 돌아가기' : 'Back to 1-Tap Install'}</button>
+            `;
+            document.getElementById('btn-ig-back-direct')?.addEventListener('click', () => {
+              igShowManualAndroid = false;
+              renderInstallGuideModal();
+            });
+          } else {
+            actEl.innerHTML = `
+              <button type="button" class="ig-action-btn" id="btn-ig-copy-url">🔗 ${isKo ? '앱 주소 복사하기' : 'Copy App Link'}</button>
+            `;
             document.getElementById('btn-ig-copy-url')?.addEventListener('click', copyAppLinkForInstall);
           }
         }
       }
+
+      window.__bsfaOnInstallPromptReady = () => {
+        const modal = document.getElementById('ios-install-modal');
+        if (modal && !modal.classList.contains('hidden') && igActiveTab === 'android') {
+          igShowManualAndroid = false;
+          renderInstallGuideModal();
+        }
+      };
 
       function stopIgLoop() {
         if (igTimer) { clearInterval(igTimer); igTimer = null; }
@@ -9021,6 +9054,7 @@
       function openSmartInstallGuide(preferredTab) {
         if (preferredTab) igActiveTab = preferredTab;
         else igActiveTab = isKakaoInApp ? 'kakao' : (isAndroidDev ? 'android' : 'ios');
+        igShowManualAndroid = false;
         igActiveStep = 0;
         const modal = document.getElementById('ios-install-modal');
         if (modal) modal.classList.remove('hidden');
@@ -9115,6 +9149,7 @@
       }
 
       function showPostInstallHandoff(alreadyMode = false) {
+        window.__bsfaShowPostInstallHandoff = showPostInstallHandoff;
         try { localStorage.setItem(INSTALLED_FLAG_KEY, '1'); } catch (_) {}
         if (heroBanner) heroBanner.classList.add('hidden');
         document.getElementById('btn-install-app')?.classList.add('hidden');
@@ -9147,6 +9182,7 @@
         document.getElementById('post-install-handoff')?.classList.remove('hidden');
       }
 
+      window.__bsfaShowPostInstallHandoff = showPostInstallHandoff;
       window.addEventListener('appinstalled', () => {
         showPostInstallHandoff();
       });
@@ -9357,7 +9393,7 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '1.3.0',
+          version: '1.3.1',
           notes: isKo
             ? '왼쪽 메뉴 패널(홈·앱 소개), 카카오톡 자동 이동 및 설치 가이드, 2탭 묵상 노트, 상단 업데이트 알림 배지 적용'
             : 'Left navigation drawer (Home & About), KakaoTalk redirect & install guide, 2-tab Notes revamp, and subtle topbar update badge.'
@@ -9367,7 +9403,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        if (verEl) verEl.textContent = 'v' + String(rel.version || '1.3.0');
+        if (verEl) verEl.textContent = 'v' + String(rel.version || '1.3.1');
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
           : (isKo ? '업데이트 소식 (최신 버전)' : "What's New (Up to Date)");
