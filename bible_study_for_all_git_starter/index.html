@@ -6236,6 +6236,7 @@
       `;
 
       updateDockState();
+      if (typeof syncStudyCompleteBox === 'function') syncStudyCompleteBox(study);
       const rawHtml = await fetchStudyHtml(study);
       bodyEl.innerHTML = '';
       bodyEl.appendChild(buildStructuredReader(rawHtml));
@@ -8675,7 +8676,7 @@
           bookOrder: null,
           chapter: null,
           verseRange: '',
-          title: '공통 노트 / General Notes',
+          title: '개인 노트 / Personal Note',
           text: v1.general.text,
           completedAt: null,
           updatedAt: v1.general.updatedAt || new Date().toISOString()
@@ -8795,7 +8796,7 @@
           bookOrder: null,
           chapter: null,
           verseRange: '',
-          title: prev.title || (state.lang === 'km' ? '공통 노트' : 'General Notes'),
+          title: prev.title || (state.lang === 'km' ? '개인 노트' : 'Personal Note'),
           text: store.general.text,
           completedAt: null,
           updatedAt: store.general.updatedAt || new Date().toISOString()
@@ -8930,12 +8931,12 @@
           bookOrder: null,
           chapter: null,
           verseRange: '',
-          title: isKo ? '공통 노트' : 'General Notes',
+          title: isKo ? '개인 노트' : 'Personal Note',
           text: merged,
           completedAt: null,
           updatedAt: new Date().toISOString()
         });
-        showToast(isKo ? '✓ 공통 노트에 합쳤습니다.' : '✓ Merged into General Notes.');
+        showToast(isKo ? '✓ 개인 노트에 합쳤습니다.' : '✓ Merged into Personal Note.');
       }
     }
 
@@ -9130,7 +9131,7 @@
       });
       const badgeLabel = note.type === 'qt'
         ? `✦ Q.T. · ${note.date || ''}`
-        : (note.type === 'general' ? (isKo ? '📌 공통 노트' : '📌 General') : (isKo ? '📖 말씀 노트' : '📖 Study'));
+        : (note.type === 'general' ? (isKo ? '📌 개인 노트' : '📌 Personal Note') : (isKo ? '📖 말씀 노트' : '📖 Study'));
       const badge = document.createElement('span');
       badge.className = `notes-kind-badge ${note.type}`;
       badge.textContent = badgeLabel;
@@ -9138,26 +9139,65 @@
       bar.appendChild(badge);
       bodyEl.appendChild(bar);
 
-      const titleEl = document.createElement('div');
-      titleEl.style.cssText = 'font-size:0.98rem;font-weight:700;color:var(--text);';
-      titleEl.textContent = note.title || note.date || (isKo ? '노트' : 'Note');
-      bodyEl.appendChild(titleEl);
+      const PERSONAL_MAX_CHARS = 2000;
+      let titleInputEl = null;
+      if (note.type === 'general') {
+        titleInputEl = document.createElement('input');
+        titleInputEl.type = 'text';
+        titleInputEl.maxLength = 60;
+        titleInputEl.value = note.title || (isKo ? '개인 노트' : 'Personal Note');
+        titleInputEl.placeholder = isKo ? '노트 제목을 입력하세요...' : 'Enter note title...';
+        titleInputEl.style.cssText = 'width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:0.94rem;font-weight:700;margin-bottom:8px;box-sizing:border-box;';
+        bodyEl.appendChild(titleInputEl);
+      } else {
+        const titleEl = document.createElement('div');
+        titleEl.style.cssText = 'font-size:0.98rem;font-weight:700;color:var(--text);';
+        titleEl.textContent = note.title || note.date || (isKo ? '노트' : 'Note');
+        bodyEl.appendChild(titleEl);
+      }
 
       const ta = document.createElement('textarea');
       ta.className = 'notes-textarea';
       ta.style.minHeight = '190px';
+      if (note.type === 'general') ta.maxLength = PERSONAL_MAX_CHARS;
       ta.value = note.text || '';
       ta.placeholder = isKo ? '여기에 내용을 적거나 수정하세요...' : 'Read or edit your note here...';
+
+      let charCountEl = null;
+      const updateCharCount = () => {
+        if (!charCountEl) return;
+        const len = ta.value.length;
+        charCountEl.textContent = isKo
+          ? `${len.toLocaleString()} / ${PERSONAL_MAX_CHARS.toLocaleString()}자 (약 500단어)`
+          : `${len.toLocaleString()} / ${PERSONAL_MAX_CHARS.toLocaleString()} chars (~500 words)`;
+        charCountEl.style.color = len >= PERSONAL_MAX_CHARS ? '#B55239' : 'var(--text-muted)';
+      };
+
       const flushDetail = () => {
+        if (note.type === 'general' && ta.value.length > PERSONAL_MAX_CHARS) {
+          ta.value = ta.value.slice(0, PERSONAL_MAX_CHARS);
+        }
+        updateCharCount();
         if (note.type === 'qt' && note.date === getDailyQtDateKey()) {
           saveTodayQtTextImmediate(ta.value, note.date, ta);
         } else {
-          upsertNoteV2({ id: note.id, text: ta.value, updatedAt: new Date().toISOString() });
+          const patch = { id: note.id, text: ta.value, updatedAt: new Date().toISOString() };
+          if (titleInputEl) patch.title = titleInputEl.value.trim() || (isKo ? '개인 노트' : 'Personal Note');
+          upsertNoteV2(patch);
         }
         if (savedBadge) savedBadge.textContent = isKo ? '저장됨' : 'Saved';
       };
+      if (titleInputEl) {
+        ['input', 'change', 'blur'].forEach(ev => titleInputEl.addEventListener(ev, flushDetail));
+      }
       ['input', 'compositionend', 'change', 'blur'].forEach(ev => ta.addEventListener(ev, flushDetail));
       bodyEl.appendChild(ta);
+      if (note.type === 'general') {
+        charCountEl = document.createElement('div');
+        charCountEl.style.cssText = 'text-align:right;font-size:0.74rem;font-weight:700;margin:4px 2px 8px;color:var(--text-muted);';
+        updateCharCount();
+        bodyEl.appendChild(charCountEl);
+      }
 
       const actions = document.createElement('div');
       actions.className = 'note-detail-actions';
@@ -9302,7 +9342,7 @@
           // No passage open -> show quick General Note editor directly
           const hdr = document.createElement('div');
           hdr.style.cssText = 'font-size:0.86rem;font-weight:700;color:var(--accent);';
-          hdr.textContent = isKo ? '📌 공통 노트 (열린 본문이 없을 때 바로 기록)' : '📌 General Notes (Quick Scratchpad)';
+          hdr.textContent = isKo ? '📌 개인 노트 (최대 2,000자)' : '📌 Personal Note (Max 2,000 chars)';
           const ta = document.createElement('textarea');
           ta.className = 'notes-textarea';
           ta.placeholder = isKo ? '기도 제목, 설교 요약, 자주 찾는 구절 등을 자유롭게 기록하세요...' : 'Jot down prayer requests, cross-book themes, or family worship notes...';
@@ -9316,7 +9356,7 @@
               bookOrder: null,
               chapter: null,
               verseRange: '',
-              title: isKo ? '공통 노트' : 'General Notes',
+              title: isKo ? '개인 노트' : 'Personal Note',
               text: ta.value,
               completedAt: null,
               updatedAt: new Date().toISOString()
@@ -9325,7 +9365,7 @@
           };
           ['input', 'compositionend', 'change', 'blur'].forEach(ev => ta.addEventListener(ev, flushGen));
           hdr.className = 'notes-context-pill general';
-          hdr.textContent = isKo ? '📌 자유 메모 (공통 노트)' : '📌 General Scratchpad';
+          hdr.textContent = isKo ? '📌 개인 노트' : '📌 Personal Note';
           ta.style.minHeight = '220px';
           bodyEl.appendChild(hdr);
           bodyEl.appendChild(ta);
@@ -9501,27 +9541,37 @@
         addGenBtn.type = 'button';
         addGenBtn.className = 'bible-select';
         addGenBtn.style.cssText = 'cursor:pointer;white-space:nowrap;font-weight:700;';
-        addGenBtn.textContent = isKo ? '+ 공통 노트' : '+ General';
+        const MAX_PERSONAL_NOTES = 30;
+        const curPersonalCnt = loadNotesV2().notes.filter(n => n.type === 'general').length;
+        addGenBtn.textContent = isKo
+          ? `+ 개인 노트 (${curPersonalCnt}/${MAX_PERSONAL_NOTES})`
+          : `+ Personal Note (${curPersonalCnt}/${MAX_PERSONAL_NOTES})`;
         addGenBtn.addEventListener('click', () => {
           const curV2 = loadNotesV2();
-          let gen = curV2.notes.find(n => n.id === 'general_main');
-          if (!gen) {
-            gen = {
-              id: 'general_main',
-              type: 'general',
-              date: new Date().toISOString().slice(0, 10),
-              studyId: null,
-              bookOrder: null,
-              chapter: null,
-              verseRange: '',
-              title: isKo ? '공통 노트' : 'General Notes',
-              text: '',
-              completedAt: null,
-              updatedAt: new Date().toISOString()
-            };
-            upsertNoteV2(gen);
+          const pNotes = curV2.notes.filter(n => n.type === 'general');
+          if (pNotes.length >= MAX_PERSONAL_NOTES) {
+            showToast(isKo
+              ? `개인 노트는 최대 ${MAX_PERSONAL_NOTES}개까지 저장할 수 있어요. 기존 노트를 정리해 주세요.`
+              : `You can keep up to ${MAX_PERSONAL_NOTES} Personal Notes. Delete an older one to add more.`);
+            return;
           }
-          notesState.viewingNoteId = gen.id;
+          const todayStr = new Date().toISOString().slice(0, 10);
+          const newId = 'personal_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+          const newNote = {
+            id: newId,
+            type: 'general',
+            date: todayStr,
+            studyId: null,
+            bookOrder: null,
+            chapter: null,
+            verseRange: '',
+            title: isKo ? `개인 노트 #${pNotes.length + 1}` : `Personal Note #${pNotes.length + 1}`,
+            text: '',
+            completedAt: null,
+            updatedAt: new Date().toISOString()
+          };
+          upsertNoteV2(newNote);
+          notesState.viewingNoteId = newId;
           renderNotesDrawer();
         });
         topRow.appendChild(searchInput);
@@ -9533,7 +9583,7 @@
           { key: 'all', label: isKo ? '전체' : 'All' },
           { key: 'qt', label: 'Q.T.' },
           { key: 'study', label: isKo ? '말씀 노트' : 'Study' },
-          { key: 'general', label: isKo ? '공통' : 'General' }
+          { key: 'general', label: isKo ? '개인 노트' : 'Personal Note' }
         ];
         filterDefs.forEach(f => {
           const chip = document.createElement('button');
@@ -9580,7 +9630,7 @@
             card.className = 'notes-list-card';
             const badgeLabel = entry.type === 'qt'
               ? 'Q.T.'
-              : (entry.type === 'general' ? (isKo ? '공통' : 'General') : (isKo ? '말씀' : 'Study'));
+              : (entry.type === 'general' ? (isKo ? '개인 노트' : 'Personal') : (isKo ? '말씀' : 'Study'));
             const dateStr = entry.type === 'qt' ? (entry.date || '') : formatNoteDate(entry.updatedAt);
             const preview = (entry.text && entry.text.trim()) ? entry.text.trim() : (isKo ? 'Q.T. 묵상 완료' : 'Q.T. Completed');
             card.innerHTML = `<div class="notes-list-head"><span class="notes-list-title"><span class="notes-kind-badge ${entry.type}">${escapeHtml(badgeLabel)}</span>${escapeHtml(entry.title || entry.date || '')}</span><span class="notes-list-date">${escapeHtml(dateStr)}</span></div><div class="notes-list-preview">${escapeHtml(preview)}</div>`;
@@ -12668,6 +12718,24 @@
         window.addEventListener('scroll', updateTabsVisibility, { passive: true });
         updateTabsVisibility();
       })();
+
+      // v1.6.0 Scope Bridge: expose progress, notes, and Q.T. helpers to top-level reader/library callers
+      window.syncStudyCompleteBox = syncStudyCompleteBox;
+      window.isStudyDone = isStudyDone;
+      window.recordQtDateDone = recordQtDateDone;
+      window.getHomeMonthlyProgressLabel = getHomeMonthlyProgressLabel;
+      window.openProgressModal = openProgressModal;
+      window.syncQtFloatBubble = syncQtFloatBubble;
+      window.flushAnyOpenNoteInputs = flushAnyOpenNoteInputs;
+      window.renderNotesDrawer = renderNotesDrawer;
+      window.extractScriptureAnchor = extractScriptureAnchor;
+      window.loadNotesStore = loadNotesStore;
+      window.loadNotesV2 = loadNotesV2;
+      window.upsertNoteV2 = upsertNoteV2;
+
+      // Sync progress UI immediately if a study was already opened during boot
+      if (state.currentStudy) syncStudyCompleteBox(state.currentStudy);
+      if (typeof updateProgressBadges === 'function') updateProgressBadges();
 
       // Auto-launch BIG "💡 TIPS!" Walkthrough once for brand-new users
       setTimeout(() => {
