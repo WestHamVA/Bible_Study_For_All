@@ -3658,6 +3658,113 @@
       color: var(--text);
       user-select: all;
     }
+    /* v1.5.0 High-Visibility Language Toggle (Topbar + Every Notification/Onboarding Modal) */
+    header.topbar .seg-control[aria-label="Language"] {
+      background: var(--surface);
+      border: 1.5px solid rgba(53, 80, 91, 0.42);
+      box-shadow: 0 2px 8px rgba(44, 34, 30, 0.10);
+      padding: 2px;
+      border-radius: 999px;
+    }
+    header.topbar .seg-control[aria-label="Language"] .seg-btn {
+      color: var(--text) !important;
+      font-weight: 800 !important;
+      border-radius: 999px !important;
+      opacity: 0.82;
+    }
+    header.topbar .seg-control[aria-label="Language"] .seg-btn.active {
+      background: #35505B !important;
+      color: #ffffff !important;
+      opacity: 1;
+      box-shadow: 0 1px 4px rgba(53, 80, 91, 0.35);
+    }
+    [data-theme="dark"] header.topbar .seg-control[aria-label="Language"] {
+      border-color: rgba(158, 196, 212, 0.52);
+    }
+    [data-theme="dark"] header.topbar .seg-control[aria-label="Language"] .seg-btn.active {
+      background: #C96A50 !important;
+      color: #ffffff !important;
+    }
+    .modal-lang-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 0 0 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-lang-bar .modal-lang-ico {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .modal-lang-bar .seg-control {
+      background: var(--surface-alt);
+      border: 1.5px solid rgba(53, 80, 91, 0.42);
+      border-radius: 999px;
+      padding: 2px;
+    }
+    .modal-lang-bar .seg-btn {
+      min-height: 28px;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      border-radius: 999px;
+      color: var(--text);
+      opacity: 0.82;
+    }
+    .modal-lang-bar .seg-btn.active {
+      background: #35505B;
+      color: #ffffff;
+      opacity: 1;
+      box-shadow: 0 1px 4px rgba(53, 80, 91, 0.32);
+    }
+    [data-theme="dark"] .modal-lang-bar .seg-btn.active {
+      background: #C96A50;
+      color: #ffffff;
+    }
+    .cloud-steps-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      text-align: left;
+    }
+    .cloud-step-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.82rem;
+      line-height: 1.48;
+      color: var(--text);
+    }
+    .cloud-step-num {
+      flex: 0 0 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: #35505B;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+    .cloud-warn-banner {
+      background: rgba(181, 82, 57, 0.10);
+      border: 1.5px solid rgba(181, 82, 57, 0.38);
+      border-radius: 12px;
+      padding: 12px 13px;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: var(--text);
+      text-align: left;
+    }
   </style>
   <script>
     (function(){
@@ -3791,6 +3898,13 @@
   <!-- v1.2.0 Blocking KakaoTalk In-App Browser Redirect Popup -->
   <div class="v31-modal-backdrop hidden" id="kakao-escape-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-kakao-modal-title">
     <div class="v31-modal-card kakao-escape-card">
+      <div class="modal-lang-bar" role="group" aria-label="Language Switcher">
+        <span class="modal-lang-ico" aria-hidden="true">🌐</span>
+        <div class="seg-control">
+          <button type="button" class="seg-btn" data-lang-btn="km">한국어</button>
+          <button type="button" class="seg-btn" data-lang-btn="em">English</button>
+        </div>
+      </div>
       <div class="kakao-escape-badge">💬 KakaoTalk</div>
       <img src="./icons/icon-192.png" alt="Bible Study For All" style="width:58px;height:58px;border-radius:14px;margin:10px auto 12px;display:block;box-shadow:0 6px 16px rgba(44,34,30,0.22);" />
       <h3 class="v31-modal-title" id="lbl-kakao-modal-title" style="margin:0 0 8px;font-size:1.12rem;">외부 브라우저로 이동해 주세요</h3>
@@ -3987,6 +4101,13 @@
   <!-- v1.1.0 Smart 3-Tab Animated Install Guide (KakaoTalk / Android / iOS) -->
   <div class="v31-modal-backdrop hidden" id="ios-install-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-ios-install-title">
     <div class="v31-modal-card install-guide-card">
+      <div class="modal-lang-bar" role="group" aria-label="Language Switcher">
+        <span class="modal-lang-ico" aria-hidden="true">🌐</span>
+        <div class="seg-control">
+          <button type="button" class="seg-btn" data-lang-btn="km">한국어</button>
+          <button type="button" class="seg-btn" data-lang-btn="em">English</button>
+        </div>
+      </div>
       <div class="v31-modal-head" style="margin-bottom:10px;">
         <h3 class="v31-modal-title" id="lbl-ios-install-title">앱 설치 방법 (Install Guide)</h3>
         <button class="v31-close-btn" id="btn-close-ios-install" type="button" aria-label="Close">✕</button>
@@ -4031,6 +4152,13 @@
   <!-- v1.5.0 Zero-Knowledge Cloud Note Sync Modal (Cloudflare D1 Vault) -->
   <div class="v31-modal-backdrop hidden" id="cloud-sync-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-cloud-sync-title">
     <div class="v31-modal-card" style="max-width:440px;">
+      <div class="modal-lang-bar" role="group" aria-label="Language Switcher">
+        <span class="modal-lang-ico" aria-hidden="true">🌐</span>
+        <div class="seg-control">
+          <button type="button" class="seg-btn" data-lang-btn="km">한국어</button>
+          <button type="button" class="seg-btn" data-lang-btn="em">English</button>
+        </div>
+      </div>
       <div class="v31-modal-head" style="margin-bottom:10px;">
         <h3 class="v31-modal-title" id="lbl-cloud-sync-title">☁️ 노트 클라우드 동기화</h3>
         <button class="v31-close-btn" id="btn-close-cloud-sync" type="button" aria-label="Close">✕</button>
@@ -4040,9 +4168,30 @@
     </div>
   </div>
 
+  <!-- v1.5.0 Cloud Sync First-Run Onboarding Prompt & No-Sync Warning -->
+  <div class="v31-modal-backdrop hidden" id="cloud-sync-prompt-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-cloud-prompt-title">
+    <div class="v31-modal-card" style="max-width:440px;text-align:center;padding:20px 20px 22px;">
+      <div class="modal-lang-bar" role="group" aria-label="Language Switcher">
+        <span class="modal-lang-ico" aria-hidden="true">🌐</span>
+        <div class="seg-control">
+          <button type="button" class="seg-btn" data-lang-btn="km">한국어</button>
+          <button type="button" class="seg-btn" data-lang-btn="em">English</button>
+        </div>
+      </div>
+      <div id="cloud-sync-prompt-body"></div>
+    </div>
+  </div>
+
   <!-- v1.1.1 Post-Install "Leave Browser & Open App Icon" Handoff Screen -->
   <div class="v31-modal-backdrop hidden" id="post-install-handoff" role="dialog" aria-modal="true" aria-labelledby="lbl-handoff-title">
     <div class="v31-modal-card handoff-card">
+      <div class="modal-lang-bar" role="group" aria-label="Language Switcher">
+        <span class="modal-lang-ico" aria-hidden="true">🌐</span>
+        <div class="seg-control">
+          <button type="button" class="seg-btn" data-lang-btn="km">한국어</button>
+          <button type="button" class="seg-btn" data-lang-btn="em">English</button>
+        </div>
+      </div>
       <div class="handoff-badge" id="lbl-handoff-badge">🎉 설치 완료</div>
       <h3 class="v31-modal-title" id="lbl-handoff-title" style="margin:6px 0 8px;font-size:1.15rem;">이제 브라우저를 닫고 앱으로 열어주세요!</h3>
       <p id="lbl-handoff-sub" style="font-size:0.86rem;line-height:1.55;color:var(--text-muted);margin:0 0 14px;">
@@ -4094,6 +4243,13 @@
   <!-- v7 Weekly Install Reminder Modal (1x/Week Only for Non-Installed Devices) -->
   <div class="v31-modal-backdrop hidden" id="weekly-install-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-wk-inst-title">
     <div class="v31-modal-card" style="max-width:430px;padding:22px 20px;">
+      <div class="modal-lang-bar" role="group" aria-label="Language Switcher">
+        <span class="modal-lang-ico" aria-hidden="true">🌐</span>
+        <div class="seg-control">
+          <button type="button" class="seg-btn" data-lang-btn="km">한국어</button>
+          <button type="button" class="seg-btn" data-lang-btn="em">English</button>
+        </div>
+      </div>
       <div class="v31-modal-head" style="margin-bottom:8px;">
         <h3 class="v31-modal-title" id="lbl-wk-inst-title" style="margin:0;">📲 Save App to Your Screen</h3>
         <button class="v31-close-btn" id="btn-close-wk-inst" type="button" aria-label="Close">✕</button>
@@ -4143,6 +4299,13 @@
   <!-- v5.2 Update Notification Opt-In / Opt-Out Modal -->
   <div class="v31-modal-backdrop hidden" id="noti-opt-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-noti-title">
     <div class="v31-modal-card" style="max-width:410px;padding:24px 22px;">
+      <div class="modal-lang-bar" role="group" aria-label="Language Switcher">
+        <span class="modal-lang-ico" aria-hidden="true">🌐</span>
+        <div class="seg-control">
+          <button type="button" class="seg-btn" data-lang-btn="km">한국어</button>
+          <button type="button" class="seg-btn" data-lang-btn="em">English</button>
+        </div>
+      </div>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
         <h3 class="v31-modal-title" id="lbl-noti-title" style="margin:0;">Update Notifications</h3>
         <button class="bible-close-btn" id="btn-close-noti-modal" type="button" aria-label="Close">✕</button>
@@ -4159,6 +4322,13 @@
   <!-- v4/v6.1 End-User Release Update Popup (CI/CD data/release.json Contract) -->
   <div class="v31-modal-backdrop hidden" id="release-update-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-release-title">
     <div class="v31-modal-card" style="max-width:430px;text-align:center;padding:24px 22px;">
+      <div class="modal-lang-bar" role="group" aria-label="Language Switcher">
+        <span class="modal-lang-ico" aria-hidden="true">🌐</span>
+        <div class="seg-control">
+          <button type="button" class="seg-btn" data-lang-btn="km">한국어</button>
+          <button type="button" class="seg-btn" data-lang-btn="em">English</button>
+        </div>
+      </div>
       <div style="display:flex;justify-content:flex-end;margin:-6px -4px 0 0;"><button class="v31-close-btn" id="btn-close-release-modal" type="button" aria-label="Close">✕</button></div>
       <img src="./icons/icon-192.png" alt="Bible Study For All" style="width:52px;height:52px;border-radius:13px;margin:0 auto 10px;display:block;box-shadow:0 4px 14px rgba(44,34,30,0.22);" />
       <div id="lbl-release-ver" style="display:inline-block;font-size:11.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:2px 10px;border-radius:999px;margin-bottom:6px;"></div>
@@ -8765,7 +8935,7 @@
           } catch (_) {}
 
           // Never interrupt if Update popup or Notification prompt is already visible
-          const busyIds = ['release-update-modal', 'noti-opt-modal', 'ios-install-modal'];
+          const busyIds = ['release-update-modal', 'noti-opt-modal', 'ios-install-modal', 'cloud-sync-prompt-modal', 'cloud-sync-modal'];
           const anyOpen = busyIds.some(id => {
             const el = document.getElementById(id);
             return el && !el.classList.contains('hidden');
@@ -10035,7 +10205,13 @@
                 <button type="button" id="btn-cloud-sync-now" style="padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font-size:13px;font-weight:700;cursor:pointer;">🔄 ${isKo ? '지금 동기화' : 'Sync Now'}</button>
                 <button type="button" id="btn-cloud-disconnect" style="padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text-muted);font-size:13px;font-weight:700;cursor:pointer;">${isKo ? '연결 해제' : 'Disconnect'}</button>
               </div>
-              <div style="font-size:0.78rem;color:var(--text-muted);background:var(--surface-alt);border-radius:10px;padding:9px 11px;line-height:1.45;">
+              <div class="cloud-steps-box">
+                <div style="font-size:0.78rem;font-weight:800;color:#35505B;margin-bottom:2px;">📖 ${isKo ? '다른 기기에서 노트 불러오는 방법' : 'How to See Your Notes on Another Device'}</div>
+                <div class="cloud-step-row"><span class="cloud-step-num">1</span><span>${isKo ? '위 <strong>코드 복사</strong> 또는 <strong>복원 링크 공유</strong>를 눌러 나에게(메모장·카톡) 저장해 두세요.' : 'Tap <strong>Copy Code</strong> or <strong>Share Link</strong> and save it somewhere safe (Notes or message to yourself).'}</span></div>
+                <div class="cloud-step-row"><span class="cloud-step-num">2</span><span>${isKo ? '새 휴대폰·태블릿·PC에서 앱을 열고 <strong>복원 링크를 열거나</strong> 메뉴 → <strong>노트 클라우드 동기화</strong>에 코드를 입력하세요.' : 'On your new phone, tablet, or computer, open the <strong>Restore Link</strong> or enter this code under Menu → <strong>Cloud Note Sync</strong>.'}</span></div>
+                <div class="cloud-step-row"><span class="cloud-step-num">3</span><span>${isKo ? '그때부터 모든 기기의 묵상 노트, 즐겨찾기, Q.T. 진도가 자동으로 동기화됩니다.' : 'Your notes, favorites, and Q.T. progress will stay automatically synced everywhere.'}</span></div>
+              </div>
+              <div style="font-size:0.76rem;color:var(--text-muted);background:var(--surface-alt);border-radius:10px;padding:8px 11px;line-height:1.45;">
                 🔒 ${isKo ? '내 동기화 코드는 기기 암호화 키로만 사용되므로 서버에서도 개인 기도제목이나 노트를 볼 수 없습니다.' : 'Encrypted on your device before upload—even the server cannot read your notes.'}
               </div>
               <div style="display:flex;justify-content:center;gap:14px;padding-top:4px;border-top:1px solid var(--border);">
@@ -10074,8 +10250,13 @@
           body.innerHTML = `
             <div style="display:flex;flex-direction:column;gap:12px;">
               <p style="margin:0;font-size:0.88rem;color:var(--text-muted);line-height:1.55;">
-                ${isKo ? '구글 로그인이나 회원가입 없이 <strong>나만의 동기화 코드</strong> 하나로 휴대폰·태블릿 간에 묵상 노트와 즐겨찾기를 자동 저장하세요.' : 'Sync your notes and favorites across devices with one personal <strong>Sync Code</strong>—no Google login, email, or password needed.'}
+                ${isKo ? '구글 로그인이나 회원가입 없이 <strong>나만의 동기화 코드</strong> 하나로 어디서나 내 묵상 노트와 Q.T. 진도를 이어서 보세요.' : 'See your notes and Q.T. progress <strong>everywhere</strong> with one personal <strong>Sync Code</strong>—no Google login, email, or password needed.'}
               </p>
+              <div class="cloud-steps-box">
+                <div class="cloud-step-row"><span class="cloud-step-num">1</span><span>${isKo ? '아래 버튼을 눌러 <strong>나만의 코드</strong>(예: GRACE-4829)를 1초 만에 만들어요.' : 'Tap below to generate your personal <strong>Sync Code</strong> (e.g. GRACE-4829) in 1 second.'}</span></div>
+                <div class="cloud-step-row"><span class="cloud-step-num">2</span><span>${isKo ? '노트와 Q.T. 진도가 암호화되어 클라우드에 자동 저장됩니다.' : 'Your notes, favorites, and Q.T. progress auto-save with private encryption.'}</span></div>
+                <div class="cloud-step-row"><span class="cloud-step-num">3</span><span>${isKo ? '새 기기에서 그 코드만 입력하면 모든 기록이 그대로 복원돼요.' : 'Enter that code on any phone, tablet, or PC to see everything instantly.'}</span></div>
+              </div>
               <button type="button" id="btn-cloud-create-code" class="v31-submit-btn" style="width:100%;padding:13px 16px;font-size:15px;font-weight:800;background:#35505B;">
                 ✨ ${isKo ? '내 동기화 코드 만들기 (1초 시작)' : 'Create My Sync Code'}
               </button>
@@ -10175,6 +10356,148 @@
         e.target.value = '';
       });
 
+      // =========================================================================
+      // v1.5.0 First-Run Cloud Sync Onboarding Prompt ("Ask First" -> "No" Warning)
+      // =========================================================================
+      const SYNC_PROMPT_DISMISSED_KEY = 'bsfa_sync_prompt_dismissed';
+      let cloudPromptStep = 'ask'; // 'ask' | 'warn'
+
+      function renderCloudSyncPromptModal() {
+        const isKo = state.lang === 'km';
+        const body = document.getElementById('cloud-sync-prompt-body');
+        if (!body) return;
+
+        if (cloudPromptStep === 'warn') {
+          body.innerHTML = `
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div style="display:inline-flex;align-items:center;gap:6px;margin:0 auto;padding:4px 12px;border-radius:999px;background:rgba(181,82,57,0.12);color:#B55239;font-size:0.78rem;font-weight:800;">
+                ⚠️ ${isKo ? '잠깐만요! 확인해 주세요' : 'Just a Quick Heads-Up'}
+              </div>
+              <h3 class="v31-modal-title" id="lbl-cloud-prompt-title" style="margin:0;font-size:1.1rem;line-height:1.35;">
+                ${isKo ? '노트가 새 기기로 옮겨지지 않아요' : "Your Notes Won't Transfer to New Devices"}
+              </h3>
+              <div class="cloud-warn-banner">
+                ${isKo
+                  ? '동기화 없이 사용하시면 묵상 노트와 진도가 <strong>지금 이 기기에만 저장</strong>되어, 새 휴대폰이나 다른 기기로 옮겨지지 않습니다.<br/><br/>나만의 <strong>동기화 코드</strong> 하나만 있으면 로그인 없이 <strong>어디서나(휴대폰·태블릿·PC)</strong> 내 노트와 진도를 그대로 볼 수 있어요.'
+                  : 'Without a Sync Code, your notes and progress stay on <strong>this device only</strong> and <strong>won\'t be transferred over to new devices</strong>.<br/><br/>With your personal <strong>Sync Code</strong>, you can see your notes and progress <strong>everywhere</strong>—on your phone, tablet, or computer—with no login needed.'}
+              </div>
+              <button type="button" id="btn-prompt-warn-yes" class="v31-submit-btn" style="width:100%;padding:13px 16px;font-size:14.5px;font-weight:800;background:#35505B;">
+                ✨ ${isKo ? '지금 동기화 코드 만들기' : 'Create My Sync Code Now'}
+              </button>
+              <button type="button" id="btn-prompt-warn-skip" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text-muted);font-size:0.84rem;font-weight:700;cursor:pointer;">
+                ${isKo ? '이해했어요, 이 기기에만 저장할게요' : 'I understand, keep on this device only'}
+              </button>
+            </div>
+          `;
+          document.getElementById('btn-prompt-warn-yes')?.addEventListener('click', async () => {
+            await acceptCloudSyncFromPrompt();
+          });
+          document.getElementById('btn-prompt-warn-skip')?.addEventListener('click', () => {
+            try { _origLocalStorageSetItem(SYNC_PROMPT_DISMISSED_KEY, '1'); } catch (_) {}
+            closeCloudSyncPromptModal();
+            showToast(isKo
+              ? '언제든 ☰ 메뉴 → ☁️ 노트 클라우드 동기화에서 켜실 수 있어요.'
+              : 'You can turn this on anytime in ☰ Menu → ☁️ Cloud Note Sync.');
+          });
+        } else {
+          body.innerHTML = `
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div style="display:inline-flex;align-items:center;gap:6px;margin:0 auto;padding:4px 12px;border-radius:999px;background:rgba(53,80,91,0.12);color:#35505B;font-size:0.78rem;font-weight:800;">
+                ☁️ ${isKo ? '무료 · 로그인 없음' : 'Free · No Login Needed'}
+              </div>
+              <h3 class="v31-modal-title" id="lbl-cloud-prompt-title" style="margin:0;font-size:1.12rem;line-height:1.35;">
+                ${isKo ? '내 묵상 노트와 진도를<br/>어디서나 이어서 볼까요?' : 'Save Your Notes & Progress<br/>to See Everywhere?'}
+              </h3>
+              <p style="margin:0;font-size:0.85rem;color:var(--text-muted);line-height:1.5;">
+                ${isKo
+                  ? '구글 로그인이나 회원가입 없이 <strong>나만의 동기화 코드</strong> 하나로 휴대폰·태블릿·PC 어디서나 내 노트를 안전하게 동기화할 수 있어요.'
+                  : 'Keep your study notes, favorites, and Q.T. progress synced across all your devices with one simple <strong>Sync Code</strong>—no account required.'}
+              </p>
+              <div class="cloud-steps-box">
+                <div class="cloud-step-row"><span class="cloud-step-num">1</span><span>${isKo ? '<strong>1초 만에 코드 생성:</strong> 예) GRACE-4829 같은 기억하기 쉬운 코드가 만들어집니다.' : '<strong>1-Second Setup:</strong> Get a simple personal code like GRACE-4829.'}</span></div>
+                <div class="cloud-step-row"><span class="cloud-step-num">2</span><span>${isKo ? '<strong>자동 암호화 백업:</strong> 노트를 적을 때마다 내 기기에서 암호화되어 자동 저장됩니다.' : '<strong>Private Auto-Save:</strong> Notes & progress encrypt on your device and back up automatically.'}</span></div>
+                <div class="cloud-step-row"><span class="cloud-step-num">3</span><span>${isKo ? '<strong>어디서나 복원:</strong> 새 기기에서 코드만 입력하면 모든 기록이 바로 열립니다.' : '<strong>Access Everywhere:</strong> Enter your code on any new device to restore everything.'}</span></div>
+              </div>
+              <button type="button" id="btn-prompt-sync-yes" class="v31-submit-btn" style="width:100%;padding:13px 16px;font-size:14.5px;font-weight:800;background:#35505B;">
+                ✨ ${isKo ? '네, 내 동기화 코드 만들기' : 'Yes, Create My Sync Code'}
+              </button>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button type="button" id="btn-prompt-sync-have" style="padding:10px 8px;border-radius:10px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font-size:0.82rem;font-weight:700;cursor:pointer;">
+                  🔗 ${isKo ? '이미 코드가 있어요' : 'I Have a Code'}
+                </button>
+                <button type="button" id="btn-prompt-sync-no" style="padding:10px 8px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text-muted);font-size:0.82rem;font-weight:700;cursor:pointer;">
+                  ${isKo ? '아니요' : 'No, Thanks'}
+                </button>
+              </div>
+            </div>
+          `;
+          document.getElementById('btn-prompt-sync-yes')?.addEventListener('click', async () => {
+            await acceptCloudSyncFromPrompt();
+          });
+          document.getElementById('btn-prompt-sync-have')?.addEventListener('click', () => {
+            try { _origLocalStorageSetItem(SYNC_PROMPT_DISMISSED_KEY, '1'); } catch (_) {}
+            closeCloudSyncPromptModal();
+            openCloudSyncModal();
+            setTimeout(() => document.getElementById('inp-cloud-sync-code')?.focus(), 80);
+          });
+          document.getElementById('btn-prompt-sync-no')?.addEventListener('click', () => {
+            cloudPromptStep = 'warn';
+            renderCloudSyncPromptModal();
+          });
+        }
+      }
+
+      async function acceptCloudSyncFromPrompt() {
+        const isKo = state.lang === 'km';
+        const newCode = generateSyncCode();
+        _origLocalStorageSetItem(SYNC_CODE_KEY, newCode);
+        try { _origLocalStorageSetItem(SYNC_PROMPT_DISMISSED_KEY, '1'); } catch (_) {}
+        updateCloudSyncIndicators();
+        closeCloudSyncPromptModal();
+        openCloudSyncModal();
+        const r = await pushCloudVault(newCode, true);
+        renderCloudSyncModal();
+        showToast(r.ok
+          ? (isKo ? `✓ 동기화 코드(${newCode}) 생성 완료! 코드를 복사해 보관해 주세요.` : `✓ Sync Code (${newCode}) ready! Copy or share it to keep safe.`)
+          : (isKo ? `코드(${newCode})가 생성되었습니다. 온라인 시 자동 동기화됩니다.` : `Code (${newCode}) created. Will sync once online.`));
+      }
+
+      function openCloudSyncPromptModal() {
+        cloudPromptStep = 'ask';
+        renderCloudSyncPromptModal();
+        document.getElementById('cloud-sync-prompt-modal')?.classList.remove('hidden');
+      }
+      function closeCloudSyncPromptModal() {
+        document.getElementById('cloud-sync-prompt-modal')?.classList.add('hidden');
+      }
+
+      function hasAnyBlockingModalOpen() {
+        const ids = [
+          'release-update-modal', 'kakao-escape-modal', 'post-install-handoff',
+          'ios-install-modal', 'weekly-install-modal', 'noti-opt-modal',
+          'cloud-sync-modal', 'cloud-sync-prompt-modal'
+        ];
+        return ids.some(id => {
+          const el = document.getElementById(id);
+          return el && !el.classList.contains('hidden');
+        });
+      }
+
+      function maybePromptCloudSyncOnboarding() {
+        if (localStorage.getItem(SYNC_CODE_KEY)) return;
+        if (localStorage.getItem(SYNC_PROMPT_DISMISSED_KEY)) return;
+        if (!window.crypto || !crypto.subtle) return;
+        if (hasAnyBlockingModalOpen()) return;
+        openCloudSyncPromptModal();
+      }
+
+      // If another startup notification modal closes, gently offer Cloud Sync right after
+      ['btn-release-okay', 'btn-close-release-modal', 'btn-close-wk-inst', 'btn-wk-inst-later', 'btn-noti-opt-in', 'btn-noti-opt-out', 'btn-close-noti-modal'].forEach(id => {
+        document.getElementById(id)?.addEventListener('click', () => {
+          setTimeout(maybePromptCloudSyncOnboarding, 450);
+        });
+      });
+
       // Boot: handle ?sync=GRACE-4829 magic link OR silent background pull if already linked
       (async function initCloudSyncOnBoot() {
         updateCloudSyncIndicators();
@@ -10185,6 +10508,7 @@
             u.searchParams.delete('sync');
             history.replaceState(history.state, '', u.pathname + u.search + u.hash);
             _origLocalStorageSetItem(SYNC_CODE_KEY, magicCode);
+            try { _origLocalStorageSetItem(SYNC_PROMPT_DISMISSED_KEY, '1'); } catch (_) {}
             updateCloudSyncIndicators();
             const r = await pullAndMergeCloudVault(magicCode, false);
             if (r.ok) {
@@ -10197,14 +10521,23 @@
         } catch (_) {}
         if (localStorage.getItem(SYNC_CODE_KEY)) {
           await pullAndMergeCloudVault(null, true);
+        } else {
+          setTimeout(maybePromptCloudSyncOnboarding, 1400);
         }
       })();
 
+      // Keep ALL open notification/onboarding modals live-translated when 한국어 | English is tapped
       document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => {
         setTimeout(() => {
           updateCloudSyncIndicators();
           const m = document.getElementById('cloud-sync-modal');
           if (m && !m.classList.contains('hidden')) renderCloudSyncModal();
+          const pm = document.getElementById('cloud-sync-prompt-modal');
+          if (pm && !pm.classList.contains('hidden')) renderCloudSyncPromptModal();
+          const nm = document.getElementById('noti-opt-modal');
+          if (nm && !nm.classList.contains('hidden') && typeof updateNotiUI === 'function') updateNotiUI(false);
+          const rm = document.getElementById('release-update-modal');
+          if (rm && !rm.classList.contains('hidden') && typeof openWhatsNewSheet === 'function') openWhatsNewSheet();
         }, 60);
       }));
     })();
