@@ -320,26 +320,74 @@ def main():
         )
         sys.exit(1)
 
+    FOLDER_MIME = "application/vnd.google-apps.folder"
+    MODE_ALIASES = {
+        "full": "full", "book": "full", "books": "full",
+        "chapter": "chapter", "chapters": "chapter",
+        "disect": "disect", "dissect": "disect", "direct": "disect",
+    }
+
+    def lookup_book(folder_name: str):
+        raw = folder_name.strip().lower()
+        if raw in BOOK_LOOKUP:
+            return BOOK_LOOKUP[raw]
+        # Also match numbered book folders like "01. Genesis", "01_창세기", "01 - Genesis"
+        cleaned = re.sub(r"^\d+\s*[._\-)]*\s*", "", raw).strip()
+        if cleaned in BOOK_LOOKUP:
+            return BOOK_LOOKUP[cleaned]
+        return None
+
+    def collect_html_recursive(folder_id: str, visited=None):
+        if visited is None:
+            visited = set()
+        if folder_id in visited:
+            return []
+        visited.add(folder_id)
+        found = []
+        for item in drive_list(folder_id):
+            if item.get("mimeType") == FOLDER_MIME:
+                found.extend(collect_html_recursive(item["id"], visited))
+            elif item.get("name", "").lower().endswith((".html", ".htm")):
+                found.append(item)
+        return found
+
+    def collect_book_folders_recursive(folder_id: str, visited=None):
+        """Recursively descend through any number of intermediate folders until reaching canonical Bible book folders."""
+        if visited is None:
+            visited = set()
+        if folder_id in visited:
+            return []
+        visited.add(folder_id)
+        found = []
+        for item in drive_list(folder_id):
+            if item.get("mimeType") != FOLDER_MIME:
+                continue
+            if lookup_book(item["name"]) is not None:
+                found.append(item)
+            else:
+                found.extend(collect_book_folders_recursive(item["id"], visited))
+        return found
+
     tasks = []
     for lf in root_items:
+        if lf.get("mimeType") != FOLDER_MIME:
+            continue
         lname = lf["name"].lower()
         lang = "km" if "km" in lname else ("em" if "em" in lname else None)
         if not lang:
             continue
         for mf in drive_list(lf["id"]):
-            mname = mf["name"].strip().lower()
-            if mname not in ("full", "chapter", "disect"):
+            if mf.get("mimeType") != FOLDER_MIME:
                 continue
-            children = [c for c in drive_list(mf["id"]) if c["mimeType"] == "application/vnd.google-apps.folder"]
-            if len(children) == 1 and children[0]["name"].strip().lower() not in BOOK_LOOKUP:
-                book_folders = [c for c in drive_list(children[0]["id"]) if c["mimeType"] == "application/vnd.google-apps.folder"]
-            else:
-                book_folders = children
-            print(f"[{lang.upper()}/{mname}] Found {len(book_folders)} book folders", flush=True)
+            mname = MODE_ALIASES.get(mf["name"].strip().lower())
+            if not mname:
+                continue
+            book_folders = collect_book_folders_recursive(mf["id"])
+            print(f"[{lang.upper()}/{mname}] Found {len(book_folders)} book folders (recursive)", flush=True)
             for bf in book_folders:
-                book_order, ko_name, en_name = BOOK_LOOKUP.get(bf["name"].strip().lower(), (999, bf["name"], bf["name"]))
+                book_order, ko_name, en_name = lookup_book(bf["name"]) or (999, bf["name"], bf["name"])
                 book_display = ko_name if lang == "km" else en_name
-                files = [f for f in drive_list(bf["id"]) if f["name"].lower().endswith(".html")]
+                files = collect_html_recursive(bf["id"])
                 for f in files:
                     tasks.append((lang, mname, book_order, book_display, en_name, f, existing_cache.get(f["id"])))
 
