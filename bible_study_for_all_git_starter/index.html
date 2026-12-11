@@ -7884,13 +7884,17 @@
         usedSpans.push([start, end]);
       }
 
-      // 1. Explicit Chapter + Verse(s): e.g. "10장 3-5절", "10장 2절", "10:3-5", "10:3~5", "10:2"
-      const reChV = /(\d{1,3})\s*(?::|장\s*)(\d{1,3})(?:\s*[-–~]\s*(\d{1,3}))?(?:\s*절)?/g;
+      // 1. Explicit Chapter + Verse(s) incl. comma-separated lists/ranges: e.g. "8:4, 7", "8:8, 21-22", "8장 8, 21-22절"
+      const reChV = /(\d{1,3})\s*(?::|장\s*)(\d{1,3}(?:\s*[-–~]\s*\d{1,3})?(?:\s*(?:,|및|와|과|and|&)\s*\d{1,3}(?:\s*[-–~]\s*\d{1,3})?)*)(?:\s*절)?/gi;
       let m;
       while ((m = reChV.exec(s)) !== null) {
-        if (!isOverlapping(m.index, m.index + m[0].length)) {
-          addRef(m[1], m[2], m[3], m.index, m.index + m[0].length);
-        }
+        if (isOverlapping(m.index, m.index + m[0].length)) continue;
+        const chNum = m[1];
+        const parts = m[2].split(/\s*(?:,|및|와|과|and|&)\s*/i);
+        parts.forEach(part => {
+          const pMatch = part.trim().match(/^(\d{1,3})(?:\s*[-–~]\s*(\d{1,3}))?$/);
+          if (pMatch) addRef(chNum, pMatch[1], pMatch[2], m.index, m.index + m[0].length);
+        });
       }
 
       // 2. Korean verse list or single/range ending in 절: e.g. "(2절)", "(3-5절)", "(2, 5절)", "(3-5, 8-10절)"
@@ -7935,22 +7939,33 @@
         items.forEach(item => {
           const txt = (item.textContent || '').trim();
           if (txt.length < 10 || item.querySelector('.q-bible-chip')) return;
-          const refs = extractVersesFromText(txt, baseCh);
-          if (!refs.length) return; // No verse specified -> do not create any Bible button
 
-          const isMulti = refs.length >= 2;
+          // Scope extraction strictly to citation tags (never scrape middle narrative prose)
+          let refs = [];
+          const leadStrong = item.querySelector(':scope > strong, :scope > b');
+          if (leadStrong) {
+            const strongParens = (leadStrong.textContent || '').match(/\([^()]+\)/g);
+            if (strongParens && strongParens.length) {
+              refs = extractVersesFromText(strongParens.join(' '), baseCh);
+            }
+          }
+          if (!refs.length) {
+            const trailMatch = txt.match(/\(([^()]+)\)\s*$/);
+            if (trailMatch) {
+              refs = extractVersesFromText(trailMatch[1], baseCh);
+            }
+          }
+          if (!refs.length) return; // No citation tag -> render 0 chips
+
           const row = document.createElement('div');
           row.className = 'q-bible-chips-row';
 
           refs.forEach(ref => {
             const vRangeStr = ref.endV && ref.endV > ref.startV ? `${ref.startV}-${ref.endV}` : `${ref.startV}`;
-            const refLabel = isMulti
-              ? (isKo ? `${ref.ch}장 ${vRangeStr}절` : `${ref.ch}:${vRangeStr}`)
-              : (isKo ? `${bookName} ${ref.ch}장 ${vRangeStr}절 성경 본문 바로 보기` : `Read ${bookName} ${ref.ch}:${vRangeStr} in Bible`);
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'q-bible-chip' + (isMulti ? ' compact' : '');
-            btn.textContent = '📖 ' + refLabel;
+            btn.className = 'q-bible-chip compact';
+            btn.textContent = `📖 ${ref.ch}:${vRangeStr}`;
             btn.addEventListener('click', () => openBibleDrawer(baseBook, ref.ch, ref.startV, ref.endV));
             row.appendChild(btn);
           });
