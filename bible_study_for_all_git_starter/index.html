@@ -4134,17 +4134,19 @@
         font-size: 11px !important;
       }
     }
-    /* v1.5.0 Interactive Spotlight Walkthrough Tour ("💡 TIPS!") */
+    /* v1.5.0 Interactive Spotlight Walkthrough Tour ("💡 TIPS!") — True Crystal-Clear Cutout */
     .tips-tour-backdrop {
       position: fixed;
       inset: 0;
       z-index: 2600;
-      background: rgba(20, 18, 16, 0.62);
-      backdrop-filter: blur(2px);
+      background: transparent;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
+    }
+    .tips-tour-backdrop.no-target {
+      background: rgba(18, 16, 14, 0.68);
     }
     .tips-tour-backdrop.hidden {
       display: none !important;
@@ -4153,9 +4155,10 @@
       position: fixed;
       z-index: 2605;
       pointer-events: none;
-      border: 3px solid #F2A65A;
-      border-radius: 14px;
-      box-shadow: 0 0 0 4px rgba(242, 166, 90, 0.32), 0 0 26px rgba(242, 166, 90, 0.65);
+      background: transparent;
+      border: 3.5px solid #F7B955;
+      border-radius: 16px;
+      box-shadow: 0 0 0 9999px rgba(18, 16, 14, 0.68), 0 0 0 5px rgba(247, 185, 85, 0.45), 0 0 24px rgba(247, 185, 85, 0.75);
       transition: all 0.26s cubic-bezier(0.22, 1, 0.36, 1);
       animation: tipsPulseRing 1.7s ease-in-out infinite;
     }
@@ -4163,8 +4166,131 @@
       display: none !important;
     }
     @keyframes tipsPulseRing {
-      0%, 100% { box-shadow: 0 0 0 4px rgba(242, 166, 90, 0.32), 0 0 22px rgba(242, 166, 90, 0.55); }
-      50% { box-shadow: 0 0 0 9px rgba(242, 166, 90, 0.16), 0 0 32px rgba(242, 166, 90, 0.85); }
+      0%, 100% { box-shadow: 0 0 0 9999px rgba(18, 16, 14, 0.68), 0 0 0 4px rgba(247, 185, 85, 0.42), 0 0 20px rgba(247, 185, 85, 0.65); }
+      50% { box-shadow: 0 0 0 9999px rgba(18, 16, 14, 0.68), 0 0 0 10px rgba(247, 185, 85, 0.22), 0 0 32px rgba(247, 185, 85, 0.92); }
+    }
+    /* v1.5.0 Behavioral-UX Floating Q.T. Bubble (Thumb-Zone Anchor + Expandable Sheet) */
+    .qt-float-fab {
+      position: fixed;
+      left: 14px;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      z-index: 950;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 18px 11px 14px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 248, 238, 0.62);
+      background: linear-gradient(135deg, #D97B2B 0%, #B55239 100%);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(181, 82, 57, 0.44), 0 0 0 0 rgba(217, 123, 43, 0.45);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, bottom 0.2s ease;
+      animation: qtFloatPulse 2.4s ease-in-out infinite;
+    }
+    .qt-float-fab:hover {
+      transform: translateY(-2px) scale(1.03);
+    }
+    .qt-float-fab:active {
+      transform: scale(0.96);
+    }
+    .qt-float-fab.is-done {
+      background: linear-gradient(135deg, #2E7D5B 0%, #246348 100%);
+      box-shadow: 0 8px 22px rgba(46, 125, 91, 0.36);
+      animation: none;
+    }
+    .qt-float-fab.hidden {
+      display: none !important;
+    }
+    body.dock-visible .qt-float-fab,
+    body.in-reader .qt-float-fab {
+      bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+    @keyframes qtFloatPulse {
+      0%, 100% { box-shadow: 0 10px 26px rgba(181, 82, 57, 0.44), 0 0 0 0 rgba(217, 123, 43, 0.48); }
+      55% { box-shadow: 0 12px 30px rgba(181, 82, 57, 0.52), 0 0 0 11px rgba(217, 123, 43, 0); }
+    }
+    .qt-float-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .qt-float-dot {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #FFE066;
+      border: 1.5px solid #B55239;
+    }
+    .qt-float-fab.is-done .qt-float-dot {
+      display: none;
+    }
+    .qt-float-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.18;
+      text-align: left;
+    }
+    .qt-float-title {
+      font-size: 0.94rem;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .qt-float-sub {
+      font-size: 0.72rem;
+      font-weight: 700;
+      opacity: 0.92;
+      white-space: nowrap;
+    }
+    .qt-float-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1450;
+      background: rgba(20, 18, 16, 0.48);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 14px 12px calc(18px + env(safe-area-inset-bottom));
+    }
+    .qt-float-backdrop.hidden {
+      display: none !important;
+    }
+    .qt-float-sheet {
+      width: min(500px, 100%);
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 14px 16px;
+      box-shadow: 0 20px 54px rgba(0, 0, 0, 0.34);
+      animation: qtSheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes qtSheetUp {
+      from { transform: translateY(22px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .qt-float-sheet .daily-qt-card {
+      margin: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 4px 2px 0 !important;
+      background: transparent !important;
+    }
+    @media print {
+      .qt-float-fab, .qt-float-backdrop { display: none !important; }
     }
     .tips-tour-card {
       position: fixed;
@@ -4454,7 +4580,7 @@
         </div>
       </div>
 
-      <div id="daily-qt-slot"></div>
+      <!-- Today Q.T. moved to Floating Thumb-Zone Bubble (#qt-float-fab) so Bibles start immediately -->
       <div id="resume-slot"></div>
       <div id="library-content"></div>
     </section>
@@ -4839,6 +4965,24 @@
       <p id="lbl-release-msg" style="font-size:14.5px;line-height:1.6;color:var(--text-muted);margin:0 0 12px;"></p>
       <ul id="release-changelog-list" style="display:none;text-align:left;margin:0 0 18px;padding:10px 14px 10px 28px;background:var(--bg);border:1px solid var(--border);border-radius:12px;font-size:13.5px;line-height:1.55;color:var(--text);"></ul>
       <button class="v31-submit-btn" id="btn-release-okay" type="button" style="width:100%;padding:12px 16px;font-size:14.5px;">OKAY</button>
+    </div>
+  </div>
+
+  <!-- v1.5.0 Behavioral-UX Floating Q.T. Bubble (Thumb-Zone Anchor) + Expandable Q.T. Sheet -->
+  <button type="button" class="qt-float-fab" id="qt-float-fab" aria-haspopup="dialog" aria-expanded="false">
+    <span class="qt-float-ico" aria-hidden="true">📖<span class="qt-float-dot"></span></span>
+    <span class="qt-float-text">
+      <span class="qt-float-title" id="lbl-qt-float-title">오늘의 Q.T.</span>
+      <span class="qt-float-sub" id="lbl-qt-float-sub">생명의 삶 · 매일성경 ▾</span>
+    </span>
+  </button>
+  <div class="qt-float-backdrop hidden" id="qt-float-backdrop" role="dialog" aria-modal="true" aria-label="Today's Q.T.">
+    <div class="qt-float-sheet" id="qt-float-sheet">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <span style="font-size:0.84rem;font-weight:900;color:#B55239;" id="lbl-qt-sheet-heading">✨ 오늘의 10분 Q.T.</span>
+        <button type="button" class="v31-close-btn" id="btn-close-qt-float" aria-label="Close">✕</button>
+      </div>
+      <div id="daily-qt-slot"></div>
     </div>
   </div>
 
@@ -7176,15 +7320,23 @@
       });
       document.getElementById('btn-home-qt-progress')?.addEventListener('click', (e) => {
         e.stopPropagation();
+        document.getElementById('qt-float-backdrop')?.classList.add('hidden');
         if (typeof openProgressModal === 'function') openProgressModal('calendar');
       });
       const startBtn = document.getElementById('btn-start-living-life');
       if (startBtn) {
-        startBtn.onclick = () => openLivingLifePart(session, 0);
+        startBtn.onclick = () => {
+          document.getElementById('qt-float-backdrop')?.classList.add('hidden');
+          openLivingLifePart(session, 0);
+        };
       }
       slot.querySelectorAll('[data-ll-part]').forEach(btn => {
-        btn.onclick = () => openLivingLifePart(session, Number(btn.dataset.llPart));
+        btn.onclick = () => {
+          document.getElementById('qt-float-backdrop')?.classList.add('hidden');
+          openLivingLifePart(session, Number(btn.dataset.llPart));
+        };
       });
+      if (typeof syncQtFloatBubble === 'function') syncQtFloatBubble();
     }
 
     function renderQtStepperBar(study) {
@@ -11617,11 +11769,11 @@
               : 'Tap <strong>English</strong> or <strong>한국어</strong> anytime to switch the entire app and every Bible study immediately.'
           },
           {
-            selector: '#daily-qt-slot',
-            title: isKo ? '📖 오늘의 Q.T. (생명의 삶 · 매일성경)' : "📖 Today's Q.T. (2 Daily Plans)",
+            selector: '#qt-float-fab',
+            title: isKo ? '📖 오늘의 Q.T. 버블을 눌러보세요!' : "📖 Tap the Floating Today's Q.T. Bubble!",
             desc: isKo
-              ? '<strong>생명의 삶</strong>과 <strong>매일성경</strong> 중 원하는 묵상을 선택하세요. 오른쪽 위 <strong>📅 이번 달 완료</strong> 배지를 누르면 나의 Q.T. 달력을 바로 볼 수 있어요!'
-              : 'Choose between <strong>Living Life</strong> and <strong>Daily Bible</strong>. Tap the monthly badge on the card to open your Q.T. Calendar!'
+              ? '화면 아래 떠 있는 <strong>오늘의 Q.T.</strong> 버튼을 누르면 바로 펼쳐지며 <strong>생명의 삶 · 매일성경</strong> 선택과 나의 Q.T. 달력을 한 번에 열 수 있어요!'
+              : 'Tap this floating <strong>Today\'s Q.T.</strong> bubble anytime to expand <strong>Living Life & Daily Bible</strong> plus your Q.T. Progress Calendar!'
           },
           {
             selector: '#mode-switcher',
@@ -11641,22 +11793,27 @@
       }
 
       function positionTipsSpotlight(step) {
+        const ov = document.getElementById('tips-tour-overlay');
         const ring = document.getElementById('tips-spotlight-ring');
         const card = document.getElementById('tips-tour-card');
-        if (!ring || !card) return;
+        if (!ring || !card || !ov) return;
         const target = step && step.selector ? document.querySelector(step.selector) : null;
-        if (target && target.offsetParent !== null) {
-          try { target.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
-          const rect = target.getBoundingClientRect();
-          const pad = 6;
-          ring.style.top = Math.max(4, rect.top - pad) + 'px';
-          ring.style.left = Math.max(4, rect.left - pad) + 'px';
-          ring.style.width = Math.min(window.innerWidth - 8, rect.width + pad * 2) + 'px';
-          ring.style.height = (rect.height + pad * 2) + 'px';
+        const rect = target ? target.getBoundingClientRect() : null;
+        if (target && rect && rect.width > 0 && rect.height > 0 && !target.classList.contains('hidden')) {
+          ov.classList.remove('no-target');
+          const stylePos = window.getComputedStyle(target).position;
+          if (stylePos !== 'fixed' && stylePos !== 'sticky') {
+            try { target.scrollIntoView({ behavior: 'instant', block: 'center' }); } catch (_) {}
+          }
+          const r2 = target.getBoundingClientRect();
+          const pad = 7;
+          ring.style.top = Math.max(4, r2.top - pad) + 'px';
+          ring.style.left = Math.max(4, r2.left - pad) + 'px';
+          ring.style.width = Math.min(window.innerWidth - 8, r2.width + pad * 2) + 'px';
+          ring.style.height = (r2.height + pad * 2) + 'px';
           ring.classList.remove('hidden');
 
-          // Place card cleanly away from the spotlighted element (bottom if target is in top half, top if target is in bottom half)
-          if (rect.top + rect.height / 2 < window.innerHeight * 0.48) {
+          if (r2.top + r2.height / 2 < window.innerHeight * 0.48) {
             card.style.top = 'auto';
             card.style.bottom = '18px';
           } else {
@@ -11664,6 +11821,7 @@
             card.style.top = '18px';
           }
         } else {
+          ov.classList.add('no-target');
           ring.classList.add('hidden');
           card.style.bottom = 'auto';
           card.style.top = '50%';
@@ -11791,6 +11949,68 @@
           }
         }, { passive: true });
       })();
+
+      // =========================================================================
+      // v1.5.0 Behavioral-UX Floating Q.T. Bubble Controller
+      // =========================================================================
+      function syncQtFloatBubble() {
+        const fab = document.getElementById('qt-float-fab');
+        if (!fab) return;
+        const readerEl = document.getElementById('view-reader');
+        const inStudyReader = readerEl && !readerEl.classList.contains('hidden');
+        fab.classList.toggle('hidden', !!inStudyReader);
+
+        const isKo = state.lang === 'km';
+        const todayKey = getDailyQtDateKey();
+        const doneLL = isDailyQtDoneToday('living_life', todayKey);
+        const doneMaeil = isDailyQtDoneToday('maeil', todayKey);
+        const anyDone = doneLL || doneMaeil;
+        fab.classList.toggle('is-done', anyDone);
+
+        const tEl = document.getElementById('lbl-qt-float-title');
+        const sEl = document.getElementById('lbl-qt-float-sub');
+        const hEl = document.getElementById('lbl-qt-sheet-heading');
+        if (tEl) {
+          tEl.textContent = anyDone
+            ? (isKo ? '✓ 오늘 Q.T. 완료' : '✓ Q.T. Done Today')
+            : (isKo ? '오늘의 Q.T.' : "Today's Q.T.");
+        }
+        if (sEl) {
+          sEl.textContent = isKo ? '생명의 삶 · 매일성경 ▾' : 'Living Life · Daily Bible ▾';
+        }
+        if (hEl) {
+          hEl.textContent = isKo ? '✨ 오늘의 10분 Q.T.' : "✨ Today's 10-Min Q.T.";
+        }
+      }
+
+      function openQtFloatSheet() {
+        const bd = document.getElementById('qt-float-backdrop');
+        const fab = document.getElementById('qt-float-fab');
+        if (!bd) return;
+        bd.classList.remove('hidden');
+        if (fab) fab.setAttribute('aria-expanded', 'true');
+        syncQtFloatBubble();
+      }
+      function closeQtFloatSheet() {
+        const bd = document.getElementById('qt-float-backdrop');
+        const fab = document.getElementById('qt-float-fab');
+        if (bd) bd.classList.add('hidden');
+        if (fab) fab.setAttribute('aria-expanded', 'false');
+      }
+
+      document.getElementById('qt-float-fab')?.addEventListener('click', openQtFloatSheet);
+      document.getElementById('btn-close-qt-float')?.addEventListener('click', closeQtFloatSheet);
+      document.getElementById('qt-float-backdrop')?.addEventListener('click', (e) => {
+        if (e.target === document.getElementById('qt-float-backdrop')) closeQtFloatSheet();
+      });
+
+      // Keep bubble visibility synced when switching between Library and Reader
+      const readerViewObsTarget = document.getElementById('view-reader');
+      if (readerViewObsTarget && typeof MutationObserver !== 'undefined') {
+        new MutationObserver(syncQtFloatBubble).observe(readerViewObsTarget, { attributes: true, attributeFilter: ['class'] });
+      }
+      document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => setTimeout(syncQtFloatBubble, 80)));
+      syncQtFloatBubble();
 
       // Auto-launch BIG "💡 TIPS!" Walkthrough once for brand-new users
       setTimeout(() => {
