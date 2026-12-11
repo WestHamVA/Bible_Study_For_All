@@ -45,7 +45,14 @@ const MOCK_LIVING_LIFE = {
   entries: {}
 };
 
-const MOCK_RELEASE = { version: "8.0.0", userFacing: false };
+const MOCK_MAEIL_BIBLE = {
+  source: "su_maeil_bible",
+  sourceUrl: "https://sum.su.or.kr:8888/bible/today",
+  updatedAt: "2026-12-10T16:00:00Z",
+  entries: {}
+};
+
+const MOCK_RELEASE = { version: "1.4.0", userFacing: false };
 
 const MOCK_BIBLE_BOOK = {
   bookOrder: 1,
@@ -75,6 +82,10 @@ const server = http.createServer((req, res) => {
   if (urlPath === "/data/living_life.json") {
     res.writeHead(200, { "Content-Type": "application/json" });
     return res.end(JSON.stringify(MOCK_LIVING_LIFE));
+  }
+  if (urlPath === "/data/maeil_bible.json") {
+    res.writeHead(200, { "Content-Type": "application/json" });
+    return res.end(JSON.stringify(MOCK_MAEIL_BIBLE));
   }
   if (urlPath === "/data/release.json") {
     res.writeHead(200, { "Content-Type": "application/json" });
@@ -130,13 +141,15 @@ try {
     const reqUrl = route.request().url();
     const payload = reqUrl.includes("living_life.json")
       ? MOCK_LIVING_LIFE
-      : reqUrl.includes("release.json")
-        ? MOCK_RELEASE
-        : reqUrl.includes("/studies/")
-          ? MOCK_STUDY
-          : reqUrl.includes("/bible/")
-            ? MOCK_BIBLE_BOOK
-            : MOCK_MANIFEST_ALL;
+      : reqUrl.includes("maeil_bible.json")
+        ? MOCK_MAEIL_BIBLE
+        : reqUrl.includes("release.json")
+          ? MOCK_RELEASE
+          : reqUrl.includes("/studies/")
+            ? MOCK_STUDY
+            : reqUrl.includes("/bible/")
+              ? MOCK_BIBLE_BOOK
+              : MOCK_MANIFEST_ALL;
     return route.fulfill({
       status: 200,
       contentType: "application/json",
