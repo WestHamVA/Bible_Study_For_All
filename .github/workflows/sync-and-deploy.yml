@@ -75,6 +75,10 @@ jobs:
         continue-on-error: true
         run: python bible_study_for_all_git_starter/scripts/fetch_living_life.py
 
+      - name: Fetch Maeil Bible (매일성경) passage metadata
+        continue-on-error: true
+        run: python bible_study_for_all_git_starter/scripts/fetch_maeil_bible.py
+
       - name: Generate release.json for user update popup
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

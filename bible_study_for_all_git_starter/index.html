@@ -3610,6 +3610,14 @@
         padding: 5px 8px !important;
       }
     }
+  
+    @keyframes bsfaInstallPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(181, 82, 57, 0.55); }
+      50% { transform: scale(1.025); box-shadow: 0 0 0 12px rgba(181, 82, 57, 0); }
+    }
+    .ig-hero-install-btn {
+      animation: bsfaInstallPulse 1.65s ease-in-out infinite;
+    }
   </style>
   <script>
     (function(){
@@ -3639,7 +3647,7 @@
         </span>
         <div>
           <span class="brand-title">Bible Study For All</span>
-          <span class="brand-sub-row"><span class="brand-sub" id="brand-sub">Family Worship Guide</span><span class="app-ver-tag" id="app-ver-tag">v1.4.0</span></span>
+          <span class="brand-sub-row"><span class="brand-sub" id="brand-sub">Family Worship Guide</span><span class="app-ver-tag" id="app-ver-tag">v1.4.2</span></span>
         </div>
       </div>
       <div class="topbar-controls">
@@ -3720,7 +3728,7 @@
         </nav>
 
         <div class="left-drawer-foot">
-          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v1.4.0</div>
+          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v1.4.2</div>
         </div>
       </div>
 
@@ -6444,7 +6452,6 @@
       bar.innerHTML = `
         <div class="qt-stepper-head">
           <span>✦ ${escapeHtml(`${getQtPlanDisplayName(sess.plan, isKo)} Q.T. · ${sess.date}`)}</span>
-          <button type="button" class="qt-open-regular-btn" data-qt-open-regular="1">${isKo ? '원본 본문 ↗' : 'Full Study ↗'}</button>
         </div>
         <div class="qt-stepper-title-row">
           <h1 class="qt-stepper-title">${escapeHtml(study.label)}</h1>
@@ -6462,12 +6469,6 @@
         </div>` : ''}
       `;
       bar.onclick = (e) => {
-        const regBtn = e.target.closest('[data-qt-open-regular]');
-        if (regBtn) {
-          e.preventDefault();
-          openRegularStudyFromQt(state.currentStudy || study);
-          return;
-        }
         const stepBtn = e.target.closest('[data-qt-step]');
         if (!stepBtn) return;
         e.preventDefault();
@@ -8958,6 +8959,8 @@
       }
 
       let igShowManualAndroid = false;
+      let igWaitingForNativePrompt = false;
+      let igWaitTimer = null;
       let igAndroidBrowser = /SamsungBrowser/i.test(navigator.userAgent || '') ? 'samsung' : 'chrome';
 
       function renderInstallGuideModal() {
@@ -8988,20 +8991,36 @@
         const compBtn = document.getElementById('btn-installed-complete');
 
         const hasNative = !!window.__bsfaDeferredPrompt;
-        const useDirectCard = (igActiveTab === 'android' && hasNative && !igShowManualAndroid);
+        const showWaitingCard = (igActiveTab === 'android' && !hasNative && igWaitingForNativePrompt && !igShowManualAndroid);
+        const useDirectCard = (igActiveTab === 'android' && !igShowManualAndroid && (hasNative || showWaitingCard));
 
         if (directCardEl) {
-          if (useDirectCard) {
+          if (showWaitingCard) {
             directCardEl.classList.remove('hidden');
+            directCardEl.style.cursor = 'default';
+            directCardEl.onclick = null;
             directCardEl.innerHTML = `
-              <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
-                <img src="./icons/icon-192.png" alt="Bible Study For All" style="width:58px;height:58px;border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,0.12);" />
-                <div style="font-size:1.05rem;font-weight:800;color:var(--text);">Bible Study For All</div>
-                <button type="button" id="btn-ig-native-install" class="v31-submit-btn" style="width:100%;padding:14px 16px;font-size:1.05rem;font-weight:800;background:#35505B;color:#FAF9F6;border-radius:12px;">
-                  📲 ${isKo ? '지금 바로 앱 설치하기' : 'Install App Now'}
+              <div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 4px;">
+                <img src="./icons/icon-192.png" alt="Bible Study For All" style="width:64px;height:64px;border-radius:16px;box-shadow:0 6px 16px rgba(0,0,0,0.14);" />
+                <div style="font-size:1.08rem;font-weight:800;color:var(--text);">Bible Study For All</div>
+                <div style="font-size:0.95rem;font-weight:700;color:#35505B;">⏳ ${isKo ? '1초 앱 설치 버튼 준비 중...' : 'Preparing 1-tap install button...'}</div>
+              </div>
+            `;
+          } else if (useDirectCard) {
+            directCardEl.classList.remove('hidden');
+            directCardEl.style.cursor = 'pointer';
+            directCardEl.innerHTML = `
+              <div style="display:flex;flex-direction:column;align-items:center;gap:11px;">
+                <span style="display:inline-block;background:rgba(53,80,91,0.12);color:#35505B;font-size:0.82rem;font-weight:800;padding:4px 12px;border-radius:999px;">
+                  ✨ ${isKo ? '설치 준비 완료! 아래 버튼을 누르세요' : 'Ready to Install — Tap Below'}
+                </span>
+                <img src="./icons/icon-192.png" alt="Bible Study For All" style="width:64px;height:64px;border-radius:16px;box-shadow:0 6px 16px rgba(0,0,0,0.14);" />
+                <div style="font-size:1.1rem;font-weight:800;color:var(--text);">Bible Study For All</div>
+                <button type="button" id="btn-ig-native-install" class="v31-submit-btn ig-hero-install-btn" style="width:100%;padding:16px 18px;font-size:1.12rem;font-weight:800;background:#B55239;color:#FAF9F6;border-radius:14px;letter-spacing:-0.01em;">
+                  📲 ${isKo ? '여기를 눌러 앱 설치하기!' : 'Tap Here to Install App!'}
                 </button>
-                <p style="margin:0;font-size:0.9rem;color:var(--text-muted);line-height:1.45;">
-                  ${isKo ? '위 버튼을 누르고 팝업에서 <strong>"설치"</strong>만 누르면 끝!' : 'Tap the button above, then tap <strong>"Install"</strong> — done!'}
+                <p style="margin:0;font-size:0.92rem;color:var(--text-muted);line-height:1.45;">
+                  ${isKo ? '버튼을 누르고 팝업에서 <strong>"설치"</strong>만 누르면 끝!' : 'Tap the button, then tap <strong>"Install"</strong> — done!'}
                 </p>
                 <div style="width:100%;background:rgba(181,82,57,0.11);border:2px solid #B55239;border-radius:12px;padding:10px 12px;font-size:0.95rem;line-height:1.45;font-weight:800;color:#8E3621;">
                   ⏳ ${isKo ? '설치 후 앱 아이콘이 바탕화면에 생성되기까지<br/>10초~2분 정도 걸릴 수 있어요!' : 'After tapping Install, the app icon may take<br/>10 seconds to 2 minutes to appear!'}
@@ -9011,7 +9030,8 @@
                 </button>
               </div>
             `;
-            document.getElementById('btn-ig-native-install')?.addEventListener('click', async () => {
+            const fireNativeInstall = async (ev) => {
+              if (ev && ev.target && ev.target.closest('#btn-ig-show-manual')) return;
               const p = window.__bsfaDeferredPrompt;
               if (!p) return;
               try {
@@ -9024,15 +9044,23 @@
                   renderInstallGuideModal();
                 }
               } catch (_) {}
+            };
+            directCardEl.onclick = fireNativeInstall;
+            document.getElementById('btn-ig-native-install')?.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              fireNativeInstall(ev);
             });
-            document.getElementById('btn-ig-show-manual')?.addEventListener('click', () => {
+            document.getElementById('btn-ig-show-manual')?.addEventListener('click', (ev) => {
+              ev.stopPropagation();
               igShowManualAndroid = true;
+              igWaitingForNativePrompt = false;
               renderInstallGuideModal();
               restartIgLoop();
             });
           } else {
             directCardEl.classList.add('hidden');
             directCardEl.innerHTML = '';
+            directCardEl.onclick = null;
           }
         }
 
@@ -9124,6 +9152,8 @@
       }
 
       window.__bsfaOnInstallPromptReady = () => {
+        igWaitingForNativePrompt = false;
+        if (igWaitTimer) { clearTimeout(igWaitTimer); igWaitTimer = null; }
         const modal = document.getElementById('ios-install-modal');
         if (modal && !modal.classList.contains('hidden') && igActiveTab === 'android') {
           igShowManualAndroid = false;
@@ -9487,7 +9517,7 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '1.4.0',
+          version: '1.4.2',
           notes: isKo
             ? '왼쪽 메뉴 패널(홈·앱 소개), 카카오톡 자동 이동 및 설치 가이드, 2탭 묵상 노트, 상단 업데이트 알림 배지 적용'
             : 'Left navigation drawer (Home & About), KakaoTalk redirect & install guide, 2-tab Notes revamp, and subtle topbar update badge.'
@@ -9497,7 +9527,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        if (verEl) verEl.textContent = 'v' + String(rel.version || '1.4.0');
+        if (verEl) verEl.textContent = 'v' + String(rel.version || '1.4.2');
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
           : (isKo ? '업데이트 소식 (최신 버전)' : "What's New (Up to Date)");
@@ -9628,6 +9658,15 @@
             if (alreadyInstalled) {
               showPostInstallHandoff(true);
             } else {
+              if (forcedInstallPopup && isAndroidDev && !window.__bsfaDeferredPrompt) {
+                igWaitingForNativePrompt = true;
+                if (igWaitTimer) clearTimeout(igWaitTimer);
+                igWaitTimer = setTimeout(() => {
+                  igWaitingForNativePrompt = false;
+                  const m = document.getElementById('ios-install-modal');
+                  if (m && !m.classList.contains('hidden') && igActiveTab === 'android') renderInstallGuideModal();
+                }, 1800);
+              }
               openSmartInstallGuide(isAndroidDev ? 'android' : 'ios');
             }
           }, 320);

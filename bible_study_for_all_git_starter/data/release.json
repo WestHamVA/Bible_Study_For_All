@@ -1,8 +1,8 @@
 {
-  "version": "1.4.0",
+  "version": "1.4.2",
   "releasedAt": "2026-12-10",
   "userFacing": true,
-  "notes": "매일성경(Daily Bible) Q.T. 정식 연동 — 생명의 삶과 동일하게 오늘 본문에 맞는 분할 공과·Q.T. 노트·나누기 자동 지원",
+  "notes": "매일성경(maeil_bible.json) 실시간 Network-First 동기화 수정 및 카카오톡→안드로이드 브라우저 설치 버튼 강조 개선",
   "changelog": [
     "매일성경(Daily Bible) 정식 연동: 홈 Q.T. 카드에서 생명의 삶 ↔ 매일성경 즉시 전환",
     "오늘의 매일성경 본문에 맞는 분할(Disect) 공과 자동 매칭 및 스텝퍼·묵상 노트·나누기 완벽 지원",
