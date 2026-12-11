@@ -421,6 +421,16 @@ def main():
         encoding="utf-8",
     )
 
+    valid_ids = {m["id"] for m in manifest}
+    if len(valid_ids) >= 100:
+        pruned = 0
+        for old_file in STUDIES_DIR.glob("*.json"):
+            if old_file.stem not in valid_ids:
+                old_file.unlink()
+                pruned += 1
+        if pruned:
+            print(f"Pruned {pruned} stale study file(s) from {STUDIES_DIR}", flush=True)
+
     by_bucket = Counter((m["lang"], m["mode"]) for m in manifest)
     print("Breakdown by (lang, mode):", dict(sorted(by_bucket.items())), flush=True)
     print(
