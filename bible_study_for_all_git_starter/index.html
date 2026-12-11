@@ -3765,6 +3765,267 @@
       color: var(--text);
       text-align: left;
     }
+    /* v1.5.0 Left Drawer & Q.T. Reader 2-Choice Plan Picker (생명의 삶 | 매일성경) */
+    .left-qt-choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 2px 10px 8px 34px;
+    }
+    .left-qt-choice-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 7px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .left-qt-choice-btn.active {
+      background: #35505B;
+      border-color: #35505B;
+      color: #ffffff;
+    }
+    [data-theme="dark"] .left-qt-choice-btn.active {
+      background: #C96A50;
+      border-color: #C96A50;
+      color: #ffffff;
+    }
+    .qt-stepper-plan-switch {
+      display: inline-flex;
+      gap: 4px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+    }
+    .qt-stepper-plan-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .qt-stepper-plan-btn.active {
+      background: #35505B;
+      color: #ffffff;
+    }
+    [data-theme="dark"] .qt-stepper-plan-btn.active {
+      background: #C96A50;
+      color: #ffffff;
+    }
+    /* v1.5.0 Option C: My Progress Hub (Q.T. Calendar + 66-Book Bible Progress + 1-Tap Study Complete) */
+    .study-complete-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 22px 0 12px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .study-complete-box.is-done {
+      background: rgba(46, 125, 91, 0.08);
+      border-color: rgba(46, 125, 91, 0.35);
+    }
+    .study-complete-btn {
+      border: 1.5px solid #35505B;
+      background: #35505B;
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .study-complete-box.is-done .study-complete-btn {
+      background: #2E7D5B;
+      border-color: #2E7D5B;
+    }
+    .chapter-cell.is-done, .verse-pill.is-done {
+      border-color: rgba(46, 125, 91, 0.55) !important;
+      background: rgba(46, 125, 91, 0.10) !important;
+      color: var(--text) !important;
+      font-weight: 700;
+    }
+    .done-check-mini {
+      color: #2E7D5B;
+      font-weight: 900;
+      margin-left: 3px;
+      font-size: 0.78em;
+    }
+    .qt-progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid rgba(53, 80, 91, 0.30);
+      background: rgba(53, 80, 91, 0.08);
+      color: #35505B;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    [data-theme="dark"] .qt-progress-pill {
+      color: #A8CDD9;
+      border-color: rgba(168, 205, 217, 0.35);
+      background: rgba(168, 205, 217, 0.12);
+    }
+    .prog-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 14px;
+    }
+    .prog-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 800;
+      padding: 8px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .prog-tab-btn.active {
+      background: #35505B;
+      color: #ffffff;
+    }
+    [data-theme="dark"] .prog-tab-btn.active {
+      background: #C96A50;
+      color: #ffffff;
+    }
+    .prog-cal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .prog-cal-nav-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .prog-cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+    .prog-cal-dow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding-bottom: 4px;
+    }
+    .prog-cal-day {
+      position: relative;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px 2px 5px;
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .prog-cal-day.is-today {
+      border-color: #B55239;
+      box-shadow: inset 0 0 0 1px #B55239;
+    }
+    .prog-cal-day.is-selected {
+      background: rgba(53, 80, 91, 0.12);
+      border-color: #35505B;
+    }
+    .prog-cal-day.is-future {
+      opacity: 0.35;
+      cursor: default;
+    }
+    .prog-cal-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 10px;
+    }
+    .prog-dot-ll {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #35505B;
+    }
+    .prog-dot-maeil {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #B55239;
+    }
+    .prog-dot-both {
+      font-size: 0.72rem;
+      line-height: 1;
+      color: #C59B43;
+    }
+    .prog-book-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .prog-book-card {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 8px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .prog-book-card.has-progress {
+      border-color: rgba(46, 125, 91, 0.45);
+      background: rgba(46, 125, 91, 0.06);
+    }
+    .prog-book-bar-bg {
+      height: 4px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      overflow: hidden;
+    }
+    .prog-book-bar-fill {
+      height: 100%;
+      background: #2E7D5B;
+      border-radius: 999px;
+    }
   </style>
   <script>
     (function(){
@@ -3844,12 +4105,21 @@
           </button>
           <button type="button" class="left-nav-item" id="left-nav-qt">
             <span class="left-nav-ico">📖</span>
-            <span id="lbl-left-qt">오늘의 생명의 삶 Q.T.</span>
+            <span id="lbl-left-qt">오늘의 Q.T.</span>
           </button>
+          <div class="left-qt-choices" id="left-nav-qt-choices" role="group" aria-label="Choose Q.T. Plan">
+            <button type="button" class="left-qt-choice-btn" id="left-nav-qt-living" data-left-qt-plan="living_life">📖 생명의 삶</button>
+            <button type="button" class="left-qt-choice-btn" id="left-nav-qt-maeil" data-left-qt-plan="maeil">📅 매일성경</button>
+          </div>
           <button type="button" class="left-nav-item" id="left-nav-favorites">
             <span class="left-nav-ico">☆</span>
             <span id="lbl-left-fav">내 즐겨찾기</span>
             <span class="left-nav-pill" id="left-nav-bm-count">0</span>
+          </button>
+          <button type="button" class="left-nav-item" id="left-nav-progress">
+            <span class="left-nav-ico">📊</span>
+            <span id="lbl-left-progress">나의 말씀 기록</span>
+            <span class="left-nav-pill" id="left-nav-progress-count">0</span>
           </button>
           <button type="button" class="left-nav-item" id="left-nav-cloud-sync">
             <span class="left-nav-ico">☁️</span>
@@ -4031,6 +4301,13 @@
           </div>
           <button class="daily-qt-cta" id="btn-finish-qt" type="button">✓ Finish Today's Q.T.</button>
         </div>
+        <div class="study-complete-box hidden" id="study-complete-box">
+          <div style="min-width:0;flex:1;">
+            <strong id="lbl-study-complete-title" style="display:block;font-size:0.9rem;color:var(--text);">이 말씀 공부를 마치셨나요?</strong>
+            <span id="lbl-study-complete-sub" style="font-size:0.78rem;color:var(--text-muted);">완료 표시를 누르면 나의 말씀 기록에 저장됩니다.</span>
+          </div>
+          <button class="study-complete-btn" id="btn-toggle-study-complete" type="button">✓ 완료 표시</button>
+        </div>
         <nav id="reader-section-tabs" class="section-index-rail hidden" aria-label="Study Section Index"></nav>
         <div class="reader-nav-footer">
           <button class="reader-nav-btn" id="dock-prev" type="button">← <span id="lbl-dock-prev">Previous</span></button>
@@ -4179,6 +4456,28 @@
         </div>
       </div>
       <div id="cloud-sync-prompt-body"></div>
+    </div>
+  </div>
+
+  <!-- v1.5.0 Option C: My Progress Hub (Tab 1: Monthly Q.T. Calendar | Tab 2: 66-Book Bible Progress) -->
+  <div class="v31-modal-backdrop hidden" id="progress-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-progress-modal-title">
+    <div class="v31-modal-card" style="max-width:470px;max-height:88vh;overflow-y:auto;padding:18px 18px 20px;">
+      <div class="modal-lang-bar" role="group" aria-label="Language Switcher">
+        <span class="modal-lang-ico" aria-hidden="true">🌐</span>
+        <div class="seg-control">
+          <button type="button" class="seg-btn" data-lang-btn="km">한국어</button>
+          <button type="button" class="seg-btn" data-lang-btn="em">English</button>
+        </div>
+      </div>
+      <div class="v31-modal-head" style="margin-bottom:10px;">
+        <h3 class="v31-modal-title" id="lbl-progress-modal-title">📊 나의 말씀 기록</h3>
+        <button class="v31-close-btn" id="btn-close-progress-modal" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="prog-tabs" role="tablist">
+        <button type="button" class="prog-tab-btn active" id="tab-prog-calendar" data-prog-tab="calendar">📅 Q.T. 캘린더</button>
+        <button type="button" class="prog-tab-btn" id="tab-prog-bible" data-prog-tab="bible">📚 성경 진도</button>
+      </div>
+      <div id="progress-modal-body"></div>
     </div>
   </div>
 
@@ -5133,9 +5432,10 @@
         `;
 
         if (state.mode === 'chapter') {
-          innerHtml += `<div class="chapter-grid">${bookStudies.map(s => `
-            <button class="chapter-cell" data-study-id="${escapeHtml(s.id)}">${escapeHtml(s.chapter || s.label)}</button>
-          `).join('')}</div>`;
+          innerHtml += `<div class="chapter-grid">${bookStudies.map(s => {
+            const done = typeof isStudyDone === 'function' && isStudyDone(s.id);
+            return `<button class="chapter-cell${done ? ' is-done' : ''}" data-study-id="${escapeHtml(s.id)}">${escapeHtml(s.chapter || s.label)}${done ? '<span class="done-check-mini">✓</span>' : ''}</button>`;
+          }).join('')}</div>`;
         } else {
           // Group Disect pills by chapter
           const byCh = new Map();
@@ -5148,9 +5448,10 @@
           innerHtml += [...byCh.entries()].sort((a, b) => a[0] - b[0]).map(([ch, items]) => `
             <div class="disect-chapter-block">
               <div class="disect-chapter-title">${escapeHtml(state.lang === 'km' ? `${ch}${t.chapterLabel}` : `${t.chapterLabel} ${ch}`)}</div>
-              <div class="pill-wrap">${items.map(s => `
-                <button class="verse-pill" data-study-id="${escapeHtml(s.id)}">${escapeHtml(s.verseRange || s.label)}</button>
-              `).join('')}</div>
+              <div class="pill-wrap">${items.map(s => {
+                const done = typeof isStudyDone === 'function' && isStudyDone(s.id);
+                return `<button class="verse-pill${done ? ' is-done' : ''}" data-study-id="${escapeHtml(s.id)}">${escapeHtml(s.verseRange || s.label)}${done ? '<span class="done-check-mini">✓</span>' : ''}</button>`;
+              }).join('')}</div>
             </div>
           `).join('');
         }
@@ -6648,7 +6949,10 @@
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
             <div style="min-width:0;flex:1 1 240px;">
               ${planTabsHtml}
-              <div class="daily-qt-eyebrow">${escapeHtml(eyebrow)}</div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <div class="daily-qt-eyebrow">${escapeHtml(eyebrow)}</div>
+                <button type="button" class="qt-progress-pill" id="btn-home-qt-progress">${escapeHtml(typeof getHomeMonthlyProgressLabel === 'function' ? getHomeMonthlyProgressLabel(isKo) : (isKo ? '📊 나의 기록 ›' : '📊 My Progress ›'))}</button>
+              </div>
               <h2 class="daily-qt-title">${escapeHtml(session.refLabel)}${session.titleKo && isKo ? ` <span style="font-size:0.86rem;font-weight:500;color:var(--text-muted);">— ${escapeHtml(session.titleKo)}</span>` : ''}</h2>
               <p class="daily-qt-sub">${escapeHtml(sub)}</p>
             </div>
@@ -6665,6 +6969,10 @@
           localStorage.setItem('bsfa_qt_plan', state.activeQtPlan);
           renderDailyQtCard(studies);
         };
+      });
+      document.getElementById('btn-home-qt-progress')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof openProgressModal === 'function') openProgressModal('calendar');
       });
       const startBtn = document.getElementById('btn-start-living-life');
       if (startBtn) {
@@ -6689,8 +6997,12 @@
       const curIdx = Math.max(0, sess.parts.findIndex(p => p.id === study.id));
       bar.classList.remove('hidden');
       bar.innerHTML = `
-        <div class="qt-stepper-head">
+        <div class="qt-stepper-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
           <span>✦ ${escapeHtml(`${getQtPlanDisplayName(sess.plan, isKo)} Q.T. · ${sess.date}`)}</span>
+          <div class="qt-stepper-plan-switch" role="tablist" aria-label="Switch Q.T. Plan">
+            <button type="button" class="qt-stepper-plan-btn ${sess.plan === 'living_life' ? 'active' : ''}" data-qt-switch-plan="living_life">${isKo ? '📖 생명의 삶' : '📖 Living Life'}</button>
+            <button type="button" class="qt-stepper-plan-btn ${sess.plan === 'maeil' ? 'active' : ''}" data-qt-switch-plan="maeil">${isKo ? '📅 매일성경' : '📅 Daily Bible'}</button>
+          </div>
         </div>
         <div class="qt-stepper-title-row">
           <h1 class="qt-stepper-title">${escapeHtml(study.label)}</h1>
@@ -6707,7 +7019,24 @@
           </div>
         </div>` : ''}
       `;
-      bar.onclick = (e) => {
+      bar.onclick = async (e) => {
+        const switchBtn = e.target.closest('[data-qt-switch-plan]');
+        if (switchBtn) {
+          e.preventDefault();
+          const nextPlan = switchBtn.dataset.qtSwitchPlan;
+          if (!nextPlan || (state.qtSession && state.qtSession.plan === nextPlan)) return;
+          if (typeof flushAnyOpenNoteInputs === 'function') flushAnyOpenNoteInputs();
+          state.activeQtPlan = nextPlan;
+          try { localStorage.setItem('bsfa_qt_plan', nextPlan); } catch (_) {}
+          const catalog = await loadLanguageCatalog(state.lang);
+          const nextSess = await resolveQtSession(nextPlan, catalog, getDailyQtDateKey());
+          if (nextSess && nextSess.parts && nextSess.parts.length) {
+            openLivingLifePart(nextSess, 0);
+          } else {
+            renderLibrary();
+          }
+          return;
+        }
         const stepBtn = e.target.closest('[data-qt-step]');
         if (!stepBtn) return;
         e.preventDefault();
@@ -6722,6 +7051,7 @@
       const box = document.getElementById('qt-complete-box');
       const inlineCard = document.getElementById('qt-inline-note-card');
       renderQtStepperBar(study);
+      if (typeof syncStudyCompleteBox === 'function') syncStudyCompleteBox(study);
       if (!box) return;
 
       // Context-Aware Isolation: Q.T. UI shows ONLY when entered in Q.T. Phase (state.qtSession != null)!
@@ -7089,6 +7419,7 @@
           const todayKey = (sess && sess.date) || getDailyQtDateKey();
           const preservedText = collectBestCurrentQtText(todayKey, plan);
           try { localStorage.setItem(getQtDoneStorageKey(plan), todayKey); } catch (_) {}
+          if (typeof recordQtDateDone === 'function') recordQtDateDone(plan, todayKey);
           if (typeof upsertNoteV2 === 'function') {
             const primaryStudy = (sess && sess.parts && sess.parts[0]) || state.currentStudy;
             const anchor = primaryStudy ? extractScriptureAnchor(primaryStudy) : {};
@@ -9643,8 +9974,21 @@
         const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
         setT('lbl-left-drawer-sub', isKo ? '가족예배 성경공부' : 'Family Worship Guide');
         setT('lbl-left-home', isKo ? '홈 (메인 화면)' : 'Home');
-        setT('lbl-left-qt', isKo ? `오늘의 ${getQtPlanDisplayName(getActiveQtPlan(), true)} Q.T.` : `Today's ${getQtPlanDisplayName(getActiveQtPlan(), false)} Q.T.`);
+        setT('lbl-left-qt', isKo ? '오늘의 Q.T.' : "Today's Q.T.");
+        const activePlan = getActiveQtPlan();
+        const btnLiv = document.getElementById('left-nav-qt-living');
+        const btnMae = document.getElementById('left-nav-qt-maeil');
+        if (btnLiv) {
+          btnLiv.textContent = isKo ? '📖 생명의 삶' : '📖 Living Life';
+          btnLiv.classList.toggle('active', activePlan === 'living_life');
+        }
+        if (btnMae) {
+          btnMae.textContent = isKo ? '📅 매일성경' : '📅 Daily Bible';
+          btnMae.classList.toggle('active', activePlan === 'maeil');
+        }
         setT('lbl-left-fav', isKo ? '내 즐겨찾기' : 'My Favorites');
+        setT('lbl-left-progress', isKo ? '나의 말씀 기록' : 'My Progress');
+        if (typeof updateProgressBadges === 'function') updateProgressBadges();
         setT('lbl-left-about', isKo ? '앱 소개 및 주석 출처' : 'About & Sources');
         setT('lbl-left-updates', isKo ? '업데이트 소식' : "What's New");
         setT('lbl-left-feedback', isKo ? '피드백 보내기' : 'Send Feedback');
@@ -9712,15 +10056,29 @@
         renderLibrary();
       });
 
-      document.getElementById('left-nav-qt')?.addEventListener('click', async () => {
+      async function openQtPlanFromDrawer(plan) {
+        state.activeQtPlan = plan === 'maeil' ? 'maeil' : 'living_life';
+        try { localStorage.setItem('bsfa_qt_plan', state.activeQtPlan); } catch (_) {}
         closeLeftDrawer();
         const catalog = await loadLanguageCatalog(state.lang);
-        const sess = await resolveQtSession(getActiveQtPlan(), catalog, getDailyQtDateKey());
+        const sess = await resolveQtSession(state.activeQtPlan, catalog, getDailyQtDateKey());
         if (sess && sess.parts && sess.parts.length) {
           openLivingLifePart(sess, 0);
         } else {
           renderLibrary();
         }
+      }
+      document.getElementById('left-nav-qt')?.addEventListener('click', () => {
+        const choices = document.getElementById('left-nav-qt-choices');
+        if (choices) {
+          choices.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          choices.style.transition = 'transform 0.16s ease';
+          choices.style.transform = 'scale(1.03)';
+          setTimeout(() => { choices.style.transform = ''; }, 180);
+        }
+      });
+      document.querySelectorAll('[data-left-qt-plan]').forEach(btn => {
+        btn.addEventListener('click', () => openQtPlanFromDrawer(btn.dataset.leftQtPlan));
       });
 
       document.getElementById('left-nav-favorites')?.addEventListener('click', () => {
@@ -10011,7 +10369,9 @@
             if (k && k.startsWith('bsfa_qt_done')) qtDone[k] = localStorage.getItem(k);
           }
         } catch (_) {}
-        return { v: 1, notes, bookmarks, qtDone, savedAt: Date.now() };
+        let progress = null;
+        try { progress = JSON.parse(localStorage.getItem('bsfa_progress_v1') || 'null'); } catch (_) {}
+        return { v: 1, notes, bookmarks, qtDone, progress, savedAt: Date.now() };
       }
 
       function mergeVaultPayload(remote) {
@@ -10048,6 +10408,30 @@
                 changed = true;
               }
             }
+          }
+        }
+
+        // 4. Union progress (Q.T. Calendar dates + completed Bible studies)
+        if (remote.progress && typeof remote.progress === 'object') {
+          const curP = typeof loadProgressV1 === 'function' ? loadProgressV1() : { qtDates: { living_life: [], maeil: [] }, studies: {} };
+          const rQt = remote.progress.qtDates || {};
+          ['living_life', 'maeil'].forEach(pl => {
+            const mergedSet = new Set([...(curP.qtDates[pl] || []), ...(Array.isArray(rQt[pl]) ? rQt[pl] : [])]);
+            if (mergedSet.size !== (curP.qtDates[pl] || []).length) {
+              curP.qtDates[pl] = Array.from(mergedSet).sort();
+              changed = true;
+            }
+          });
+          const rSt = remote.progress.studies || {};
+          for (const [sid, info] of Object.entries(rSt)) {
+            if (!curP.studies[sid] && info) {
+              curP.studies[sid] = info;
+              changed = true;
+            }
+          }
+          if (changed) {
+            _origLocalStorageSetItem('bsfa_progress_v1', JSON.stringify(curP));
+            if (typeof updateProgressBadges === 'function') updateProgressBadges();
           }
         }
 
@@ -10163,7 +10547,7 @@
         const origSet = localStorage.setItem.bind(localStorage);
         localStorage.setItem = function(k, v) {
           origSet(k, v);
-          if (k === 'bsfa_notes_v2' || k === 'bsfa_bookmarks' || (typeof k === 'string' && k.startsWith('bsfa_qt_done'))) {
+          if (k === 'bsfa_notes_v2' || k === 'bsfa_bookmarks' || k === 'bsfa_progress_v1' || (typeof k === 'string' && k.startsWith('bsfa_qt_done'))) {
             scheduleCloudVaultPush();
           }
         };
@@ -10538,8 +10922,363 @@
           if (nm && !nm.classList.contains('hidden') && typeof updateNotiUI === 'function') updateNotiUI(false);
           const rm = document.getElementById('release-update-modal');
           if (rm && !rm.classList.contains('hidden') && typeof openWhatsNewSheet === 'function') openWhatsNewSheet();
+          const prm = document.getElementById('progress-modal');
+          if (prm && !prm.classList.contains('hidden')) renderProgressModal();
+          if (state.currentStudy) syncStudyCompleteBox(state.currentStudy);
         }, 60);
       }));
+
+      // =========================================================================
+      // v1.5.0 Option C: My Progress Hub (Q.T. Calendar + 66-Book Bible Progress)
+      // =========================================================================
+      const PROGRESS_KEY = 'bsfa_progress_v1';
+      let progActiveTab = 'calendar'; // 'calendar' | 'bible'
+      let progCalYear = new Date().getFullYear();
+      let progCalMonth = new Date().getMonth(); // 0..11
+      let progSelectedDate = getDailyQtDateKey();
+
+      function loadProgressV1() {
+        let p = { qtDates: { living_life: [], maeil: [] }, studies: {} };
+        try {
+          const raw = JSON.parse(localStorage.getItem(PROGRESS_KEY) || 'null');
+          if (raw && typeof raw === 'object') {
+            p.qtDates.living_life = Array.isArray(raw.qtDates?.living_life) ? raw.qtDates.living_life : [];
+            p.qtDates.maeil = Array.isArray(raw.qtDates?.maeil) ? raw.qtDates.maeil : [];
+            p.studies = (raw.studies && typeof raw.studies === 'object') ? raw.studies : {};
+          }
+        } catch (_) {}
+        // One-time seamless migration of any legacy single-date Q.T. completion keys
+        let migrated = false;
+        try {
+          const legLL = localStorage.getItem('bsfa_qt_done_living_life') || localStorage.getItem('bsfa_qt_done_date');
+          if (legLL && /^\d{4}-\d{2}-\d{2}$/.test(legLL) && !p.qtDates.living_life.includes(legLL)) {
+            p.qtDates.living_life.push(legLL);
+            p.qtDates.living_life.sort();
+            migrated = true;
+          }
+          const legM = localStorage.getItem('bsfa_qt_done_maeil');
+          if (legM && /^\d{4}-\d{2}-\d{2}$/.test(legM) && !p.qtDates.maeil.includes(legM)) {
+            p.qtDates.maeil.push(legM);
+            p.qtDates.maeil.sort();
+            migrated = true;
+          }
+          if (migrated) _origLocalStorageSetItem(PROGRESS_KEY, JSON.stringify(p));
+        } catch (_) {}
+        return p;
+      }
+
+      function saveProgressV1(p) {
+        try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(p)); } catch (_) {}
+        updateProgressBadges();
+      }
+
+      function recordQtDateDone(plan, dateKey) {
+        const target = plan === 'maeil' ? 'maeil' : 'living_life';
+        if (!dateKey || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return;
+        const p = loadProgressV1();
+        if (!p.qtDates[target].includes(dateKey)) {
+          p.qtDates[target].push(dateKey);
+          p.qtDates[target].sort();
+          saveProgressV1(p);
+        }
+      }
+
+      function toggleQtDateDone(plan, dateKey) {
+        const target = plan === 'maeil' ? 'maeil' : 'living_life';
+        const p = loadProgressV1();
+        const idx = p.qtDates[target].indexOf(dateKey);
+        if (idx >= 0) {
+          p.qtDates[target].splice(idx, 1);
+        } else {
+          p.qtDates[target].push(dateKey);
+          p.qtDates[target].sort();
+        }
+        saveProgressV1(p);
+      }
+
+      function isStudyDone(studyId) {
+        if (!studyId) return false;
+        const p = loadProgressV1();
+        return !!p.studies[studyId];
+      }
+
+      function toggleStudyDone(study) {
+        if (!study || !study.id) return false;
+        const p = loadProgressV1();
+        if (p.studies[study.id]) {
+          delete p.studies[study.id];
+          saveProgressV1(p);
+          return false;
+        } else {
+          p.studies[study.id] = {
+            doneAt: getDailyQtDateKey(),
+            bookOrder: Number(study.bookOrder) || 0,
+            mode: (study.mode || 'chapter').toLowerCase(),
+            label: study.label || ''
+          };
+          saveProgressV1(p);
+          return true;
+        }
+      }
+
+      function getHomeMonthlyProgressLabel(isKo) {
+        const p = loadProgressV1();
+        const now = new Date();
+        const prefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-`;
+        const uniqueDays = new Set([
+          ...p.qtDates.living_life.filter(d => d.startsWith(prefix)),
+          ...p.qtDates.maeil.filter(d => d.startsWith(prefix))
+        ]);
+        const n = uniqueDays.size;
+        if (isKo) return `📅 ${now.getMonth() + 1}월 ${n}일 완료 ›`;
+        const mon = now.toLocaleString('en-US', { month: 'short' });
+        return `📅 ${n}d in ${mon} ›`;
+      }
+
+      function updateProgressBadges() {
+        const p = loadProgressV1();
+        const qtUnique = new Set([...p.qtDates.living_life, ...p.qtDates.maeil]).size;
+        const studyCnt = Object.keys(p.studies).length;
+        const badge = document.getElementById('left-nav-progress-count');
+        if (badge) badge.textContent = String(qtUnique + studyCnt);
+        const homePill = document.getElementById('btn-home-qt-progress');
+        if (homePill) homePill.textContent = getHomeMonthlyProgressLabel(state.lang === 'km');
+      }
+
+      function syncStudyCompleteBox(study) {
+        const box = document.getElementById('study-complete-box');
+        if (!box) return;
+        // Hide in Q.T. sessions because #qt-complete-box handles Q.T. completion
+        if (!study || state.qtSession) {
+          box.classList.add('hidden');
+          return;
+        }
+        const isKo = state.lang === 'km';
+        const p = loadProgressV1();
+        const info = p.studies[study.id];
+        box.classList.remove('hidden');
+        box.classList.toggle('is-done', !!info);
+        const titleEl = document.getElementById('lbl-study-complete-title');
+        const subEl = document.getElementById('lbl-study-complete-sub');
+        const btnEl = document.getElementById('btn-toggle-study-complete');
+        if (info) {
+          if (titleEl) titleEl.textContent = isKo ? '✓ 이 말씀 공부를 완료했어요!' : '✓ Study Completed!';
+          if (subEl) subEl.textContent = isKo ? `완료일: ${info.doneAt || ''} · 나의 말씀 기록에 저장됨` : `Completed on ${info.doneAt || ''} · Saved to My Progress`;
+          if (btnEl) btnEl.textContent = isKo ? '✓ 완료됨 (취소)' : '✓ Completed (Undo)';
+        } else {
+          if (titleEl) titleEl.textContent = isKo ? '이 말씀 공부를 마치셨나요?' : 'Finished this Bible study?';
+          if (subEl) subEl.textContent = isKo ? '완료 표시를 누르면 나의 말씀 기록에 저장됩니다.' : 'Mark it done to track your progress across all 66 books.';
+          if (btnEl) btnEl.textContent = isKo ? '✓ 완료 표시' : '✓ Mark Complete';
+        }
+      }
+
+      document.getElementById('btn-toggle-study-complete')?.addEventListener('click', () => {
+        if (!state.currentStudy) return;
+        const isKo = state.lang === 'km';
+        const nowDone = toggleStudyDone(state.currentStudy);
+        syncStudyCompleteBox(state.currentStudy);
+        showToast(nowDone
+          ? (isKo ? '✓ 완료 표시되었습니다! 나의 말씀 기록에서 확인하세요.' : '✓ Marked complete! Saved to My Progress.')
+          : (isKo ? '완료 표시가 취소되었습니다.' : 'Completion mark removed.'));
+      });
+
+      function renderProgressModal() {
+        const isKo = state.lang === 'km';
+        const titleEl = document.getElementById('lbl-progress-modal-title');
+        const tCal = document.getElementById('tab-prog-calendar');
+        const tBib = document.getElementById('tab-prog-bible');
+        const body = document.getElementById('progress-modal-body');
+        if (!body) return;
+        if (titleEl) titleEl.textContent = isKo ? '📊 나의 말씀 기록' : '📊 My Progress';
+        if (tCal) {
+          tCal.textContent = isKo ? '📅 Q.T. 캘린더' : '📅 Q.T. Calendar';
+          tCal.classList.toggle('active', progActiveTab === 'calendar');
+        }
+        if (tBib) {
+          tBib.textContent = isKo ? '📚 성경 진도' : '📚 Bible Progress';
+          tBib.classList.toggle('active', progActiveTab === 'bible');
+        }
+
+        const p = loadProgressV1();
+
+        if (progActiveTab === 'calendar') {
+          const todayKey = getDailyQtDateKey();
+          const y = progCalYear;
+          const m = progCalMonth; // 0..11
+          const prefix = `${y}-${String(m + 1).padStart(2, '0')}-`;
+          const llSet = new Set(p.qtDates.living_life);
+          const mSet = new Set(p.qtDates.maeil);
+          const monthUnique = new Set([
+            ...p.qtDates.living_life.filter(d => d.startsWith(prefix)),
+            ...p.qtDates.maeil.filter(d => d.startsWith(prefix))
+          ]).size;
+
+          const monthLabel = isKo
+            ? `${y}년 ${m + 1}월`
+            : new Date(y, m, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' });
+          const dows = isKo ? ['일', '월', '화', '수', '목', '금', '토'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+          const firstDow = new Date(y, m, 1).getDay();
+          const daysInMonth = new Date(y, m + 1, 0).getDate();
+
+          let cellsHtml = dows.map(d => `<div class="prog-cal-dow">${d}</div>`).join('');
+          for (let i = 0; i < firstDow; i++) cellsHtml += `<div></div>`;
+          for (let day = 1; day <= daysInMonth; day++) {
+            const dk = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            const hasLL = llSet.has(dk);
+            const hasM = mSet.has(dk);
+            const isFuture = dk > todayKey;
+            const cls = [
+              'prog-cal-day',
+              dk === todayKey ? 'is-today' : '',
+              dk === progSelectedDate ? 'is-selected' : '',
+              isFuture ? 'is-future' : ''
+            ].filter(Boolean).join(' ');
+            let dots = '';
+            if (hasLL && hasM) dots = `<span class="prog-dot-both" title="Both">★</span>`;
+            else if (hasLL) dots = `<span class="prog-dot-ll" title="Living Life"></span>`;
+            else if (hasM) dots = `<span class="prog-dot-maeil" title="Daily Bible"></span>`;
+            cellsHtml += `<button type="button" class="${cls}" data-cal-date="${dk}" ${isFuture ? 'disabled' : ''}><span>${day}</span><span class="prog-cal-dots">${dots}</span></button>`;
+          }
+
+          const selLL = llSet.has(progSelectedDate);
+          const selM = mSet.has(progSelectedDate);
+
+          body.innerHTML = `
+            <div style="display:flex;align-items:center;justify-content:space-between;background:var(--surface-alt);border-radius:11px;padding:9px 12px;margin-bottom:10px;font-size:0.84rem;">
+              <strong>${isKo ? `이번 달 묵상 완료: ${monthUnique}일` : `Completed this month: ${monthUnique} day(s)`}</strong>
+              <span style="font-size:0.75rem;color:var(--text-muted);">${isKo ? '날짜를 눌러 체크' : 'Tap a day to toggle'}</span>
+            </div>
+            <div class="prog-cal-nav">
+              <button type="button" class="prog-cal-nav-btn" id="btn-prog-prev-month" aria-label="Previous month">‹</button>
+              <strong style="font-size:0.96rem;">${escapeHtml(monthLabel)}</strong>
+              <button type="button" class="prog-cal-nav-btn" id="btn-prog-next-month" aria-label="Next month">›</button>
+            </div>
+            <div class="prog-cal-grid">${cellsHtml}</div>
+            <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:10px 0;font-size:0.74rem;color:var(--text-muted);">
+              <span style="display:inline-flex;align-items:center;gap:4px;"><span class="prog-dot-ll"></span>${isKo ? '생명의 삶' : 'Living Life'}</span>
+              <span style="display:inline-flex;align-items:center;gap:4px;"><span class="prog-dot-maeil"></span>${isKo ? '매일성경' : 'Daily Bible'}</span>
+              <span style="display:inline-flex;align-items:center;gap:4px;"><span class="prog-dot-both">★</span>${isKo ? '둘 다 완료' : 'Both Done'}</span>
+            </div>
+            <div style="border-top:1px solid var(--border);padding-top:10px;">
+              <div style="font-size:0.8rem;font-weight:800;color:var(--text);margin-bottom:7px;">📌 ${escapeHtml(progSelectedDate)} ${isKo ? '완료 체크' : 'Check-Off'}</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button type="button" id="btn-cal-toggle-ll" style="padding:9px 8px;border-radius:10px;border:1.5px solid ${selLL ? '#35505B' : 'var(--border)'};background:${selLL ? '#35505B' : 'var(--surface)'};color:${selLL ? '#fff' : 'var(--text)'};font-size:0.8rem;font-weight:800;cursor:pointer;">
+                  ${selLL ? '✓ ' : ''}${isKo ? '📖 생명의 삶' : '📖 Living Life'}
+                </button>
+                <button type="button" id="btn-cal-toggle-maeil" style="padding:9px 8px;border-radius:10px;border:1.5px solid ${selM ? '#B55239' : 'var(--border)'};background:${selM ? '#B55239' : 'var(--surface)'};color:${selM ? '#fff' : 'var(--text)'};font-size:0.8rem;font-weight:800;cursor:pointer;">
+                  ${selM ? '✓ ' : ''}${isKo ? '📅 매일성경' : '📅 Daily Bible'}
+                </button>
+              </div>
+            </div>
+          `;
+
+          document.getElementById('btn-prog-prev-month')?.addEventListener('click', () => {
+            progCalMonth--;
+            if (progCalMonth < 0) { progCalMonth = 11; progCalYear--; }
+            renderProgressModal();
+          });
+          document.getElementById('btn-prog-next-month')?.addEventListener('click', () => {
+            progCalMonth++;
+            if (progCalMonth > 11) { progCalMonth = 0; progCalYear++; }
+            renderProgressModal();
+          });
+          body.querySelectorAll('[data-cal-date]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              progSelectedDate = btn.dataset.calDate;
+              renderProgressModal();
+            });
+          });
+          document.getElementById('btn-cal-toggle-ll')?.addEventListener('click', () => {
+            toggleQtDateDone('living_life', progSelectedDate);
+            renderProgressModal();
+          });
+          document.getElementById('btn-cal-toggle-maeil')?.addEventListener('click', () => {
+            toggleQtDateDone('maeil', progSelectedDate);
+            renderProgressModal();
+          });
+        } else {
+          // Tab 2: 66-Book Bible Progress Grid
+          const doneByBook = new Map();
+          Object.values(p.studies).forEach(st => {
+            const ord = Number(st.bookOrder || 0);
+            if (ord > 0) doneByBook.set(ord, (doneByBook.get(ord) || 0) + 1);
+          });
+          const totalDone = Object.keys(p.studies).length;
+          const startedBooks = doneByBook.size;
+
+          const renderBookGroup = (testament, heading) => {
+            const books = BIBLE_BOOKS.filter(b => b.t === testament);
+            const cards = books.map(b => {
+              const cnt = doneByBook.get(b.order) || 0;
+              const pct = cnt > 0 ? Math.min(100, Math.max(18, cnt * 12)) : 0;
+              return `
+                <button type="button" class="prog-book-card${cnt > 0 ? ' has-progress' : ''}" data-prog-book="${b.order}" data-prog-testament="${b.t}">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                    <span style="font-size:0.78rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(isKo ? b.ko : b.en)}</span>
+                    ${cnt > 0 ? `<span style="font-size:0.72rem;font-weight:800;color:#2E7D5B;">✓${cnt}</span>` : ''}
+                  </div>
+                  <div class="prog-book-bar-bg"><div class="prog-book-bar-fill" style="width:${pct}%;"></div></div>
+                </button>
+              `;
+            }).join('');
+            return `
+              <div style="font-size:0.8rem;font-weight:800;color:var(--text-muted);margin:10px 0 6px;">${heading}</div>
+              <div class="prog-book-grid">${cards}</div>
+            `;
+          };
+
+          body.innerHTML = `
+            <div style="display:flex;align-items:center;justify-content:space-between;background:var(--surface-alt);border-radius:11px;padding:9px 12px;margin-bottom:8px;font-size:0.84rem;">
+              <strong>${isKo ? `완료한 공과: ${totalDone}개` : `Completed Studies: ${totalDone}`}</strong>
+              <span style="font-size:0.78rem;font-weight:700;color:#2E7D5B;">${isKo ? `${startedBooks} / 66권 진행` : `${startedBooks} / 66 Books`}</span>
+            </div>
+            ${renderBookGroup('OT', isKo ? '구약 성경 (39권)' : 'Old Testament (39)')}
+            ${renderBookGroup('NT', isKo ? '신약 성경 (27권)' : 'New Testament (27)')}
+          `;
+
+          body.querySelectorAll('[data-prog-book]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const ord = Number(btn.dataset.progBook);
+              const t = btn.dataset.progTestament;
+              closeProgressModal();
+              state.testament = t;
+              state.selectedBookOrder = ord;
+              state.showBookmarksOnly = false;
+              renderLibrary();
+            });
+          });
+        }
+      }
+
+      function openProgressModal(tab) {
+        if (tab === 'calendar' || tab === 'bible') progActiveTab = tab;
+        const now = new Date();
+        progCalYear = now.getFullYear();
+        progCalMonth = now.getMonth();
+        progSelectedDate = getDailyQtDateKey();
+        renderProgressModal();
+        document.getElementById('progress-modal')?.classList.remove('hidden');
+      }
+      function closeProgressModal() {
+        document.getElementById('progress-modal')?.classList.add('hidden');
+      }
+
+      document.getElementById('btn-close-progress-modal')?.addEventListener('click', closeProgressModal);
+      document.getElementById('progress-modal')?.addEventListener('click', (e) => {
+        if (e.target === document.getElementById('progress-modal')) closeProgressModal();
+      });
+      document.getElementById('left-nav-progress')?.addEventListener('click', () => {
+        closeLeftDrawer();
+        openProgressModal('calendar');
+      });
+      document.querySelectorAll('[data-prog-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          progActiveTab = btn.dataset.progTab;
+          renderProgressModal();
+        });
+      });
+
+      updateProgressBadges();
     })();
     </script>
 </body>
