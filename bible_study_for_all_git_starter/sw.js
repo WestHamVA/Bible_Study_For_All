@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bsfa-v1-4-2';
+const CACHE_NAME = 'bsfa-v1-5-0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -105,3 +105,4 @@ self.addEventListener('notificationclick', (event) => {
     })
   );
 });
+
