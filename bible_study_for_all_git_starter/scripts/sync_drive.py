@@ -189,6 +189,17 @@ def repair_and_split(raw_html: str):
             main_nodes.append(child)
     return title, "".join(str(n) for n in main_nodes).strip(), "".join(str(n) for n in leader_nodes).strip()
 
+# Chair-approved intentional multi-range Disect guides (do NOT flag as verse gaps):
+# Discontinuous same-chapter (5 pairs):
+#   - Isaiah 38:1-8, 21-22     (이사야_38_1_8_21_22.html / Isaiah_38_1_8_21_22.html)
+#   - Daniel 8:1-8, 20-22      (다니엘_8_1_8_20_22.html / Daniel_8_1_8_20_22.html)
+#   - Daniel 8:9-14, 23-25     (다니엘_8_9_14_23_25.html / Daniel_8_9_14_23_25.html)
+#   - Daniel 8:15-19, 26-27    (다니엘_8_15_19_26_27.html / Daniel_8_15_19_26_27.html)
+#   - Matthew 26:1-5, 14-16    (마태복음_26_1_5_14_16.html / Matthew_26_1_5_14_16.html)
+# Cross-chapter (2 pairs):
+#   - Isaiah 3:16-4:1          (이사야_3_16_4_1.html / Isaiah_3_16_4_1.html)
+#   - 2 Corinthians 6:14-7:1   (고린도후서_6_14_7_1.html / 2_Corinthians_6_14_7_1.html)
+
 
 def parse_filename(mode: str, book_name: str, filename: str, lang: str):
     stem = re.sub(r"\.html?$", "", filename, flags=re.IGNORECASE).rstrip("_")
