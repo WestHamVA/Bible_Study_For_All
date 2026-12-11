@@ -4169,43 +4169,71 @@
       0%, 100% { box-shadow: 0 0 0 9999px rgba(18, 16, 14, 0.68), 0 0 0 4px rgba(247, 185, 85, 0.42), 0 0 20px rgba(247, 185, 85, 0.65); }
       50% { box-shadow: 0 0 0 9999px rgba(18, 16, 14, 0.68), 0 0 0 10px rgba(247, 185, 85, 0.22), 0 0 32px rgba(247, 185, 85, 0.92); }
     }
-    /* v1.5.0 Behavioral-UX Floating Q.T. Bubble (Thumb-Zone Anchor + Expandable Sheet) */
+    /* v1.5.0 Creative Director Liquid-Glass Floating Q.T. Bubble (Tilt + Drag + Organic Float Physics) */
     .qt-float-fab {
       position: fixed;
-      left: 14px;
-      bottom: calc(20px + env(safe-area-inset-bottom));
+      left: 0;
+      top: 0;
       z-index: 950;
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      padding: 11px 18px 11px 14px;
+      padding: 12px 19px 12px 14px;
       border-radius: 999px;
-      border: 2px solid rgba(255, 248, 238, 0.62);
-      background: linear-gradient(135deg, #D97B2B 0%, #B55239 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.58);
+      background:
+        radial-gradient(130% 95% at 22% 14%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.06) 46%, transparent 62%),
+        linear-gradient(135deg, rgba(224, 126, 46, 0.93) 0%, rgba(181, 82, 57, 0.94) 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       color: #ffffff;
       font-family: var(--font-sans);
-      cursor: pointer;
-      box-shadow: 0 10px 28px rgba(181, 82, 57, 0.44), 0 0 0 0 rgba(217, 123, 43, 0.45);
-      transition: transform 0.18s ease, box-shadow 0.2s ease, bottom 0.2s ease;
-      animation: qtFloatPulse 2.4s ease-in-out infinite;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      will-change: transform;
+      overflow: hidden;
+      box-shadow:
+        0 14px 32px rgba(181, 82, 57, 0.42),
+        inset 0 2px 6px rgba(255, 255, 255, 0.48),
+        inset 0 -3px 8px rgba(110, 35, 18, 0.28);
+      animation: qtFloatPulse 2.6s ease-in-out infinite;
     }
-    .qt-float-fab:hover {
-      transform: translateY(-2px) scale(1.03);
+    .qt-float-fab::after {
+      content: '';
+      position: absolute;
+      top: -40%;
+      left: -60%;
+      width: 45%;
+      height: 180%;
+      background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.36) 50%, transparent 80%);
+      transform: rotate(18deg);
+      pointer-events: none;
+      animation: qtBubbleSheen 4.8s ease-in-out infinite;
     }
-    .qt-float-fab:active {
-      transform: scale(0.96);
+    @keyframes qtBubbleSheen {
+      0%, 62% { left: -65%; opacity: 0; }
+      72% { opacity: 1; }
+      100% { left: 130%; opacity: 0; }
+    }
+    .qt-float-fab.is-dragging {
+      cursor: grabbing;
+      box-shadow:
+        0 20px 42px rgba(181, 82, 57, 0.55),
+        inset 0 2px 8px rgba(255, 255, 255, 0.55);
     }
     .qt-float-fab.is-done {
-      background: linear-gradient(135deg, #2E7D5B 0%, #246348 100%);
-      box-shadow: 0 8px 22px rgba(46, 125, 91, 0.36);
+      background:
+        radial-gradient(130% 95% at 22% 14%, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.05) 46%, transparent 62%),
+        linear-gradient(135deg, rgba(46, 125, 91, 0.93) 0%, rgba(33, 95, 68, 0.95) 100%);
+      box-shadow:
+        0 10px 26px rgba(46, 125, 91, 0.36),
+        inset 0 2px 6px rgba(255, 255, 255, 0.42);
       animation: none;
     }
     .qt-float-fab.hidden {
       display: none !important;
-    }
-    body.dock-visible .qt-float-fab,
-    body.in-reader .qt-float-fab {
-      bottom: calc(84px + env(safe-area-inset-bottom));
     }
     @keyframes qtFloatPulse {
       0%, 100% { box-shadow: 0 10px 26px rgba(181, 82, 57, 0.44), 0 0 0 0 rgba(217, 123, 43, 0.48); }
@@ -11998,7 +12026,200 @@
         if (fab) fab.setAttribute('aria-expanded', 'false');
       }
 
-      document.getElementById('qt-float-fab')?.addEventListener('click', openQtFloatSheet);
+      // 60fps Living Liquid-Glass Bubble Physics (Cross-Device Autonomous Drift + Scroll Bob + Hover Freeze + Auto-Park When Done)
+      (function initQtBubblePhysics() {
+        const fab = document.getElementById('qt-float-fab');
+        if (!fab) return;
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let bx = 18;
+        let by = Math.max(96, window.innerHeight - 110);
+        let vx = 0.52;
+        let vy = -0.34;
+        let tiltAx = 0;
+        let tiltAy = 0;
+        let scrollImpulseY = 0;
+        let lastScrollY = window.scrollY || 0;
+        let dragging = false;
+        let hovering = false;
+        let dragMoved = false;
+        let downX = 0, downY = 0, lastX = 0, lastY = 0, startBx = 0, startBy = 0;
+        let phase = Math.random() * Math.PI * 2;
+        let initialized = false;
+
+        function getBounds() {
+          const w = fab.offsetWidth || 184;
+          const h = fab.offsetHeight || 58;
+          const topPad = (document.getElementById('topbar')?.offsetHeight || 58) + 12;
+          const bottomPad = (document.body.classList.contains('dock-visible') || document.body.classList.contains('in-reader')) ? 86 : 20;
+          return {
+            minX: 10,
+            maxX: Math.max(10, window.innerWidth - w - 10),
+            minY: topPad,
+            maxY: Math.max(topPad, window.innerHeight - h - bottomPad)
+          };
+        }
+
+        function initHomePosition() {
+          const b = getBounds();
+          bx = Math.min(b.maxX, 18);
+          by = Math.max(b.minY, b.maxY - 8);
+          initialized = true;
+          fab.style.transform = `translate3d(${bx.toFixed(1)}px, ${by.toFixed(1)}px, 0)`;
+        }
+
+        // Scroll-reactive liquid bob across desktop, tablet, and phone
+        window.addEventListener('scroll', () => {
+          const curY = window.scrollY || 0;
+          const delta = curY - lastScrollY;
+          lastScrollY = curY;
+          if (!dragging && !reducedMotion) {
+            scrollImpulseY = Math.max(-2.6, Math.min(2.6, scrollImpulseY - delta * 0.045));
+          }
+        }, { passive: true });
+
+        // Zero-miss hover freeze for desktop & tablet pointer devices
+        fab.addEventListener('pointerenter', (e) => {
+          if (e.pointerType === 'mouse' || e.pointerType === 'pen') hovering = true;
+        });
+        fab.addEventListener('pointerleave', () => { hovering = false; });
+
+        // Bonus phone tilt breeze (Android native; iOS graceful when granted)
+        function handleOrientation(ev) {
+          if (ev.gamma == null || ev.beta == null) return;
+          const gx = Math.max(-35, Math.min(35, ev.gamma)) / 35;
+          const gy = Math.max(-35, Math.min(35, ev.beta - 42)) / 35;
+          tiltAx = gx * 0.14;
+          tiltAy = gy * 0.14;
+        }
+        if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== 'function') {
+          window.addEventListener('deviceorientation', handleOrientation, { passive: true });
+        }
+
+        // Pointer drag + flick momentum (tap if movement < 8px)
+        fab.addEventListener('pointerdown', (e) => {
+          if (e.button !== undefined && e.button !== 0) return;
+          dragging = true;
+          dragMoved = false;
+          downX = lastX = e.clientX;
+          downY = lastY = e.clientY;
+          startBx = bx;
+          startBy = by;
+          vx = 0;
+          vy = 0;
+          fab.classList.add('is-dragging');
+          try { fab.setPointerCapture(e.pointerId); } catch (_) {}
+        });
+
+        fab.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const dx = e.clientX - downX;
+          const dy = e.clientY - downY;
+          if (Math.hypot(dx, dy) > 8) dragMoved = true;
+          const stepX = e.clientX - lastX;
+          const stepY = e.clientY - lastY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          const b = getBounds();
+          bx = Math.max(b.minX, Math.min(b.maxX, startBx + dx));
+          by = Math.max(b.minY, Math.min(b.maxY, startBy + dy));
+          vx = stepX * 0.55;
+          vy = stepY * 0.55;
+        });
+
+        function finishPointer(e) {
+          if (!dragging) return;
+          dragging = false;
+          fab.classList.remove('is-dragging');
+          try { fab.releasePointerCapture(e.pointerId); } catch (_) {}
+          if (!dragMoved) {
+            if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function' && !fab._iosGyroAsked) {
+              fab._iosGyroAsked = true;
+              try {
+                DeviceOrientationEvent.requestPermission().then(res => {
+                  if (res === 'granted') window.addEventListener('deviceorientation', handleOrientation, { passive: true });
+                }).catch(() => {});
+              } catch (_) {}
+            }
+            openQtFloatSheet();
+          }
+        }
+        fab.addEventListener('pointerup', finishPointer);
+        fab.addEventListener('pointercancel', finishPointer);
+
+        fab.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openQtFloatSheet();
+          }
+        });
+
+        window.addEventListener('resize', () => {
+          const b = getBounds();
+          bx = Math.max(b.minX, Math.min(b.maxX, bx));
+          by = Math.max(b.minY, Math.min(b.maxY, by));
+        });
+
+        function tick() {
+          if (!initialized && !fab.classList.contains('hidden')) initHomePosition();
+          if (!fab.classList.contains('hidden')) {
+            const b = getBounds();
+            const isDone = fab.classList.contains('is-done');
+            const sheetOpen = !document.getElementById('qt-float-backdrop')?.classList.contains('hidden');
+            const tourOpen = !document.getElementById('tips-tour-overlay')?.classList.contains('hidden');
+
+            if (!dragging && !reducedMotion) {
+              phase += 0.016;
+              scrollImpulseY *= 0.88;
+
+              if (hovering || sheetOpen || tourOpen) {
+                // Smoothly freeze in place when hovered or when a modal/tour is spotlighting it
+                vx *= 0.78;
+                vy *= 0.78;
+                bx += vx;
+                by += vy;
+              } else if (isDone) {
+                // Auto-Calm Reward: gently glide home to bottom-left corner once today's Q.T. is done
+                const homeX = 16;
+                const homeY = Math.max(b.minY, b.maxY - 6);
+                vx = (vx + (homeX - bx) * 0.014) * 0.86;
+                vy = (vy + (homeY - by) * 0.014 + scrollImpulseY * 0.25) * 0.86;
+                bx += vx;
+                by += vy;
+              } else {
+                // Dreamy Autonomous Soap-Bubble Glide (works on PC, Tablet & Phone!)
+                const breezeX = Math.sin(phase * 0.43) * 0.018 + Math.cos(phase * 0.19) * 0.012;
+                const breezeY = Math.cos(phase * 0.51) * 0.018 + Math.sin(phase * 0.23) * 0.012;
+                vx = (vx + breezeX + tiltAx) * 0.988;
+                vy = (vy + breezeY + tiltAy + scrollImpulseY * 0.22) * 0.988;
+
+                // Keep a gentle minimum autonomous float so it never stalls on desktop/tablet
+                const spd = Math.hypot(vx, vy);
+                if (spd < 0.42) {
+                  const ang = spd > 0.01 ? Math.atan2(vy, vx) : phase;
+                  vx += Math.cos(ang) * 0.035;
+                  vy += Math.sin(ang) * 0.035;
+                } else if (spd > 5.8) {
+                  vx = (vx / spd) * 5.8;
+                  vy = (vy / spd) * 5.8;
+                }
+
+                bx += vx;
+                by += vy;
+
+                // Soft elastic bubble cushion bounce off viewport edges
+                if (bx < b.minX) { bx = b.minX; vx = Math.abs(vx) * 0.82 + 0.18; }
+                else if (bx > b.maxX) { bx = b.maxX; vx = -Math.abs(vx) * 0.82 - 0.18; }
+                if (by < b.minY) { by = b.minY; vy = Math.abs(vy) * 0.82 + 0.18; }
+                else if (by > b.maxY) { by = b.maxY; vy = -Math.abs(vy) * 0.82 - 0.18; }
+              }
+            }
+            const scale = hovering ? 1.05 : ((dragging || reducedMotion || isDone) ? 1 : (1 + Math.sin(phase * 1.4) * 0.016));
+            fab.style.transform = `translate3d(${bx.toFixed(1)}px, ${by.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+          }
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      })();
       document.getElementById('btn-close-qt-float')?.addEventListener('click', closeQtFloatSheet);
       document.getElementById('qt-float-backdrop')?.addEventListener('click', (e) => {
         if (e.target === document.getElementById('qt-float-backdrop')) closeQtFloatSheet();
