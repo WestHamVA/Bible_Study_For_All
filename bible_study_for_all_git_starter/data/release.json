@@ -1,22 +1,15 @@
 {
-  "version": "1.6.0",
+  "version": "1.6.2",
+  "userFacing": false,
   "releasedAt": "2026-12-11",
-  "titleKo": "Bible Study For All v1.6.0 업데이트",
-  "titleEn": "Bible Study For All v1.6.0 Update",
-  "messageKo": "더 깔끔해진 읽기 화면, 자동 숨김 메뉴 탭, 상시 하단 바, 클라우드 노트 동기화, 나의 말씀 기록(달력·66권 진도) 및 인터랙티브 가이드를 만나보세요.",
-  "messageEn": "Enjoy a calmer reading layout, auto-tuck menu tab, always-visible bottom bar, zero-login Cloud Note Sync, My Progress Calendar & 66-book tracker, and interactive Quick Tips.",
-  "changesKo": [
-    "메뉴(☰)+성경 아이콘 통합 및 스크롤 시 왼쪽 자동 숨김 탭(2.2초) 적용",
-    "읽기 화면 하단 바 상시 표시 및 중복 플로팅 버튼 정리",
-    "말씀 공과 하단 1-탭 완료 표시(○ 완료 표시 / ✓ 완료됨) 슬림화",
-    "로그인 없는 ☁️ 클라우드 노트 동기화 & 📊 나의 말씀 기록(Q.T. 달력·66권 진도)",
-    "오늘의 Q.T.(생명의 삶·매일성경) 플로팅 버블 & 질문별 성경 구절 칩 정확도 개선"
+  "titleKo": "v1.6.2 핫픽스 — 모바일 한 줄 메뉴 정렬 & 상단 라이트/다크 토글",
+  "titleEn": "v1.6.2 Hotfix — Single-Line Mobile Nav Bar & Topbar Light/Dark Toggle",
+  "highlightsKo": [
+    "📱 모바일 한 줄 정렬: 구약/신약 · 한/EN · 권별/장별/구절별 버튼이 모바일에서도 두 줄로 내려가지 않고 깔끔하게 한 줄에 정렬됩니다.",
+    "🌙 상단 라이트/다크 원터치 토글 & ◐ Aa 아이콘: 상단 오른쪽 🌙/☀️ 버튼으로 라이트·다크 모드를 즉시 전환할 수 있고, 하단 화면 설정 아이콘도 ◐ Aa로 개선했습니다."
   ],
-  "changesEn": [
-    "Combined ☰ + Bible icon menu pill with smooth 2.2s auto-tuck left tab on scroll",
-    "Always-visible reader bottom dock with redundant floating pills removed during reading",
-    "Slim 1-tap Mark Done pill cleanly centered between Previous & Next",
-    "Zero-login ☁️ Cloud Note Sync & 📊 My Progress (Q.T. Calendar + 66-Book Tracker)",
-    "Floating Today's Q.T. bubble (Living Life & Daily Bible) + exact per-question verse chips"
+  "highlightsEn": [
+    "📱 Single-Line Mobile Nav: Old/New, Language, and Study Mode stay cleanly aligned on one single row on mobile viewports without wrapping.",
+    "🌙 Topbar Light/Dark Toggle & ◐ Aa Icon: Instant 1-tap Light/Dark toggle in the top-right header plus an upgraded ◐ Aa display icon in the bottom dock."
   ]
 }
