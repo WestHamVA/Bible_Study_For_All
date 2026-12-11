@@ -11,15 +11,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          node-version: "24"
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
@@ -34,9 +34,12 @@ jobs:
       - name: Run Fence Guard, HTML/JS Integrity & Schema Contract
         run: node tests/ci/check_integrity.mjs
 
-      - name: Run Sync Python Compile & Unit Tests
+      - name: Run Sync & CI Python Compile & Unit Tests
         run: |
-          python -m py_compile bible_study_for_all_git_starter/scripts/sync_drive.py
+          python -m py_compile \
+            bible_study_for_all_git_starter/scripts/sync_drive.py \
+            tests/ci/check_manifest_gate.py \
+            tests/ci/split_manifests.py
           python -m unittest discover -s tests/ci -p "test_*.py" -v
 
       - name: Install Playwright Chromium for Smoke Test
