@@ -1,11 +1,11 @@
 {
-  "version": "1.4.2",
+  "version": "1.5.0",
   "releasedAt": "2026-12-10",
   "userFacing": true,
-  "notes": "매일성경(maeil_bible.json) 실시간 Network-First 동기화 수정 및 카카오톡→안드로이드 브라우저 설치 버튼 강조 개선",
+  "notes": "구글 로그인 없는 개인 노트 클라우드 동기화(Cloudflare D1 암호화 금고) 정식 출시 및 상단 언어 토글 배치 개선",
   "changelog": [
-    "매일성경(Daily Bible) 정식 연동: 홈 Q.T. 카드에서 생명의 삶 ↔ 매일성경 즉시 전환",
-    "오늘의 매일성경 본문에 맞는 분할(Disect) 공과 자동 매칭 및 스텝퍼·묵상 노트·나누기 완벽 지원",
-    "scripts/fetch_maeil_bible.py 및 data/maeil_bible.json 자동 동기화 스키마 추가"
+    "☁️ 노트 클라우드 동기화 출시: 나만의 동기화 코드(예: GRACE-4829)로 구글 로그인 없이 기기 간 묵상 노트·즐겨찾기 자동 암호화 동기화",
+    "🔗 복원 링크 공유(?sync=코드) 및 오프라인 JSON 파일 백업/복원 지원",
+    "상단 한국어/English 언어 전환 토글을 Bible Study For All 타이틀 바로 옆으로 배치"
   ]
 }
