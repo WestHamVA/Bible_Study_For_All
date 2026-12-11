@@ -3501,6 +3501,115 @@
       header.topbar .brand-icon { width: 26px !important; height: 26px !important; }
       header.topbar .seg-btn { font-size: 11px !important; padding: 4px 7px !important; }
     }
+
+    /* v1.2.1 Prominent, Tactile Top-Left Hamburger Menu Tab */
+    header.topbar .brand-menu-cue {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 36px !important;
+      height: 36px !important;
+      min-width: 36px !important;
+      font-size: 22px !important;
+      line-height: 1 !important;
+      font-weight: 800 !important;
+      color: var(--text) !important;
+      background: var(--surface-alt) !important;
+      border: 1px solid var(--border) !important;
+      border-radius: 10px !important;
+      flex-shrink: 0 !important;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    header.topbar .brand:active .brand-menu-cue {
+      transform: scale(0.94);
+      background: var(--accent-soft) !important;
+    }
+    @media (min-width: 641px) {
+      header.topbar .brand-menu-cue {
+        width: 40px !important;
+        height: 40px !important;
+        min-width: 40px !important;
+        font-size: 24px !important;
+      }
+    }
+    @media (max-width: 400px) {
+      header.topbar .brand-menu-cue {
+        width: 34px !important;
+        height: 34px !important;
+        min-width: 34px !important;
+        font-size: 20px !important;
+      }
+      header.topbar .brand-title { font-size: 13px !important; }
+    }
+
+    /* v1.3.0 Auto-Tuck Right Section Index Rail after 2.2s idle so it never hides text */
+    .section-index-rail {
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease !important;
+    }
+    .section-index-rail.visible.tucked {
+      transform: translate(calc(100% - 10px), -50%) !important;
+      opacity: 0.45 !important;
+    }
+    .section-index-rail.visible.tucked:hover {
+      transform: translate(0, -50%) !important;
+      opacity: 1 !important;
+    }
+
+    /* v1.3.0 Sticky Frozen 구약/신약 + 전체/장별/분할 Toggle Row inside .nav-bar */
+    .nav-bar {
+      position: sticky !important;
+      top: var(--topbar-h, 54px) !important;
+      z-index: 92 !important;
+      background: var(--bg) !important;
+      padding-top: 8px !important;
+      padding-bottom: 8px !important;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px !important;
+    }
+    .nav-toggles-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: nowrap;
+      width: 100%;
+    }
+    .nav-toggles-row .seg-control {
+      flex-shrink: 0;
+    }
+    #testament-switcher .seg-btn {
+      font-size: 12.5px !important;
+      padding: 6px 11px !important;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    #testament-switcher .seg-btn[data-testament="OT"].active {
+      background: #35505B !important;
+      color: #FAF9F6 !important;
+    }
+    #testament-switcher .seg-btn[data-testament="NT"].active {
+      background: #B55239 !important;
+      color: #FAF9F6 !important;
+    }
+    #mode-switcher .seg-btn {
+      font-size: 12.5px !important;
+      padding: 6px 10px !important;
+      white-space: nowrap;
+    }
+    @media (min-width: 768px) {
+      .nav-toggles-row {
+        width: auto;
+        justify-content: flex-end;
+      }
+    }
+    @media (max-width: 420px) {
+      .nav-toggles-row { gap: 5px; }
+      #testament-switcher .seg-btn,
+      #mode-switcher .seg-btn {
+        font-size: 11.5px !important;
+        padding: 5px 8px !important;
+      }
+    }
   </style>
   <script>
     (function(){
@@ -3530,7 +3639,7 @@
         </span>
         <div>
           <span class="brand-title">Bible Study For All</span>
-          <span class="brand-sub-row"><span class="brand-sub" id="brand-sub">Family Worship Guide</span><span class="app-ver-tag" id="app-ver-tag">v1.2.1</span></span>
+          <span class="brand-sub-row"><span class="brand-sub" id="brand-sub">Family Worship Guide</span><span class="app-ver-tag" id="app-ver-tag">v1.3.0</span></span>
         </div>
       </div>
       <div class="topbar-controls">
@@ -3611,7 +3720,7 @@
         </nav>
 
         <div class="left-drawer-foot">
-          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v1.2.1</div>
+          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v1.3.0</div>
         </div>
       </div>
 
@@ -3710,7 +3819,13 @@
           <span class="search-icon">🔍</span>
           <input type="search" id="search-input" placeholder="Search book, chapter, or verse (e.g. Genesis 15, 창세기 1)..." autocomplete="off" />
         </div>
-        <div class="seg-control" id="mode-switcher" role="group" aria-label="Study Mode"></div>
+        <div class="nav-toggles-row">
+          <div class="seg-control testament-seg" id="testament-switcher" role="group" aria-label="Testament">
+            <button type="button" class="seg-btn active" data-testament="OT" id="btn-sticky-ot">구약</button>
+            <button type="button" class="seg-btn" data-testament="NT" id="btn-sticky-nt">신약</button>
+          </div>
+          <div class="seg-control" id="mode-switcher" role="group" aria-label="Study Mode"></div>
+        </div>
       </div>
 
       <div id="daily-qt-slot"></div>
@@ -3827,7 +3942,8 @@
       <div class="ig-tabs" role="tablist" aria-label="Device Install Guide">
         <button type="button" class="ig-tab" data-ig-tab="kakao" id="tab-ig-kakao">💬 카카오톡</button>
         <button type="button" class="ig-tab" data-ig-tab="android" id="tab-ig-android">🤖 안드로이드</button>
-        <button type="button" class="ig-tab" data-ig-tab="ios" id="tab-ig-ios">🍎 아이폰</button>
+        <button type="button" class="ig-tab" data-ig-tab="ios" id="tab-ig-ios">🍎 아이폰 Safari</button>
+        <button type="button" class="ig-tab" data-ig-tab="other" id="tab-ig-other">🌐 Chrome</button>
       </div>
 
       <div class="ig-stage" id="ig-stage" aria-live="polite">
@@ -3835,10 +3951,15 @@
           <div class="ig-phone-notch"></div>
           <div class="ig-phone-screen" id="ig-phone-screen"></div>
         </div>
-        <div class="ig-step-dots" id="ig-step-dots">
-          <button type="button" class="ig-dot active" data-ig-step="0" aria-label="Step 1"></button>
-          <button type="button" class="ig-dot" data-ig-step="1" aria-label="Step 2"></button>
-          <button type="button" class="ig-dot" data-ig-step="2" aria-label="Step 3"></button>
+        <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px;">
+          <button type="button" id="btn-ig-prev-step" style="border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;">◀ 이전</button>
+          <div class="ig-step-dots" id="ig-step-dots" style="margin:0;">
+            <button type="button" class="ig-dot active" data-ig-step="0" aria-label="Step 1"></button>
+            <button type="button" class="ig-dot" data-ig-step="1" aria-label="Step 2"></button>
+            <button type="button" class="ig-dot" data-ig-step="2" aria-label="Step 3"></button>
+            <button type="button" class="ig-dot hidden" data-ig-step="3" aria-label="Step 4"></button>
+          </div>
+          <button type="button" id="btn-ig-next-step" style="border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;">다음 ▶</button>
         </div>
         <div class="ig-caption" id="ig-caption"></div>
       </div>
@@ -4618,6 +4739,16 @@
         btn.classList.toggle('active', btn.dataset.langBtn === state.lang);
       });
       document.getElementById('bm-count').textContent = state.bookmarks.size;
+      const stOt = document.getElementById('btn-sticky-ot');
+      const stNt = document.getElementById('btn-sticky-nt');
+      if (stOt) {
+        stOt.textContent = state.lang === 'km' ? '구약' : 'OT';
+        stOt.classList.toggle('active', state.testament === 'OT');
+      }
+      if (stNt) {
+        stNt.textContent = state.lang === 'km' ? '신약' : 'NT';
+        stNt.classList.toggle('active', state.testament === 'NT');
+      }
       document.getElementById('btn-bookmarks-filter').classList.toggle('active', state.showBookmarksOnly);
       const t = UI_TEXT[state.lang];
       document.getElementById('brand-sub').textContent = t.sub;
@@ -4817,12 +4948,7 @@
         sections.get(secName).push(b);
       });
 
-      let html = `
-        <div class="testament-tabs">
-          <button class="tab-btn ${state.testament === 'OT' ? 'active' : ''}" data-testament="OT">${escapeHtml(t.ot)}</button>
-          <button class="tab-btn ${state.testament === 'NT' ? 'active' : ''}" data-testament="NT">${escapeHtml(t.nt)}</button>
-        </div>
-      `;
+      let html = '';
 
       sections.forEach((books, secName) => {
         html += `
@@ -4964,9 +5090,13 @@
     let _sectionTabsOutsideHandler = null;
 
     function teardownReaderSectionTabs() {
+      if (window._sectionTabsIdleTimer) {
+        clearTimeout(window._sectionTabsIdleTimer);
+        window._sectionTabsIdleTimer = null;
+      }
       const rail = document.getElementById('reader-section-tabs');
       if (rail) {
-        rail.classList.remove('visible', 'expanded');
+        rail.classList.remove('visible', 'expanded', 'tucked');
         rail.classList.add('hidden');
         rail.innerHTML = '';
       }
@@ -5059,6 +5189,7 @@
           const y = item.el.getBoundingClientRect().top + window.scrollY - topbarH;
           window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
           stack.querySelectorAll('.section-index-tab').forEach(b => b.classList.toggle('active', b === btn));
+          scheduleAutoTuck();
         });
         stack.appendChild(btn);
       });
@@ -5066,14 +5197,42 @@
       rail.appendChild(stack);
       rail.classList.remove('hidden');
 
+      let isPointerOnRail = false;
+      const scheduleAutoTuck = () => {
+        if (window._sectionTabsIdleTimer) clearTimeout(window._sectionTabsIdleTimer);
+        // Auto-tuck back into right edge after 2.2s of idle so reading text is never covered
+        window._sectionTabsIdleTimer = setTimeout(() => {
+          if (!isPointerOnRail && rail.classList.contains('visible')) {
+            rail.classList.add('tucked');
+            rail.classList.remove('expanded');
+          }
+        }, 2200);
+      };
+
+      const wakeRail = () => {
+        rail.classList.remove('tucked');
+        scheduleAutoTuck();
+      };
+
+      rail.addEventListener('mouseenter', () => { isPointerOnRail = true; rail.classList.remove('tucked'); });
+      rail.addEventListener('mouseleave', () => { isPointerOnRail = false; scheduleAutoTuck(); });
+      rail.addEventListener('touchstart', () => {
+        if (rail.classList.contains('tucked')) wakeRail();
+        else scheduleAutoTuck();
+      }, { passive: true });
+
       const updateActiveAndVisibility = () => {
         if (document.getElementById('view-reader')?.classList.contains('hidden')) {
-          rail.classList.remove('visible');
+          rail.classList.remove('visible', 'tucked');
           return;
         }
         const shouldShow = window.scrollY > 90 || window.innerWidth >= 1180;
         rail.classList.toggle('visible', shouldShow);
-        if (!shouldShow) rail.classList.remove('expanded');
+        if (!shouldShow) {
+          rail.classList.remove('expanded', 'tucked');
+        } else {
+          wakeRail();
+        }
 
         const topOffset = (document.getElementById('topbar')?.offsetHeight || 60) + 90;
         let activeIdx = 0;
@@ -5639,6 +5798,7 @@
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredInstallPrompt = e;
+        window.__bsfaDeferredPrompt = e;
         if (!isStandalone && installBtn) installBtn.classList.remove('hidden');
       });
       window.addEventListener('appinstalled', () => {
@@ -8670,36 +8830,88 @@
             ]
           };
         }
+        if (tab === 'other') {
+          return {
+            steps: isKo
+              ? [
+                  'Chrome 오른쪽 위 점 3개(⋮)를 누르고 메뉴 맨 아래쪽으로 내리세요.',
+                  '맨 아래쪽의 "앱 설치" 또는 "바로가기 만들기 (홈 화면에 추가)"를 누르세요.',
+                  '"설치"를 누르면 바탕화면에 앱 아이콘이 생성됩니다! (10초~2분 소요)'
+                ]
+              : [
+                  'In Chrome, tap the top-right menu (⋮) and scroll near the bottom.',
+                  'Tap "Install app" or "Create shortcut / Add to Home screen".',
+                  'Tap "Install"—the app icon will appear on your screen (10s–2 min)!'
+                ],
+            frames: [
+              `<div class="ig-bar-top"><span>Chrome (Android)</span><span class="ig-pulse-target">⋮</span></div>
+               <div class="ig-mock-body">
+                 <div class="ig-mock-sheet">
+                   <div class="ig-mock-row hot"><span class="ig-pulse-target" style="font-size:9px;">📲 ${isKo ? '앱 설치 / 홈 화면에 추가' : 'Install app / Add to Home'}</span></div>
+                 </div>
+               </div>
+               <div class="ig-bar-bottom"><span style="font-size:9px;color:#57534E;">Chrome Browser</span></div>`,
+              `<div class="ig-bar-top"><span>Chrome (iPhone)</span><span class="ig-pulse-target">□↑</span></div>
+               <div class="ig-mock-body">
+                 <div class="ig-mock-sheet">
+                   <div class="ig-mock-row hot"><span class="ig-pulse-target" style="font-size:9px;">＋ ${isKo ? '홈 화면에 추가' : 'Add to Home Screen'}</span></div>
+                 </div>
+               </div>
+               <div class="ig-bar-bottom"><span style="font-size:9px;color:#57534E;">${isKo ? '오른쪽 위 공유(□↑) 버튼' : 'Top-right Share (□↑) button'}</span></div>`,
+              `<div class="ig-bar-top"><span>westhamva.github.io</span><span class="ig-pulse-target">⊕</span></div>
+               <div class="ig-mock-body">
+                 <div style="width:36px;height:36px;border-radius:9px;background:#35505B;color:#FAF7F2;display:grid;place-items:center;font-weight:800;font-size:14px;">✝</div>
+                 <div style="font-size:10px;font-weight:700;">${isKo ? 'Chrome 앱 설치 완료!' : 'Chrome App Installed!'}</div>
+               </div>
+               <div class="ig-bar-bottom"><span style="font-size:9px;color:#57534E;">Desktop / Tablet Chrome</span></div>`
+            ]
+          };
+        }
         return {
           steps: isKo
             ? [
-                'Safari 화면 맨 아래 가운데 공유(□↑) 아이콘을 누르세요.',
-                '아래로 살짝 내려 "홈 화면에 추가 (+)"를 누르세요.',
-                '오른쪽 위 "추가"를 누르면 아이폰 바탕화면에 저장돼요!'
+                'Safari 맨 아래 주소창 왼쪽의 메뉴(≡) 버튼을 누르세요. ([ ≡  주소 ])',
+                '"공유 (□↑)"를 누른 뒤, 아이콘 줄 맨 오른쪽의 "⋯ 더 보기 (View More)"를 누르세요.',
+                '펼쳐진 목록에서 "＋ 홈 화면에 추가 (Add to Home Screen)"를 누르세요.',
+                '"추가 (Add)" 버튼을 누르면 아이폰 바탕화면에 앱 아이콘이 완성돼요!'
               ]
             : [
-                'In Safari, tap the bottom-center Share (□↑) icon.',
-                'Scroll down slightly and tap "Add to Home Screen (+)".',
-                'Tap "Add" at the top-right to save it to your Home Screen!'
+                'In Safari, tap the menu button (≡) on the LEFT side of the bottom address bar.',
+                'Tap "Share (□↑)", then tap "⋯ View More" on the far right of the icon row.',
+                'From the expanded menu, tap "＋ Add to Home Screen".',
+                'Tap "Add" to save the app icon to your Home Screen!'
               ],
           frames: [
-            `<div class="ig-bar-top"><span>Safari</span><span>westhamva.github.io</span></div>
-             <div class="ig-mock-body"><div style="font-size:11px;font-weight:700;color:#35505B;">Bible Study For All</div><div style="font-size:9px;color:#78716C;">iPhone / iPad Safari</div></div>
-             <div class="ig-bar-bottom"><span>‹</span><span>›</span><span class="ig-pulse-target">□↑</span><span>📖</span><span>▢</span></div>`,
-            `<div class="ig-bar-top"><span>Safari</span><span>westhamva.github.io</span></div>
+            `<div class="ig-bar-top"><span>Safari</span><span>iOS</span></div>
+             <div class="ig-mock-body"><div style="font-size:11px;font-weight:700;color:#35505B;">Bible Study For All</div><div style="font-size:9px;color:#78716C;">${isKo ? '주소창 왼쪽 ≡ 버튼 터치' : 'Tap ≡ on left of address bar'}</div></div>
+             <div class="ig-bar-bottom" style="justify-content:center;gap:6px;"><span style="background:rgba(0,0,0,0.07);padding:3px 10px;border-radius:999px;font-size:8.5px;display:inline-flex;align-items:center;gap:6px;"><span class="ig-pulse-target" style="padding:1px 5px;font-size:10px;">≡</span><span>westhamva.github.io</span></span></div>`,
+            `<div class="ig-bar-top"><span>Safari</span><span>${isKo ? '공유 → 맨 오른쪽 더 보기' : 'Share → Far-right View More'}</span></div>
+             <div class="ig-mock-body">
+               <div class="ig-mock-sheet" style="padding:6px;">
+                 <div style="display:flex;align-items:center;justify-content:space-between;gap:3px;width:100%;">
+                   <span style="font-size:8px;padding:4px 4px;background:rgba(0,0,0,0.05);border-radius:6px;">${isKo ? '복사' : 'Copy'}</span>
+                   <span style="font-size:8px;padding:4px 4px;background:rgba(0,0,0,0.05);border-radius:6px;">${isKo ? '읽기' : 'Read'}</span>
+                   <span style="font-size:8px;padding:4px 4px;background:rgba(0,0,0,0.05);border-radius:6px;">${isKo ? '책갈피' : 'Mark'}</span>
+                   <span style="font-size:8px;padding:4px 4px;background:rgba(0,0,0,0.05);border-radius:6px;">${isKo ? '찾기' : 'Find'}</span>
+                   <span class="ig-pulse-target" style="font-size:8px;padding:4px 5px;">${isKo ? '더 보기' : 'More'}</span>
+                 </div>
+               </div>
+             </div>
+             <div class="ig-bar-bottom" style="justify-content:center;"><span style="font-size:8.5px;">[ ≡  westhamva.github.io ]</span></div>`,
+            `<div class="ig-bar-top"><span>Safari</span><span>${isKo ? '더 보기 메뉴' : 'More Actions'}</span></div>
              <div class="ig-mock-body">
                <div class="ig-mock-sheet">
-                 <div class="ig-mock-row">${isKo ? '복사하기' : 'Copy'}</div>
+                 <div class="ig-mock-row">${isKo ? '책갈피 추가' : 'Add Bookmark'}</div>
                  <div class="ig-mock-row hot"><span class="ig-pulse-target" style="font-size:9px;">＋ ${isKo ? '홈 화면에 추가' : 'Add to Home Screen'}</span></div>
                </div>
              </div>
-             <div class="ig-bar-bottom"><span>‹</span><span>›</span><span>□↑</span><span>📖</span><span>▢</span></div>`,
+             <div class="ig-bar-bottom" style="justify-content:center;"><span style="font-size:8.5px;">[ ≡  westhamva.github.io ]</span></div>`,
             `<div class="ig-bar-top"><span>${isKo ? '취소' : 'Cancel'}</span><span>${isKo ? '홈 화면에 추가' : 'Add to Home'}</span><span class="ig-pulse-target" style="font-size:9.5px;">${isKo ? '추가' : 'Add'}</span></div>
              <div class="ig-mock-body">
                <div style="width:36px;height:36px;border-radius:9px;background:#35505B;color:#FAF7F2;display:grid;place-items:center;font-weight:800;font-size:14px;">✝</div>
                <div style="font-size:10px;font-weight:700;">Bible Study For All</div>
              </div>
-             <div class="ig-bar-bottom"><span style="font-size:9px;color:#57534E;">${isKo ? '바탕화면 아이콘 완성!' : 'Icon added to Home Screen!'}</span></div>`
+             <div class="ig-bar-bottom"><span style="font-size:9px;color:#57534E;">${isKo ? '"추가" 버튼을 누르면 완성!' : 'Tap "Add" to finish!'}</span></div>`
           ]
         };
       }
@@ -8713,7 +8925,13 @@
         const tI = document.getElementById('tab-ig-ios');
         if (tK) tK.textContent = isKo ? '💬 카카오톡' : '💬 KakaoTalk';
         if (tA) tA.textContent = isKo ? '🤖 안드로이드' : '🤖 Android';
-        if (tI) tI.textContent = isKo ? '🍎 아이폰' : '🍎 iPhone';
+        if (tI) tI.textContent = isKo ? '🍎 아이폰 Safari' : '🍎 iPhone Safari';
+        const tO = document.getElementById('tab-ig-other');
+        if (tO) tO.textContent = '🌐 Chrome';
+        const pBtn = document.getElementById('btn-ig-prev-step');
+        const nBtn = document.getElementById('btn-ig-next-step');
+        if (pBtn) pBtn.textContent = isKo ? '◀ 이전' : '◀ Prev';
+        if (nBtn) nBtn.textContent = isKo ? '다음 ▶' : 'Next ▶';
         const doneBtn = document.getElementById('btn-done-ios-install');
         if (doneBtn) doneBtn.textContent = isKo ? '확인' : 'Got It';
 
@@ -8730,8 +8948,12 @@
         if (screenEl) screenEl.innerHTML = data.frames[igActiveStep] || data.frames[0];
         if (capEl) capEl.textContent = `${igActiveStep + 1}. ${data.steps[igActiveStep] || ''}`;
 
+        const totalIgSteps = data.frames.length || 3;
+        if (igActiveStep >= totalIgSteps) igActiveStep = 0;
         document.querySelectorAll('[data-ig-step]').forEach(d => {
-          d.classList.toggle('active', Number(d.dataset.igStep) === igActiveStep);
+          const stepIdx = Number(d.dataset.igStep);
+          d.classList.toggle('hidden', stepIdx >= totalIgSteps);
+          d.classList.toggle('active', stepIdx === igActiveStep);
         });
 
         if (listEl) {
@@ -8759,9 +8981,24 @@
             document.getElementById('btn-ig-kakao-escape')?.addEventListener('click', openInExternalBrowserFromKakao);
             document.getElementById('btn-ig-copy-url')?.addEventListener('click', copyAppLinkForInstall);
           } else {
-            actEl.innerHTML = `
+            const hasNative = !!window.__bsfaDeferredPrompt;
+            actEl.innerHTML = (hasNative
+              ? `<button type="button" class="ig-action-btn" id="btn-ig-native-install" style="background:#35505B;color:#FAF9F6;border-color:#35505B;">📲 ${isKo ? '지금 바로 1초 설치하기' : 'Install Now (1-Tap)'}</button>`
+              : '') + `
               <button type="button" class="ig-action-btn" id="btn-ig-copy-url">🔗 ${isKo ? '앱 주소 복사하기' : 'Copy App Link'}</button>
             `;
+            document.getElementById('btn-ig-native-install')?.addEventListener('click', async () => {
+              const p = window.__bsfaDeferredPrompt;
+              if (!p) return;
+              try {
+                p.prompt();
+                const choice = await p.userChoice;
+                window.__bsfaDeferredPrompt = null;
+                if (choice && choice.outcome === 'accepted') {
+                  showPostInstallHandoff(false);
+                }
+              } catch (_) {}
+            });
             document.getElementById('btn-ig-copy-url')?.addEventListener('click', copyAppLinkForInstall);
           }
         }
@@ -8775,9 +9012,10 @@
         igTimer = setInterval(() => {
           const modal = document.getElementById('ios-install-modal');
           if (!modal || modal.classList.contains('hidden')) { stopIgLoop(); return; }
-          igActiveStep = (igActiveStep + 1) % 3;
+          const curSteps = (getInstallGuideData(igActiveTab, state.lang === 'km').frames || []).length || 3;
+          igActiveStep = (igActiveStep + 1) % curSteps;
           renderInstallGuideModal();
-        }, 2600);
+        }, 4200);
       }
 
       function openSmartInstallGuide(preferredTab) {
@@ -8789,6 +9027,19 @@
         renderInstallGuideModal();
         restartIgLoop();
       }
+
+      document.getElementById('btn-ig-prev-step')?.addEventListener('click', () => {
+        const curSteps = (getInstallGuideData(igActiveTab, state.lang === 'km').frames || []).length || 3;
+        igActiveStep = (igActiveStep - 1 + curSteps) % curSteps;
+        renderInstallGuideModal();
+        restartIgLoop();
+      });
+      document.getElementById('btn-ig-next-step')?.addEventListener('click', () => {
+        const curSteps = (getInstallGuideData(igActiveTab, state.lang === 'km').frames || []).length || 3;
+        igActiveStep = (igActiveStep + 1) % curSteps;
+        renderInstallGuideModal();
+        restartIgLoop();
+      });
 
       document.querySelectorAll('[data-ig-tab]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -8886,8 +9137,8 @@
                 ? '휴대폰 바탕화면에서 아래 아이콘을 찾거나,<br/>검색창에 <strong>"Bible Study"</strong>를 검색해서 열어주세요.'
                 : 'Look for this icon on your Home Screen,<br/>or search <strong>"Bible Study"</strong> on your phone.')
             : (isKo
-                ? '<strong>⏳ 앱 아이콘이 바탕화면에 생성되기까지 10초~2분 정도 걸릴 수 있어요.</strong><br/>잠시 후 아래 아이콘을 찾거나 <strong>"Bible Study"</strong>를 검색해 열어주세요!'
-                : '<strong>⏳ It can take 10 seconds to 2 minutes for the app icon to appear.</strong><br/>Once ready, look for this icon on your Home Screen or search <strong>"Bible Study"</strong>!');
+                ? '<div style="background:rgba(181,82,57,0.11);border:2px solid #B55239;border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:1.05rem;line-height:1.48;font-weight:800;color:#8E3621;">⏳ 앱 아이콘이 바탕화면에 생성되기까지<br/>10초~2분 정도 걸릴 수 있어요!</div>잠시 후 아래 아이콘을 찾거나 <strong>"Bible Study"</strong>를 검색해 열어주세요.'
+                : '<div style="background:rgba(181,82,57,0.11);border:2px solid #B55239;border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:1.02rem;line-height:1.48;font-weight:800;color:#8E3621;">⏳ It can take 10 seconds to 2 minutes<br/>for the app icon to appear on your phone!</div>Once ready, look for this icon on your Home Screen or search <strong>"Bible Study"</strong>.');
         }
         setT('btn-handoff-close-tab', isKo ? '이 브라우저 창 닫기' : 'Close This Browser Tab');
         setT('btn-handoff-stay', isKo ? '그냥 웹에서 계속 보기' : 'Continue in browser anyway');
@@ -9106,7 +9357,7 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '1.2.1',
+          version: '1.3.0',
           notes: isKo
             ? '왼쪽 메뉴 패널(홈·앱 소개), 카카오톡 자동 이동 및 설치 가이드, 2탭 묵상 노트, 상단 업데이트 알림 배지 적용'
             : 'Left navigation drawer (Home & About), KakaoTalk redirect & install guide, 2-tab Notes revamp, and subtle topbar update badge.'
@@ -9116,7 +9367,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        if (verEl) verEl.textContent = 'v' + String(rel.version || '1.2.1');
+        if (verEl) verEl.textContent = 'v' + String(rel.version || '1.3.0');
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
           : (isKo ? '업데이트 소식 (최신 버전)' : "What's New (Up to Date)");
@@ -9158,13 +9409,27 @@
         if (closeBtn) closeBtn.textContent = isKo ? '아니요, 브라우저에서 계속 볼게요' : "No, I'll keep using the browser";
       };
 
-      // Blocking KakaoTalk Redirect Popup (appends ?install=1 so Chrome/Safari opens Install Guide right away!)
+      // v1.3.0 Smart External Browser Escape:
+      // - Android in KakaoTalk: force-open Google Chrome via intent:// (so 1-tap native install works),
+      //   with automatic 650ms fallback to kakaotalk://web/openExternal if Chrome is not installed.
+      // - iPhone in KakaoTalk: open Safari via kakaotalk://web/openExternal.
       function launchExternalBrowserWithInstallFlag() {
         const u = new URL(window.location.href);
         u.searchParams.set('install', '1');
         const dest = u.toString();
         if (isKakaoInApp) {
-          window.location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(dest);
+          if (isAndroidDev) {
+            const noProto = dest.replace(/^https?:\/\//i, '');
+            const chromeIntent = `intent://${noProto}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(dest)};end`;
+            window.location.href = chromeIntent;
+            setTimeout(() => {
+              if (!document.hidden) {
+                window.location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(dest);
+              }
+            }, 650);
+          } else {
+            window.location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(dest);
+          }
         } else {
           window.open(dest, '_blank', 'noopener');
         }
@@ -9196,11 +9461,24 @@
         return false;
       }
 
+      function getLocalDayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+      const BROWSER_NUDGE_DAY_KEY = 'bsfa_browser_nudge_date';
+      function markBrowserNudgeShownToday() {
+        try { localStorage.setItem(BROWSER_NUDGE_DAY_KEY, getLocalDayKey()); } catch (_) {}
+      }
+
+      // Mark today's nudge handled if user closes either modal
+      document.getElementById('btn-close-ios-install')?.addEventListener('click', markBrowserNudgeShownToday);
+      document.getElementById('btn-done-ios-install')?.addEventListener('click', markBrowserNudgeShownToday);
+      document.getElementById('btn-handoff-stay')?.addEventListener('click', markBrowserNudgeShownToday);
+
       const urlParamsV120 = new URLSearchParams(window.location.search);
       const forcedInstallPopup = urlParamsV120.get('install') === '1';
       const isLocalSmoke = /^(127\.0\.0\.1|localhost)$/i.test(window.location.hostname || '');
-      const installPopupDismissedUntil = Number(localStorage.getItem('bsfa_install_popup_dismissed') || 0);
-      const handoffShownThisSession = sessionStorage.getItem('bsfa_handoff_shown') === '1';
+      const nudgedToday = localStorage.getItem(BROWSER_NUDGE_DAY_KEY) === getLocalDayKey();
 
       if (isKakaoInApp) {
         syncLeftDrawerCopy();
@@ -9213,17 +9491,17 @@
             history.replaceState(history.state, '', clean.pathname + clean.search);
           } catch (_) {}
         }
-        setTimeout(async () => {
-          const alreadyInstalled = await detectInstalledApp();
-          if (alreadyInstalled) {
-            if (forcedInstallPopup || (!isLocalSmoke && !handoffShownThisSession)) {
-              try { sessionStorage.setItem('bsfa_handoff_shown', '1'); } catch (_) {}
+        if (forcedInstallPopup || (!isLocalSmoke && !nudgedToday)) {
+          setTimeout(async () => {
+            markBrowserNudgeShownToday();
+            const alreadyInstalled = await detectInstalledApp();
+            if (alreadyInstalled) {
               showPostInstallHandoff(true);
+            } else {
+              openSmartInstallGuide(isAndroidDev ? 'android' : 'ios');
             }
-          } else if (forcedInstallPopup || (!isLocalSmoke && Date.now() > installPopupDismissedUntil)) {
-            openSmartInstallGuide(isAndroidDev ? 'android' : 'ios');
-          }
-        }, 320);
+          }, 320);
+        }
       }
 
       document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => {
@@ -9232,6 +9510,21 @@
           if (leftAboutPanel && !leftAboutPanel.classList.contains('hidden')) renderLeftAboutContent();
         }, 50);
       }));
+
+      document.querySelectorAll('#testament-switcher [data-testament]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.testament = btn.dataset.testament;
+          state.selectedBookOrder = null;
+          state.showBookmarksOnly = false;
+          renderLibrary();
+          const libContent = document.getElementById('library-content');
+          if (libContent && window.scrollY > 180) {
+            const topbarH = (document.getElementById('topbar')?.offsetHeight || 54) + (document.querySelector('.nav-bar')?.offsetHeight || 56) + 8;
+            const y = libContent.getBoundingClientRect().top + window.scrollY - topbarH;
+            window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+          }
+        });
+      });
 
       syncV101Ui();
       syncLeftDrawerCopy();
