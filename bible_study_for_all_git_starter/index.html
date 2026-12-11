@@ -4026,6 +4026,79 @@
       background: #2E7D5B;
       border-radius: 999px;
     }
+    /* v1.5.0 Final Polish: Native-Style Month-Year Grid Picker & Today Pill */
+    .prog-month-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1.5px solid rgba(53, 80, 91, 0.30);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .prog-month-trigger:hover {
+      border-color: #35505B;
+    }
+    .prog-today-pill {
+      border: 1px solid rgba(181, 82, 57, 0.38);
+      background: rgba(181, 82, 57, 0.10);
+      color: #B55239;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .prog-month-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 6px 0 10px;
+    }
+    .prog-month-cell {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .prog-month-cell.is-current-real {
+      border-color: rgba(181, 82, 57, 0.55);
+    }
+    .prog-month-cell.is-active {
+      background: #35505B;
+      border-color: #35505B;
+      color: #ffffff;
+    }
+    [data-theme="dark"] .prog-month-cell.is-active {
+      background: #C96A50;
+      border-color: #C96A50;
+      color: #ffffff;
+    }
+    .prog-month-cell-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(46, 125, 91, 0.14);
+      color: #2E7D5B;
+    }
+    .prog-month-cell.is-active .prog-month-cell-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
   </style>
   <script>
     (function(){
@@ -5839,12 +5912,12 @@
       if (icoL) icoL.textContent = (hasStudy && state.leaderRevealed) ? '✓' : '👁';
     }
 
-    function showToast(msg) {
+    function showToast(msg, durationMs) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove('show'), 3200);
+      showToast._t = setTimeout(() => el.classList.remove('show'), Number(durationMs) || 3200);
     }
 
     // =========================================================================
@@ -10781,7 +10854,7 @@
             closeCloudSyncPromptModal();
             showToast(isKo
               ? '언제든 ☰ 메뉴 → ☁️ 노트 클라우드 동기화에서 켜실 수 있어요.'
-              : 'You can turn this on anytime in ☰ Menu → ☁️ Cloud Note Sync.');
+              : 'You can turn this on anytime in ☰ Menu → ☁️ Cloud Note Sync.', 4700);
           });
         } else {
           body.innerHTML = `
@@ -10936,6 +11009,7 @@
       let progCalYear = new Date().getFullYear();
       let progCalMonth = new Date().getMonth(); // 0..11
       let progSelectedDate = getDailyQtDateKey();
+      let progCalPickerMode = false; // false = Day Grid, true = 12-Month Calendar Picker
 
       function loadProgressV1() {
         let p = { qtDates: { living_life: [], maeil: [] }, studies: {} };
@@ -11142,60 +11216,166 @@
 
           const selLL = llSet.has(progSelectedDate);
           const selM = mSet.has(progSelectedDate);
+          const nowRef = new Date();
+          const isOtherMonth = (y !== nowRef.getFullYear() || m !== nowRef.getMonth());
 
-          body.innerHTML = `
-            <div style="display:flex;align-items:center;justify-content:space-between;background:var(--surface-alt);border-radius:11px;padding:9px 12px;margin-bottom:10px;font-size:0.84rem;">
-              <strong>${isKo ? `이번 달 묵상 완료: ${monthUnique}일` : `Completed this month: ${monthUnique} day(s)`}</strong>
-              <span style="font-size:0.75rem;color:var(--text-muted);">${isKo ? '날짜를 눌러 체크' : 'Tap a day to toggle'}</span>
-            </div>
-            <div class="prog-cal-nav">
-              <button type="button" class="prog-cal-nav-btn" id="btn-prog-prev-month" aria-label="Previous month">‹</button>
-              <strong style="font-size:0.96rem;">${escapeHtml(monthLabel)}</strong>
-              <button type="button" class="prog-cal-nav-btn" id="btn-prog-next-month" aria-label="Next month">›</button>
-            </div>
-            <div class="prog-cal-grid">${cellsHtml}</div>
-            <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:10px 0;font-size:0.74rem;color:var(--text-muted);">
-              <span style="display:inline-flex;align-items:center;gap:4px;"><span class="prog-dot-ll"></span>${isKo ? '생명의 삶' : 'Living Life'}</span>
-              <span style="display:inline-flex;align-items:center;gap:4px;"><span class="prog-dot-maeil"></span>${isKo ? '매일성경' : 'Daily Bible'}</span>
-              <span style="display:inline-flex;align-items:center;gap:4px;"><span class="prog-dot-both">★</span>${isKo ? '둘 다 완료' : 'Both Done'}</span>
-            </div>
-            <div style="border-top:1px solid var(--border);padding-top:10px;">
-              <div style="font-size:0.8rem;font-weight:800;color:var(--text);margin-bottom:7px;">📌 ${escapeHtml(progSelectedDate)} ${isKo ? '완료 체크' : 'Check-Off'}</div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                <button type="button" id="btn-cal-toggle-ll" style="padding:9px 8px;border-radius:10px;border:1.5px solid ${selLL ? '#35505B' : 'var(--border)'};background:${selLL ? '#35505B' : 'var(--surface)'};color:${selLL ? '#fff' : 'var(--text)'};font-size:0.8rem;font-weight:800;cursor:pointer;">
-                  ${selLL ? '✓ ' : ''}${isKo ? '📖 생명의 삶' : '📖 Living Life'}
+          if (progCalPickerMode) {
+            const monthNames = isKo
+              ? ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+              : ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            const yearUnique = new Set([
+              ...p.qtDates.living_life.filter(d => d.startsWith(`${y}-`)),
+              ...p.qtDates.maeil.filter(d => d.startsWith(`${y}-`))
+            ]).size;
+            const monthGridHtml = monthNames.map((mn, idx) => {
+              const mp = `${y}-${String(idx + 1).padStart(2, '0')}-`;
+              const mCnt = new Set([
+                ...p.qtDates.living_life.filter(d => d.startsWith(mp)),
+                ...p.qtDates.maeil.filter(d => d.startsWith(mp))
+              ]).size;
+              const isAct = idx === m;
+              const isRealNow = (y === nowRef.getFullYear() && idx === nowRef.getMonth());
+              return `
+                <button type="button" class="prog-month-cell${isAct ? ' is-active' : ''}${isRealNow ? ' is-current-real' : ''}" data-pick-month="${idx}">
+                  <span style="font-size:0.92rem;font-weight:800;">${mn}</span>
+                  ${mCnt > 0
+                    ? `<span class="prog-month-cell-badge">✓ ${isKo ? `${mCnt}일` : `${mCnt}d`}</span>`
+                    : `<span style="font-size:0.7rem;opacity:0.45;">—</span>`}
                 </button>
-                <button type="button" id="btn-cal-toggle-maeil" style="padding:9px 8px;border-radius:10px;border:1.5px solid ${selM ? '#B55239' : 'var(--border)'};background:${selM ? '#B55239' : 'var(--surface)'};color:${selM ? '#fff' : 'var(--text)'};font-size:0.8rem;font-weight:800;cursor:pointer;">
-                  ${selM ? '✓ ' : ''}${isKo ? '📅 매일성경' : '📅 Daily Bible'}
-                </button>
+              `;
+            }).join('');
+
+            body.innerHTML = `
+              <div style="display:flex;align-items:center;justify-content:space-between;background:var(--surface-alt);border-radius:11px;padding:9px 12px;margin-bottom:10px;font-size:0.84rem;">
+                <strong>${isKo ? `${y}년 누적 묵상: ${yearUnique}일` : `${y} Total: ${yearUnique} day(s)`}</strong>
+                <button type="button" class="prog-today-pill" id="btn-prog-jump-today">${isKo ? '오늘로 이동' : 'Today'}</button>
               </div>
-            </div>
-          `;
+              <div class="prog-cal-nav">
+                <button type="button" class="prog-cal-nav-btn" id="btn-prog-prev-year" aria-label="Previous year">‹</button>
+                <button type="button" class="prog-month-trigger" id="btn-prog-toggle-picker" title="${isKo ? '달력으로 돌아가기' : 'Back to calendar'}">
+                  <span>${isKo ? `${y}년` : `${y}`}</span><span style="font-size:0.75rem;">▴</span>
+                </button>
+                <button type="button" class="prog-cal-nav-btn" id="btn-prog-next-year" aria-label="Next year">›</button>
+              </div>
+              <div class="prog-month-grid">${monthGridHtml}</div>
+              <div style="text-align:center;font-size:0.76rem;color:var(--text-muted);margin-top:4px;">
+                ${isKo ? '원하는 월을 누르면 바로 해당 달력으로 이동합니다.' : 'Tap any month to jump directly to its calendar.'}
+              </div>
+            `;
 
-          document.getElementById('btn-prog-prev-month')?.addEventListener('click', () => {
-            progCalMonth--;
-            if (progCalMonth < 0) { progCalMonth = 11; progCalYear--; }
-            renderProgressModal();
-          });
-          document.getElementById('btn-prog-next-month')?.addEventListener('click', () => {
-            progCalMonth++;
-            if (progCalMonth > 11) { progCalMonth = 0; progCalYear++; }
-            renderProgressModal();
-          });
-          body.querySelectorAll('[data-cal-date]').forEach(btn => {
-            btn.addEventListener('click', () => {
-              progSelectedDate = btn.dataset.calDate;
+            document.getElementById('btn-prog-prev-year')?.addEventListener('click', () => { progCalYear--; renderProgressModal(); });
+            document.getElementById('btn-prog-next-year')?.addEventListener('click', () => { progCalYear++; renderProgressModal(); });
+            document.getElementById('btn-prog-toggle-picker')?.addEventListener('click', () => { progCalPickerMode = false; renderProgressModal(); });
+            document.getElementById('btn-prog-jump-today')?.addEventListener('click', () => {
+              const n = new Date();
+              progCalYear = n.getFullYear();
+              progCalMonth = n.getMonth();
+              progSelectedDate = getDailyQtDateKey();
+              progCalPickerMode = false;
               renderProgressModal();
             });
-          });
-          document.getElementById('btn-cal-toggle-ll')?.addEventListener('click', () => {
-            toggleQtDateDone('living_life', progSelectedDate);
-            renderProgressModal();
-          });
-          document.getElementById('btn-cal-toggle-maeil')?.addEventListener('click', () => {
-            toggleQtDateDone('maeil', progSelectedDate);
-            renderProgressModal();
-          });
+            body.querySelectorAll('[data-pick-month]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                progCalMonth = Number(btn.dataset.pickMonth);
+                progCalPickerMode = false;
+                renderProgressModal();
+              });
+            });
+          } else {
+            body.innerHTML = `
+              <div style="display:flex;align-items:center;justify-content:space-between;background:var(--surface-alt);border-radius:11px;padding:9px 12px;margin-bottom:10px;font-size:0.84rem;gap:6px;">
+                <strong>${isKo ? `이번 달 묵상 완료: ${monthUnique}일` : `Completed this month: ${monthUnique} day(s)`}</strong>
+                ${isOtherMonth
+                  ? `<button type="button" class="prog-today-pill" id="btn-prog-jump-today">${isKo ? '오늘' : 'Today'}</button>`
+                  : `<span style="font-size:0.74rem;color:var(--text-muted);">${isKo ? '월 선택 · 좌우 스와이프' : 'Tap month or swipe'}</span>`}
+              </div>
+              <div class="prog-cal-nav">
+                <button type="button" class="prog-cal-nav-btn" id="btn-prog-prev-month" aria-label="Previous month">‹</button>
+                <button type="button" class="prog-month-trigger" id="btn-prog-toggle-picker" title="${isKo ? '월·연도 빠르게 선택' : 'Pick month & year'}">
+                  <span>${escapeHtml(monthLabel)}</span><span style="font-size:0.75rem;">▾</span>
+                </button>
+                <button type="button" class="prog-cal-nav-btn" id="btn-prog-next-month" aria-label="Next month">›</button>
+              </div>
+              <div class="prog-cal-grid" id="prog-cal-swipe-area">${cellsHtml}</div>
+              <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:10px 0;font-size:0.74rem;color:var(--text-muted);">
+                <span style="display:inline-flex;align-items:center;gap:4px;"><span class="prog-dot-ll"></span>${isKo ? '생명의 삶' : 'Living Life'}</span>
+                <span style="display:inline-flex;align-items:center;gap:4px;"><span class="prog-dot-maeil"></span>${isKo ? '매일성경' : 'Daily Bible'}</span>
+                <span style="display:inline-flex;align-items:center;gap:4px;"><span class="prog-dot-both">★</span>${isKo ? '둘 다 완료' : 'Both Done'}</span>
+              </div>
+              <div style="border-top:1px solid var(--border);padding-top:10px;">
+                <div style="font-size:0.8rem;font-weight:800;color:var(--text);margin-bottom:7px;">📌 ${escapeHtml(progSelectedDate)} ${isKo ? '완료 체크' : 'Check-Off'}</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                  <button type="button" id="btn-cal-toggle-ll" style="padding:9px 8px;border-radius:10px;border:1.5px solid ${selLL ? '#35505B' : 'var(--border)'};background:${selLL ? '#35505B' : 'var(--surface)'};color:${selLL ? '#fff' : 'var(--text)'};font-size:0.8rem;font-weight:800;cursor:pointer;">
+                    ${selLL ? '✓ ' : ''}${isKo ? '📖 생명의 삶' : '📖 Living Life'}
+                  </button>
+                  <button type="button" id="btn-cal-toggle-maeil" style="padding:9px 8px;border-radius:10px;border:1.5px solid ${selM ? '#B55239' : 'var(--border)'};background:${selM ? '#B55239' : 'var(--surface)'};color:${selM ? '#fff' : 'var(--text)'};font-size:0.8rem;font-weight:800;cursor:pointer;">
+                    ${selM ? '✓ ' : ''}${isKo ? '📅 매일성경' : '📅 Daily Bible'}
+                  </button>
+                </div>
+              </div>
+            `;
+
+            document.getElementById('btn-prog-prev-month')?.addEventListener('click', () => {
+              progCalMonth--;
+              if (progCalMonth < 0) { progCalMonth = 11; progCalYear--; }
+              renderProgressModal();
+            });
+            document.getElementById('btn-prog-next-month')?.addEventListener('click', () => {
+              progCalMonth++;
+              if (progCalMonth > 11) { progCalMonth = 0; progCalYear++; }
+              renderProgressModal();
+            });
+            document.getElementById('btn-prog-toggle-picker')?.addEventListener('click', () => {
+              progCalPickerMode = true;
+              renderProgressModal();
+            });
+            document.getElementById('btn-prog-jump-today')?.addEventListener('click', () => {
+              const n = new Date();
+              progCalYear = n.getFullYear();
+              progCalMonth = n.getMonth();
+              progSelectedDate = getDailyQtDateKey();
+              renderProgressModal();
+            });
+            // Smooth horizontal thumb swipe between months on mobile
+            const swipeEl = document.getElementById('prog-cal-swipe-area');
+            if (swipeEl) {
+              let sx = 0, sy = 0;
+              swipeEl.addEventListener('touchstart', (ev) => {
+                if (!ev.touches || !ev.touches[0]) return;
+                sx = ev.touches[0].clientX;
+                sy = ev.touches[0].clientY;
+              }, { passive: true });
+              swipeEl.addEventListener('touchend', (ev) => {
+                if (!ev.changedTouches || !ev.changedTouches[0]) return;
+                const dx = ev.changedTouches[0].clientX - sx;
+                const dy = ev.changedTouches[0].clientY - sy;
+                if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                  if (dx < 0) {
+                    progCalMonth++;
+                    if (progCalMonth > 11) { progCalMonth = 0; progCalYear++; }
+                  } else {
+                    progCalMonth--;
+                    if (progCalMonth < 0) { progCalMonth = 11; progCalYear--; }
+                  }
+                  renderProgressModal();
+                }
+              }, { passive: true });
+            }
+            body.querySelectorAll('[data-cal-date]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                progSelectedDate = btn.dataset.calDate;
+                renderProgressModal();
+              });
+            });
+            document.getElementById('btn-cal-toggle-ll')?.addEventListener('click', () => {
+              toggleQtDateDone('living_life', progSelectedDate);
+              renderProgressModal();
+            });
+            document.getElementById('btn-cal-toggle-maeil')?.addEventListener('click', () => {
+              toggleQtDateDone('maeil', progSelectedDate);
+              renderProgressModal();
+            });
+          }
         } else {
           // Tab 2: 66-Book Bible Progress Grid
           const doneByBook = new Map();
@@ -11256,6 +11436,7 @@
         progCalYear = now.getFullYear();
         progCalMonth = now.getMonth();
         progSelectedDate = getDailyQtDateKey();
+        progCalPickerMode = false;
         renderProgressModal();
         document.getElementById('progress-modal')?.classList.remove('hidden');
       }
