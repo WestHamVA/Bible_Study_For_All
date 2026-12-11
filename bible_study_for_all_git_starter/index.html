@@ -4948,9 +4948,15 @@
         const bookStudies = modeStudies.filter(s => Number(s.bookOrder) === state.selectedBookOrder).sort(compareStudies);
         const bookTitle = bookMeta ? (state.lang === 'km' ? bookMeta.ko : bookMeta.en) : (bookStudies[0]?.book || '');
 
+        const dockBackBtn = document.getElementById('btn-back-library');
+        const dockBackLbl = document.getElementById('lbl-back');
+        if (dockBackBtn) dockBackBtn.classList.remove('hidden');
+        if (dockBackLbl) dockBackLbl.textContent = t.books;
+        const dockTitle = document.getElementById('sticky-passage-title');
+        if (dockTitle) dockTitle.textContent = bookTitle;
+
         let innerHtml = `
           <div class="breadcrumb">
-            <button id="btn-clear-book">← ${escapeHtml(t.books)}</button>
             <strong>${escapeHtml(bookTitle)}</strong>
             <span>· ${bookStudies.length} ${escapeHtml(t.guides)}</span>
           </div>
@@ -4980,18 +4986,7 @@
         }
 
         container.innerHTML = innerHtml;
-        document.getElementById('btn-clear-book').onclick = () => {
-          if (history.state && history.state.bsfaView === 'book' && history.state.bsfaFromApp) {
-            try { history.back(); return; } catch (_) {}
-          }
-          state.selectedBookOrder = null;
-          try {
-            const cleanUrl = new URL(window.location.href);
-            cleanUrl.searchParams.delete('id');
-            history.replaceState({ bsfaView: 'home' }, '', cleanUrl.pathname + cleanUrl.search);
-          } catch (_) {}
-          renderLibrary();
-        };
+
         container.querySelectorAll('[data-study-id]').forEach(el => {
           el.onclick = () => {
             const st = bookStudies.find(x => x.id === el.dataset.studyId);
@@ -5537,6 +5532,20 @@
     };
 
     document.getElementById('btn-back-library').onclick = () => {
+      const inLibBookView = !document.getElementById('view-library')?.classList.contains('hidden') && state.selectedBookOrder != null;
+      if (inLibBookView) {
+        if (history.state && history.state.bsfaView === 'book' && history.state.bsfaFromApp) {
+          try { history.back(); return; } catch (_) {}
+        }
+        state.selectedBookOrder = null;
+        try {
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete('id');
+          history.replaceState({ bsfaView: 'home' }, '', cleanUrl.pathname + cleanUrl.search);
+        } catch (_) {}
+        renderLibrary();
+        return;
+      }
       const wasQt = !!state.qtSession;
       if (wasQt && typeof flushAnyOpenNoteInputs === 'function') flushAnyOpenNoteInputs();
       if (wasQt) {
