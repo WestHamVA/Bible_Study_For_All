@@ -201,9 +201,17 @@ def parse_filename(mode: str, book_name: str, filename: str, lang: str):
         ch = int(nums[-1]) if nums else 0
         label = f"{book_name} {ch}장" if lang == "km" else f"{book_name} Chapter {ch}"
         return ch, "", label
-    if len(nums) >= 3:
-        ch, v1, v2 = int(nums[-3]), int(nums[-2]), int(nums[-1])
+    if len(nums) == 3:
+        ch, v1, v2 = int(nums[0]), int(nums[1]), int(nums[2])
         vr = f"{ch}:{v1}-{v2}"
+        return ch, vr, f"{book_name} {vr}"
+    if len(nums) == 4:
+        ch1, v1, ch2, v2 = int(nums[0]), int(nums[1]), int(nums[2]), int(nums[3])
+        vr = f"{ch1}:{v1}-{ch2}:{v2}"
+        return ch1, vr, f"{book_name} {vr}"
+    if len(nums) >= 5:
+        ch, v1, v2, v3, v4 = int(nums[0]), int(nums[1]), int(nums[2]), int(nums[3]), int(nums[4])
+        vr = f"{ch}:{v1}-{v2}, {v3}-{v4}"
         return ch, vr, f"{book_name} {vr}"
     if len(nums) == 2:
         ch, v = int(nums[0]), int(nums[1])
