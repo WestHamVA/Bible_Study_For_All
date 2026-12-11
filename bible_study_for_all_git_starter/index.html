@@ -4318,7 +4318,254 @@
       background: transparent !important;
     }
     @media print {
-      .qt-float-fab, .qt-float-backdrop { display: none !important; }
+      .qt-float-fab, .qt-float-backdrop, .v16-float-menu-tab { display: none !important; }
+    }
+    /* =========================================================================
+       v1.6.0 Calm-Sanctuary UI Revamp (Graphic Design + UX Consolidation)
+       ========================================================================= */
+    /* 1. Topbar is NO LONGER sticky/fixed all the time — scrolls away naturally for calm reading */
+    header.topbar {
+      position: relative !important;
+      top: auto !important;
+      background: transparent !important;
+      border-bottom: 1px solid rgba(53, 80, 91, 0.10) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: none !important;
+    }
+    /* Combined ☰ + Bible Icon Menu Pill */
+    header.topbar .v16-menu-pill {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 7px !important;
+      padding: 5px 10px 5px 11px !important;
+      border-radius: 999px !important;
+      background: var(--surface) !important;
+      border: 1.5px solid rgba(53, 80, 91, 0.32) !important;
+      box-shadow: 0 2px 10px rgba(44, 34, 30, 0.09) !important;
+      cursor: pointer !important;
+      transition: transform 0.16s ease, box-shadow 0.16s ease !important;
+    }
+    header.topbar .v16-menu-pill:active {
+      transform: scale(0.95) !important;
+    }
+    header.topbar .v16-burger-ico {
+      font-size: 18px !important;
+      font-weight: 900 !important;
+      color: #35505B !important;
+      line-height: 1 !important;
+    }
+    [data-theme="dark"] header.topbar .v16-burger-ico {
+      color: #E6C79C !important;
+    }
+    header.topbar .v16-menu-pill .brand-icon {
+      width: 26px !important;
+      height: 26px !important;
+      border-radius: 7px !important;
+    }
+    /* 2. Auto-Tuck Left-Edge Menu Tab (mirrors right-side section rail 2.2s timing!) */
+    .v16-float-menu-tab {
+      position: fixed;
+      top: 14px;
+      left: 0;
+      z-index: 940;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px 6px 11px;
+      border-radius: 0 999px 999px 0;
+      border: 1.5px solid rgba(53, 80, 91, 0.34);
+      border-left: none;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 6px 20px rgba(44, 34, 30, 0.18);
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-110%);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+    .v16-float-menu-tab.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+    .v16-float-menu-tab.visible.tucked {
+      opacity: 0.72;
+      transform: translateX(calc(-100% + 16px));
+    }
+    .v16-float-menu-tab img {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: block;
+    }
+    /* 3. Keep floating 📖 성경 & 📝 노트 FABs visible everywhere; add separate docked Q.T. tab right below Menu */
+    .v16-float-qt-tab {
+      position: fixed;
+      top: 62px;
+      left: 0;
+      z-index: 939;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px 6px 11px;
+      border-radius: 0 999px 999px 0;
+      border: 1.5px solid rgba(181, 82, 57, 0.42);
+      border-left: none;
+      background: var(--surface);
+      color: #B55239;
+      font-size: 0.78rem;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(44, 34, 30, 0.16);
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-110%);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, background 0.16s ease, color 0.16s ease;
+    }
+    .v16-float-qt-tab:hover {
+      background: #B55239;
+      color: #ffffff;
+    }
+    .v16-float-qt-tab.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+    .v16-float-qt-tab.visible.tucked {
+      opacity: 0.72;
+      transform: translateX(calc(-100% + 16px));
+    }
+    .v16-float-qt-tab.is-done {
+      border-color: rgba(46, 125, 91, 0.45);
+      color: #2E7D5B;
+    }
+    .v16-float-qt-tab.is-done:hover {
+      background: #2E7D5B;
+      color: #ffffff;
+    }
+    /* Hide both left-edge floating tabs cleanly when the Left Panel is open (merged into panel) */
+    body.v16-drawer-open .v16-float-menu-tab,
+    body.v16-drawer-open .v16-float-qt-tab {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translateX(-110%) !important;
+    }
+    /* 3b. Q.T. Plan Choice Buttons: Neutral same color at rest, ONLY highlight on cursor hover/focus! */
+    .left-qt-choice-btn,
+    .left-qt-choice-btn.active {
+      background: var(--surface-alt) !important;
+      border: 1px solid var(--border) !important;
+      color: var(--text) !important;
+      box-shadow: none !important;
+    }
+    .left-qt-choice-btn:hover,
+    .left-qt-choice-btn:focus-visible {
+      background: #35505B !important;
+      border-color: #35505B !important;
+      color: #ffffff !important;
+    }
+    .qt-plan-tab,
+    .qt-plan-tab.active,
+    .qt-stepper-plan-btn,
+    .qt-stepper-plan-btn.active {
+      background: transparent !important;
+      color: var(--text) !important;
+      box-shadow: none !important;
+      border: 1px solid transparent !important;
+    }
+    .qt-plan-tab:hover,
+    .qt-plan-tab:focus-visible,
+    .qt-stepper-plan-btn:hover,
+    .qt-stepper-plan-btn:focus-visible {
+      background: #35505B !important;
+      color: #ffffff !important;
+    }
+    [data-theme="dark"] .left-qt-choice-btn:hover,
+    [data-theme="dark"] .qt-plan-tab:hover,
+    [data-theme="dark"] .qt-stepper-plan-btn:hover {
+      background: #C96A50 !important;
+      border-color: #C96A50 !important;
+      color: #ffffff !important;
+    }
+    /* Always-visible #bottom-dock — never hide off-screen */
+    .bottom-dock.dock-hidden {
+      transform: none !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+    /* 4. Slim 1-Line Study Complete Pill inside .reader-nav-footer */
+    .reader-nav-footer.v16-nav-footer {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 8px !important;
+      flex-wrap: nowrap !important;
+    }
+    .study-complete-inline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+    .study-complete-inline.hidden {
+      display: none !important;
+    }
+    .study-complete-pill {
+      border: 1.5px solid rgba(53, 80, 91, 0.38);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .study-complete-inline.is-done .study-complete-pill {
+      background: #2E7D5B;
+      border-color: #2E7D5B;
+      color: #ffffff;
+    }
+    /* Extra bottom padding in reader so always-visible dock never covers the last line */
+    #view-reader {
+      padding-bottom: 96px !important;
+    }
+    /* v1.6.0 Always-Visible 1-Tap Mark Complete button inside #bottom-dock */
+    #dock-complete.is-done {
+      background: #2E7D5B !important;
+      color: #ffffff !important;
+      border-color: #2E7D5B !important;
+    }
+    .prog-mode-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      margin-bottom: 10px;
+    }
+    .prog-mode-pill {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 6px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .prog-mode-pill.active {
+      background: #35505B;
+      color: #ffffff;
+    }
+    [data-theme="dark"] .prog-mode-pill.active {
+      background: #C96A50;
+      color: #ffffff;
     }
     .tips-tour-card {
       position: fixed;
@@ -4386,16 +4633,14 @@
 
   <header class="topbar" id="topbar">
     <div class="topbar-inner">
-      <div class="brand" id="btn-home" title="Menu / Home" role="button" tabindex="0" aria-label="Open Navigation Menu">
-        <span class="brand-menu-cue" aria-hidden="true"><span>☰</span><span class="brand-menu-txt" id="lbl-brand-menu">메뉴</span></span>
+      <div class="brand v16-menu-pill" id="btn-home" title="Menu / Home" role="button" tabindex="0" aria-label="Open Navigation Menu">
+        <span class="v16-burger-ico" aria-hidden="true">☰</span>
         <span class="brand-icon-wrap">
           <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For All" />
           <span class="brand-update-dot hidden" id="brand-update-dot" aria-hidden="true"></span>
         </span>
-        <div>
-          <span class="brand-title">Bible Study For All</span>
-          <span class="brand-sub-row"><span class="brand-sub" id="brand-sub">Family Worship Guide</span><span class="app-ver-tag" id="app-ver-tag">v1.5.0</span></span>
-        </div>
+        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v1.6.0</span>
+        <span class="brand-sub hidden" id="brand-sub" aria-hidden="true">Family Worship Guide</span>
       </div>
       <div class="topbar-controls">
         <button class="topbar-update-pill hidden" id="btn-topbar-update" type="button" title="What's New">
@@ -4421,6 +4666,16 @@
       </div>
     </div>
   </header>
+  <!-- v1.6.0 Floating Auto-Tuck Left-Edge Menu Tab (mirrors right-side section rail 2.2s timing) -->
+  <button type="button" class="v16-float-menu-tab" id="btn-float-menu-tab" aria-label="Open Menu">
+    <span class="v16-burger-ico" aria-hidden="true">☰</span>
+    <img src="./icons/icon-192.png" alt="" />
+  </button>
+  <!-- v1.6.0 Separate Q.T. Left-Edge Tab (appears right below Menu after user clicks floating Q.T. bubble once) -->
+  <button type="button" class="v16-float-qt-tab" id="btn-float-qt-tab" aria-label="Today's Q.T.">
+    <span aria-hidden="true">📖</span>
+    <span id="lbl-float-qt-tab">Q.T.</span>
+  </button>
 
   <!-- v1.2.0 Left Slide-Out Navigation Drawer (Home, Today's Q.T., Favorites, About Panel, Updates, Feedback, Install) -->
   <div class="left-drawer-backdrop hidden" id="left-nav-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Navigation Menu">
@@ -4544,6 +4799,9 @@
         <button class="dock-btn hidden" id="dock-notes" type="button" aria-hidden="true" tabindex="-1">
           <span>📝</span><span id="lbl-dock-notes">Notes</span>
         </button>
+        <button class="dock-btn hidden" id="dock-complete" type="button" title="Mark Study Complete" aria-label="Mark Study Complete">
+          <span id="ico-dock-complete">○</span><span id="lbl-dock-complete">완료</span>
+        </button>
         <button class="dock-btn" id="dock-bookmark" type="button" title="Favorites" aria-label="Favorites">
           <span id="ico-dock-bm">☆</span><span id="lbl-dock-bm">Save</span>
         </button>
@@ -4644,16 +4902,12 @@
           </div>
           <button class="daily-qt-cta" id="btn-finish-qt" type="button">✓ Finish Today's Q.T.</button>
         </div>
-        <div class="study-complete-box hidden" id="study-complete-box">
-          <div style="min-width:0;flex:1;">
-            <strong id="lbl-study-complete-title" style="display:block;font-size:0.9rem;color:var(--text);">이 말씀 공부를 마치셨나요?</strong>
-            <span id="lbl-study-complete-sub" style="font-size:0.78rem;color:var(--text-muted);">완료 표시를 누르면 나의 말씀 기록에 저장됩니다.</span>
-          </div>
-          <button class="study-complete-btn" id="btn-toggle-study-complete" type="button">✓ 완료 표시</button>
-        </div>
         <nav id="reader-section-tabs" class="section-index-rail hidden" aria-label="Study Section Index"></nav>
-        <div class="reader-nav-footer">
+        <div class="reader-nav-footer v16-nav-footer">
           <button class="reader-nav-btn" id="dock-prev" type="button">← <span id="lbl-dock-prev">Previous</span></button>
+          <div class="study-complete-inline hidden" id="study-complete-box">
+            <button class="study-complete-pill" id="btn-toggle-study-complete" type="button">○ 완료 표시</button>
+          </div>
           <button class="reader-nav-btn" id="dock-next" type="button"><span id="lbl-dock-next">Next</span> →</button>
         </div>
 
@@ -5717,6 +5971,7 @@
     async function renderLibrary() {
       state.currentStudy = null;
       state.qtSession = null;
+      document.getElementById('dock-complete')?.classList.add('hidden');
       document.body.classList.remove('qt-container-mode');
       if (typeof teardownReaderSectionTabs === 'function') teardownReaderSectionTabs();
       const libViewEl = document.getElementById('view-library');
@@ -5981,6 +6236,7 @@
       `;
 
       updateDockState();
+      if (typeof syncStudyCompleteBox === 'function') syncStudyCompleteBox(study);
       const rawHtml = await fetchStudyHtml(study);
       bodyEl.innerHTML = '';
       bodyEl.appendChild(buildStructuredReader(rawHtml));
@@ -7884,13 +8140,17 @@
         usedSpans.push([start, end]);
       }
 
-      // 1. Explicit Chapter + Verse(s): e.g. "10장 3-5절", "10장 2절", "10:3-5", "10:3~5", "10:2"
-      const reChV = /(\d{1,3})\s*(?::|장\s*)(\d{1,3})(?:\s*[-–~]\s*(\d{1,3}))?(?:\s*절)?/g;
+      // 1. Explicit Chapter + Verse(s) incl. comma-separated lists/ranges: e.g. "8:4, 7", "8:8, 21-22", "8장 8, 21-22절"
+      const reChV = /(\d{1,3})\s*(?::|장\s*)(\d{1,3}(?:\s*[-–~]\s*\d{1,3})?(?:\s*(?:,|및|와|과|and|&)\s*\d{1,3}(?:\s*[-–~]\s*\d{1,3})?)*)(?:\s*절)?/gi;
       let m;
       while ((m = reChV.exec(s)) !== null) {
-        if (!isOverlapping(m.index, m.index + m[0].length)) {
-          addRef(m[1], m[2], m[3], m.index, m.index + m[0].length);
-        }
+        if (isOverlapping(m.index, m.index + m[0].length)) continue;
+        const chNum = m[1];
+        const parts = m[2].split(/\s*(?:,|및|와|과|and|&)\s*/i);
+        parts.forEach(part => {
+          const pMatch = part.trim().match(/^(\d{1,3})(?:\s*[-–~]\s*(\d{1,3}))?$/);
+          if (pMatch) addRef(chNum, pMatch[1], pMatch[2], m.index, m.index + m[0].length);
+        });
       }
 
       // 2. Korean verse list or single/range ending in 절: e.g. "(2절)", "(3-5절)", "(2, 5절)", "(3-5, 8-10절)"
@@ -7935,22 +8195,33 @@
         items.forEach(item => {
           const txt = (item.textContent || '').trim();
           if (txt.length < 10 || item.querySelector('.q-bible-chip')) return;
-          const refs = extractVersesFromText(txt, baseCh);
-          if (!refs.length) return; // No verse specified -> do not create any Bible button
 
-          const isMulti = refs.length >= 2;
+          // Scope extraction strictly to citation tags (never scrape middle narrative prose)
+          let refs = [];
+          const leadStrong = item.querySelector(':scope > strong, :scope > b');
+          if (leadStrong) {
+            const strongParens = (leadStrong.textContent || '').match(/\([^()]+\)/g);
+            if (strongParens && strongParens.length) {
+              refs = extractVersesFromText(strongParens.join(' '), baseCh);
+            }
+          }
+          if (!refs.length) {
+            const trailMatch = txt.match(/\(([^()]+)\)\s*$/);
+            if (trailMatch) {
+              refs = extractVersesFromText(trailMatch[1], baseCh);
+            }
+          }
+          if (!refs.length) return; // No citation tag -> render 0 chips
+
           const row = document.createElement('div');
           row.className = 'q-bible-chips-row';
 
           refs.forEach(ref => {
             const vRangeStr = ref.endV && ref.endV > ref.startV ? `${ref.startV}-${ref.endV}` : `${ref.startV}`;
-            const refLabel = isMulti
-              ? (isKo ? `${ref.ch}장 ${vRangeStr}절` : `${ref.ch}:${vRangeStr}`)
-              : (isKo ? `${bookName} ${ref.ch}장 ${vRangeStr}절 성경 본문 바로 보기` : `Read ${bookName} ${ref.ch}:${vRangeStr} in Bible`);
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'q-bible-chip' + (isMulti ? ' compact' : '');
-            btn.textContent = '📖 ' + refLabel;
+            btn.className = 'q-bible-chip compact';
+            btn.textContent = `📖 ${ref.ch}:${vRangeStr}`;
             btn.addEventListener('click', () => openBibleDrawer(baseBook, ref.ch, ref.startV, ref.endV));
             row.appendChild(btn);
           });
@@ -8405,7 +8676,7 @@
           bookOrder: null,
           chapter: null,
           verseRange: '',
-          title: '공통 노트 / General Notes',
+          title: '개인 노트 / Personal Note',
           text: v1.general.text,
           completedAt: null,
           updatedAt: v1.general.updatedAt || new Date().toISOString()
@@ -8525,7 +8796,7 @@
           bookOrder: null,
           chapter: null,
           verseRange: '',
-          title: prev.title || (state.lang === 'km' ? '공통 노트' : 'General Notes'),
+          title: prev.title || (state.lang === 'km' ? '개인 노트' : 'Personal Note'),
           text: store.general.text,
           completedAt: null,
           updatedAt: store.general.updatedAt || new Date().toISOString()
@@ -8589,6 +8860,25 @@
       if (idx >= 0) v2.notes[idx] = { ...v2.notes[idx], ...noteObj };
       else v2.notes.push(noteObj);
       saveNotesV2(v2);
+    }
+
+    function deleteNoteV2(noteId) {
+      const v2 = loadNotesV2();
+      v2.notes = v2.notes.filter(n => n.id !== noteId);
+      saveNotesV2(v2);
+    }
+
+    function cleanupEmptyGhostPersonalNotes() {
+      const v2 = loadNotesV2();
+      const before = v2.notes.length;
+      v2.notes = v2.notes.filter(n => {
+        if (n.type === 'general' && !(n.text || '').trim()) {
+          const t = (n.title || '').trim();
+          if (!t || /^개인 노트(?:\s*#\d+)?$/.test(t) || /^Personal Note(?:\s*#\d+)?$/i.test(t)) return false;
+        }
+        return true;
+      });
+      if (v2.notes.length !== before) saveNotesV2(v2);
     }
 
     function getPastQtNotesForStudy(study) {
@@ -8660,12 +8950,12 @@
           bookOrder: null,
           chapter: null,
           verseRange: '',
-          title: isKo ? '공통 노트' : 'General Notes',
+          title: isKo ? '개인 노트' : 'Personal Note',
           text: merged,
           completedAt: null,
           updatedAt: new Date().toISOString()
         });
-        showToast(isKo ? '✓ 공통 노트에 합쳤습니다.' : '✓ Merged into General Notes.');
+        showToast(isKo ? '✓ 개인 노트에 합쳤습니다.' : '✓ Merged into Personal Note.');
       }
     }
 
@@ -8753,7 +9043,7 @@
       const bd = document.getElementById('notes-drawer-backdrop');
       const hadOverlayState = !!(history.state && history.state.bsfaOverlay === 'notes');
       if (bd) bd.classList.add('hidden');
-      notesState.viewingNoteId = null;
+      notesState.viewingNoteId = null; notesState.pickerMode = null; notesState.pickerBookOrder = null; notesState.pickerStudyMode = null;
       if (noteMeta && noteMeta.type === 'qt') {
         const catalog = await loadLanguageCatalog(state.lang);
         let sess = await resolveQtSession(noteMeta.plan || 'living_life', catalog, noteMeta.date);
@@ -8799,7 +9089,7 @@
     function openNotesDrawer(defaultTab) {
       const bd = document.getElementById('notes-drawer-backdrop');
       if (!bd) return;
-      notesState.viewingNoteId = null;
+      notesState.viewingNoteId = null; notesState.pickerMode = null; notesState.pickerBookOrder = null; notesState.pickerStudyMode = null;
       if (defaultTab) {
         notesState.activeTab = (defaultTab === 'general' || defaultTab === 'qt') ? 'all' : defaultTab;
       } else {
@@ -8829,7 +9119,7 @@
       flushAnyOpenNoteInputs();
       const bd = document.getElementById('notes-drawer-backdrop');
       if (!bd || bd.classList.contains('hidden')) return;
-      notesState.viewingNoteId = null;
+      notesState.viewingNoteId = null; notesState.pickerMode = null; notesState.pickerBookOrder = null; notesState.pickerStudyMode = null;
       bd.classList.add('hidden');
       if (!fromPopstate && history.state && history.state.bsfaOverlay === 'notes') {
         bsfaIgnoreNextPopstate = true;
@@ -8837,13 +9127,434 @@
       }
     }
 
+    const NOTE_MAX_CHARS = 2000;
+    const MAX_PERSONAL_NOTES = 30;
+
+    function getNotesForCurrentStudy(v2, study) {
+      if (!study) return [];
+      const canon = (study.id || '').replace(/^(?:km|em)-/i, '').toLowerCase();
+      const anchor = extractScriptureAnchor(study);
+      return v2.notes
+        .filter(n => {
+          if (n.type !== 'study') return false;
+          if (!((n.text || '').trim() || (n.title || '').trim())) return false;
+          const nCanon = (n.studyId || '').replace(/^(?:km|em)-/i, '').toLowerCase();
+          if (n.studyId && (n.studyId === study.id || (canon && nCanon === canon))) return true;
+          if (anchor.bookOrder && n.bookOrder && Number(n.bookOrder) === Number(anchor.bookOrder)
+              && anchor.chapter && n.chapter && Number(n.chapter) === Number(anchor.chapter)) return true;
+          return false;
+        })
+        .sort((a, b) => String(b.updatedAt || b.date || '').localeCompare(String(a.updatedAt || a.date || '')));
+    }
+
+    function getQtNotesForContext(v2, study, qtSess) {
+      const todayKey = (qtSess && qtSess.date) || getDailyQtDateKey();
+      const anchor = study ? extractScriptureAnchor(study) : {};
+      const refLabel = ((qtSess && qtSess.refLabel) || (study && study.label) || '').trim().toLowerCase();
+      return v2.notes
+        .filter(n => {
+          if (n.type !== 'qt') return false;
+          if (!((n.text || '').trim() || n.completedAt)) return false;
+          if (qtSess && n.date === todayKey) return true;
+          if (study && n.studyId && n.studyId === study.id) return true;
+          if (anchor.bookOrder && n.bookOrder && Number(n.bookOrder) === Number(anchor.bookOrder)
+              && anchor.chapter && n.chapter && Number(n.chapter) === Number(anchor.chapter)) return true;
+          if (refLabel && (n.title || '').trim().toLowerCase().includes(refLabel)) return true;
+          return false;
+        })
+        .sort((a, b) => String(b.updatedAt || b.date || '').localeCompare(String(a.updatedAt || a.date || '')));
+    }
+
+    function openDraftEditorFromPreset(draft) {
+      notesState.pickerMode = null;
+      notesState.pickerBookOrder = null;
+      notesState.pickerStudyMode = null;
+      notesState.draftNote = draft;
+      notesState.viewingNoteId = draft.id;
+      renderNotesDrawer();
+    }
+
+    function createQtDraftFromSession(sess, customPlan) {
+      const isKo = state.lang === 'km';
+      const todayStr = (sess && sess.date) || getDailyQtDateKey();
+      const plan = (sess && sess.plan) || customPlan || getActiveQtPlan();
+      const planName = getQtPlanDisplayName(plan, isKo);
+      const primaryStudy = (sess && sess.parts && sess.parts[0]) || null;
+      const anchor = primaryStudy ? extractScriptureAnchor(primaryStudy) : {};
+      const refLabel = (sess && sess.refLabel) || '';
+      const ts = Date.now();
+      const rnd = Math.floor(Math.random() * 1000);
+      const title = refLabel
+        ? `[${planName}] ${refLabel} (${todayStr})`
+        : (isKo ? `[${planName}] Q.T. 묵상 (${todayStr})` : `[${planName}] Q.T. Reflection (${todayStr})`);
+      const template = isKo
+        ? `📅 날짜: ${todayStr}\n📖 본문: ${refLabel || '(본문을 입력하세요)'} (${planName})\n\n✨ 와닿은 말씀:\n\n\n🙏 적용 및 기도:\n`
+        : `📅 Date: ${todayStr}\n📖 Passage: ${refLabel || '(Enter passage)'} (${planName})\n\n✨ Key Verse & Reflection:\n\n\n🙏 Application & Prayer:\n`;
+      openDraftEditorFromPreset({
+        id: `qt_${plan}_${todayStr}_${ts}_${rnd}`,
+        type: 'qt',
+        plan,
+        date: todayStr,
+        studyId: (primaryStudy && primaryStudy.id) || null,
+        studyIds: (sess && sess.parts ? sess.parts.map(p => p.id) : []),
+        bookOrder: anchor.bookOrder || null,
+        chapter: anchor.chapter || null,
+        verseRange: refLabel || anchor.verseRange || '',
+        title,
+        text: template,
+        completedAt: null,
+        updatedAt: new Date().toISOString()
+      });
+    }
+
+    function createStudyDraftFromStudy(study) {
+      const isKo = state.lang === 'km';
+      const todayStr = getDailyQtDateKey();
+      const anchor = study ? extractScriptureAnchor(study) : {};
+      const modeKey = ((study && study.mode) || 'chapter').toLowerCase();
+      const modeLabel = (UI_TEXT[state.lang] && UI_TEXT[state.lang].modes && UI_TEXT[state.lang].modes[modeKey]) || modeKey;
+      const label = (study && study.label) || (isKo ? '말씀 노트' : 'Study Note');
+      const ts = Date.now();
+      const rnd = Math.floor(Math.random() * 1000);
+      const title = `${label} (${todayStr})`;
+      const template = isKo
+        ? `📖 본문: ${label} (${modeLabel})\n📅 날짜: ${todayStr}\n\n📝 핵심 정리 / 배운 점:\n\n\n🙏 삶에 적용하기:\n`
+        : `📖 Passage: ${label} (${modeLabel})\n📅 Date: ${todayStr}\n\n📝 Key Takeaways:\n\n\n🙏 Application:\n`;
+      openDraftEditorFromPreset({
+        id: `study_${(study && study.id) || 'note'}_${ts}_${rnd}`,
+        type: 'study',
+        date: todayStr,
+        studyId: (study && study.id) || null,
+        bookOrder: anchor.bookOrder || null,
+        chapter: anchor.chapter || null,
+        verseRange: anchor.verseRange || '',
+        title,
+        text: template,
+        completedAt: null,
+        updatedAt: new Date().toISOString()
+      });
+    }
+
+    function startNewDraftNote(type) {
+      const isKo = state.lang === 'km';
+      cleanupEmptyGhostPersonalNotes();
+      const curV2 = loadNotesV2();
+      if (type === 'general') {
+        const pNotes = curV2.notes.filter(n => n.type === 'general');
+        if (pNotes.length >= MAX_PERSONAL_NOTES) {
+          showToast(isKo
+            ? `개인 노트는 최대 ${MAX_PERSONAL_NOTES}개까지 저장할 수 있어요. 기존 노트를 정리해 주세요.`
+            : `You can keep up to ${MAX_PERSONAL_NOTES} Personal Notes. Delete an older one to add more.`);
+          return;
+        }
+        const todayStr = getDailyQtDateKey();
+        const ts = Date.now();
+        const rnd = Math.floor(Math.random() * 1000);
+        openDraftEditorFromPreset({
+          id: `personal_${ts}_${rnd}`,
+          type: 'general',
+          date: todayStr,
+          studyId: null,
+          bookOrder: null,
+          chapter: null,
+          verseRange: '',
+          title: isKo ? `개인 노트 #${pNotes.length + 1}` : `Personal Note #${pNotes.length + 1}`,
+          text: '',
+          completedAt: null,
+          updatedAt: new Date().toISOString()
+        });
+        return;
+      }
+      // For Q.T. and Study Notes, launch the Smart Picker!
+      notesState.viewingNoteId = null;
+      notesState.draftNote = null;
+      notesState.pickerMode = type; // 'qt' | 'study'
+      notesState.pickerBookOrder = null;
+      notesState.pickerStudyMode = null;
+      if (!notesState.pickerTestament) notesState.pickerTestament = 'OT';
+      renderNotesDrawer();
+    }
+
+    function renderNotePickerView(bodyEl) {
+      const isKo = state.lang === 'km';
+      const mode = notesState.pickerMode;
+
+      const bar = document.createElement('div');
+      bar.className = 'note-detail-bar';
+      const backBtn = document.createElement('button');
+      backBtn.type = 'button';
+      backBtn.className = 'note-detail-back';
+      backBtn.textContent = isKo ? '← 목록으로' : '← Back to List';
+      backBtn.addEventListener('click', () => {
+        notesState.pickerMode = null;
+        notesState.pickerBookOrder = null;
+        notesState.pickerStudyMode = null;
+        renderNotesDrawer();
+      });
+      const badge = document.createElement('span');
+      badge.className = `notes-kind-badge ${mode}`;
+      badge.textContent = mode === 'qt'
+        ? (isKo ? '✦ 최신 Q.T. 선택' : '✦ Choose Latest Q.T.')
+        : (isKo ? '📖 말씀 본문 선택' : '📖 Choose Passage');
+      bar.appendChild(backBtn);
+      bar.appendChild(badge);
+      bodyEl.appendChild(bar);
+
+      if (mode === 'qt') {
+        const sub = document.createElement('div');
+        sub.style.cssText = 'font-size:0.8rem;color:var(--text-muted);margin:2px 0 10px;';
+        sub.textContent = isKo
+          ? '최신 Q.T.를 선택하면 날짜, 본문, 묵상 양식이 노트에 자동으로 채워집니다.'
+          : 'Pick a latest Q.T. plan to auto-fill the date, passage, and reflection template.';
+        bodyEl.appendChild(sub);
+
+        const wrap = document.createElement('div');
+        wrap.id = 'smart-qt-picker-list';
+        wrap.innerHTML = `<p style="font-size:0.84rem;color:var(--text-muted);text-align:center;padding:16px 0;">${isKo ? '최신 Q.T. 본문을 불러오는 중...' : 'Loading latest Q.T. passages...'}</p>`;
+        bodyEl.appendChild(wrap);
+
+        (async () => {
+          try {
+            const catalog = await loadLanguageCatalog(state.lang);
+            const todayKey = getDailyQtDateKey();
+            const [llSess, maeilSess] = await Promise.all([
+              resolveQtSession('living_life', catalog, todayKey).catch(() => null),
+              resolveQtSession('maeil', catalog, todayKey).catch(() => null)
+            ]);
+            if (notesState.pickerMode !== 'qt') return;
+            wrap.innerHTML = '';
+
+            const plans = [
+              { key: 'living_life', icon: '📖', nameKo: '생명의 삶', nameEn: 'Living Life', sess: llSess },
+              { key: 'maeil', icon: '📅', nameKo: '매일성경', nameEn: 'Maeil Bible', sess: maeilSess }
+            ];
+            plans.forEach(p => {
+              const card = document.createElement('button');
+              card.type = 'button';
+              card.dataset.smartQtPlan = p.key;
+              card.className = 'notes-list-card';
+              card.style.cssText = 'width:100%;text-align:left;cursor:pointer;display:block;margin-bottom:8px;padding:12px 14px;border:1.5px solid var(--border);';
+              const refTxt = (p.sess && p.sess.refLabel) || (isKo ? '최신 본문' : 'Latest Passage');
+              const dateTxt = (p.sess && p.sess.date) || todayKey;
+              const titleSub = (p.sess && p.sess.titleKo && isKo) ? ` · ${p.sess.titleKo}` : '';
+              card.innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+                  <span style="font-weight:800;font-size:0.9rem;color:var(--text);">${p.icon} ${escapeHtml(isKo ? p.nameKo : p.nameEn)} <span style="font-size:0.72rem;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(154,115,32,0.14);color:#9A7320;margin-left:4px;">${isKo ? '최신' : 'Latest'}</span></span>
+                  <span style="font-size:0.74rem;color:var(--text-muted);font-weight:600;">${escapeHtml(dateTxt)}</span>
+                </div>
+                <div style="font-size:0.84rem;font-weight:700;color:var(--accent);">${escapeHtml(refTxt + titleSub)}</div>
+                <div style="font-size:0.74rem;color:var(--text-muted);margin-top:3px;">${isKo ? '탭하면 제목·본문·묵상 양식이 자동 입력됩니다 →' : 'Tap to auto-fill title, passage & template →'}</div>
+              `;
+              card.addEventListener('click', () => createQtDraftFromSession(p.sess, p.key));
+              wrap.appendChild(card);
+            });
+
+            const customBtn = document.createElement('button');
+            customBtn.type = 'button';
+            customBtn.className = 'bible-select';
+            customBtn.style.cssText = 'width:100%;padding:9px 12px;margin-top:4px;cursor:pointer;font-size:0.8rem;font-weight:700;text-align:center;';
+            customBtn.textContent = isKo ? '✏️ 직접 입력 (다른 날짜 / 자유 Q.T.)' : '✏️ Custom Q.T. (Any Date / Passage)';
+            customBtn.addEventListener('click', () => createQtDraftFromSession(null, getActiveQtPlan()));
+            wrap.appendChild(customBtn);
+          } catch (_) {
+            if (notesState.pickerMode === 'qt') {
+              wrap.innerHTML = `<p style="font-size:0.84rem;color:var(--text-muted);text-align:center;">${isKo ? 'Q.T. 정보를 불러오지 못했습니다.' : 'Could not load Q.T. info.'}</p>`;
+            }
+          }
+        })();
+        return;
+      }
+
+      // Smart Study Picker ('study')
+      const curStudy = (state.currentStudy && !state.qtSession) ? state.currentStudy : null;
+      if (curStudy && !notesState.pickerBookOrder) {
+        const modeKey = (curStudy.mode || 'chapter').toLowerCase();
+        const modeLabel = (UI_TEXT[state.lang] && UI_TEXT[state.lang].modes && UI_TEXT[state.lang].modes[modeKey]) || modeKey;
+        const curCard = document.createElement('button');
+        curCard.type = 'button';
+        curCard.id = 'btn-smart-study-current';
+        curCard.className = 'notes-list-card';
+        curCard.style.cssText = 'width:100%;text-align:left;cursor:pointer;display:block;margin-bottom:12px;padding:12px 14px;border:1.8px solid #2E7D5B;background:linear-gradient(135deg,rgba(46,125,91,0.12),rgba(46,125,91,0.04));';
+        curCard.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+            <span style="font-size:0.72rem;font-weight:800;padding:2px 8px;border-radius:999px;background:#2E7D5B;color:#fff;">✨ ${escapeHtml(isKo ? '지금 보고 있는 말씀' : 'Currently Viewing')}</span>
+            <span style="font-size:0.74rem;font-weight:700;color:#2E7D5B;">${escapeHtml(modeLabel)} · ${escapeHtml(getDailyQtDateKey())}</span>
+          </div>
+          <div style="font-size:0.96rem;font-weight:800;color:var(--text);">${escapeHtml(curStudy.label || curStudy.id)}</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);margin-top:3px;">${escapeHtml(isKo ? '탭하면 이 본문과 오늘 날짜가 자동으로 채워집니다 →' : 'Tap to auto-fill this passage & today\'s date →')}</div>
+        `;
+        curCard.addEventListener('click', () => createStudyDraftFromStudy(curStudy));
+        bodyEl.appendChild(curCard);
+
+        const divLbl = document.createElement('div');
+        divLbl.style.cssText = 'font-size:0.76rem;font-weight:700;color:var(--text-muted);margin:4px 0 8px;';
+        divLbl.textContent = isKo ? '또는 다른 말씀 선택 (성경 66권)' : 'Or choose another passage (66 Books)';
+        bodyEl.appendChild(divLbl);
+      }
+
+      const pickerWrap = document.createElement('div');
+      pickerWrap.id = 'smart-study-picker-wrap';
+      bodyEl.appendChild(pickerWrap);
+
+      if (!notesState.pickerBookOrder) {
+        // Step 1: 66-Book Selector (OT 39 / NT 27)
+        const testRow = document.createElement('div');
+        testRow.style.cssText = 'display:flex;gap:6px;margin-bottom:8px;';
+        ['OT', 'NT'].forEach(tKey => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.pickerTestament = tKey;
+          btn.className = 'notes-filter-chip' + (notesState.pickerTestament === tKey ? ' active' : '');
+          btn.style.flex = '1';
+          btn.textContent = tKey === 'OT'
+            ? (isKo ? '구약 (39권)' : 'Old Testament (39)')
+            : (isKo ? '신약 (27권)' : 'New Testament (27)');
+          btn.addEventListener('click', () => {
+            notesState.pickerTestament = tKey;
+            renderNotesDrawer();
+          });
+          testRow.appendChild(btn);
+        });
+        pickerWrap.appendChild(testRow);
+
+        const grid = document.createElement('div');
+        grid.style.cssText = 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;';
+        BIBLE_BOOKS.filter(b => b.t === notesState.pickerTestament).forEach(b => {
+          const bBtn = document.createElement('button');
+          bBtn.type = 'button';
+          bBtn.dataset.pickerBookOrder = String(b.order);
+          bBtn.className = 'bible-select';
+          bBtn.style.cssText = 'padding:8px 6px;font-size:0.78rem;font-weight:700;cursor:pointer;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+          bBtn.textContent = isKo ? b.ko : b.en;
+          bBtn.addEventListener('click', () => {
+            notesState.pickerBookOrder = b.order;
+            notesState.pickerStudyMode = null;
+            renderNotesDrawer();
+          });
+          grid.appendChild(bBtn);
+        });
+        pickerWrap.appendChild(grid);
+        return;
+      }
+
+      // Step 2: Mode (Full / Chapter / Disect) + Passages for selected book
+      const bookMeta = BIBLE_BOOKS.find(b => b.order === Number(notesState.pickerBookOrder));
+      const stepHead = document.createElement('div');
+      stepHead.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;';
+      const backBooks = document.createElement('button');
+      backBooks.type = 'button';
+      backBooks.className = 'bible-select';
+      backBooks.style.cssText = 'padding:5px 10px;font-size:0.76rem;cursor:pointer;font-weight:700;';
+      backBooks.textContent = isKo ? '← 66권 다시 선택' : '← All 66 Books';
+      backBooks.addEventListener('click', () => {
+        notesState.pickerBookOrder = null;
+        notesState.pickerStudyMode = null;
+        renderNotesDrawer();
+      });
+      const bkTitle = document.createElement('strong');
+      bkTitle.style.cssText = 'font-size:0.92rem;color:var(--text);';
+      bkTitle.textContent = bookMeta ? (isKo ? bookMeta.ko : bookMeta.en) : '';
+      stepHead.appendChild(backBooks);
+      stepHead.appendChild(bkTitle);
+      pickerWrap.appendChild(stepHead);
+
+      const listArea = document.createElement('div');
+      listArea.innerHTML = `<p style="font-size:0.82rem;color:var(--text-muted);text-align:center;padding:12px 0;">${isKo ? '본문 목록을 불러오는 중...' : 'Loading passages...'}</p>`;
+      pickerWrap.appendChild(listArea);
+
+      (async () => {
+        try {
+          const catalog = await loadLanguageCatalog(state.lang);
+          if (notesState.pickerMode !== 'study' || Number(notesState.pickerBookOrder) !== Number(bookMeta && bookMeta.order)) return;
+          const forBook = catalog.filter(s => Number(s.bookOrder) === Number(bookMeta.order)).sort(compareStudies);
+          const availModes = ['full', 'chapter', 'disect'].filter(m => forBook.some(s => (s.mode || '').toLowerCase() === m));
+          if (!availModes.length) {
+            listArea.innerHTML = `<p style="font-size:0.84rem;color:var(--text-muted);text-align:center;padding:14px 0;">${isKo ? '이 책의 말씀 공부 자료가 아직 없습니다.' : 'No study guides available for this book yet.'}</p>`;
+            return;
+          }
+          if (!notesState.pickerStudyMode || !availModes.includes(notesState.pickerStudyMode)) {
+            notesState.pickerStudyMode = availModes.includes('chapter') ? 'chapter' : availModes[0];
+          }
+          listArea.innerHTML = '';
+
+          const modeRow = document.createElement('div');
+          modeRow.style.cssText = 'display:flex;gap:6px;margin-bottom:10px;';
+          const modeLabels = {
+            full: isKo ? '📖 권별' : '📖 Full',
+            chapter: isKo ? '📑 장별' : '📑 Chapter',
+            disect: isKo ? '🔍 구절별' : '🔍 Disect'
+          };
+          availModes.forEach(mk => {
+            const cnt = forBook.filter(s => (s.mode || '').toLowerCase() === mk).length;
+            const mBtn = document.createElement('button');
+            mBtn.type = 'button';
+            mBtn.dataset.pickerMode = mk;
+            mBtn.className = 'notes-filter-chip' + (notesState.pickerStudyMode === mk ? ' active' : '');
+            mBtn.style.flex = '1';
+            mBtn.textContent = `${modeLabels[mk] || mk} (${cnt})`;
+            mBtn.addEventListener('click', () => {
+              notesState.pickerStudyMode = mk;
+              renderNotesDrawer();
+            });
+            modeRow.appendChild(mBtn);
+          });
+          listArea.appendChild(modeRow);
+
+          const filtered = forBook.filter(s => (s.mode || '').toLowerCase() === notesState.pickerStudyMode);
+          const pGrid = document.createElement('div');
+          pGrid.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;';
+          filtered.forEach(st => {
+            const pBtn = document.createElement('button');
+            pBtn.type = 'button';
+            pBtn.dataset.pickerStudyId = st.id;
+            pBtn.className = 'notes-list-card';
+            pBtn.style.cssText = 'margin:0;padding:9px 10px;text-align:left;cursor:pointer;font-size:0.8rem;font-weight:700;color:var(--text);';
+            pBtn.textContent = st.label || st.id;
+            pBtn.addEventListener('click', () => createStudyDraftFromStudy(st));
+            pGrid.appendChild(pBtn);
+          });
+          listArea.appendChild(pGrid);
+        } catch (_) {
+          listArea.innerHTML = `<p style="font-size:0.82rem;color:var(--text-muted);text-align:center;">${isKo ? '본문을 불러오지 못했습니다.' : 'Failed to load passages.'}</p>`;
+        }
+      })();
+    }
+
+    function renderNoteCard(entry, isKo) {
+      const card = document.createElement('div');
+      card.className = 'notes-list-card';
+      let badgeLabel;
+      if (entry.type === 'qt') {
+        const planTag = entry.plan === 'maeil' ? (isKo ? '매일성경' : 'Maeil') : (isKo ? '생명의 삶' : 'Living Life');
+        badgeLabel = (entry.completedAt ? '✓ ' : '') + `Q.T. · ${planTag}`;
+      } else if (entry.type === 'general') {
+        badgeLabel = isKo ? '📌 개인 노트' : '📌 Personal';
+      } else {
+        badgeLabel = isKo ? '📖 말씀 노트' : '📖 Study';
+      }
+      const dateStr = entry.type === 'qt' ? (entry.date || '') : formatNoteDate(entry.updatedAt || entry.date);
+      const preview = (entry.text && entry.text.trim())
+        ? entry.text.trim()
+        : (entry.type === 'qt' ? (isKo ? 'Q.T. 묵상 완료' : 'Q.T. Completed') : (isKo ? '(내용 없음)' : '(Empty note)'));
+      card.innerHTML = `<div class="notes-list-head"><span class="notes-list-title"><span class="notes-kind-badge ${entry.type}">${escapeHtml(badgeLabel)}</span>${escapeHtml(entry.title || entry.date || '')}</span><span class="notes-list-date">${escapeHtml(dateStr)}</span></div><div class="notes-list-preview">${escapeHtml(preview)}</div>`;
+      card.addEventListener('click', () => {
+        notesState.draftNote = null;
+        notesState.viewingNoteId = entry.id;
+        renderNotesDrawer();
+      });
+      return card;
+    }
+
     function renderNoteDetailView(bodyEl, noteId) {
       const isKo = state.lang === 'km';
       const savedBadge = document.getElementById('lbl-notes-saved');
       const v2 = loadNotesV2();
-      const note = v2.notes.find(n => n.id === noteId);
+      const isDraft = !!(notesState.draftNote && notesState.draftNote.id === noteId);
+      const existingNote = v2.notes.find(n => n.id === noteId);
+      const note = existingNote || (isDraft ? notesState.draftNote : null);
       if (!note) {
-        notesState.viewingNoteId = null;
+        notesState.draftNote = null;
+        notesState.viewingNoteId = null; notesState.pickerMode = null; notesState.pickerBookOrder = null; notesState.pickerStudyMode = null;
         renderNotesDrawer();
         return;
       }
@@ -8855,12 +9566,17 @@
       backBtn.className = 'note-detail-back';
       backBtn.textContent = isKo ? '← 목록으로' : '← Back to List';
       backBtn.addEventListener('click', () => {
-        notesState.viewingNoteId = null;
+        // Only keep draft if user actually wrote content; discard empty unsaved drafts cleanly
+        if (notesState.draftNote && notesState.draftNote.id === note.id && !ta.value.trim()) {
+          notesState.draftNote = null;
+        }
+        notesState.viewingNoteId = null; notesState.pickerMode = null; notesState.pickerBookOrder = null; notesState.pickerStudyMode = null;
         renderNotesDrawer();
       });
+
       const badgeLabel = note.type === 'qt'
         ? `✦ Q.T. · ${note.date || ''}`
-        : (note.type === 'general' ? (isKo ? '📌 공통 노트' : '📌 General') : (isKo ? '📖 말씀 노트' : '📖 Study'));
+        : (note.type === 'general' ? (isKo ? '📌 개인 노트' : '📌 Personal Note') : (isKo ? '📖 말씀 노트' : '📖 Study Note'));
       const badge = document.createElement('span');
       badge.className = `notes-kind-badge ${note.type}`;
       badge.textContent = badgeLabel;
@@ -8868,78 +9584,136 @@
       bar.appendChild(badge);
       bodyEl.appendChild(bar);
 
-      const titleEl = document.createElement('div');
-      titleEl.style.cssText = 'font-size:0.98rem;font-weight:700;color:var(--text);';
-      titleEl.textContent = note.title || note.date || (isKo ? '노트' : 'Note');
-      bodyEl.appendChild(titleEl);
+      // Editable title for ALL 3 note types (helps distinguish multiple notes on the same passage/Q.T.)
+      const titleInputEl = document.createElement('input');
+      titleInputEl.type = 'text';
+      titleInputEl.maxLength = 60;
+      titleInputEl.value = note.title || (note.type === 'general' ? (isKo ? '개인 노트' : 'Personal Note') : (note.date || (isKo ? '노트' : 'Note')));
+      titleInputEl.placeholder = isKo ? '노트 제목을 입력하세요...' : 'Enter note title...';
+      titleInputEl.style.cssText = 'width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:0.94rem;font-weight:700;margin-bottom:8px;box-sizing:border-box;';
+      bodyEl.appendChild(titleInputEl);
 
       const ta = document.createElement('textarea');
       ta.className = 'notes-textarea';
-      ta.style.minHeight = '190px';
+      ta.style.minHeight = '195px';
+      ta.maxLength = NOTE_MAX_CHARS;
       ta.value = note.text || '';
-      ta.placeholder = isKo ? '여기에 내용을 적거나 수정하세요...' : 'Read or edit your note here...';
-      const flushDetail = () => {
-        if (note.type === 'qt' && note.date === getDailyQtDateKey()) {
-          saveTodayQtTextImmediate(ta.value, note.date, ta);
-        } else {
-          upsertNoteV2({ id: note.id, text: ta.value, updatedAt: new Date().toISOString() });
-        }
-        if (savedBadge) savedBadge.textContent = isKo ? '저장됨' : 'Saved';
+      ta.placeholder = isKo ? '여기에 묵상이나 메모를 작성하고 저장 버튼을 눌러주세요...' : 'Write your reflection or study note here, then tap Save...';
+
+      const charCountEl = document.createElement('div');
+      charCountEl.style.cssText = 'text-align:right;font-size:0.74rem;font-weight:700;margin:4px 2px 10px;color:var(--text-muted);';
+      const updateCharCount = () => {
+        const len = ta.value.length;
+        charCountEl.textContent = isKo
+          ? `${len.toLocaleString()} / ${NOTE_MAX_CHARS.toLocaleString()}자 (약 500단어)`
+          : `${len.toLocaleString()} / ${NOTE_MAX_CHARS.toLocaleString()} chars (~500 words)`;
+        charCountEl.style.color = len >= NOTE_MAX_CHARS ? '#B55239' : 'var(--text-muted)';
       };
-      ['input', 'compositionend', 'change', 'blur'].forEach(ev => ta.addEventListener(ev, flushDetail));
+
+      const persistNote = (explicitSave) => {
+        if (ta.value.length > NOTE_MAX_CHARS) ta.value = ta.value.slice(0, NOTE_MAX_CHARS);
+        updateCharCount();
+        const trimmedTitle = titleInputEl.value.trim()
+          || (note.type === 'general' ? (isKo ? '개인 노트' : 'Personal Note') : (note.title || note.date || (isKo ? '노트' : 'Note')));
+        // Don't create ghost empty drafts on passive blur unless user explicitly clicked Save or typed text
+        if (!explicitSave && notesState.draftNote && notesState.draftNote.id === note.id && !ta.value.trim()) {
+          return false;
+        }
+        const payload = {
+          ...note,
+          title: trimmedTitle,
+          text: ta.value,
+          updatedAt: new Date().toISOString()
+        };
+        upsertNoteV2(payload);
+        notesState.draftNote = null;
+        if (savedBadge) savedBadge.textContent = isKo ? '저장됨' : 'Saved';
+        return true;
+      };
+
+      ['input', 'compositionend', 'change'].forEach(ev => {
+        ta.addEventListener(ev, () => persistNote(false));
+        titleInputEl.addEventListener(ev, () => persistNote(false));
+      });
       bodyEl.appendChild(ta);
+      updateCharCount();
+      bodyEl.appendChild(charCountEl);
 
       const actions = document.createElement('div');
       actions.className = 'note-detail-actions';
+      actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;';
+
+      // Primary explicit Save button!
+      const saveBtn = document.createElement('button');
+      saveBtn.type = 'button';
+      saveBtn.id = 'btn-note-detail-save';
+      saveBtn.className = 'qt-share-btn';
+      saveBtn.style.cssText = 'padding:8px 16px;font-size:0.84rem;font-weight:800;background:#2E7D5B;color:#fff;border:none;border-radius:10px;cursor:pointer;';
+      saveBtn.textContent = isKo ? '✓ 저장' : '✓ Save';
+      saveBtn.addEventListener('click', () => {
+        if (!ta.value.trim() && !titleInputEl.value.trim()) {
+          showToast(isKo ? '내용을 먼저 입력해 주세요.' : 'Please write something first.');
+          ta.focus();
+          return;
+        }
+        persistNote(true);
+        showToast(isKo ? '✓ 노트가 저장되었습니다!' : '✓ Note saved!');
+        notesState.viewingNoteId = null; notesState.pickerMode = null; notesState.pickerBookOrder = null; notesState.pickerStudyMode = null;
+        renderNotesDrawer();
+      });
+      actions.appendChild(saveBtn);
 
       const shareBtn = document.createElement('button');
       shareBtn.type = 'button';
-      shareBtn.className = 'qt-share-btn';
-      shareBtn.style.padding = '7px 12px';
-      shareBtn.style.fontSize = '0.78rem';
+      shareBtn.className = 'bible-select';
+      shareBtn.style.cssText = 'padding:8px 12px;font-size:0.8rem;cursor:pointer;';
       shareBtn.textContent = isKo ? '↗ 나누기' : '↗ Share';
       shareBtn.addEventListener('click', async () => {
-        flushDetail();
-        if (note.type === 'qt' && note.date) {
-          await shareTodayQt(note.date);
-        } else {
-          const txt = `${note.title || ''}\n\n${ta.value.trim()}`.trim();
-          if (navigator.share) {
-            try { await navigator.share({ text: txt }); return; } catch (_) {}
-          }
-          try {
-            await navigator.clipboard.writeText(txt);
-            showToast(isKo ? '노트가 복사되었습니다.' : 'Note copied.');
-          } catch (_) {}
+        persistNote(false);
+        const txt = `${titleInputEl.value.trim()}
+
+${ta.value.trim()}`.trim();
+        if (!txt) return;
+        if (navigator.share) {
+          try { await navigator.share({ text: txt }); return; } catch (_) {}
         }
+        try {
+          await navigator.clipboard.writeText(txt);
+          showToast(isKo ? '노트가 복사되었습니다.' : 'Note copied.');
+        } catch (_) {}
       });
       actions.appendChild(shareBtn);
-
-      if (note.type === 'qt') {
-        const moveBtn = document.createElement('button');
-        moveBtn.type = 'button';
-        moveBtn.className = 'bible-select';
-        moveBtn.style.cursor = 'pointer';
-        moveBtn.textContent = isKo ? '→ 일반 노트로 합치기' : '→ Merge to Regular';
-        moveBtn.addEventListener('click', () => {
-          flushDetail();
-          mergeNoteIntoRegular(note.id);
-        });
-        actions.appendChild(moveBtn);
-      }
 
       if (note.type !== 'general' && (note.studyId || note.title)) {
         const openBtn = document.createElement('button');
         openBtn.type = 'button';
         openBtn.className = 'bible-select';
-        openBtn.style.cursor = 'pointer';
-        openBtn.textContent = isKo ? '📖 본문 열기 →' : '📖 Open Passage →';
+        openBtn.style.cssText = 'padding:8px 12px;font-size:0.8rem;cursor:pointer;';
+        openBtn.textContent = isKo ? '📖 본문 열기' : '📖 Passage';
         openBtn.addEventListener('click', () => {
-          flushDetail();
+          persistNote(false);
           navigateToStudyFromNotes(note.studyId, note);
         });
         actions.appendChild(openBtn);
       }
+
+      // Delete button (for existing saved notes)
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.id = 'btn-note-detail-delete';
+      delBtn.className = 'bible-select';
+      delBtn.style.cssText = 'padding:8px 12px;font-size:0.8rem;cursor:pointer;color:#B55239;border-color:rgba(181,82,57,0.35);margin-left:auto;';
+      delBtn.textContent = isKo ? '🗑 삭제' : '🗑 Delete';
+      delBtn.addEventListener('click', () => {
+        if (existingNote) {
+          deleteNoteV2(note.id);
+          showToast(isKo ? '노트가 삭제되었습니다.' : 'Note deleted.');
+        }
+        notesState.draftNote = null;
+        notesState.viewingNoteId = null; notesState.pickerMode = null; notesState.pickerBookOrder = null; notesState.pickerStudyMode = null;
+        renderNotesDrawer();
+      });
+      actions.appendChild(delBtn);
 
       bodyEl.appendChild(actions);
     }
@@ -9007,9 +9781,9 @@
 
     function renderNotesDrawer() {
       syncNotesLabels();
+      cleanupEmptyGhostPersonalNotes();
       const isKo = state.lang === 'km';
       const bodyEl = document.getElementById('notes-drawer-body');
-      const savedBadge = document.getElementById('lbl-notes-saved');
       if (!bodyEl) return;
 
       document.querySelectorAll('[data-notes-tab]').forEach(b => {
@@ -9018,203 +9792,153 @@
 
       bodyEl.innerHTML = '';
 
-      // If inspecting/editing a specific note, show In-Drawer Note Detail View
       if (notesState.viewingNoteId) {
         renderNoteDetailView(bodyEl, notesState.viewingNoteId);
         return;
       }
 
+      if (notesState.pickerMode) {
+        renderNotePickerView(bodyEl);
+        return;
+      }
+
       const v2 = loadNotesV2();
-      const store = loadNotesStore();
 
       if (notesState.activeTab === 'passage') {
         if (!state.currentStudy) {
-          // No passage open -> show quick General Note editor directly
+          // Home Screen -> Show Personal Notes list (0/30) directly!
+          const pList = v2.notes
+            .filter(n => n.type === 'general' && ((n.text || '').trim() || (n.title || '').trim()))
+            .sort((a, b) => String(b.updatedAt || b.date || '').localeCompare(String(a.updatedAt || a.date || '')));
+          const headRow = document.createElement('div');
+          headRow.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;';
           const hdr = document.createElement('div');
-          hdr.style.cssText = 'font-size:0.86rem;font-weight:700;color:var(--accent);';
-          hdr.textContent = isKo ? '📌 공통 노트 (열린 본문이 없을 때 바로 기록)' : '📌 General Notes (Quick Scratchpad)';
-          const ta = document.createElement('textarea');
-          ta.className = 'notes-textarea';
-          ta.placeholder = isKo ? '기도 제목, 설교 요약, 자주 찾는 구절 등을 자유롭게 기록하세요...' : 'Jot down prayer requests, cross-book themes, or family worship notes...';
-          ta.value = (store.general && store.general.text) || '';
-          const flushGen = () => {
-            upsertNoteV2({
-              id: 'general_main',
-              type: 'general',
-              date: new Date().toISOString().slice(0, 10),
-              studyId: null,
-              bookOrder: null,
-              chapter: null,
-              verseRange: '',
-              title: isKo ? '공통 노트' : 'General Notes',
-              text: ta.value,
-              completedAt: null,
-              updatedAt: new Date().toISOString()
-            });
-            if (savedBadge) savedBadge.textContent = isKo ? '저장됨' : 'Saved';
-          };
-          ['input', 'compositionend', 'change', 'blur'].forEach(ev => ta.addEventListener(ev, flushGen));
           hdr.className = 'notes-context-pill general';
-          hdr.textContent = isKo ? '📌 자유 메모 (공통 노트)' : '📌 General Scratchpad';
-          ta.style.minHeight = '220px';
-          bodyEl.appendChild(hdr);
-          bodyEl.appendChild(ta);
-          bodyEl.appendChild(buildSingleNoteActionRow(() => ta.value, isKo ? '자유 메모' : 'General Note', false));
+          hdr.style.margin = '0';
+          hdr.textContent = isKo ? `📌 개인 노트 (${pList.length}/${MAX_PERSONAL_NOTES})` : `📌 Personal Notes (${pList.length}/${MAX_PERSONAL_NOTES})`;
+          const addBtn = document.createElement('button');
+          addBtn.type = 'button';
+          addBtn.id = 'btn-new-personal-note';
+          addBtn.className = 'qt-share-btn';
+          addBtn.style.cssText = 'padding:7px 12px;font-size:0.8rem;font-weight:700;cursor:pointer;white-space:nowrap;';
+          addBtn.textContent = isKo ? '+ 새 개인 노트' : '+ New Note';
+          addBtn.addEventListener('click', () => startNewDraftNote('general'));
+          headRow.appendChild(hdr);
+          headRow.appendChild(addBtn);
+          bodyEl.appendChild(headRow);
+
+          if (!pList.length) {
+            const empty = document.createElement('p');
+            empty.style.cssText = 'font-size:0.86rem;color:var(--text-muted);text-align:center;margin:20px 0;';
+            empty.textContent = isKo
+              ? '기도 제목, 설교 요약 등 개인 노트를 최대 30개까지 기록할 수 있어요.'
+              : 'Keep up to 30 personal notes for prayer requests, sermons, and study themes.';
+            bodyEl.appendChild(empty);
+          } else {
+            pList.forEach(entry => bodyEl.appendChild(renderNoteCard(entry, isKo)));
+          }
           return;
         }
 
-        const sid = state.currentStudy.id;
         const isViewingTodayQt = !!(state.qtSession);
-
         if (isViewingTodayQt) {
-          // Strictly containerized Daily Q.T. Note (zero regular-passage clutter)
+          // Multi-note Q.T. list for this passage / today's Q.T. (supports multiple Q.T.s on same passage!)
           const qtPlan = state.qtSession.plan || 'living_life';
           const todayKey = state.qtSession.date || getDailyQtDateKey();
+          const ctxNotes = getQtNotesForContext(v2, state.currentStudy, state.qtSession);
+          const headRow = document.createElement('div');
+          headRow.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;';
           const qtHdr = document.createElement('div');
-          qtHdr.style.cssText = 'font-size:0.88rem;font-weight:700;color:#9A7320;';
-          qtHdr.textContent = isKo
-            ? `✦ ${getQtPlanDisplayName(qtPlan, true)} Q.T. 묵상 노트 (${todayKey})`
-          : `✦ ${getQtPlanDisplayName(qtPlan, false)} Q.T. Reflection (${todayKey})`;
-          const qtSub = document.createElement('div');
-          qtSub.style.cssText = 'font-size:0.76rem;color:var(--text-muted);margin-bottom:4px;';
-          qtSub.textContent = isKo
-            ? `${state.qtSession.refLabel || ''} · 오늘 Q.T.의 모든 분할 본문과 한·영 전환 시 자동 유지됩니다.`
-            : `${state.qtSession.refLabel || ''} · Carries across all Q.T. parts and KM/EM switches.`;
-          const qtTa = document.createElement('textarea');
-          qtTa.id = 'qt-today-textarea';
-          qtTa.className = 'notes-textarea';
-          qtTa.style.minHeight = '220px';
-          qtTa.placeholder = isKo ? `오늘의 ${getQtPlanDisplayName(qtPlan, true)} 묵상, 적용, 기도를 적어보세요...` : `Write today's ${getQtPlanDisplayName(qtPlan, false)} reflection and prayer...`;
-          qtTa.value = getSavedTodayQtText(todayKey, qtPlan);
-          const flushQt = () => saveTodayQtTextImmediate(qtTa.value, todayKey, qtTa, qtPlan);
-          ['input', 'compositionend', 'change', 'blur'].forEach(ev => qtTa.addEventListener(ev, flushQt));
           qtHdr.className = 'notes-context-pill qt';
-          bodyEl.appendChild(qtHdr);
+          qtHdr.style.margin = '0';
+          qtHdr.textContent = isKo
+            ? `✦ ${getQtPlanDisplayName(qtPlan, true)} Q.T. (${ctxNotes.length})`
+            : `✦ ${getQtPlanDisplayName(qtPlan, false)} Q.T. (${ctxNotes.length})`;
+          const addQtBtn = document.createElement('button');
+          addQtBtn.type = 'button';
+          addQtBtn.id = 'btn-new-qt-note';
+          addQtBtn.className = 'qt-share-btn';
+          addQtBtn.style.cssText = 'padding:7px 12px;font-size:0.8rem;font-weight:700;cursor:pointer;white-space:nowrap;';
+          addQtBtn.textContent = isKo ? '+ 새 Q.T. 노트' : '+ New Q.T. Note';
+          addQtBtn.addEventListener('click', () => startNewDraftNote('qt'));
+          headRow.appendChild(qtHdr);
+          headRow.appendChild(addQtBtn);
+          bodyEl.appendChild(headRow);
+
+          const qtSub = document.createElement('div');
+          qtSub.style.cssText = 'font-size:0.76rem;color:var(--text-muted);margin-bottom:10px;';
+          qtSub.textContent = isKo
+            ? `${state.qtSession.refLabel || ''} (${todayKey}) · 같은 본문의 Q.T. 노트를 여러 개 남기고 모두 볼 수 있어요.`
+            : `${state.qtSession.refLabel || ''} (${todayKey}) · Keep multiple Q.T. notes on the same passage and view all of them.`;
           bodyEl.appendChild(qtSub);
-          bodyEl.appendChild(qtTa);
-          bodyEl.appendChild(buildSingleNoteActionRow(() => qtTa.value, `${state.qtSession.refLabel || ''} (${todayKey})`, true));
+
+          if (!ctxNotes.length) {
+            const empty = document.createElement('p');
+            empty.style.cssText = 'font-size:0.86rem;color:var(--text-muted);text-align:center;margin:18px 0;';
+            empty.textContent = isKo ? '아직 이 Q.T. 본문에 작성된 노트가 없어요. 위의 [+ 새 Q.T. 노트]를 눌러 기록해 보세요.' : 'No Q.T. notes for this passage yet. Tap "+ New Q.T. Note" above.';
+            bodyEl.appendChild(empty);
+          } else {
+            ctxNotes.forEach(entry => bodyEl.appendChild(renderNoteCard(entry, isKo)));
+          }
         } else {
-          // Strictly isolated Regular Study Note for this passage (zero Q.T. clutter)
-          const existing = store.passages[sid] || { title: state.currentStudy.label, text: '', updatedAt: null };
+          // Multi-note Study Notes list for this passage!
+          const studyNotes = getNotesForCurrentStudy(v2, state.currentStudy);
+          const headRow = document.createElement('div');
+          headRow.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;';
           const regHdr = document.createElement('div');
-          regHdr.style.cssText = 'font-size:0.86rem;font-weight:700;color:var(--accent);';
-          regHdr.textContent = (isKo ? '📖 말씀 노트: ' : '📖 Study Note: ') + (state.currentStudy.label || sid);
-          const regTa = document.createElement('textarea');
-          regTa.className = 'notes-textarea';
-          regTa.style.minHeight = '220px';
-          regTa.placeholder = isKo ? '이 본문의 일반 성경공부 메모를 적어보세요...' : 'Write regular study notes for this passage...';
-          regTa.value = existing.text || '';
-          const flushPassage = () => {
-            const anchor = extractScriptureAnchor(state.currentStudy);
-            upsertNoteV2({
-              id: 'study_' + sid,
-              type: 'study',
-              date: new Date().toISOString().slice(0, 10),
-              studyId: sid,
-              ...anchor,
-              title: state.currentStudy ? state.currentStudy.label : existing.title,
-              text: regTa.value,
-              completedAt: null,
-              updatedAt: new Date().toISOString()
-            });
-            if (savedBadge) savedBadge.textContent = isKo ? '저장됨' : 'Saved';
-          };
-          ['input', 'compositionend', 'change', 'blur'].forEach(ev => regTa.addEventListener(ev, flushPassage));
           regHdr.className = 'notes-context-pill study';
-          bodyEl.appendChild(regHdr);
-          bodyEl.appendChild(regTa);
-          bodyEl.appendChild(buildSingleNoteActionRow(() => regTa.value, state.currentStudy.label || sid, false));
+          regHdr.style.margin = '0';
+          regHdr.textContent = (isKo ? '📖 말씀 노트: ' : '📖 Study: ') + (state.currentStudy.label || state.currentStudy.id) + ` (${studyNotes.length})`;
+          const addStudyBtn = document.createElement('button');
+          addStudyBtn.type = 'button';
+          addStudyBtn.id = 'btn-new-study-note';
+          addStudyBtn.className = 'qt-share-btn';
+          addStudyBtn.style.cssText = 'padding:7px 12px;font-size:0.8rem;font-weight:700;cursor:pointer;white-space:nowrap;';
+          addStudyBtn.textContent = isKo ? '+ 새 말씀 노트' : '+ New Note';
+          addStudyBtn.addEventListener('click', () => startNewDraftNote('study'));
+          headRow.appendChild(regHdr);
+          headRow.appendChild(addStudyBtn);
+          bodyEl.appendChild(headRow);
+
+          if (!studyNotes.length) {
+            const empty = document.createElement('p');
+            empty.style.cssText = 'font-size:0.86rem;color:var(--text-muted);text-align:center;margin:18px 0;';
+            empty.textContent = isKo ? '이 본문에 저장된 말씀 노트가 없어요. [+ 새 말씀 노트]를 눌러 첫 노트를 남겨보세요.' : 'No study notes for this passage yet. Tap "+ New Note" above.';
+            bodyEl.appendChild(empty);
+          } else {
+            studyNotes.forEach(entry => bodyEl.appendChild(renderNoteCard(entry, isKo)));
+          }
         }
       } else if (notesState.activeTab === 'qt') {
-        const todayKey = (state.qtSession && state.qtSession.date) || getDailyQtDateKey();
-        const activePlan = (state.qtSession && state.qtSession.plan) || getActiveQtPlan();
-        const todayEntry = v2.notes.find(n => n.id === getQtNoteRecordId(activePlan, todayKey))
-          || (store.qtEntries && store.qtEntries[todayKey])
-          || {};
-        const todayTitle = (state.qtSession && state.qtSession.refLabel) || todayEntry.title || (isKo ? `오늘의 ${getQtPlanDisplayName(qtPlan, true)}` : `Today's ${getQtPlanDisplayName(qtPlan, false)}`);
-        const todayStudyId = todayEntry.studyId || (state.qtSession && state.qtSession.parts && state.qtSession.parts[0] && state.qtSession.parts[0].id) || '';
-        const doneToday = isDailyQtDoneToday(activePlan, todayKey) || !!todayEntry.completedAt;
-
-        const todayCard = document.createElement('div');
-        todayCard.className = 'qt-journal-card';
-        todayCard.innerHTML = `
-          <div class="qt-journal-head">
-            <div>
-              <div style="font-size:0.74rem;font-weight:700;color:#9A7320;">✦ ${escapeHtml(isKo ? `오늘의 Q.T. 묵상 · ${todayKey}` : `Today's Q.T. Reflection · ${todayKey}`)}</div>
-              <div style="font-size:0.9rem;font-weight:700;color:var(--text);margin-top:2px;">${escapeHtml(todayTitle)}</div>
-            </div>
-            <span class="notes-kind-badge qt">${doneToday ? (isKo ? '✓ 완료' : '✓ Done') : (isKo ? '진행 중' : 'In Progress')}</span>
-          </div>
-        `;
-
-        const ta = document.createElement('textarea');
-        ta.id = 'qt-today-textarea';
-        ta.className = 'notes-textarea';
-        ta.style.minHeight = '90px';
-        ta.placeholder = isKo
-          ? '오늘의 Q.T. 묵상을 적어보세요 (일반 말씀 노트와 분리 저장됩니다)...'
-          : "Write today's Q.T. reflection (kept separate from regular study notes)...";
-        ta.value = getSavedTodayQtText(todayKey);
-        const flushDrawerQt = () => saveTodayQtTextImmediate(ta.value, todayKey, ta);
-        ['input', 'compositionend', 'change', 'blur'].forEach(ev => ta.addEventListener(ev, flushDrawerQt));
-        todayCard.appendChild(ta);
-
-        const actionRow = document.createElement('div');
-        actionRow.className = 'qt-journal-actions';
-        const shareBtn = document.createElement('button');
-        shareBtn.type = 'button';
-        shareBtn.className = 'qt-share-btn';
-        shareBtn.style.padding = '7px 12px';
-        shareBtn.style.fontSize = '0.78rem';
-        shareBtn.textContent = isKo ? '↗ Q.T. 나누기' : '↗ Share Q.T.';
-        shareBtn.addEventListener('click', () => shareTodayQt(todayKey));
-        actionRow.appendChild(shareBtn);
-
-        if (todayStudyId && (!state.currentStudy || state.currentStudy.id !== todayStudyId)) {
-          const openBtn = document.createElement('button');
-          openBtn.type = 'button';
-          openBtn.className = 'bible-select';
-          openBtn.style.cursor = 'pointer';
-          openBtn.textContent = isKo ? '오늘 말씀 열기 →' : 'Open Passage →';
-          openBtn.addEventListener('click', () => navigateToStudyFromNotes(todayStudyId, { title: todayTitle }));
-          actionRow.appendChild(openBtn);
-        }
-        todayCard.appendChild(actionRow);
-        bodyEl.appendChild(todayCard);
-
         const qtList = v2.notes
-          .filter(n => n.type === 'qt' && (n.completedAt || (n.text && n.text.trim())))
-          .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+          .filter(n => n.type === 'qt' && ((n.text || '').trim() || n.completedAt))
+          .sort((a, b) => String(b.updatedAt || b.date || '').localeCompare(String(a.updatedAt || a.date || '')));
 
-        const pastHeading = document.createElement('div');
-        pastHeading.style.cssText = 'font-size:0.8rem;font-weight:700;color:var(--text-muted);margin-top:6px;';
-        pastHeading.textContent = isKo ? `완료한 Q.T. 기록 (${qtList.length})` : `Completed & Saved Q.T. Log (${qtList.length})`;
-        bodyEl.appendChild(pastHeading);
+        const headRow = document.createElement('div');
+        headRow.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;';
+        const heading = document.createElement('div');
+        heading.style.cssText = 'font-size:0.84rem;font-weight:800;color:#9A7320;';
+        heading.textContent = isKo ? `✦ 모든 Q.T. 노트 (${qtList.length})` : `✦ All Q.T. Notes (${qtList.length})`;
+        const addQtBtn = document.createElement('button');
+        addQtBtn.type = 'button';
+        addQtBtn.className = 'qt-share-btn';
+        addQtBtn.style.cssText = 'padding:7px 12px;font-size:0.8rem;font-weight:700;cursor:pointer;white-space:nowrap;';
+        addQtBtn.textContent = isKo ? '+ 새 Q.T. 노트' : '+ New Q.T. Note';
+        addQtBtn.addEventListener('click', () => startNewDraftNote('qt'));
+        headRow.appendChild(heading);
+        headRow.appendChild(addQtBtn);
+        bodyEl.appendChild(headRow);
 
         if (!qtList.length) {
           const empty = document.createElement('p');
-          empty.style.cssText = 'font-size:0.85rem;color:var(--text-muted);text-align:center;margin:14px 0;';
-          empty.textContent = isKo ? '아직 완료되거나 기록된 Q.T.가 없습니다.' : 'No completed or saved Q.T. entries yet.';
+          empty.style.cssText = 'font-size:0.85rem;color:var(--text-muted);text-align:center;margin:18px 0;';
+          empty.textContent = isKo ? '아직 저장된 Q.T. 노트가 없습니다. [+ 새 Q.T. 노트]를 눌러 작성해 보세요.' : 'No Q.T. notes saved yet. Tap "+ New Q.T. Note" to write one.';
           bodyEl.appendChild(empty);
         } else {
-          qtList.forEach(entry => {
-            const card = document.createElement('div');
-            card.className = 'notes-list-card';
-            const badgeText = entry.completedAt ? '✓ Q.T.' : 'Q.T.';
-            const previewText = (entry.text && entry.text.trim())
-              ? entry.text.trim()
-              : (isKo ? '묵상 완료 (작성된 노트 없음)' : 'Q.T. completed (no written note)');
-            card.innerHTML = `<div class="notes-list-head"><span class="notes-list-title"><span class="notes-kind-badge qt">${escapeHtml(badgeText)}</span>${escapeHtml(entry.title || entry.date)}</span><span class="notes-list-date">${escapeHtml(entry.date || '')}</span></div><div class="notes-list-preview">${escapeHtml(previewText)}</div>`;
-            // Always open In-Drawer Note Detail View first (never dead-ends!)
-            card.addEventListener('click', () => {
-              notesState.viewingNoteId = entry.id;
-              renderNotesDrawer();
-            });
-            bodyEl.appendChild(card);
-          });
+          qtList.forEach(entry => bodyEl.appendChild(renderNoteCard(entry, isKo)));
         }
       } else {
-        // Unified 'All Notes' tab with 4 filter chips + '+ General Note'
+        // Unified 'All Notes' tab with live counts on all 4 filter chips + '+ 새 개인 노트 (N/30)'
         const topRow = document.createElement('div');
         topRow.style.cssText = 'display:flex;gap:8px;align-items:center;';
         const searchInput = document.createElement('input');
@@ -9227,43 +9951,46 @@
           notesState.searchQuery = searchInput.value;
           renderAllNotesList();
         });
-        const addGenBtn = document.createElement('button');
-        addGenBtn.type = 'button';
-        addGenBtn.className = 'bible-select';
-        addGenBtn.style.cssText = 'cursor:pointer;white-space:nowrap;font-weight:700;';
-        addGenBtn.textContent = isKo ? '+ 공통 노트' : '+ General';
-        addGenBtn.addEventListener('click', () => {
-          const curV2 = loadNotesV2();
-          let gen = curV2.notes.find(n => n.id === 'general_main');
-          if (!gen) {
-            gen = {
-              id: 'general_main',
-              type: 'general',
-              date: new Date().toISOString().slice(0, 10),
-              studyId: null,
-              bookOrder: null,
-              chapter: null,
-              verseRange: '',
-              title: isKo ? '공통 노트' : 'General Notes',
-              text: '',
-              completedAt: null,
-              updatedAt: new Date().toISOString()
-            };
-            upsertNoteV2(gen);
+
+        const allValid = v2.notes.filter(n => {
+          if (n.type === 'qt') return !!((n.text || '').trim() || n.completedAt);
+          return !!((n.text || '').trim() || (n.title || '').trim());
+        });
+        const cntQt = allValid.filter(n => n.type === 'qt').length;
+        const cntStudy = allValid.filter(n => n.type === 'study').length;
+        const cntPersonal = allValid.filter(n => n.type === 'general').length;
+
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'qt-share-btn';
+        addBtn.style.cssText = 'cursor:pointer;white-space:nowrap;font-weight:700;padding:7px 11px;font-size:0.78rem;';
+        const updateAddBtnLabel = () => {
+          if (notesState.allFilter === 'qt') {
+            addBtn.textContent = isKo ? '+ 새 Q.T. 노트' : '+ New Q.T.';
+          } else if (notesState.allFilter === 'study') {
+            addBtn.textContent = isKo ? '+ 새 말씀 노트' : '+ New Study';
+          } else {
+            addBtn.textContent = isKo
+              ? `+ 개인 노트 (${cntPersonal}/${MAX_PERSONAL_NOTES})`
+              : `+ Personal (${cntPersonal}/${MAX_PERSONAL_NOTES})`;
           }
-          notesState.viewingNoteId = gen.id;
-          renderNotesDrawer();
+        };
+        updateAddBtnLabel();
+        addBtn.addEventListener('click', () => {
+          if (notesState.allFilter === 'qt') startNewDraftNote('qt');
+          else if (notesState.allFilter === 'study') startNewDraftNote('study');
+          else startNewDraftNote('general');
         });
         topRow.appendChild(searchInput);
-        topRow.appendChild(addGenBtn);
+        topRow.appendChild(addBtn);
 
         const filterRow = document.createElement('div');
         filterRow.className = 'notes-filter-row';
         const filterDefs = [
-          { key: 'all', label: isKo ? '전체' : 'All' },
-          { key: 'qt', label: 'Q.T.' },
-          { key: 'study', label: isKo ? '말씀 노트' : 'Study' },
-          { key: 'general', label: isKo ? '공통' : 'General' }
+          { key: 'all', label: isKo ? `전체 (${allValid.length})` : `All (${allValid.length})` },
+          { key: 'qt', label: `Q.T. (${cntQt})` },
+          { key: 'study', label: isKo ? `말씀 (${cntStudy})` : `Study (${cntStudy})` },
+          { key: 'general', label: isKo ? `개인 노트 (${cntPersonal}/${MAX_PERSONAL_NOTES})` : `Personal (${cntPersonal}/${MAX_PERSONAL_NOTES})` }
         ];
         filterDefs.forEach(f => {
           const chip = document.createElement('button');
@@ -9275,6 +10002,7 @@
             filterRow.querySelectorAll('.notes-filter-chip').forEach((c, idx) => {
               c.classList.toggle('active', filterDefs[idx].key === notesState.allFilter);
             });
+            updateAddBtnLabel();
             renderAllNotesList();
           });
           filterRow.appendChild(chip);
@@ -9292,8 +10020,8 @@
           const entries = curV2.notes
             .filter(n => {
               if (notesState.allFilter !== 'all' && n.type !== notesState.allFilter) return false;
-              if (n.type === 'qt') return !!(n.completedAt || (n.text && n.text.trim()));
-              return !!(n.text && n.text.trim());
+              if (n.type === 'qt') return !!((n.text || '').trim() || n.completedAt);
+              return !!((n.text || '').trim() || (n.title || '').trim());
             })
             .sort((a, b) => String(b.updatedAt || b.date || '').localeCompare(String(a.updatedAt || a.date || '')));
 
@@ -9305,21 +10033,7 @@
             listWrap.innerHTML = `<p style="font-size:0.88rem;color:var(--text-muted);text-align:center;margin:20px 0;">${isKo ? '저장된 노트가 없습니다.' : 'No saved notes yet.'}</p>`;
             return;
           }
-          filtered.forEach(entry => {
-            const card = document.createElement('div');
-            card.className = 'notes-list-card';
-            const badgeLabel = entry.type === 'qt'
-              ? 'Q.T.'
-              : (entry.type === 'general' ? (isKo ? '공통' : 'General') : (isKo ? '말씀' : 'Study'));
-            const dateStr = entry.type === 'qt' ? (entry.date || '') : formatNoteDate(entry.updatedAt);
-            const preview = (entry.text && entry.text.trim()) ? entry.text.trim() : (isKo ? 'Q.T. 묵상 완료' : 'Q.T. Completed');
-            card.innerHTML = `<div class="notes-list-head"><span class="notes-list-title"><span class="notes-kind-badge ${entry.type}">${escapeHtml(badgeLabel)}</span>${escapeHtml(entry.title || entry.date || '')}</span><span class="notes-list-date">${escapeHtml(dateStr)}</span></div><div class="notes-list-preview">${escapeHtml(preview)}</div>`;
-            card.addEventListener('click', () => {
-              notesState.viewingNoteId = entry.id;
-              renderNotesDrawer();
-            });
-            listWrap.appendChild(card);
-          });
+          filtered.forEach(entry => listWrap.appendChild(renderNoteCard(entry, isKo)));
         }
         renderAllNotesList();
       }
@@ -9363,7 +10077,7 @@
       });
       document.querySelectorAll('[data-notes-tab]').forEach(btn => {
         btn.addEventListener('click', () => {
-          notesState.viewingNoteId = null;
+          notesState.viewingNoteId = null; notesState.pickerMode = null; notesState.pickerBookOrder = null; notesState.pickerStudyMode = null;
           notesState.activeTab = btn.dataset.notesTab;
           renderNotesDrawer();
         });
@@ -9612,18 +10326,11 @@
           scrollDelta = 0;
           return;
         }
-        if (diff > 0) {
-          scrollDelta = Math.max(0, scrollDelta) + diff;
-          if (scrollDelta > 28) {
-            dock.classList.add('dock-hidden');
-            if (morePop) morePop.classList.remove('open');
-            if (aaPop) aaPop.classList.remove('open');
-          }
-        } else if (diff < 0) {
-          scrollDelta = Math.min(0, scrollDelta) + diff;
-          if (scrollDelta < -18) {
-            dock.classList.remove('dock-hidden');
-          }
+        // v1.6.0 Always-visible bottom dock: close popovers on scroll down, never hide the dock itself
+        dock.classList.remove('dock-hidden');
+        if (diff > 24) {
+          if (morePop) morePop.classList.remove('open');
+          if (aaPop) aaPop.classList.remove('open');
         }
       }, { passive: true });
 
@@ -10500,7 +11207,7 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '1.5.0',
+          version: '1.6.0',
           notes: isKo
             ? '왼쪽 메뉴 패널(홈·앱 소개), 카카오톡 자동 이동 및 설치 가이드, 2탭 묵상 노트, 상단 업데이트 알림 배지 적용'
             : 'Left navigation drawer (Home & About), KakaoTalk redirect & install guide, 2-tab Notes revamp, and subtle topbar update badge.'
@@ -10510,7 +11217,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        if (verEl) verEl.textContent = 'v' + String(rel.version || '1.5.0');
+        if (verEl) verEl.textContent = 'v' + String(rel.version || '1.6.0');
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
           : (isKo ? '업데이트 소식 (최신 버전)' : "What's New (Up to Date)");
@@ -11319,7 +12026,14 @@
       // =========================================================================
       const PROGRESS_KEY = 'bsfa_progress_v1';
       let progActiveTab = 'calendar'; // 'calendar' | 'bible'
+      let progBibleMode = 'chapter'; // 'full' | 'chapter' | 'disect'
       let progCalYear = new Date().getFullYear();
+
+      // Unified Korean + English canonical progress key (strips km-/em- prefix so users never read 66+66!)
+      function getCanonicalStudyKey(studyOrId) {
+        const raw = typeof studyOrId === 'string' ? studyOrId : (studyOrId && studyOrId.id ? String(studyOrId.id) : '');
+        return raw.replace(/^(?:km|em)-/i, '').toLowerCase();
+      }
       let progCalMonth = new Date().getMonth(); // 0..11
       let progSelectedDate = getDailyQtDateKey();
       let progCalPickerMode = false; // false = Day Grid, true = 12-Month Calendar Picker
@@ -11348,6 +12062,17 @@
             p.qtDates.maeil.push(legM);
             p.qtDates.maeil.sort();
             migrated = true;
+          }
+          // Unify any legacy km-/em- prefixed study IDs into language-agnostic canonical keys
+          if (p.studies && typeof p.studies === 'object') {
+            for (const [k, val] of Object.entries({ ...p.studies })) {
+              const canon = getCanonicalStudyKey(k);
+              if (canon && canon !== k) {
+                if (!p.studies[canon]) p.studies[canon] = val;
+                delete p.studies[k];
+                migrated = true;
+              }
+            }
           }
           if (migrated) _origLocalStorageSetItem(PROGRESS_KEY, JSON.stringify(p));
         } catch (_) {}
@@ -11383,24 +12108,27 @@
         saveProgressV1(p);
       }
 
-      function isStudyDone(studyId) {
-        if (!studyId) return false;
+      function isStudyDone(studyOrId) {
+        const key = getCanonicalStudyKey(studyOrId);
+        if (!key) return false;
         const p = loadProgressV1();
-        return !!p.studies[studyId];
+        return !!(p.studies[key] || (typeof studyOrId === 'string' && p.studies[studyOrId]));
       }
 
       function toggleStudyDone(study) {
-        if (!study || !study.id) return false;
+        const key = getCanonicalStudyKey(study);
+        if (!key) return false;
         const p = loadProgressV1();
-        if (p.studies[study.id]) {
-          delete p.studies[study.id];
+        if (p.studies[key]) {
+          delete p.studies[key];
           saveProgressV1(p);
           return false;
         } else {
-          p.studies[study.id] = {
+          p.studies[key] = {
             doneAt: getDailyQtDateKey(),
             bookOrder: Number(study.bookOrder) || 0,
             mode: (study.mode || 'chapter').toLowerCase(),
+            chapter: Number(study.chapter) || 0,
             label: study.label || ''
           };
           saveProgressV1(p);
@@ -11434,40 +12162,46 @@
 
       function syncStudyCompleteBox(study) {
         const box = document.getElementById('study-complete-box');
-        if (!box) return;
-        // Hide in Q.T. sessions because #qt-complete-box handles Q.T. completion
-        if (!study || state.qtSession) {
-          box.classList.add('hidden');
+        const dockBtn = document.getElementById('dock-complete');
+        const dockIco = document.getElementById('ico-dock-complete');
+        const dockLbl = document.getElementById('lbl-dock-complete');
+        const isReading = !!(study && !state.qtSession);
+        if (!isReading) {
+          if (box) box.classList.add('hidden');
+          if (dockBtn) dockBtn.classList.add('hidden');
           return;
         }
         const isKo = state.lang === 'km';
-        const p = loadProgressV1();
-        const info = p.studies[study.id];
-        box.classList.remove('hidden');
-        box.classList.toggle('is-done', !!info);
-        const titleEl = document.getElementById('lbl-study-complete-title');
-        const subEl = document.getElementById('lbl-study-complete-sub');
+        const done = isStudyDone(study);
+        if (box) {
+          box.classList.remove('hidden');
+          box.classList.toggle('is-done', done);
+        }
         const btnEl = document.getElementById('btn-toggle-study-complete');
-        if (info) {
-          if (titleEl) titleEl.textContent = isKo ? '✓ 이 말씀 공부를 완료했어요!' : '✓ Study Completed!';
-          if (subEl) subEl.textContent = isKo ? `완료일: ${info.doneAt || ''} · 나의 말씀 기록에 저장됨` : `Completed on ${info.doneAt || ''} · Saved to My Progress`;
-          if (btnEl) btnEl.textContent = isKo ? '✓ 완료됨 (취소)' : '✓ Completed (Undo)';
-        } else {
-          if (titleEl) titleEl.textContent = isKo ? '이 말씀 공부를 마치셨나요?' : 'Finished this Bible study?';
-          if (subEl) subEl.textContent = isKo ? '완료 표시를 누르면 나의 말씀 기록에 저장됩니다.' : 'Mark it done to track your progress across all 66 books.';
-          if (btnEl) btnEl.textContent = isKo ? '✓ 완료 표시' : '✓ Mark Complete';
+        if (btnEl) {
+          btnEl.textContent = done
+            ? (isKo ? '✓ 완료됨' : '✓ Done')
+            : (isKo ? '○ 완료 표시' : '○ Mark Done');
+        }
+        if (dockBtn) {
+          dockBtn.classList.remove('hidden');
+          dockBtn.classList.toggle('is-done', done);
+          if (dockIco) dockIco.textContent = done ? '✓' : '○';
+          if (dockLbl) dockLbl.textContent = done ? (isKo ? '완료됨' : 'Done') : (isKo ? '완료' : 'Mark');
         }
       }
 
-      document.getElementById('btn-toggle-study-complete')?.addEventListener('click', () => {
+      function handleToggleStudyCompleteClick() {
         if (!state.currentStudy) return;
         const isKo = state.lang === 'km';
         const nowDone = toggleStudyDone(state.currentStudy);
         syncStudyCompleteBox(state.currentStudy);
         showToast(nowDone
-          ? (isKo ? '✓ 완료 표시되었습니다! 나의 말씀 기록에서 확인하세요.' : '✓ Marked complete! Saved to My Progress.')
+          ? (isKo ? '✓ 완료 표시! (한국어·영어 통합 기록)' : '✓ Marked Done! (Synced across Korean & English)')
           : (isKo ? '완료 표시가 취소되었습니다.' : 'Completion mark removed.'));
-      });
+      }
+      document.getElementById('btn-toggle-study-complete')?.addEventListener('click', handleToggleStudyCompleteClick);
+      document.getElementById('dock-complete')?.addEventListener('click', handleToggleStudyCompleteClick);
 
       function renderProgressModal() {
         const isKo = state.lang === 'km';
@@ -11690,25 +12424,43 @@
             });
           }
         } else {
-          // Tab 2: 66-Book Bible Progress Grid
+          // Tab 2: Clean Unified (KOR+ENG) Bible Progress by Mode (Full 66 | Chapter 1,189 | Disect)
+          const curCatalog = (typeof state !== 'undefined' && Array.isArray(state.studies)) ? state.studies : [];
+          const totalByBook = new Map();
+          curCatalog.forEach(s => {
+            if ((s.mode || '').toLowerCase() === progBibleMode) {
+              const ord = Number(s.bookOrder || 0);
+              if (ord > 0) totalByBook.set(ord, (totalByBook.get(ord) || 0) + 1);
+            }
+          });
           const doneByBook = new Map();
-          Object.values(p.studies).forEach(st => {
+          let modeDoneTotal = 0;
+          Object.entries(p.studies).forEach(([k, st]) => {
+            const m = (st && st.mode ? String(st.mode).toLowerCase() : (k.split('-')[0] || 'chapter'));
+            if (m !== progBibleMode) return;
+            modeDoneTotal++;
             const ord = Number(st.bookOrder || 0);
             if (ord > 0) doneByBook.set(ord, (doneByBook.get(ord) || 0) + 1);
           });
-          const totalDone = Object.keys(p.studies).length;
-          const startedBooks = doneByBook.size;
+          let modeGrandTotal = 0;
+          totalByBook.forEach(v => { modeGrandTotal += v; });
+          if (!modeGrandTotal) modeGrandTotal = progBibleMode === 'full' ? 66 : (progBibleMode === 'chapter' ? 1189 : 3961);
+          const overallPct = Math.min(100, Math.round((modeDoneTotal / Math.max(1, modeGrandTotal)) * 100));
 
           const renderBookGroup = (testament, heading) => {
             const books = BIBLE_BOOKS.filter(b => b.t === testament);
             const cards = books.map(b => {
               const cnt = doneByBook.get(b.order) || 0;
-              const pct = cnt > 0 ? Math.min(100, Math.max(18, cnt * 12)) : 0;
+              const tot = totalByBook.get(b.order) || (progBibleMode === 'full' ? 1 : 0);
+              const pct = tot > 0 ? Math.min(100, Math.round((cnt / tot) * 100)) : (cnt > 0 ? 25 : 0);
+              const badgeTxt = progBibleMode === 'full'
+                ? (cnt > 0 ? '✓' : '')
+                : (cnt > 0 ? `${cnt}/${tot || '?'}` : '');
               return `
                 <button type="button" class="prog-book-card${cnt > 0 ? ' has-progress' : ''}" data-prog-book="${b.order}" data-prog-testament="${b.t}">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
                     <span style="font-size:0.78rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(isKo ? b.ko : b.en)}</span>
-                    ${cnt > 0 ? `<span style="font-size:0.72rem;font-weight:800;color:#2E7D5B;">✓${cnt}</span>` : ''}
+                    ${badgeTxt ? `<span style="font-size:0.68rem;font-weight:800;color:#2E7D5B;white-space:nowrap;">${badgeTxt}</span>` : ''}
                   </div>
                   <div class="prog-book-bar-bg"><div class="prog-book-bar-fill" style="width:${pct}%;"></div></div>
                 </button>
@@ -11721,19 +12473,34 @@
           };
 
           body.innerHTML = `
-            <div style="display:flex;align-items:center;justify-content:space-between;background:var(--surface-alt);border-radius:11px;padding:9px 12px;margin-bottom:8px;font-size:0.84rem;">
-              <strong>${isKo ? `완료한 공과: ${totalDone}개` : `Completed Studies: ${totalDone}`}</strong>
-              <span style="font-size:0.78rem;font-weight:700;color:#2E7D5B;">${isKo ? `${startedBooks} / 66권 진행` : `${startedBooks} / 66 Books`}</span>
+            <div class="prog-mode-pills" role="tablist" aria-label="Progress Study Mode">
+              <button type="button" class="prog-mode-pill${progBibleMode === 'full' ? ' active' : ''}" data-prog-mode="full">${isKo ? '📖 권별 (66)' : '📖 Full (66)'}</button>
+              <button type="button" class="prog-mode-pill${progBibleMode === 'chapter' ? ' active' : ''}" data-prog-mode="chapter">${isKo ? '📑 장별 (1,189)' : '📑 Chapter'}</button>
+              <button type="button" class="prog-mode-pill${progBibleMode === 'disect' ? ' active' : ''}" data-prog-mode="disect">${isKo ? '🔍 구절별' : '🔍 Disect'}</button>
+            </div>
+            <div style="background:var(--surface-alt);border-radius:11px;padding:9px 12px;margin-bottom:6px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;font-size:0.82rem;margin-bottom:5px;">
+                <strong>${isKo ? `완료: ${modeDoneTotal} / ${modeGrandTotal}` : `Done: ${modeDoneTotal} / ${modeGrandTotal}`}</strong>
+                <span style="font-size:0.74rem;font-weight:700;color:#2E7D5B;">${overallPct}% · ${isKo ? '한/영 통합' : 'KOR+ENG'}</span>
+              </div>
+              <div class="prog-book-bar-bg" style="height:6px;"><div class="prog-book-bar-fill" style="width:${overallPct}%;"></div></div>
             </div>
             ${renderBookGroup('OT', isKo ? '구약 성경 (39권)' : 'Old Testament (39)')}
             ${renderBookGroup('NT', isKo ? '신약 성경 (27권)' : 'New Testament (27)')}
           `;
 
+          body.querySelectorAll('[data-prog-mode]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              progBibleMode = btn.dataset.progMode;
+              renderProgressModal();
+            });
+          });
           body.querySelectorAll('[data-prog-book]').forEach(btn => {
             btn.addEventListener('click', () => {
               const ord = Number(btn.dataset.progBook);
               const t = btn.dataset.progTestament;
               closeProgressModal();
+              state.mode = progBibleMode;
               state.testament = t;
               state.selectedBookOrder = ord;
               state.showBookmarksOnly = false;
@@ -11745,6 +12512,9 @@
 
       function openProgressModal(tab) {
         if (tab === 'calendar' || tab === 'bible') progActiveTab = tab;
+        if (state && state.mode && ['full', 'chapter', 'disect'].includes(String(state.mode).toLowerCase())) {
+          progBibleMode = String(state.mode).toLowerCase();
+        }
         const now = new Date();
         progCalYear = now.getFullYear();
         progCalMonth = now.getMonth();
@@ -11781,27 +12551,30 @@
       let tipsTourIdx = 0;
 
       function getTipsTourSteps(isKo) {
+        const qtDocked = !!localStorage.getItem('bsfa_qt_bubble_clicked');
         return [
           {
             selector: '#btn-home',
-            title: isKo ? '☰ 왼쪽 "메뉴" 패널이 여기에 있어요!' : '☰ Open the Left "Menu" Panel Here!',
+            scrollTop: true,
+            title: isKo ? '☰ 성경 아이콘이 메뉴 버튼이에요!' : '☰ Bible Icon = Your Menu Panel!',
             desc: isKo
-              ? '이 <strong>☰ 메뉴</strong> 버튼(또는 화면 왼쪽 끝에서 오른쪽으로 밀기)을 누르면 <strong>오늘의 Q.T.</strong>, <strong>📊 나의 말씀 기록(달력)</strong>, <strong>☁️ 클라우드 노트 동기화</strong>, <strong>사용 가이드(TIPS)</strong>가 모두 모여 있어요!'
-              : 'Tap this <strong>☰ Menu</strong> button (or swipe from the left edge) anytime for <strong>Today\'s Q.T.</strong>, <strong>📊 My Progress Calendar</strong>, <strong>☁️ Cloud Note Sync</strong>, and this <strong>Tips Tour</strong>!'
+              ? '왼쪽 위 <strong>☰ + 성경 아이콘</strong>을 누르면(스크롤 시 왼쪽 탭으로 자동 숨김) <strong>오늘의 Q.T.</strong>, <strong>📊 나의 말씀 기록(달력)</strong>, <strong>☁️ 클라우드 동기화</strong>, <strong>사용 가이드(TIPS)</strong>를 언제든 열 수 있어요!'
+              : 'Tap this combined <strong>☰ + Bible icon</strong> (auto-tucks cleanly on the left edge as you scroll) for <strong>Today\'s Q.T.</strong>, <strong>📊 Progress Calendar</strong>, <strong>☁️ Cloud Sync</strong>, and this <strong>Tips Tour</strong>!'
           },
           {
             selector: 'header.topbar .seg-control[aria-label="Language"]',
+            scrollTop: true,
             title: isKo ? '🌐 한국어 · English 원터치 전환' : '🌐 Instant Korean & English Switch',
             desc: isKo
               ? '상단 언어 버튼을 누르면 앱 전체와 모든 성경공부 본문을 한국어와 영어로 즉시 바꿀 수 있어요.'
               : 'Tap <strong>English</strong> or <strong>한국어</strong> anytime to switch the entire app and every Bible study immediately.'
           },
           {
-            selector: '#qt-float-fab',
-            title: isKo ? '📖 오늘의 Q.T. 버블을 눌러보세요!' : "📖 Tap the Floating Today's Q.T. Bubble!",
+            selector: qtDocked ? '#btn-float-qt-tab' : '#qt-float-fab',
+            title: isKo ? '📖 오늘의 Q.T. (생명의 삶 · 매일성경)' : "📖 Today's Q.T. (Living Life & Daily Bible)",
             desc: isKo
-              ? '화면 아래 떠 있는 <strong>오늘의 Q.T.</strong> 버튼을 누르면 바로 펼쳐지며 <strong>생명의 삶 · 매일성경</strong> 선택과 나의 Q.T. 달력을 한 번에 열 수 있어요!'
-              : 'Tap this floating <strong>Today\'s Q.T.</strong> bubble anytime to expand <strong>Living Life & Daily Bible</strong> plus your Q.T. Progress Calendar!'
+              ? '떠다니는 <strong>오늘의 Q.T.</strong> 버블을 한 번 누르면 <strong>생명의 삶 · 매일성경</strong>이 열리고, 그 뒤로는 왼쪽 메뉴 버튼 바로 아래에 깔끔하게 자리잡아요!'
+              : 'Tap the floating <strong>Today\'s Q.T.</strong> bubble once to open <strong>Living Life & Daily Bible</strong>—after that, it docks cleanly right below the Menu icon!'
           },
           {
             selector: '#mode-switcher',
@@ -11825,21 +12598,43 @@
         const ring = document.getElementById('tips-spotlight-ring');
         const card = document.getElementById('tips-tour-card');
         if (!ring || !card || !ov) return;
+        if (step && step.scrollTop) {
+          try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (_) { window.scrollTo(0, 0); }
+        }
         const target = step && step.selector ? document.querySelector(step.selector) : null;
-        const rect = target ? target.getBoundingClientRect() : null;
-        if (target && rect && rect.width > 0 && rect.height > 0 && !target.classList.contains('hidden')) {
-          ov.classList.remove('no-target');
-          const stylePos = window.getComputedStyle(target).position;
-          if (stylePos !== 'fixed' && stylePos !== 'sticky') {
-            try { target.scrollIntoView({ behavior: 'instant', block: 'center' }); } catch (_) {}
+        if (target && !target.classList.contains('hidden')) {
+          if (!step.scrollTop) {
+            const stylePos = window.getComputedStyle(target).position;
+            if (stylePos !== 'fixed' && stylePos !== 'sticky') {
+              try { target.scrollIntoView({ behavior: 'instant', block: 'center' }); } catch (_) {}
+            }
           }
-          const r2 = target.getBoundingClientRect();
-          const pad = 7;
-          ring.style.top = Math.max(4, r2.top - pad) + 'px';
-          ring.style.left = Math.max(4, r2.left - pad) + 'px';
-          ring.style.width = Math.min(window.innerWidth - 8, r2.width + pad * 2) + 'px';
-          ring.style.height = (r2.height + pad * 2) + 'px';
-          ring.classList.remove('hidden');
+          requestAnimationFrame(() => {
+            const r2 = target.getBoundingClientRect();
+            if (r2.width <= 0 || r2.height <= 0) {
+              ov.classList.add('no-target');
+              ring.classList.add('hidden');
+              return;
+            }
+            ov.classList.remove('no-target');
+            const pad = 7;
+            ring.style.top = Math.max(4, r2.top - pad) + 'px';
+            ring.style.left = Math.max(4, r2.left - pad) + 'px';
+            ring.style.width = Math.min(window.innerWidth - 8, r2.width + pad * 2) + 'px';
+            ring.style.height = (r2.height + pad * 2) + 'px';
+            ring.classList.remove('hidden');
+            if (r2.top + r2.height / 2 < window.innerHeight * 0.48) {
+              card.style.top = 'auto';
+              card.style.bottom = '18px';
+            } else {
+              card.style.bottom = 'auto';
+              card.style.top = '18px';
+            }
+            card.style.transform = 'translateX(-50%)';
+          });
+          return;
+        }
+        if (false) {
 
           if (r2.top + r2.height / 2 < window.innerHeight * 0.48) {
             card.style.top = 'auto';
@@ -11981,19 +12776,32 @@
       // =========================================================================
       // v1.5.0 Behavioral-UX Floating Q.T. Bubble Controller
       // =========================================================================
+      const QT_BUBBLE_CLICKED_KEY = 'bsfa_qt_bubble_clicked';
+
       function syncQtFloatBubble() {
         const fab = document.getElementById('qt-float-fab');
-        if (!fab) return;
+        const qtTab = document.getElementById('btn-float-qt-tab');
         const readerEl = document.getElementById('view-reader');
         const inStudyReader = readerEl && !readerEl.classList.contains('hidden');
-        fab.classList.toggle('hidden', !!inStudyReader);
+        const hasClickedOnce = !!localStorage.getItem(QT_BUBBLE_CLICKED_KEY);
 
         const isKo = state.lang === 'km';
         const todayKey = getDailyQtDateKey();
         const doneLL = isDailyQtDoneToday('living_life', todayKey);
         const doneMaeil = isDailyQtDoneToday('maeil', todayKey);
         const anyDone = doneLL || doneMaeil;
-        fab.classList.toggle('is-done', anyDone);
+
+        // Before first click: show roaming bubble on Home; once clicked at least once: dock right below Menu as #btn-float-qt-tab!
+        if (fab) {
+          fab.classList.toggle('hidden', !!inStudyReader || hasClickedOnce);
+          fab.classList.toggle('is-done', anyDone);
+        }
+        if (qtTab) {
+          qtTab.classList.toggle('visible', hasClickedOnce);
+          qtTab.classList.toggle('is-done', anyDone);
+          const lbl = document.getElementById('lbl-float-qt-tab');
+          if (lbl) lbl.textContent = anyDone ? (isKo ? '✓ Q.T.' : '✓ Q.T.') : 'Q.T.';
+        }
 
         const tEl = document.getElementById('lbl-qt-float-title');
         const sEl = document.getElementById('lbl-qt-float-sub');
@@ -12012,6 +12820,7 @@
       }
 
       function openQtFloatSheet() {
+        try { _origLocalStorageSetItem(QT_BUBBLE_CLICKED_KEY, '1'); } catch (_) {}
         const bd = document.getElementById('qt-float-backdrop');
         const fab = document.getElementById('qt-float-fab');
         if (!bd) return;
@@ -12232,6 +13041,95 @@
       }
       document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => setTimeout(syncQtFloatBubble, 80)));
       syncQtFloatBubble();
+
+      // =========================================================================
+      // v1.6.0 Auto-Tuck Left-Edge Menu Tab (2.2s idle timing) + Reader FAB Declutter
+      // =========================================================================
+      (function initV16MenuAndQtTabs() {
+        const floatTab = document.getElementById('btn-float-menu-tab');
+        const qtTab = document.getElementById('btn-float-qt-tab');
+        const leftBd = document.getElementById('left-nav-drawer-backdrop');
+        let tabsIdleTimer = null;
+        let pointerOnTabs = false;
+
+        // Track when Left Panel is open so left-edge Menu & Q.T. tabs merge cleanly into the open panel
+        function syncDrawerOpenClass() {
+          const isOpen = !!(leftBd && !leftBd.classList.contains('hidden'));
+          document.body.classList.toggle('v16-drawer-open', isOpen);
+        }
+        if (leftBd && typeof MutationObserver !== 'undefined') {
+          new MutationObserver(syncDrawerOpenClass).observe(leftBd, { attributes: true, attributeFilter: ['class'] });
+        }
+        syncDrawerOpenClass();
+
+        const scheduleTabsTuck = () => {
+          if (tabsIdleTimer) clearTimeout(tabsIdleTimer);
+          tabsIdleTimer = setTimeout(() => {
+            if (!pointerOnTabs) {
+              if (floatTab && floatTab.classList.contains('visible')) floatTab.classList.add('tucked');
+              if (qtTab && qtTab.classList.contains('visible')) qtTab.classList.add('tucked');
+            }
+          }, 2200);
+        };
+        const wakeTabs = () => {
+          if (floatTab) floatTab.classList.remove('tucked');
+          if (qtTab) qtTab.classList.remove('tucked');
+          scheduleTabsTuck();
+        };
+        const updateTabsVisibility = () => {
+          const scrolled = window.scrollY > 72;
+          const qtDocked = !!localStorage.getItem(QT_BUBBLE_CLICKED_KEY);
+          if (floatTab) floatTab.classList.toggle('visible', scrolled);
+          if (qtTab) qtTab.classList.toggle('visible', qtDocked);
+          if (scrolled || qtDocked) {
+            wakeTabs();
+          } else {
+            if (floatTab) floatTab.classList.remove('tucked');
+            if (qtTab) qtTab.classList.remove('tucked');
+            if (tabsIdleTimer) clearTimeout(tabsIdleTimer);
+          }
+        };
+
+        [floatTab, qtTab].forEach(el => {
+          if (!el) return;
+          el.addEventListener('mouseenter', () => { pointerOnTabs = true; wakeTabs(); });
+          el.addEventListener('mouseleave', () => { pointerOnTabs = false; scheduleTabsTuck(); });
+        });
+
+        if (floatTab) {
+          floatTab.addEventListener('click', () => {
+            if (floatTab.classList.contains('tucked')) wakeTabs();
+            else openLeftDrawer();
+          });
+        }
+        if (qtTab) {
+          qtTab.addEventListener('click', () => {
+            if (qtTab.classList.contains('tucked')) wakeTabs();
+            else openQtFloatSheet();
+          });
+        }
+
+        window.addEventListener('scroll', updateTabsVisibility, { passive: true });
+        updateTabsVisibility();
+      })();
+
+      // v1.6.0 Scope Bridge: expose progress, notes, and Q.T. helpers to top-level reader/library callers
+      window.syncStudyCompleteBox = syncStudyCompleteBox;
+      window.isStudyDone = isStudyDone;
+      window.recordQtDateDone = recordQtDateDone;
+      window.getHomeMonthlyProgressLabel = getHomeMonthlyProgressLabel;
+      window.openProgressModal = openProgressModal;
+      window.syncQtFloatBubble = syncQtFloatBubble;
+      window.flushAnyOpenNoteInputs = flushAnyOpenNoteInputs;
+      window.renderNotesDrawer = renderNotesDrawer;
+      window.extractScriptureAnchor = extractScriptureAnchor;
+      window.loadNotesStore = loadNotesStore;
+      window.loadNotesV2 = loadNotesV2;
+      window.upsertNoteV2 = upsertNoteV2;
+
+      // Sync progress UI immediately if a study was already opened during boot
+      if (state.currentStudy) syncStudyCompleteBox(state.currentStudy);
+      if (typeof updateProgressBadges === 'function') updateProgressBadges();
 
       // Auto-launch BIG "💡 TIPS!" Walkthrough once for brand-new users
       setTimeout(() => {
