@@ -3639,7 +3639,7 @@
         </span>
         <div>
           <span class="brand-title">Bible Study For All</span>
-          <span class="brand-sub-row"><span class="brand-sub" id="brand-sub">Family Worship Guide</span><span class="app-ver-tag" id="app-ver-tag">v1.3.0</span></span>
+          <span class="brand-sub-row"><span class="brand-sub" id="brand-sub">Family Worship Guide</span><span class="app-ver-tag" id="app-ver-tag">v1.3.3</span></span>
         </div>
       </div>
       <div class="topbar-controls">
@@ -3720,7 +3720,7 @@
         </nav>
 
         <div class="left-drawer-foot">
-          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v1.3.0</div>
+          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v1.3.3</div>
         </div>
       </div>
 
@@ -6021,6 +6021,10 @@
 
           // Respect userFacing === false contract: silently record version without modal or notification
           window.__bsfaLatestRelease = data;
+          if (data && data.version) {
+            const vt = document.getElementById('app-ver-tag'); if (vt) vt.textContent = 'v' + data.version;
+            const lv = document.getElementById('left-nav-ver-btn'); if (lv) lv.textContent = 'Bible Study For All · v' + data.version;
+          }
           if (data.userFacing === false) {
             try { localStorage.setItem(VERSION_KEY, String(data.version)); } catch (_) {}
             return;
@@ -8804,22 +8808,56 @@
           };
         }
         if (tab === 'android') {
+          const CHROME_INSTALL_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M13 4H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M8 21h8"/><path d="M12 18v3"/><path d="M18 3v8"/><path d="M15 8l3 3 3-3"/></svg>';
+          if (igAndroidBrowser === 'samsung') {
+            return {
+              steps: isKo
+                ? [
+                    '삼성 인터넷 아래쪽 메뉴(≡)를 누르고 "페이지 추가 (Add page to)"를 누르세요.',
+                    '목록에서 "웹 앱으로 설치 (Install as web app)"를 누른 뒤 "설치"를 누르세요!'
+                  ]
+                : [
+                    'In Samsung Internet, tap the bottom menu (≡), then tap "Add page to".',
+                    'Tap "Install as web app" from the sheet, then tap "Install"!'
+                  ],
+              frames: [
+                `<div class="ig-bar-top"><span>🔒 westhamva.github.io</span><span>Samsung</span></div>
+                 <div class="ig-mock-body">
+                   <div class="ig-mock-sheet">
+                     <div class="ig-mock-row" style="opacity:0.55;">${isKo ? '북마크 · 공유' : 'Bookmarks · Share'}</div>
+                     <div class="ig-mock-row hot"><span class="ig-pulse-target" style="font-size:9px;">＋ ${isKo ? '페이지 추가 (Add page to)' : 'Add page to'}</span></div>
+                   </div>
+                 </div>
+                 <div class="ig-bar-bottom"><span>‹</span><span>›</span><span>⌂</span><span class="ig-pulse-target">≡</span></div>`,
+                `<div class="ig-bar-top"><span>Samsung Internet</span><span>${isKo ? '페이지 추가' : 'Add page to'}</span></div>
+                 <div class="ig-mock-body">
+                   <div class="ig-mock-sheet" style="background:#1F1F23;color:#F5F5F7;border-color:#3A3A40;text-align:left;padding:6px 8px;">
+                     <div style="font-size:8px;opacity:0.75;margin-bottom:3px;">${isKo ? '현재 웹페이지 추가' : 'Add the current webpage to'}</div>
+                     <div style="font-size:8px;opacity:0.65;padding:1px 0;">${isKo ? '북마크 · 홈 화면' : 'Bookmarks · Home screen'}</div>
+                     <div class="ig-mock-row hot" style="background:rgba(181,82,57,0.28);margin-top:3px;"><span class="ig-pulse-target" style="font-size:8.5px;">${isKo ? '웹 앱으로 설치 (Install as web app)' : 'Install as web app'}</span></div>
+                   </div>
+                 </div>
+                 <div class="ig-bar-bottom"><span>◁</span><span>○</span><span>▢</span></div>`
+              ]
+            };
+          }
           return {
             steps: isKo
               ? [
-                  '오른쪽 위 메뉴(⋮)를 누르고 맨 아래쪽으로 내리세요.',
-                  '"앱 설치"를 누른 뒤 팝업에서 "설치"를 누르세요!'
+                  'Chrome 오른쪽 위 메뉴(⋮)를 누르고 아래쪽의 "설치 및 바로가기 만들기 (Install and create shortcut)"를 누르세요.',
+                  '팝업 창에서 "설치 (Install)"를 누르면 앱이 설치돼요!'
                 ]
               : [
-                  'Tap the top-right menu (⋮) and scroll near the bottom.',
-                  'Tap "Install app", then tap "Install" on the popup!'
+                  'In Chrome, tap the top-right menu (⋮) and tap "Install and create shortcut" near the bottom.',
+                  'Tap "Install" on the popup to install the app!'
                 ],
             frames: [
               `<div class="ig-bar-top"><span>🔒 westhamva.github.io</span><span class="ig-pulse-target">⋮</span></div>
                <div class="ig-mock-body">
-                 <div class="ig-mock-menu">
-                   <div class="ig-mock-row" style="opacity:0.55;">${isKo ? '북마크 · 공유 ···' : 'Bookmark · Share ···'}</div>
-                   <div class="ig-mock-row hot"><span class="ig-pulse-target" style="font-size:9.5px;">📲 ${isKo ? '앱 설치' : 'Install app'}</span></div>
+                 <div class="ig-mock-menu" style="background:#2B2C30;color:#F1F3F4;border-color:#3F4147;">
+                   <div class="ig-mock-row" style="opacity:0.65;font-size:8.5px;">${isKo ? '읽기 모드 보기' : 'Show Reading mode'}</div>
+                   <div class="ig-mock-row hot" style="background:rgba(181,82,57,0.32);"><span class="ig-pulse-target" style="font-size:8.5px;display:inline-flex;align-items:center;gap:4px;">${CHROME_INSTALL_SVG}<span>${isKo ? '설치 및 바로가기 만들기' : 'Install and create shortcut'}</span></span></div>
+                   <div class="ig-mock-row" style="opacity:0.65;font-size:8.5px;">${isKo ? '데스크톱 사이트' : 'Desktop site'}</div>
                  </div>
                </div>
                <div class="ig-bar-bottom"><span>◁</span><span>○</span><span>▢</span></div>`,
@@ -8887,6 +8925,7 @@
       }
 
       let igShowManualAndroid = false;
+      let igAndroidBrowser = /SamsungBrowser/i.test(navigator.userAgent || '') ? 'samsung' : 'chrome';
 
       function renderInstallGuideModal() {
         const isKo = state.lang === 'km';
@@ -8983,15 +9022,37 @@
           });
 
           if (listEl) {
+            const androidBrowserToggle = (igActiveTab === 'android')
+              ? `<div style="display:flex;gap:6px;justify-content:center;margin-bottom:8px;">
+                  <button type="button" data-ig-ab="chrome" style="flex:1;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid ${igAndroidBrowser === 'chrome' ? '#35505B' : 'var(--border)'};background:${igAndroidBrowser === 'chrome' ? '#35505B' : 'var(--surface)'};color:${igAndroidBrowser === 'chrome' ? '#FAF9F6' : 'var(--text)'};">Chrome</button>
+                  <button type="button" data-ig-ab="samsung" style="flex:1;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid ${igAndroidBrowser === 'samsung' ? '#35505B' : 'var(--border)'};background:${igAndroidBrowser === 'samsung' ? '#35505B' : 'var(--surface)'};color:${igAndroidBrowser === 'samsung' ? '#FAF9F6' : 'var(--text)'};">${isKo ? '삼성 인터넷' : 'Samsung Internet'}</button>
+                </div>`
+              : '';
             const waitNotice = (igActiveTab === 'android')
               ? `<div style="margin-top:8px;background:rgba(181,82,57,0.11);border:2px solid #B55239;border-radius:10px;padding:9px 11px;font-size:0.9rem;line-height:1.42;font-weight:800;color:#8E3621;">⏳ ${isKo ? '앱 아이콘이 바탕화면에 생성되기까지 10초~2분 정도 걸릴 수 있어요!' : 'The app icon can take 10s–2 min to appear on your phone!'}</div>`
               : '';
-            listEl.innerHTML = data.steps.map((txt, idx) => `
+            const CHROME_STEP_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin:0 3px;" aria-hidden="true"><path d="M13 4H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M8 21h8"/><path d="M12 18v3"/><path d="M18 3v8"/><path d="M15 8l3 3 3-3"/></svg>';
+            listEl.innerHTML = androidBrowserToggle + data.steps.map((txt, idx) => {
+              let rendered = escapeHtml(txt);
+              if (igActiveTab === 'android' && igAndroidBrowser === 'chrome' && idx === 0) {
+                rendered = rendered
+                  .replace('&quot;설치 및 바로가기 만들기', CHROME_STEP_SVG + '&quot;설치 및 바로가기 만들기')
+                  .replace('&quot;Install and create shortcut', CHROME_STEP_SVG + '&quot;Install and create shortcut');
+              }
+              return `
               <div class="ig-step-item ${idx === igActiveStep ? 'active' : ''}" data-ig-pick="${idx}">
                 <span class="ig-step-num">${idx + 1}</span>
-                <span>${escapeHtml(txt)}</span>
-              </div>
-            `).join('') + waitNotice;
+                <span>${rendered}</span>
+              </div>`;
+            }).join('') + waitNotice;
+            listEl.querySelectorAll('[data-ig-ab]').forEach(btn => {
+              btn.onclick = () => {
+                igAndroidBrowser = btn.dataset.igAb;
+                igActiveStep = 0;
+                renderInstallGuideModal();
+                restartIgLoop();
+              };
+            });
             listEl.querySelectorAll('[data-ig-pick]').forEach(el => {
               el.onclick = () => {
                 igActiveStep = Number(el.dataset.igPick);
@@ -9393,7 +9454,7 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '1.3.1',
+          version: '1.3.3',
           notes: isKo
             ? '왼쪽 메뉴 패널(홈·앱 소개), 카카오톡 자동 이동 및 설치 가이드, 2탭 묵상 노트, 상단 업데이트 알림 배지 적용'
             : 'Left navigation drawer (Home & About), KakaoTalk redirect & install guide, 2-tab Notes revamp, and subtle topbar update badge.'
@@ -9403,7 +9464,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        if (verEl) verEl.textContent = 'v' + String(rel.version || '1.3.1');
+        if (verEl) verEl.textContent = 'v' + String(rel.version || '1.3.3');
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
           : (isKo ? '업데이트 소식 (최신 버전)' : "What's New (Up to Date)");
