@@ -1,0 +1,426 @@
+#!/usr/bin/env python3
+"""
+Bible Study For All — Authenticated Incremental Google Drive Sync Script
+- Uses Google Service Account OAuth2 (GOOGLE_SERVICE_ACCOUNT_JSON) for full Drive API quota with zero CAPTCHA blocks
+- Falls back to GOOGLE_DRIVE_API_KEY if no Service Account is configured
+- Unwraps intermediate for_sharing_* wrapper folders dynamically
+- Incremental caching via Drive file id + modifiedTime + parsed metadata
+- Strict canonical 66-book ordering & natural numeric (chapter, startVerse, endVerse) sorting
+"""
+import concurrent.futures
+import json
+import os
+import random
+import re
+import sys
+import threading
+import time
+from collections import Counter
+from pathlib import Path
+import requests
+from bs4 import BeautifulSoup
+
+ROOT_FOLDER_ID = os.environ.get("DRIVE_ROOT_ID", "1gesIVYSsOpSf-9SXpeZeaUBDYhjEL3ec")
+SERVICE_ACCOUNT_JSON = os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON", "").strip()
+API_KEY = os.environ.get("GOOGLE_DRIVE_API_KEY", "").strip()
+OUT_DIR = Path(__file__).resolve().parent.parent / "data"
+STUDIES_DIR = OUT_DIR / "studies"
+MAX_WORKERS = int(os.environ.get("SYNC_WORKERS", "8"))
+
+CANONICAL_BOOKS = [
+    ("창세기", "Genesis"), ("출애굽기", "Exodus"), ("레위기", "Leviticus"), ("민수기", "Numbers"),
+    ("신명기", "Deuteronomy"), ("여호수아", "Joshua"), ("사사기", "Judges"), ("룻기", "Ruth"),
+    ("사무엘상", "1 Samuel"), ("사무엘하", "2 Samuel"), ("열왕기상", "1 Kings"), ("열왕기하", "2 Kings"),
+    ("역대상", "1 Chronicles"), ("역대하", "2 Chronicles"), ("에스라", "Ezra"), ("느헤미야", "Nehemiah"),
+    ("에스더", "Esther"), ("욥기", "Job"), ("시편", "Psalms"), ("잠언", "Proverbs"),
+    ("전도서", "Ecclesiastes"), ("아가", "Song of Solomon"), ("이사야", "Isaiah"), ("예레미야", "Jeremiah"),
+    ("예레미야애가", "Lamentations"), ("에스겔", "Ezekiel"), ("다니엘", "Daniel"), ("호세아", "Hosea"),
+    ("요엘", "Joel"), ("아모스", "Amos"), ("오바댜", "Obadiah"), ("요나", "Jonah"),
+    ("미가", "Micah"), ("나훔", "Nahum"), ("하박국", "Habakkuk"), ("스바냐", "Zephaniah"),
+    ("학개", "Haggai"), ("스가랴", "Zechariah"), ("말라기", "Malachi"), ("마태복음", "Matthew"),
+    ("마가복음", "Mark"), ("누가복음", "Luke"), ("요한복음", "John"), ("사도행전", "Acts"),
+    ("로마서", "Romans"), ("고린도전서", "1 Corinthians"), ("고린도후서", "2 Corinthians"),
+    ("갈라디아서", "Galatians"), ("에베소서", "Ephesians"), ("빌립보서", "Philippians"),
+    ("골로새서", "Colossians"), ("데살로니가전서", "1 Thessalonians"), ("데살로니가후서", "2 Thessalonians"),
+    ("디모데전서", "1 Timothy"), ("디모데후서", "2 Timothy"), ("디도서", "Titus"), ("빌레몬서", "Philemon"),
+    ("히브리서", "Hebrews"), ("야고보서", "James"), ("베드로전서", "1 Peter"), ("베드로후서", "2 Peter"),
+    ("요한일서", "1 John"), ("요한이서", "2 John"), ("요한삼서", "3 John"), ("유다서", "Jude"),
+    ("요한계시록", "Revelation"),
+]
+
+BOOK_LOOKUP = {}
+for idx, (ko, en) in enumerate(CANONICAL_BOOKS, start=1):
+    BOOK_LOOKUP[ko.lower()] = (idx, ko, en)
+    BOOK_LOOKUP[en.lower()] = (idx, ko, en)
+
+MODE_PRIORITY = {"full": 0, "chapter": 1, "disect": 2}
+
+_auth_lock = threading.Lock()
+_credentials = None
+_auth_request = None
+_session = requests.Session()
+_adapter = requests.adapters.HTTPAdapter(pool_connections=MAX_WORKERS * 2, pool_maxsize=MAX_WORKERS * 2)
+_session.mount("https://", _adapter)
+
+
+def init_auth():
+    global _credentials, _auth_request
+    if SERVICE_ACCOUNT_JSON:
+        from google.oauth2 import service_account
+        from google.auth.transport.requests import Request as GoogleAuthRequest
+
+        info = json.loads(SERVICE_ACCOUNT_JSON)
+        _credentials = service_account.Credentials.from_service_account_info(
+            info, scopes=["https://www.googleapis.com/auth/drive.readonly"]
+        )
+        _auth_request = GoogleAuthRequest()
+        _credentials.refresh(_auth_request)
+        email = info.get("client_email", "service-account")
+        print(f"Auth mode: Google Service Account OAuth2 ({email})", flush=True)
+        return "oauth"
+    if API_KEY:
+        print("Auth mode: Public API Key (consider setting GOOGLE_SERVICE_ACCOUNT_JSON for large libraries)", flush=True)
+        return "apikey"
+    print("Neither GOOGLE_SERVICE_ACCOUNT_JSON nor GOOGLE_DRIVE_API_KEY is set.", file=sys.stderr)
+    sys.exit(1)
+
+
+def get_auth_headers_and_params(params=None):
+    headers = {"User-Agent": "BibleStudyForAll-Sync/3.0"}
+    p = dict(params or {})
+    if _credentials is not None:
+        with _auth_lock:
+            if not _credentials.valid or _credentials.expired:
+                _credentials.refresh(_auth_request)
+            token = _credentials.token
+        headers["Authorization"] = f"Bearer {token}"
+    else:
+        p["key"] = API_KEY
+    return headers, p
+
+
+def http_get_text(url: str, params=None, label: str = "", retries: int = 6):
+    for attempt in range(retries):
+        try:
+            headers, q = get_auth_headers_and_params(params)
+            resp = _session.get(url, headers=headers, params=q, timeout=30)
+            if resp.status_code == 200:
+                resp.encoding = "utf-8"
+                return resp.text
+            if resp.status_code == 401 and _credentials is not None and attempt < retries - 1:
+                with _auth_lock:
+                    _credentials.refresh(_auth_request)
+                continue
+            body = resp.text[:1000]
+            low = body.lower()
+            retryable = resp.status_code in (429, 500, 502, 503, 504) or (
+                resp.status_code == 403 and any(k in low for k in ("ratelimit", "quota", "userratelimit", "sorry"))
+            )
+            if retryable and attempt < retries - 1:
+                wait = min(30.0, (2 ** attempt) + random.uniform(0.3, 1.2))
+                print(f"  [retry {attempt+1}/{retries}] {label} HTTP {resp.status_code}, waiting {wait:.1f}s...", flush=True)
+                time.sleep(wait)
+                continue
+            snippet = re.sub(r"\s+", " ", body)[:180]
+            print(f"  [skip] {label} HTTP {resp.status_code}: {snippet}", flush=True)
+            return None
+        except Exception as e:
+            if attempt < retries - 1:
+                time.sleep(min(20.0, (2 ** attempt) + random.uniform(0.2, 0.8)))
+                continue
+            print(f"  [skip] {label} error: {e}", flush=True)
+            return None
+    return None
+
+
+def drive_list(parent_id: str):
+    items = []
+    page_token = None
+    while True:
+        params = {
+            "q": f"'{parent_id}' in parents and trashed = false",
+            "fields": "nextPageToken, files(id, name, mimeType, modifiedTime)",
+            "pageSize": 1000,
+            "supportsAllDrives": "true",
+            "includeItemsFromAllDrives": "true",
+        }
+        if page_token:
+            params["pageToken"] = page_token
+        raw = http_get_text("https://www.googleapis.com/drive/v3/files", params=params, label=f"list:{parent_id}")
+        if not raw:
+            break
+        data = json.loads(raw)
+        items.extend(data.get("files", []))
+        page_token = data.get("nextPageToken")
+        if not page_token:
+            break
+    return items
+
+
+def repair_and_split(raw_html: str):
+    raw_html = raw_html.replace("\u00f0\u009f\u0092\u00a1", "\U0001f4a1")
+    soup = BeautifulSoup(raw_html, "html.parser")
+    for bad in soup.find_all(["script", "style", "iframe", "object", "embed", "link", "meta"]):
+        bad.decompose()
+    body = soup.body or soup
+    for el in body.find_all(True):
+        for attr in list(el.attrs.keys()):
+            if attr.lower().startswith("on") or attr.lower() == "style":
+                del el.attrs[attr]
+    h1s = body.find_all("h1")
+    title = h1s[-1].get_text(" ", strip=True) if h1s else ""
+    main_nodes, leader_nodes, in_leader = [], [], False
+    for child in list(body.children):
+        name = getattr(child, "name", None)
+        txt = child.get_text(" ", strip=True).lower() if name else ""
+        if not in_leader and name in ("h1", "h2", "h3", "h4") and (
+            "리더용 해설" in txt or ("leader" in txt and ("commentary" in txt or "answer" in txt))
+        ):
+            in_leader = True
+            while main_nodes and (
+                (isinstance(main_nodes[-1], str) and not main_nodes[-1].strip())
+                or getattr(main_nodes[-1], "name", "") == "hr"
+            ):
+                main_nodes.pop()
+            leader_nodes.append(child)
+        elif in_leader:
+            leader_nodes.append(child)
+        else:
+            main_nodes.append(child)
+    return title, "".join(str(n) for n in main_nodes).strip(), "".join(str(n) for n in leader_nodes).strip()
+
+
+def parse_filename(mode: str, book_name: str, filename: str, lang: str):
+    stem = re.sub(r"\.html?$", "", filename, flags=re.IGNORECASE).rstrip("_")
+    after_book = stem.split("_", 1)[1] if "_" in stem else stem
+    nums = re.findall(r"\d+", after_book)
+    if mode == "full":
+        label = f"{book_name} 전체 개요" if lang == "km" else f"{book_name} Full Overview"
+        return 0, "", label
+    if mode == "chapter":
+        ch = int(nums[-1]) if nums else 0
+        label = f"{book_name} {ch}장" if lang == "km" else f"{book_name} Chapter {ch}"
+        return ch, "", label
+    if len(nums) >= 3:
+        ch, v1, v2 = int(nums[-3]), int(nums[-2]), int(nums[-1])
+        vr = f"{ch}:{v1}-{v2}"
+        return ch, vr, f"{book_name} {vr}"
+    if len(nums) == 2:
+        ch, v = int(nums[0]), int(nums[1])
+        vr = f"{ch}:{v}"
+        return ch, vr, f"{book_name} {vr}"
+    return 0, "", stem
+
+
+def sort_key(entry):
+    vr = str(entry.get("verseRange") or "")
+    nums = [int(n) for n in re.findall(r"\d+", vr)]
+    if len(nums) >= 3:
+        v1, v2 = nums[1], nums[2]
+    elif len(nums) == 2:
+        v1, v2 = nums[1], nums[1]
+    else:
+        v1, v2 = 0, 0
+    return (
+        entry.get("lang", ""),
+        MODE_PRIORITY.get(entry.get("mode", ""), 9),
+        int(entry.get("bookOrder", 999)),
+        int(entry.get("chapter", 0)),
+        v1,
+        v2,
+        entry.get("label", ""),
+    )
+
+
+def load_existing_cache():
+    cache = {}
+    manifest_path = OUT_DIR / "manifest.json"
+    if manifest_path.exists():
+        try:
+            data = json.loads(manifest_path.read_text(encoding="utf-8"))
+            for item in data.get("studies", []):
+                fid = item.get("driveFileId")
+                sid = item.get("id")
+                if fid and sid and (STUDIES_DIR / f"{sid}.json").exists():
+                    cache[fid] = item
+        except Exception:
+            pass
+    return cache
+
+
+def make_manifest_entry(record):
+    keys = (
+        "id", "lang", "mode", "bookOrder", "book", "bookEn",
+        "chapter", "verseRange", "label", "subtitle", "driveFileId", "modifiedTime"
+    )
+    return {k: record.get(k, "") for k in keys}
+
+
+def process_file(task):
+    lang, mname, book_order, book_display, en_name, f, cached_entry = task
+    mod_time = f.get("modifiedTime", "")
+    ch, vr, label = parse_filename(mname, book_display, f["name"], lang)
+    slug = re.sub(r"[^a-z0-9]+", "-", f"{lang}-{mname}-{en_name}-{ch}-{vr}".lower()).strip("-")
+
+    if (
+        cached_entry
+        and cached_entry.get("modifiedTime") == mod_time
+        and cached_entry.get("id") == slug
+        and cached_entry.get("chapter") == ch
+        and cached_entry.get("verseRange") == vr
+        and cached_entry.get("label") == label
+    ):
+        return ("cached", cached_entry)
+
+    raw = http_get_text(
+        f"https://www.googleapis.com/drive/v3/files/{f['id']}",
+        params={"alt": "media", "supportsAllDrives": "true"},
+        label=f"{lang}/{mname}/{book_display}/{f['name']}",
+    )
+    if not raw:
+        if cached_entry:
+            return ("cached", cached_entry)
+        return ("skipped", None)
+
+    title, main_html, leader_html = repair_and_split(raw)
+    record = {
+        "id": slug,
+        "lang": lang,
+        "mode": mname,
+        "bookOrder": book_order,
+        "book": book_display,
+        "bookEn": en_name,
+        "chapter": ch,
+        "verseRange": vr,
+        "label": label,
+        "subtitle": title or label,
+        "title": title or label,
+        "mainHtml": main_html,
+        "leaderHtml": leader_html,
+        "driveFileId": f["id"],
+        "modifiedTime": mod_time,
+    }
+    (STUDIES_DIR / f"{slug}.json").write_text(
+        json.dumps(record, ensure_ascii=False), encoding="utf-8"
+    )
+    return ("synced", make_manifest_entry(record))
+
+
+def main():
+    init_auth()
+    STUDIES_DIR.mkdir(parents=True, exist_ok=True)
+    existing_cache = load_existing_cache()
+    print(f"Loaded {len(existing_cache)} cached guides for incremental sync.", flush=True)
+
+    root_items = drive_list(ROOT_FOLDER_ID)
+    if not root_items:
+        print(
+            "No items returned from root folder. Ensure the Bible Study folder is shared (Viewer) with the Service Account email.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    FOLDER_MIME = "application/vnd.google-apps.folder"
+    MODE_ALIASES = {
+        "full": "full", "book": "full", "books": "full",
+        "chapter": "chapter", "chapters": "chapter",
+        "disect": "disect", "dissect": "disect", "direct": "disect",
+    }
+
+    def lookup_book(folder_name: str):
+        raw = folder_name.strip().lower()
+        if raw in BOOK_LOOKUP:
+            return BOOK_LOOKUP[raw]
+        # Also match numbered book folders like "01. Genesis", "01_창세기", "01 - Genesis"
+        cleaned = re.sub(r"^\d+\s*[._\-)]*\s*", "", raw).strip()
+        if cleaned in BOOK_LOOKUP:
+            return BOOK_LOOKUP[cleaned]
+        return None
+
+    def collect_html_recursive(folder_id: str, visited=None):
+        if visited is None:
+            visited = set()
+        if folder_id in visited:
+            return []
+        visited.add(folder_id)
+        found = []
+        for item in drive_list(folder_id):
+            if item.get("mimeType") == FOLDER_MIME:
+                found.extend(collect_html_recursive(item["id"], visited))
+            elif item.get("name", "").lower().endswith((".html", ".htm")):
+                found.append(item)
+        return found
+
+    def collect_book_folders_recursive(folder_id: str, visited=None):
+        """Recursively descend through any number of intermediate folders until reaching canonical Bible book folders."""
+        if visited is None:
+            visited = set()
+        if folder_id in visited:
+            return []
+        visited.add(folder_id)
+        found = []
+        for item in drive_list(folder_id):
+            if item.get("mimeType") != FOLDER_MIME:
+                continue
+            if lookup_book(item["name"]) is not None:
+                found.append(item)
+            else:
+                found.extend(collect_book_folders_recursive(item["id"], visited))
+        return found
+
+    tasks = []
+    for lf in root_items:
+        if lf.get("mimeType") != FOLDER_MIME:
+            continue
+        lname = lf["name"].lower()
+        lang = "km" if "km" in lname else ("em" if "em" in lname else None)
+        if not lang:
+            continue
+        for mf in drive_list(lf["id"]):
+            if mf.get("mimeType") != FOLDER_MIME:
+                continue
+            mname = MODE_ALIASES.get(mf["name"].strip().lower())
+            if not mname:
+                continue
+            book_folders = collect_book_folders_recursive(mf["id"])
+            print(f"[{lang.upper()}/{mname}] Found {len(book_folders)} book folders (recursive)", flush=True)
+            for bf in book_folders:
+                book_order, ko_name, en_name = lookup_book(bf["name"]) or (999, bf["name"], bf["name"])
+                book_display = ko_name if lang == "km" else en_name
+                files = collect_html_recursive(bf["id"])
+                for f in files:
+                    tasks.append((lang, mname, book_order, book_display, en_name, f, existing_cache.get(f["id"])))
+
+    tasks.sort(key=lambda t: (MODE_PRIORITY.get(t[1], 9), t[0], t[2], t[5]["name"]))
+    print(f"Total HTML guides queued: {len(tasks)}", flush=True)
+
+    manifest = []
+    counts = Counter()
+    with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
+        for idx, (status, entry) in enumerate(pool.map(process_file, tasks), start=1):
+            counts[status] += 1
+            if entry:
+                manifest.append(entry)
+            if idx % 200 == 0 or idx == len(tasks):
+                print(
+                    f"Progress: {idx}/{len(tasks)} | synced={counts['synced']} cached={counts['cached']} skipped={counts['skipped']}",
+                    flush=True,
+                )
+
+    manifest.sort(key=sort_key)
+    (OUT_DIR / "manifest.json").write_text(
+        json.dumps({"rootFolderId": ROOT_FOLDER_ID, "studies": manifest}, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+    by_bucket = Counter((m["lang"], m["mode"]) for m in manifest)
+    print("Breakdown by (lang, mode):", dict(sorted(by_bucket.items())), flush=True)
+    print(
+        f"Done! Total in manifest: {len(manifest)}/{len(tasks)} "
+        f"(newly synced: {counts['synced']}, cached: {counts['cached']}, skipped: {counts['skipped']})",
+        flush=True,
+    )
+
+
+if __name__ == "__main__":
+    main()
