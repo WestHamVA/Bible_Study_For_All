@@ -3639,7 +3639,7 @@
         </span>
         <div>
           <span class="brand-title">Bible Study For All</span>
-          <span class="brand-sub-row"><span class="brand-sub" id="brand-sub">Family Worship Guide</span><span class="app-ver-tag" id="app-ver-tag">v1.3.3</span></span>
+          <span class="brand-sub-row"><span class="brand-sub" id="brand-sub">Family Worship Guide</span><span class="app-ver-tag" id="app-ver-tag">v1.4.0</span></span>
         </div>
       </div>
       <div class="topbar-controls">
@@ -3720,7 +3720,7 @@
         </nav>
 
         <div class="left-drawer-foot">
-          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v1.3.3</div>
+          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v1.4.0</div>
         </div>
       </div>
 
@@ -5053,7 +5053,7 @@
 
       const t = UI_TEXT[state.lang];
       document.getElementById('reader-kicker').textContent = state.qtSession
-        ? (state.lang === 'km' ? `✦ 생명의 삶 Q.T. · ${state.qtSession.date}` : `✦ Living Life Q.T. · ${state.qtSession.date}`)
+        ? `✦ ${getQtPlanDisplayName(state.qtSession.plan, state.lang === 'km')} Q.T. · ${state.qtSession.date}`
         : (t.modes[(study.mode || '').toLowerCase()] || study.mode);
       document.getElementById('reader-title').textContent = study.label;
       const _subReset = document.getElementById('reader-subtitle');
@@ -5391,7 +5391,7 @@
           if (prevQtSession) {
             const prevIdx = Math.max(0, (prevQtSession.parts || []).findIndex(p => p.id === cur.id));
             const curTup = parseVerseTuple(cur);
-            const targetSess = await resolveLivingLifeSession(targetStudies, prevQtSession.date);
+            const targetSess = await resolveQtSession(prevQtSession.plan || 'living_life', targetStudies, prevQtSession.date);
             if (targetSess && targetSess.parts && targetSess.parts.length) {
               let nextIdx = targetSess.parts.findIndex(p => {
                 const pt = parseVerseTuple(p);
@@ -5596,8 +5596,8 @@
         if (match) {
           state.selectedBookOrder = Number(match.bookOrder) || null;
           let restoredQtSession = null;
-          if (deepQtPlan === 'living_life' && typeof resolveLivingLifeSession === 'function') {
-            restoredQtSession = await resolveLivingLifeSession(studies, deepQtDate || getDailyQtDateKey());
+          if ((deepQtPlan === 'living_life' || deepQtPlan === 'maeil') && typeof resolveQtSession === 'function') {
+        restoredQtSession = await resolveQtSession(deepQtPlan, studies, deepQtDate || getDailyQtDateKey());
           }
           await openStudy(match, (restoredQtSession && restoredQtSession.parts.length) ? restoredQtSession.parts : studies.filter(s => s.mode === match.mode), {
             replaceState: true,
@@ -6140,6 +6140,12 @@
     // =========================================================================
     const QT_DONE_KEY = 'bsfa_qt_done_date';
     let livingLifeCatalogCache = null;
+    let maeilBibleCatalogCache = null;
+
+    function getQtPlanDisplayName(plan, isKo) {
+      if (plan === 'maeil') return isKo ? '매일성경' : 'Daily Bible';
+      return isKo ? '생명의 삶' : 'Living Life';
+    }
 
     function getDailyQtDateKey() {
       // Shift back 1 minute so the EST daily schedule flips cleanly at 00:01 America/New_York
@@ -6261,25 +6267,70 @@
       return { parts: fulls, matchType: fulls.length ? 'full' : 'none' };
     }
 
-    async function resolveLivingLifeSession(catalog, dateKeyOverride) {
+    async function loadMaeilBibleCatalog() {
+      if (maeilBibleCatalogCache) return maeilBibleCatalogCache;
+      const bases = [ACTIVE_DATA_BASE || '.'];
+      if (typeof PROD_DATA_ORIGIN !== 'undefined' && !bases.includes(PROD_DATA_ORIGIN)) {
+        bases.push(PROD_DATA_ORIGIN);
+      }
+      for (const base of bases) {
+        try {
+          const res = await fetch(`${base}/data/maeil_bible.json`, { cache: 'no-cache' });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.entries) {
+              maeilBibleCatalogCache = data;
+              return data;
+            }
+          }
+        } catch (_) {}
+      }
+      const todayKey = getDailyQtDateKey();
+      maeilBibleCatalogCache = {
+        source: 'su_maeil_bible',
+        sourceUrl: 'https://sum.su.or.kr:8888/bible/today',
+        isFallback: true,
+        entries: {
+          [todayKey]: {
+            date: todayKey,
+            bookOrder: 23,
+            bookKo: '이사야',
+            bookEn: 'Isaiah',
+            refKo: '이사야 49:1~13',
+            refEn: 'Isaiah 49:1-13',
+            titleKo: '감추어진 종, 열방의 빛',
+            ranges: [{ chapter: 49, start: 1, end: 13 }],
+            sourceUrl: 'https://sum.su.or.kr:8888/bible/today'
+          }
+        }
+      };
+      return maeilBibleCatalogCache;
+    }
+
+    async function resolveQtSession(plan, catalog, dateKeyOverride) {
+      const targetPlan = plan === 'maeil' ? 'maeil' : 'living_life';
       const dateKey = dateKeyOverride || getDailyQtDateKey();
-      const llData = await loadLivingLifeCatalog();
-      const entries = (llData && llData.entries) || {};
+      const catData = targetPlan === 'maeil' ? await loadMaeilBibleCatalog() : await loadLivingLifeCatalog();
+      const entries = (catData && catData.entries) || {};
       const sortedKeys = Object.keys(entries).sort().reverse();
       const entry = entries[dateKey] || (sortedKeys.length ? entries[sortedKeys[0]] : null);
       if (!entry) return null;
       const matched = matchOverlappingStudies(entry, catalog);
       const isKo = state.lang === 'km';
       return {
-        plan: 'living_life',
+        plan: targetPlan,
         date: entry.date || dateKey,
         refLabel: isKo ? (entry.refKo || entry.refEn) : (entry.refEn || entry.refKo),
         titleKo: entry.titleKo || '',
-        sourceUrl: entry.sourceUrl || 'https://www.duranno.com/qt/view/bible.asp',
-        isFallback: !!llData.isFallback,
+        sourceUrl: entry.sourceUrl || (targetPlan === 'maeil' ? 'https://sum.su.or.kr:8888/bible/today' : 'https://www.duranno.com/qt/view/bible.asp'),
+        isFallback: !!catData.isFallback,
         matchType: matched.matchType,
         parts: matched.parts
       };
+    }
+
+    async function resolveLivingLifeSession(catalog, dateKeyOverride) {
+      return resolveQtSession('living_life', catalog, dateKeyOverride);
     }
 
     async function openLivingLifePart(session, partIndex) {
@@ -6315,40 +6366,22 @@
       const planTabsHtml = `
         <div class="qt-plan-tabs" role="tablist">
           <button type="button" class="qt-plan-tab ${plan === 'living_life' ? 'active' : ''}" data-qt-plan="living_life">${isKo ? '📖 생명의 삶' : '📖 Living Life'}</button>
-          <button type="button" class="qt-plan-tab ${plan === 'maeil' ? 'active' : ''}" data-qt-plan="maeil">${isKo ? '📅 매일성경 (준비 중)' : '📅 Daily Bible (Soon)'}</button>
+          <button type="button" class="qt-plan-tab ${plan === 'maeil' ? 'active' : ''}" data-qt-plan="maeil">${isKo ? '📅 매일성경' : '📅 Daily Bible'}</button>
         </div>
       `;
 
-      if (plan === 'maeil') {
-        slot.innerHTML = `
-          <div class="daily-qt-card" style="cursor:default;flex-direction:column;align-items:stretch;gap:8px;">
-            <div>${planTabsHtml}</div>
-            <div class="daily-qt-eyebrow">📅 ${escapeHtml(isKo ? `매일성경 · ${dateKey}` : `Daily Bible · ${dateKey}`)}</div>
-            <h2 class="daily-qt-title">${escapeHtml(isKo ? '매일성경 연동 준비 중 (v8.1)' : 'Daily Bible Integration Coming in v8.1')}</h2>
-            <p class="daily-qt-sub">${escapeHtml(isKo ? '생명의 삶과 동일한 방식으로 오늘의 매일성경 본문에 맞는 분할(Disect) 공과를 자동 연결할 예정입니다.' : 'Just like Living Life, Daily Bible will automatically match overlapping Disect study guides.')}</p>
-          </div>
-        `;
-        slot.querySelectorAll('[data-qt-plan]').forEach(b => {
-          b.onclick = (e) => {
-            e.stopPropagation();
-            state.activeQtPlan = b.dataset.qtPlan;
-            localStorage.setItem('bsfa_qt_plan', state.activeQtPlan);
-            renderDailyQtCard(studies);
-          };
-        });
-        return;
-      }
-
-      const session = await resolveLivingLifeSession(studies, dateKey);
+      const session = await resolveQtSession(plan, studies, dateKey);
       if (!session) {
         slot.innerHTML = '';
         return;
       }
 
-      const done = isDailyQtDoneToday('living_life', session.date);
+      const done = isDailyQtDoneToday(plan, session.date);
+      const planTitle = getQtPlanDisplayName(plan, isKo);
+      const planIcon = plan === 'maeil' ? '📅' : '📖';
       const eyebrow = isKo
-        ? `📖 오늘의 생명의 삶 · ${session.date}`
-        : `📖 Today's Living Life · ${session.date}`;
+        ? `${planIcon} 오늘의 ${planTitle} · ${session.date}`
+        : `${planIcon} Today's ${planTitle} · ${session.date}`;
       const sub = session.parts.length
         ? (isKo
             ? `${session.parts.length}개의 말씀 공과가 오늘 본문과 연결됩니다 · Q.T. 중 노트가 자동 이어집니다`
@@ -6410,7 +6443,7 @@
       bar.classList.remove('hidden');
       bar.innerHTML = `
         <div class="qt-stepper-head">
-          <span>✦ ${escapeHtml(isKo ? `생명의 삶 Q.T. · ${sess.date}` : `Living Life Q.T. · ${sess.date}`)}</span>
+          <span>✦ ${escapeHtml(`${getQtPlanDisplayName(sess.plan, isKo)} Q.T. · ${sess.date}`)}</span>
           <button type="button" class="qt-open-regular-btn" data-qt-open-regular="1">${isKo ? '원본 본문 ↗' : 'Full Study ↗'}</button>
         </div>
         <div class="qt-stepper-title-row">
@@ -6467,9 +6500,9 @@
       const inHint = document.getElementById('lbl-qt-inline-hint');
       const inSaveBtn = document.getElementById('btn-qt-inline-save');
       const inTa = document.getElementById('qt-inline-textarea');
-      if (inTitle) inTitle.textContent = isKoInline ? `📝 오늘의 생명의 삶 묵상 노트 (${qtDateKey})` : `📝 Living Life Q.T. Reflection (${qtDateKey})`;
+      if (inTitle) inTitle.textContent = isKoInline ? `📝 오늘의 ${getQtPlanDisplayName(qtPlan, true)} 묵상 노트 (${qtDateKey})` : `📝 ${getQtPlanDisplayName(qtPlan, false)} Q.T. Reflection (${qtDateKey})`;
       if (inStatus) inStatus.textContent = savedText.trim() ? (isKoInline ? '✓ 저장됨' : '✓ Saved') : (isKoInline ? '자동 저장' : 'Auto-save');
-      if (inHint) inHint.textContent = isKoInline ? '오늘의 모든 생명의 삶 본문에서 이어지며 Q.T. 나누기에 자동 포함됩니다 (개별 말씀 노트와 분리).' : 'Carries across all parts of today\'s Q.T. & auto-included when sharing (separate from regular notes).';
+      if (inHint) inHint.textContent = isKoInline ? `오늘의 모든 ${getQtPlanDisplayName(qtPlan, true)} 본문에서 이어지며 Q.T. 나누기에 자동 포함됩니다 (개별 말씀 노트와 분리).` : 'Carries across all parts of today\'s Q.T. & auto-included when sharing (separate from regular notes).';
       if (inSaveBtn) inSaveBtn.textContent = isKoInline ? '✓ 노트 저장' : '✓ Save Note';
       if (inTa) {
         inTa.placeholder = isKoInline ? '말씀을 읽으며 받은 은혜, 적용, 기도를 바로 적어보세요...' : "Write your reflections and prayer as you read today's Q.T....";
@@ -6482,11 +6515,11 @@
       const subEl = document.getElementById('lbl-qt-complete-sub');
       const btnEl = document.getElementById('btn-finish-qt');
 
-      if (titleEl) titleEl.textContent = isKo ? `오늘의 생명의 삶 (${sess.refLabel})` : `Today's Living Life (${sess.refLabel})`;
+      if (titleEl) titleEl.textContent = isKo ? `오늘의 ${getQtPlanDisplayName(sess.plan, true)} (${sess.refLabel})` : `Today's ${getQtPlanDisplayName(sess.plan, false)} (${sess.refLabel})`;
       if (subEl) {
         subEl.textContent = done
-          ? (isKo ? '오늘의 생명의 삶 묵상을 마쳤습니다. 언제든 다시 나누기를 보낼 수 있습니다.' : "You've completed today's Living Life Q.T. Tap anytime to share.")
-          : (isKo ? '오늘의 생명의 삶 본문과 기도를 마치셨나요?' : "Finished reading and praying through today's Living Life Q.T.?");
+          ? (isKo ? `오늘의 ${getQtPlanDisplayName(sess.plan, true)} 묵상을 마쳤습니다. 언제든 다시 나누기를 보낼 수 있습니다.` : `You've completed today's ${getQtPlanDisplayName(sess.plan, false)} Q.T. Tap anytime to share.`)
+          : (isKo ? `오늘의 ${getQtPlanDisplayName(sess.plan, true)} 본문과 기도를 마치셨나요?` : `Finished reading and praying through today's ${getQtPlanDisplayName(sess.plan, false)} Q.T.?`);
       }
       if (btnEl) {
         btnEl.classList.toggle('done', done);
@@ -7768,7 +7801,7 @@
       notesState.viewingNoteId = null;
       if (noteMeta && noteMeta.type === 'qt') {
         const catalog = await loadLanguageCatalog(state.lang);
-        let sess = await resolveLivingLifeSession(catalog, noteMeta.date);
+        let sess = await resolveQtSession(noteMeta.plan || 'living_life', catalog, noteMeta.date);
         if (!sess || sess.date !== noteMeta.date || !sess.parts || !sess.parts.length) {
           const matchedParts = Array.isArray(noteMeta.studyIds) && noteMeta.studyIds.length
             ? noteMeta.studyIds.map(id => (catalog || []).find(s => s.id === id)).filter(Boolean)
@@ -8085,8 +8118,8 @@
           const qtHdr = document.createElement('div');
           qtHdr.style.cssText = 'font-size:0.88rem;font-weight:700;color:#9A7320;';
           qtHdr.textContent = isKo
-            ? `✦ 생명의 삶 Q.T. 묵상 노트 (${todayKey})`
-            : `✦ Living Life Q.T. Reflection (${todayKey})`;
+            ? `✦ ${getQtPlanDisplayName(qtPlan, true)} Q.T. 묵상 노트 (${todayKey})`
+          : `✦ ${getQtPlanDisplayName(qtPlan, false)} Q.T. Reflection (${todayKey})`;
           const qtSub = document.createElement('div');
           qtSub.style.cssText = 'font-size:0.76rem;color:var(--text-muted);margin-bottom:4px;';
           qtSub.textContent = isKo
@@ -8096,7 +8129,7 @@
           qtTa.id = 'qt-today-textarea';
           qtTa.className = 'notes-textarea';
           qtTa.style.minHeight = '220px';
-          qtTa.placeholder = isKo ? '오늘의 생명의 삶 묵상, 적용, 기도를 적어보세요...' : "Write today's Living Life reflection and prayer...";
+          qtTa.placeholder = isKo ? `오늘의 ${getQtPlanDisplayName(qtPlan, true)} 묵상, 적용, 기도를 적어보세요...` : `Write today's ${getQtPlanDisplayName(qtPlan, false)} reflection and prayer...`;
           qtTa.value = getSavedTodayQtText(todayKey, qtPlan);
           const flushQt = () => saveTodayQtTextImmediate(qtTa.value, todayKey, qtTa, qtPlan);
           ['input', 'compositionend', 'change', 'blur'].forEach(ev => qtTa.addEventListener(ev, flushQt));
@@ -8143,7 +8176,7 @@
         const todayEntry = v2.notes.find(n => n.id === getQtNoteRecordId(activePlan, todayKey))
           || (store.qtEntries && store.qtEntries[todayKey])
           || {};
-        const todayTitle = (state.qtSession && state.qtSession.refLabel) || todayEntry.title || (isKo ? '오늘의 생명의 삶' : "Today's Living Life");
+        const todayTitle = (state.qtSession && state.qtSession.refLabel) || todayEntry.title || (isKo ? `오늘의 ${getQtPlanDisplayName(qtPlan, true)}` : `Today's ${getQtPlanDisplayName(qtPlan, false)}`);
         const todayStudyId = todayEntry.studyId || (state.qtSession && state.qtSession.parts && state.qtSession.parts[0] && state.qtSession.parts[0].id) || '';
         const doneToday = isDailyQtDoneToday(activePlan, todayKey) || !!todayEntry.completedAt;
 
@@ -9341,7 +9374,7 @@
         const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
         setT('lbl-left-drawer-sub', isKo ? '가족예배 성경공부' : 'Family Worship Guide');
         setT('lbl-left-home', isKo ? '홈 (메인 화면)' : 'Home');
-        setT('lbl-left-qt', isKo ? '오늘의 생명의 삶 Q.T.' : "Today's Living Life Q.T.");
+        setT('lbl-left-qt', isKo ? `오늘의 ${getQtPlanDisplayName(getActiveQtPlan(), true)} Q.T.` : `Today's ${getQtPlanDisplayName(getActiveQtPlan(), false)} Q.T.`);
         setT('lbl-left-fav', isKo ? '내 즐겨찾기' : 'My Favorites');
         setT('lbl-left-about', isKo ? '앱 소개 및 주석 출처' : 'About & Sources');
         setT('lbl-left-updates', isKo ? '업데이트 소식' : "What's New");
@@ -9413,7 +9446,7 @@
       document.getElementById('left-nav-qt')?.addEventListener('click', async () => {
         closeLeftDrawer();
         const catalog = await loadLanguageCatalog(state.lang);
-        const sess = await resolveLivingLifeSession(catalog, getDailyQtDateKey());
+        const sess = await resolveQtSession(getActiveQtPlan(), catalog, getDailyQtDateKey());
         if (sess && sess.parts && sess.parts.length) {
           openLivingLifePart(sess, 0);
         } else {
@@ -9454,7 +9487,7 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '1.3.3',
+          version: '1.4.0',
           notes: isKo
             ? '왼쪽 메뉴 패널(홈·앱 소개), 카카오톡 자동 이동 및 설치 가이드, 2탭 묵상 노트, 상단 업데이트 알림 배지 적용'
             : 'Left navigation drawer (Home & About), KakaoTalk redirect & install guide, 2-tab Notes revamp, and subtle topbar update badge.'
@@ -9464,7 +9497,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        if (verEl) verEl.textContent = 'v' + String(rel.version || '1.3.3');
+        if (verEl) verEl.textContent = 'v' + String(rel.version || '1.4.0');
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
           : (isKo ? '업데이트 소식 (최신 버전)' : "What's New (Up to Date)");

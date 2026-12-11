@@ -1,0 +1,41 @@
+{
+  "source": "su_maeil_bible",
+  "sourceUrl": "https://sum.su.or.kr:8888/bible/today",
+  "updatedAt": "2026-12-11T02:55:00Z",
+  "entries": {
+    "2026-12-10": {
+      "date": "2026-12-10",
+      "bookOrder": 23,
+      "bookKo": "이사야",
+      "bookEn": "Isaiah",
+      "refKo": "이사야 49:1~13",
+      "refEn": "Isaiah 49:1-13",
+      "titleKo": "감추어진 종, 열방의 빛",
+      "ranges": [
+        {
+          "chapter": 49,
+          "start": 1,
+          "end": 13
+        }
+      ],
+      "sourceUrl": "https://sum.su.or.kr:8888/bible/today"
+    },
+    "2026-12-11": {
+      "date": "2026-12-11",
+      "bookOrder": 23,
+      "bookKo": "이사야",
+      "bookEn": "Isaiah",
+      "refKo": "이사야 49:1~13",
+      "refEn": "Isaiah 49:1-13",
+      "titleKo": "감추어진 종, 열방의 빛",
+      "ranges": [
+        {
+          "chapter": 49,
+          "start": 1,
+          "end": 13
+        }
+      ],
+      "sourceUrl": "https://sum.su.or.kr:8888/bible/today"
+    }
+  }
+}
