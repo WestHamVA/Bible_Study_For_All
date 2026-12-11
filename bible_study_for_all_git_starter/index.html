@@ -3639,7 +3639,7 @@
         </span>
         <div>
           <span class="brand-title">Bible Study For All</span>
-          <span class="brand-sub-row"><span class="brand-sub" id="brand-sub">Family Worship Guide</span><span class="app-ver-tag" id="app-ver-tag">v1.3.0</span></span>
+          <span class="brand-sub-row"><span class="brand-sub" id="brand-sub">Family Worship Guide</span><span class="app-ver-tag" id="app-ver-tag">v1.3.3</span></span>
         </div>
       </div>
       <div class="topbar-controls">
@@ -3720,7 +3720,7 @@
         </nav>
 
         <div class="left-drawer-foot">
-          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v1.3.0</div>
+          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v1.3.3</div>
         </div>
       </div>
 
@@ -6021,6 +6021,10 @@
 
           // Respect userFacing === false contract: silently record version without modal or notification
           window.__bsfaLatestRelease = data;
+          if (data && data.version) {
+            const vt = document.getElementById('app-ver-tag'); if (vt) vt.textContent = 'v' + data.version;
+            const lv = document.getElementById('left-nav-ver-btn'); if (lv) lv.textContent = 'Bible Study For All · v' + data.version;
+          }
           if (data.userFacing === false) {
             try { localStorage.setItem(VERSION_KEY, String(data.version)); } catch (_) {}
             return;
