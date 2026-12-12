@@ -5626,6 +5626,45 @@
     [data-theme="dark"] body.has-modal-lang-spot #dock-lang {
       box-shadow: 0 0 0 2.5px #E28B72, 0 4px 18px rgba(226, 139, 114, 0.46) !important;
     }
+
+    /* =====================================================================
+       v1.6.4 RC2: Global Korean Word-Boundary Wrapping (어절 단위 줄바꿈)
+       Prevents mid-word syllable splits like "됩니/다" or "노/트" everywhere!
+       ===================================================================== */
+    html[data-lang="km"] body,
+    html[data-lang="km"] #view-library,
+    html[data-lang="km"] #view-reader,
+    html[data-lang="km"] .reader-header,
+    html[data-lang="km"] .reader-body,
+    html[data-lang="km"] .worship-card,
+    html[data-lang="km"] .leader-section,
+    html[data-lang="km"] .q-answer-popover,
+    html[data-lang="km"] .book-card,
+    html[data-lang="km"] .book-hub-header,
+    html[data-lang="km"] .book-hub-overview-card,
+    html[data-lang="km"] .book-hub-hint,
+    html[data-lang="km"] .reader-depth-bridge,
+    html[data-lang="km"] .qt-float-sheet,
+    html[data-lang="km"] .v31-modal-card,
+    html[data-lang="km"] .left-drawer,
+    html[data-lang="km"] .notes-drawer,
+    html[data-lang="km"] .bible-drawer,
+    html[data-lang="km"] p,
+    html[data-lang="km"] li,
+    html[data-lang="km"] h1,
+    html[data-lang="km"] h2,
+    html[data-lang="km"] h3,
+    html[data-lang="km"] h4,
+    html[data-lang="km"] span,
+    html[data-lang="km"] div,
+    html[data-lang="km"] button {
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    /* Keep sync codes / URLs safely breakable if ever longer than container */
+    code, .sync-code-box, .cloud-code-display, a[href^="http"] {
+      overflow-wrap: anywhere;
+    }
   </style>
   <script>
     (function(){
@@ -14083,37 +14122,38 @@ ${ta.value.trim()}`.trim();
       let tipsTourIdx = 0;
 
       function getTipsTourSteps(isKo) {
-        const qtDocked = !!localStorage.getItem('bsfa_qt_bubble_clicked');
         return [
           {
             selector: '#btn-home',
             scrollTop: true,
-            title: isKo ? '☰ 성경 아이콘이 메뉴 버튼이에요!' : '☰ Bible Icon = Your Menu Panel!',
+            title: isKo ? '☰ 메뉴 버튼 (항상 상단 고정)' : '☰ Menu Button (Always Pinned)',
             desc: isKo
-              ? '왼쪽 위 <strong>☰ + 성경 아이콘</strong>을 누르면(스크롤 시 왼쪽 탭으로 자동 숨김) <strong>오늘의 Q.T.</strong>, <strong>📊 나의 말씀 기록(달력)</strong>, <strong>☁️ 클라우드 동기화</strong>, <strong>사용 가이드(TIPS)</strong>를 언제든 열 수 있어요!'
-              : 'Tap this combined <strong>☰ + Bible icon</strong> (auto-tucks cleanly on the left edge as you scroll) for <strong>Today\'s Q.T.</strong>, <strong>📊 Progress Calendar</strong>, <strong>☁️ Cloud Sync</strong>, and this <strong>Tips Tour</strong>!'
-          },
-          {
-            selector: '#dock-lang',
-            scrollTop: true,
-            title: isKo ? '🌐 한국어 · English 원터치 전환' : '🌐 Instant Korean & English Switch',
-            desc: isKo
-              ? '상단 언어 버튼을 누르면 앱 전체와 모든 성경공부 본문을 한국어와 영어로 즉시 바꿀 수 있어요.'
-              : 'Tap <strong>English</strong> or <strong>한국어</strong> anytime to switch the entire app and every Bible study immediately.'
+              ? '왼쪽 위 <strong>☰ + 성경 아이콘</strong>은 스크롤해도 항상 고정되어 있어요. 여기서 <strong>📊 나의 말씀 기록</strong>, <strong>☁️ 클라우드 동기화</strong>, <strong>사용 가이드(TIPS)</strong>를 언제든 열 수 있어요!'
+              : 'The <strong>☰ + Bible icon</strong> stays pinned at the top-left. Open <strong>📊 Progress Calendar</strong>, <strong>☁️ Cloud Sync</strong>, and this <strong>Tips Tour</strong> anytime!'
           },
           {
             selector: '#topbar-qt-btn',
+            scrollTop: true,
             title: isKo ? '📖 오늘의 Q.T. (생명의 삶 · 매일성경)' : "📖 Today's Q.T. (Living Life & Daily Bible)",
             desc: isKo
-              ? '떠다니는 <strong>오늘의 Q.T.</strong> 버블을 한 번 누르면 <strong>생명의 삶 · 매일성경</strong>이 열리고, 그 뒤로는 왼쪽 메뉴 버튼 바로 아래에 깔끔하게 자리잡아요!'
-              : 'Tap the floating <strong>Today\'s Q.T.</strong> bubble once to open <strong>Living Life & Daily Bible</strong>—after that, it docks cleanly right below the Menu icon!'
+              ? '상단 가운데 <strong>📖 오늘의 Q.T.</strong> 버튼을 누르면 언제든 <strong>생명의 삶</strong>과 <strong>매일성경</strong> 오늘 본문을 바로 열 수 있어요.'
+              : 'Tap <strong>📖 Today\'s Q.T.</strong> right at the top center anytime to open today\'s <strong>Living Life</strong> or <strong>Daily Bible</strong> passage.'
           },
           {
-            selector: '#mode-switcher',
-            title: isKo ? '📚 66권 성경공부 & ✓ 완료 표시' : '📚 66-Book Library & ✓ Mark Complete',
+            selector: '#dock-lang',
+            scrollTop: false,
+            title: isKo ? '🌐 하단 한/EN 원터치 전환' : '🌐 Instant 한/EN Switch Anywhere',
             desc: isKo
-              ? '권별 전체(Full), 장별(Chapter), 구절별(Disect)로 공부하고, 각 공과 맨 아래 <strong>✓ 완료 표시</strong>를 누르면 66권 성경 진도가 차곡차곡 기록됩니다.'
-              : 'Browse Full, Chapter, or Verse-by-Verse studies. Tap <strong>✓ Mark Complete</strong> at the bottom of any study to fill in your 66-book progress.'
+              ? '아래 바의 <strong>한/EN</strong> 버튼은 어느 화면이나 팝업이 열려 있어도 바로 누를 수 있고, 보던 위치 그대로 한국어와 영어가 즉시 전환돼요!'
+              : 'Tap <strong>한/EN</strong> in the bottom bar on any screen—even while popups are open—to switch Korean & English right in place without losing your spot!'
+          },
+          {
+            selector: '#testament-switcher',
+            scrollTop: true,
+            title: isKo ? '📚 성경 책 먼저 선택 → 깊이별 공부' : '📚 Pick a Book First → Go Deeper',
+            desc: isKo
+              ? '구약·신약에서 원하는 <strong>성경 책</strong>을 먼저 고르면 <strong>책 전체 나눔</strong>, <strong>장별 묵상</strong>, <strong>✦ 절별 깊이보기</strong>로 자연스럽게 이어지고, <strong>✓ 완료 표시</strong>로 66권 진도가 기록돼요.'
+              : 'Pick any <strong>Bible book</strong> first to explore its <strong>Book Overview</strong>, <strong>Chapters</strong>, and <strong>✦ Verse-by-Verse Deep Dive</strong>, and tap <strong>✓ Done</strong> to track your 66-book progress.'
           },
           {
             selector: '#btn-fab-notes',
