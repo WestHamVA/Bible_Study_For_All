@@ -3227,7 +3227,7 @@
        v1.2.1 App-Wide Aa+ Typography Scaling & Mobile Chrome Guardrails
        ===================================================================== */
     html {
-      transition: font-size 0.14s ease;
+      transition: none;
     }
 
     /* Protect fixed chrome from wrapping/clipping at 125% & 150% Senior scale */
@@ -4928,12 +4928,194 @@
       width: 22px;
       background: #B55239;
     }
+  
+    /* =========================================================================
+       v1.6.2 Designer + Engineer Cohesion & Universal Font Scaling Overhaul
+       ========================================================================= */
+    /* 1. Bespoke Unified Editorial Topbar (harmonized left / center / right) */
+    header.topbar {
+      background: color-mix(in srgb, var(--bg, #FAF9F6) 92%, transparent) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border) !important;
+      box-shadow: 0 1px 10px rgba(44, 34, 30, 0.04);
+    }
+    header.topbar .topbar-inner {
+      min-height: 3.5rem !important;
+      padding: 0.55rem 0.9rem !important;
+      gap: 0.6rem !important;
+    }
+    header.topbar .brand.v16-menu-pill {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 0.42rem !important;
+      height: 2.35rem !important;
+      padding: 0 0.65rem !important;
+      border-radius: 999px !important;
+      border: 1px solid var(--border) !important;
+      background: var(--surface) !important;
+      box-shadow: 0 1px 4px rgba(44, 34, 30, 0.06) !important;
+    }
+    header.topbar .v16-burger-ico {
+      font-size: 1.05rem !important;
+      line-height: 1 !important;
+    }
+    header.topbar .brand-icon {
+      width: 1.5rem !important;
+      height: 1.5rem !important;
+      border-radius: 0.35rem !important;
+    }
+    .v161-topbar-center-title {
+      font-family: var(--font-serif-en, Georgia, serif) !important;
+      font-weight: 700 !important;
+      font-size: 1.12rem !important;
+      letter-spacing: 0.01em !important;
+      color: var(--text) !important;
+      line-height: 1.2 !important;
+    }
+    .v162-theme-toggle {
+      width: 2.35rem !important;
+      height: 2.35rem !important;
+      font-size: 1.02rem !important;
+      border-radius: 999px !important;
+      border: 1px solid var(--border) !important;
+      background: var(--surface) !important;
+      box-shadow: 0 1px 4px rgba(44, 34, 30, 0.06) !important;
+    }
+
+    /* 2. Generous, Balanced 2-Row Main Nav Controls (zero cramped 11px pills!) */
+    #view-library .nav-bar {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 0.55rem !important;
+    }
+    #view-library .search-wrap {
+      flex: 0 0 auto !important;
+      width: 100% !important;
+      margin: 0 !important;
+    }
+    #view-library .search-wrap input#search-input {
+      font-size: 0.94rem !important;
+      padding-top: 0.62rem !important;
+      padding-bottom: 0.62rem !important;
+    }
+    .nav-toggles-row {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 0.45rem !important;
+      width: 100% !important;
+      overflow: visible !important;
+    }
+    .nav-toggles-left {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 0.45rem !important;
+      width: 100% !important;
+    }
+    .nav-toggles-row .seg-control {
+      display: grid !important;
+      grid-auto-flow: column !important;
+      grid-auto-columns: 1fr !important;
+      width: 100% !important;
+      padding: 0.2rem !important;
+      border-radius: 0.75rem !important;
+      background: var(--surface) !important;
+      border: 1px solid var(--border) !important;
+    }
+    #testament-switcher .seg-btn,
+    #main-lang-switcher .seg-btn,
+    #mode-switcher .seg-btn {
+      font-size: 0.86rem !important;
+      padding: 0.48rem 0.5rem !important;
+      min-height: 2.25rem !important;
+      font-weight: 700 !important;
+      border-radius: 0.58rem !important;
+      letter-spacing: -0.01em !important;
+      white-space: nowrap !important;
+      text-align: center !important;
+    }
+    /* Always show full clear 한국어 / English labels (never cramped 한/EN) */
+    .lang-lbl-full { display: inline !important; }
+    .lang-lbl-short { display: none !important; }
+
+    @media (min-width: 760px) {
+      .nav-toggles-row {
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+      }
+      .nav-toggles-left {
+        width: auto !important;
+        display: flex !important;
+        gap: 0.55rem !important;
+      }
+      .nav-toggles-row .seg-control {
+        width: auto !important;
+        display: inline-flex !important;
+      }
+      #testament-switcher .seg-btn,
+      #main-lang-switcher .seg-btn,
+      #mode-switcher .seg-btn {
+        padding: 0.48rem 0.9rem !important;
+      }
+    }
+
+    /* 3. Mid-Left Thumb-Zone Docked Menu & Q.T. Tabs (never overlaps top nav!) */
+    .v16-float-menu-tab {
+      top: 38% !important;
+      min-height: 3.35rem !important;
+      padding: 0.6rem 1.15rem 0.6rem 0.95rem !important;
+      font-size: 1.25rem !important;
+    }
+    .v16-float-menu-tab img {
+      width: 2.15rem !important;
+      height: 2.15rem !important;
+    }
+    .v16-float-qt-tab {
+      top: calc(38% + 4.05rem) !important;
+      min-height: 3.25rem !important;
+      padding: 0.6rem 1.25rem 0.6rem 0.95rem !important;
+      font-size: 1.05rem !important;
+    }
+
+    /* 4. True Universal rem Font Scaling across Bottom Dock, FABs, Cards & Modals */
+    .bottom-dock .reader-bar-title { font-size: 0.84rem !important; }
+    .bottom-dock .dock-btn { font-size: 0.76rem !important; padding: 0.36rem 0.52rem !important; }
+    .dock-nav-chev { width: 1.85rem !important; height: 1.85rem !important; font-size: 1.1rem !important; }
+    #btn-fab-bible, #btn-fab-notes { font-size: 0.86rem !important; padding: 0.56rem 0.88rem !important; }
+    #aa-popover .pop-label { font-size: 0.84rem !important; }
+    #aa-popover .seg-btn { font-size: 0.82rem !important; padding: 0.38rem 0.6rem !important; }
+    .book-card, .study-card { font-size: 0.92rem; }
+    .q-bible-chip, .q-answer-chip { font-size: 0.8rem !important; }
+    .q-answer-popover { font-size: 0.94rem !important; }
+    .qt-float-fab { font-size: 0.88rem !important; z-index: 120 !important; }
+    .qt-float-fab .qt-fab-sub { font-size: 0.72rem !important; }
+    .book-card .book-name { font-size: 0.96rem !important; }
+    .book-card .book-meta, .book-card .book-progress-label { font-size: 0.78rem !important; }
+    .section-heading, .testament-heading { font-size: 1.05rem !important; }
+    /* Prevent 150% (22px root) horizontal squeeze on 375px mobile */
+    @media (max-width: 440px) {
+      html[data-app-scale="125"] .v161-topbar-center-title { font-size: 0.96rem !important; }
+      html[data-app-scale="150"] .v161-topbar-center-title { font-size: 0.77rem !important; letter-spacing: -0.025em !important; }
+      html[data-app-scale="150"] #testament-switcher .seg-btn,
+      html[data-app-scale="150"] #main-lang-switcher .seg-btn,
+      html[data-app-scale="150"] #mode-switcher .seg-btn {
+        font-size: 0.78rem !important;
+        padding: 0.42rem 0.25rem !important;
+      }
+      html[data-app-scale="150"] .bottom-dock .dock-btn {
+        font-size: 0.72rem !important;
+        padding: 0.3rem 0.36rem !important;
+      }
+    }
+
   </style>
   <script>
     (function(){
       try {
         var fs = Number(localStorage.getItem('bsfa_fontSize')) || 18;
-        var rootPx = fs <= 15 ? 14 : (fs >= 26 ? 21 : (fs >= 21 ? 19 : 16));
+        var rootPx = fs <= 15 ? 13 : (fs >= 26 ? 22 : (fs >= 21 ? 19 : 16));
         var scaleTag = fs <= 15 ? '75' : (fs >= 26 ? '150' : (fs >= 21 ? '125' : '100'));
         document.documentElement.style.fontSize = rootPx + 'px';
         document.documentElement.style.setProperty('--reader-size', fs + 'px');
@@ -6206,7 +6388,7 @@
       document.documentElement.setAttribute('data-theme', state.theme);
       document.documentElement.setAttribute('data-lang', state.lang);
       const activePreset = state.fontSize <= 15 ? 14 : (state.fontSize >= 26 ? 27 : (state.fontSize >= 21 ? 23 : 18));
-      const rootPxMap = { 14: 14, 18: 16, 23: 19, 27: 21 };
+      const rootPxMap = { 14: 13, 18: 16, 23: 19, 27: 22 };
       const scaleTagMap = { 14: '75', 18: '100', 23: '125', 27: '150' };
       document.documentElement.style.fontSize = (rootPxMap[activePreset] || 16) + 'px';
       document.documentElement.setAttribute('data-app-scale', scaleTagMap[activePreset] || '100');
@@ -13368,8 +13550,8 @@ ${ta.value.trim()}`.trim();
         function getBounds() {
           const w = fab.offsetWidth || 184;
           const h = fab.offsetHeight || 58;
-          const topPad = (document.getElementById('topbar')?.offsetHeight || 58) + 12;
-          const bottomPad = (document.body.classList.contains('dock-visible') || document.body.classList.contains('in-reader')) ? 86 : 20;
+          const _navEl = document.querySelector('#view-library .nav-bar'); const _navBot = (_navEl && _navEl.offsetParent !== null) ? _navEl.getBoundingClientRect().bottom : 0; const topPad = Math.max((document.getElementById('topbar')?.offsetHeight || 58) + 14, _navBot + 16);
+          const bottomPad = window.innerWidth <= 640 ? 215 : 120;
           return {
             minX: 10,
             maxX: Math.max(10, window.innerWidth - w - 10),
@@ -13587,7 +13769,7 @@ ${ta.value.trim()}`.trim();
           scheduleTabsTuck();
         };
         const updateTabsVisibility = () => {
-          const scrolled = window.scrollY > 72;
+          const scrolled = window.scrollY > 150;
           const qtDocked = !!localStorage.getItem(QT_BUBBLE_CLICKED_KEY);
           if (floatTab) floatTab.classList.toggle('visible', scrolled);
           if (qtTab) qtTab.classList.toggle('visible', scrolled && qtDocked);
