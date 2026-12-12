@@ -52,7 +52,7 @@ const MOCK_MAEIL_BIBLE = {
   entries: {}
 };
 
-const MOCK_RELEASE = { version: "1.4.0", userFacing: false };
+const MOCK_RELEASE = { version: "1.7.0", userFacing: false };
 
 const MOCK_BIBLE_BOOK = {
   bookOrder: 1,
@@ -106,16 +106,19 @@ const server = http.createServer((req, res) => {
     res.writeHead(404);
     return res.end("Not Found");
   }
-  const ext = path.extname(filePath);
+  const ext = path.extname(filePath).toLowerCase();
   const types = {
-    ".html": "text/html",
-    ".js": "application/javascript",
-    ".json": "application/json",
-    ".webmanifest": "application/manifest+json",
+    ".html": "text/html; charset=utf-8",
+    ".js": "application/javascript; charset=utf-8",
+    ".mjs": "application/javascript; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".webmanifest": "application/manifest+json; charset=utf-8",
     ".png": "image/png",
     ".svg": "image/svg+xml",
-    ".css": "text/css",
-    ".ico": "image/x-icon"
+    ".css": "text/css; charset=utf-8",
+    ".ico": "image/x-icon",
+    ".woff2": "font/woff2",
+    ".woff": "font/woff"
   };
   res.writeHead(200, { "Content-Type": types[ext] || "application/octet-stream" });
   fs.createReadStream(filePath).pipe(res);
@@ -130,11 +133,25 @@ try {
   const consoleErrors = [];
   const pageErrors = [];
   const failedResponses = [];
+  const localFailedResponses = [];
 
   console.log("[smoke_test] Launching Chromium...");
   browser = await chromium.launch();
   const context = await browser.newContext({ serviceWorkers: "block" });
   const page = await context.newPage();
+
+  // Stub third-party analytics if ever loaded on localhost
+  await page.route("**/*cloudflareinsights.com/**", (route) => {
+    const reqUrl = route.request().url();
+    if (reqUrl.includes("beacon.min.js")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/javascript",
+        body: ""
+      });
+    }
+    return route.fulfill({ status: 204, body: "" });
+  });
 
   // Prevent CI from leaking requests to live GitHub Pages data endpoints
   await page.route("https://westhamva.github.io/Bible_Study_For_All/data/**", (route) => {
@@ -162,7 +179,13 @@ try {
   });
   page.on("pageerror", (err) => pageErrors.push(err.message));
   page.on("response", (res) => {
-    if (res.status() >= 400) failedResponses.push(`${res.status()} ${res.url()}`);
+    if (res.status() >= 400) {
+      const entry = `${res.status()} ${res.url()}`;
+      failedResponses.push(entry);
+      if (res.url().startsWith(baseUrl)) {
+        localFailedResponses.push(entry);
+      }
+    }
   });
 
   console.log(`[smoke_test] Loading ${baseUrl}...`);
@@ -170,18 +193,29 @@ try {
   await page.waitForTimeout(1500);
 
   const bodyText = (await page.textContent("body"))?.trim() || "";
-  console.log("[smoke_test] DOM checked. Verifying errors...");
+  const stylesheetCount = await page.evaluate(() => document.styleSheets.length);
+  console.log(`[smoke_test] DOM checked (stylesheets=${stylesheetCount}). Verifying errors...`);
 
-  if (!bodyText || consoleErrors.length > 0 || pageErrors.length > 0) {
+  if (
+    !bodyText ||
+    stylesheetCount === 0 ||
+    consoleErrors.length > 0 ||
+    pageErrors.length > 0 ||
+    localFailedResponses.length > 0
+  ) {
     console.error("SMOKE TEST FAILED", {
       hasBody: Boolean(bodyText),
+      stylesheetCount,
       consoleErrors,
       pageErrors,
+      localFailedResponses,
       failedResponses
     });
     process.exitCode = 1;
   } else {
-    console.log("PASS: Headless smoke test rendered index.html with 0 console/page errors.");
+    console.log(
+      `PASS: Headless smoke test rendered index.html with ${stylesheetCount} stylesheet(s) and 0 console/page/local-asset errors.`
+    );
     process.exitCode = 0;
   }
 } catch (err) {
