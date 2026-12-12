@@ -1,27 +1,27 @@
 {
-  "version": "1.7.0",
+  "version": "1.7.1",
   "userFacing": true,
   "releasedAt": "2026-12-12",
-  "titleKo": "v1.7.0 업데이트 — 영어 첫 방문 자동 감지 · 더 빨라진 모듈화 앱",
-  "titleEn": "v1.7.0 Update — Automatic English First-Visit & Faster Modular App",
+  "titleKo": "v1.7.1 업데이트 — 원터치 말씀·Q.T. 음성 읽어주기 (오디오 듣기)",
+  "titleEn": "v1.7.1 Update — 1-Tap Study & Q.T. Audio Read-Aloud",
   "highlightsKo": [
-    "🌐 영어 첫 방문 자동 감지: 처음 방문한 영어 브라우저 사용자는 자동으로 English 화면으로 열리며, 설치 팝업 상단에서도 한국어 | English를 바로 전환할 수 있습니다.",
-    "📖 영문 Q.T. 제목 표시 & 모듈화: 생명의 삶 영문 제목(titleEn)을 지원하고, CSS/JS를 깔끔하게 분리해 오프라인 캐시와 로딩 효율을 높였습니다."
+    "🔊 원터치 말씀·Q.T. 듣기: 가족예배와 이동 중에도 성경공부 본문과 질문을 한국어(ko-KR) 또는 영어(en-US) 음성으로 편하게 들을 수 있습니다.",
+    "⏩ 1.0x / 1.25x 배속 & 단락 자동 하이라이트: 읽는 단락이 부드럽게 강조되며, 이전/다음 단락 이동과 화면 전환 시 자동 정지를 지원합니다."
   ],
   "highlightsEn": [
-    "🌐 Automatic English First-Visit: New visitors on non-Korean browsers start in English automatically, with a compact 한국어 | English toggle right inside install modal headers.",
-    "📖 English Q.T. Titles & Modular Architecture: Living Life Q.T. cards now display English titles when available, backed by a faster modular CSS/JS app shell with full offline caching."
+    "🔊 1-Tap Study & Q.T. Read-Aloud: Listen to Bible study passages and questions hands-free in Korean (ko-KR) or English (en-US) using offline-friendly device speech.",
+    "⏩ 1.0x / 1.25x Speed & Section Highlighting: Follow along with smooth auto-scrolling highlights, section skip controls, and clean auto-stop on navigation or language switch."
   ],
   "notesKo": [
-    "저장된 언어 설정이 없을 때 브라우저 언어(navigator.language)가 한국어(ko)가 아니면 자동으로 English(em)로 시작합니다.",
-    "앱 설치 안내 및 주간 설치 알림 팝업 헤더에 컴팩트한 한국어 | English 전환 버튼을 통합했습니다.",
-    "생명의 삶 Q.T. 카드, 리더 상단 바, 스마트 Q.T. 노트 선택기에 영문 제목(titleEn)을 표시합니다(없으면 영문 본문으로 자연스럽게 폴백).",
-    "index.html의 CSS와 JS를 assets/styles.css 및 7개 모듈로 분리하고 sw.js(bsfa-v1-7-0)에 전체 사전 캐싱을 적용했습니다."
+    "말씀 공부 및 Q.T. 리더 상단에 🔊 듣기 / 일시정지 / 정지, 이전·다음 단락 이동, 1.0x·1.25x 속도 전환 바를 추가했습니다.",
+    "리더용 해설(잠금 상태)은 자동으로 제외하여 가족·소그룹 모임 중 정답이 미리 읽히지 않도록 보호합니다.",
+    "음성 합성을 지원하지 않는 브라우저나 기기에서는 오류 없이 깔끔하게 숨김/비활성 처리됩니다.",
+    "오프라인 캐시(sw.js bsfa-v1-7-1)에 audio.js 모듈을 사전 캐싱하고, 운영 환경 웹 애널리틱스 로더를 개선했습니다."
   ],
   "notesEn": [
-    "Auto-detects English (em) on first visit when no saved bsfa_lang exists and navigator.language does not start with ko.",
-    "Added a compact 한국어 | English language toggle directly inside the #ios-install-modal and #weekly-install-modal headers.",
-    "Renders English Living Life titles (titleEn) across Q.T. cards, the Q.T. reader stepper, and the Smart Q.T. Picker with clean fallback to refEn.",
-    "Modularized index.html into assets/styles.css and 7 native JS modules, all pre-cached in sw.js (bsfa-v1-7-0)."
+    "Added an offline-friendly 🔊 Listen / Pause / Stop bar with 1.0x / 1.25x speed toggle and section-by-section skip controls inside the Study & Q.T. reader.",
+    "Automatically excludes locked Leader Mode answers from read-aloud narration.",
+    "Gracefully hides or disables audio controls without console errors when Web Speech or matching voices are unavailable.",
+    "Pre-cached assets/js/audio.js in sw.js (bsfa-v1-7-1) and refined the production Cloudflare Web Analytics script loader."
   ]
 }
