@@ -1,5 +1,5 @@
     // =========================================================================
-    // v1.7.1: 1-Tap Study & Q.T. Audio Read-Aloud (Sticky Bar + iPadOS Fix + Neural TTS Ready)
+    // v1.7.1: Per-Section 🔊 Audio + Sticky 2nd-Line Now Playing + Resume/Restart + Neural TTS Ready
     // =========================================================================
     (function initBsfaAudioModule() {
       const AUDIO_RATE_KEY = 'bsfa_audio_rate';
@@ -26,7 +26,6 @@
           if (!n) return false;
           const ua = String(n.userAgent || '');
           if (/iPad|iPhone|iPod/i.test(ua)) return true;
-          // iPadOS 13+ reports MacIntel with multi-touch
           return n.platform === 'MacIntel' && Number(n.maxTouchPoints || 0) > 1;
         } catch (_) {
           return false;
@@ -66,7 +65,6 @@
         });
         if (!matching.length) return null;
 
-        // When offline, filter to localService === true if any exist
         const pool = (!online && matching.some(v => v && v.localService === true))
           ? matching.filter(v => v && v.localService === true)
           : matching;
@@ -90,12 +88,7 @@
         const ranked = [...pool].sort((a, b) => score(b) - score(a));
         const best = ranked[0] || null;
         if (!best) return null;
-
-        // iPadOS/iOS Safari safety: if best voice is NOT Enhanced/Premium/Siri/default,
-        // return null so Safari uses its guaranteed working OS default voice for utt.lang
-        if (isAppleMob && !isNaturalVoiceName(best.name) && best.default !== true) {
-          return null;
-        }
+        if (isAppleMob && !isNaturalVoiceName(best.name) && best.default !== true) return null;
         return best;
       }
 
@@ -111,7 +104,7 @@
 
       function cleanSpokenText(raw) {
         return String(raw || '')
-          .replace(/[✦📖💡🙏🔥✨›▾▸◀▶■🔊⏸•·]+/g, ' ')
+          .replace(/[✦📖💡🙏🔥✨›▾▸◀▶■🔊⏸⏮•·]+/g, ' ')
           .replace(/\s+/g, ' ')
           .trim();
       }
@@ -176,7 +169,7 @@
 
           const clone = el.cloneNode(true);
           if (clone.querySelectorAll) {
-            clone.querySelectorAll('button, .q-bible-btn, .inline-ans-btn, .inline-ans-popover, script, style, [aria-hidden="true"]').forEach(n => n.remove());
+            clone.querySelectorAll('button, .btn-section-audio, .q-bible-btn, .inline-ans-btn, .inline-ans-popover, script, style, [aria-hidden="true"]').forEach(n => n.remove());
           }
           const text = cleanSpokenText(clone.textContent || '');
           if (!text || text.length < 2) return;
@@ -217,10 +210,13 @@
       const audioState = {
         playing: false,
         paused: false,
+        barVisible: false,
         rate: (() => {
           try { return normalizeAudioRate(localStorage.getItem(AUDIO_RATE_KEY)); } catch (_) { return 1.0; }
         })(),
-        segments: [],
+        sections: [],          // [{ id, title, containerEl, headingEl, btnEl, segments }]
+        activeSectionId: null, // currently selected section id
+        savedPos: {},          // { [sectionId]: { segIdx, chunkIdx } } — persists resume position until leaving study/home
         index: 0,
         chunkIndex: 0,
         runToken: 0,
@@ -230,8 +226,8 @@
         watchdogTimer: null,
         voices: [],
         voiceUnavailable: false,
-        engine: 'speech', // 'neural' | 'speech'
-        neuralAvailable: null, // null = untested, true = live, false = fallback to speech
+        engine: 'speech',
+        neuralAvailable: null,
         htmlAudio: null,
         currentBlobUrl: null
       };
@@ -299,12 +295,40 @@
         } catch (_) {}
       }
 
+      function getActiveSection() {
+        if (!audioState.activeSectionId) return null;
+        return audioState.sections.find(s => s.id === audioState.activeSectionId) || null;
+      }
+
       function syncStickyAudioOffset() {
         const reader = document.getElementById('view-reader');
         const bar = document.getElementById('reader-audio-bar');
         if (!reader) return;
-        const h = (bar && !bar.classList.contains('hidden')) ? (bar.offsetHeight || 44) : 0;
+        const h = (bar && !bar.classList.contains('hidden')) ? (bar.offsetHeight || 42) : 0;
         reader.style.setProperty('--audio-bar-h', `${h}px`);
+      }
+
+      function syncSectionButtonsUI() {
+        const isKo = getCurrentLang() === 'km';
+        audioState.sections.forEach(sec => {
+          if (!sec.btnEl) return;
+          const isCurrent = sec.id === audioState.activeSectionId;
+          const isPlayingThis = isCurrent && audioState.playing && !audioState.paused;
+          const isPausedThis = isCurrent && audioState.paused;
+          const hasSavedSpot = Boolean(audioState.savedPos[sec.id] && (audioState.savedPos[sec.id].segIdx > 0 || audioState.savedPos[sec.id].chunkIdx > 0));
+
+          sec.btnEl.classList.toggle('playing', isPlayingThis);
+          sec.btnEl.classList.toggle('paused', isPausedThis);
+          sec.btnEl.disabled = audioState.voiceUnavailable;
+
+          if (isPlayingThis) {
+            sec.btnEl.textContent = isKo ? '⏸ 읽는 중' : '⏸ Playing';
+          } else if (isPausedThis || hasSavedSpot) {
+            sec.btnEl.textContent = isKo ? '▶ 이어 듣기' : '▶ Resume';
+          } else {
+            sec.btnEl.textContent = isKo ? '🔊 듣기' : '🔊 Listen';
+          }
+        });
       }
 
       function syncAudioBarUI() {
@@ -313,86 +337,76 @@
 
         const speechOk = isSpeechSupported(window);
         const neuralPossible = audioState.neuralAvailable === true;
-        if (!speechOk && !neuralPossible) {
-          bar.classList.add('hidden');
-          syncStickyAudioOffset();
-          return;
-        }
-
         const isKo = getCurrentLang() === 'km';
         const langCode = getSpeechLang(getCurrentLang());
         refreshVoices();
-        const voiceOk = neuralPossible || hasMatchingVoice(audioState.voices, langCode);
+        const voiceOk = neuralPossible || (speechOk && hasMatchingVoice(audioState.voices, langCode));
         audioState.voiceUnavailable = !voiceOk;
 
-        bar.classList.remove('hidden');
+        const activeSec = getActiveSection();
+        const shouldShowBar = Boolean(audioState.barVisible && activeSec && (speechOk || neuralPossible));
+        bar.classList.toggle('hidden', !shouldShowBar);
 
+        const titleEl = document.getElementById('audio-section-title');
+        const progPill = document.getElementById('audio-progress-pill');
         const playBtn = document.getElementById('btn-audio-play');
-        const stopBtn = document.getElementById('btn-audio-stop');
+        const restartBtn = document.getElementById('btn-audio-restart');
         const prevBtn = document.getElementById('btn-audio-prev');
         const nextBtn = document.getElementById('btn-audio-next');
         const speedBtn = document.getElementById('btn-audio-speed');
-        const progPill = document.getElementById('audio-progress-pill');
+        const stopBtn = document.getElementById('btn-audio-stop');
 
-        const isActive = audioState.playing || audioState.paused;
+        const segs = activeSec ? activeSec.segments : [];
 
+        if (titleEl && activeSec) {
+          titleEl.textContent = activeSec.title;
+        }
+        if (progPill) {
+          progPill.textContent = segs.length ? `${Math.min(audioState.index + 1, segs.length)}/${segs.length}` : '';
+        }
         if (playBtn) {
           playBtn.disabled = audioState.voiceUnavailable;
           playBtn.classList.toggle('active', audioState.playing && !audioState.paused);
-          if (audioState.voiceUnavailable) {
-            playBtn.textContent = isKo ? '🔇 음성 미지원' : '🔇 Voice Unavailable';
-            playBtn.setAttribute('aria-label', isKo ? '이 기기에서 음성을 지원하지 않습니다' : 'Speech voice unavailable on this device');
-          } else if (audioState.playing && !audioState.paused) {
-            playBtn.textContent = isKo ? '⏸ 일시정지' : '⏸ Pause';
-            playBtn.setAttribute('aria-label', isKo ? '읽기 일시정지' : 'Pause read-aloud');
-          } else if (audioState.paused) {
-            playBtn.textContent = isKo ? '▶ 계속 듣기' : '▶ Resume';
-            playBtn.setAttribute('aria-label', isKo ? '계속 듣기' : 'Resume read-aloud');
+          if (audioState.playing && !audioState.paused) {
+            playBtn.textContent = '⏸';
+            playBtn.setAttribute('aria-label', isKo ? '일시정지' : 'Pause');
+            playBtn.title = isKo ? '일시정지' : 'Pause';
           } else {
-            playBtn.textContent = isKo ? '🔊 듣기' : '🔊 Listen';
-            playBtn.setAttribute('aria-label', isKo ? '말씀·질문 읽어주기' : 'Listen to study read-aloud');
+            playBtn.textContent = '▶';
+            playBtn.setAttribute('aria-label', isKo ? '이어 듣기' : 'Resume');
+            playBtn.title = isKo ? '이어 듣기' : 'Resume';
           }
         }
-
-        if (stopBtn) {
-          stopBtn.classList.toggle('hidden', !isActive);
-          stopBtn.setAttribute('aria-label', isKo ? '읽기 정지' : 'Stop read-aloud');
-          stopBtn.title = isKo ? '정지' : 'Stop';
+        if (restartBtn) {
+          restartBtn.setAttribute('aria-label', isKo ? '이 섹션 처음부터 다시 듣기' : 'Restart section from beginning');
+          restartBtn.title = isKo ? '처음부터' : 'Restart';
         }
         if (prevBtn) {
-          prevBtn.classList.toggle('hidden', !isActive);
           prevBtn.disabled = audioState.index <= 0;
-          prevBtn.setAttribute('aria-label', isKo ? '이전 단락' : 'Previous section');
+          prevBtn.setAttribute('aria-label', isKo ? '이전 단락' : 'Previous paragraph');
         }
         if (nextBtn) {
-          nextBtn.classList.toggle('hidden', !isActive);
-          nextBtn.disabled = audioState.segments.length === 0 || audioState.index >= audioState.segments.length - 1;
-          nextBtn.setAttribute('aria-label', isKo ? '다음 단락' : 'Next section');
-        }
-        if (progPill) {
-          progPill.classList.toggle('hidden', !isActive || audioState.segments.length === 0);
-          if (isActive && audioState.segments.length > 0) {
-            progPill.textContent = `${Math.min(audioState.index + 1, audioState.segments.length)} / ${audioState.segments.length}`;
-          }
+          nextBtn.disabled = segs.length === 0 || audioState.index >= segs.length - 1;
+          nextBtn.setAttribute('aria-label', isKo ? '다음 단락' : 'Next paragraph');
         }
         if (speedBtn) {
           speedBtn.textContent = `${audioState.rate === 1.25 ? '1.25x' : '1.0x'}`;
           speedBtn.classList.toggle('active', audioState.rate === 1.25);
           speedBtn.disabled = audioState.voiceUnavailable;
-          speedBtn.setAttribute('aria-label', isKo ? `재생 속도 ${speedBtn.textContent}` : `Playback speed ${speedBtn.textContent}`);
         }
+        if (stopBtn) {
+          stopBtn.setAttribute('aria-label', isKo ? '오디오 바 닫기' : 'Close audio bar');
+          stopBtn.title = isKo ? '닫기' : 'Close';
+        }
+
+        syncSectionButtonsUI();
         syncStickyAudioOffset();
       }
 
-      function stopReaderAudio() {
+      function haltPlaybackEngines() {
         audioState.runToken += 1;
         clearTimers();
-        audioState.playing = false;
-        audioState.paused = false;
-        audioState.index = 0;
-        audioState.chunkIndex = 0;
         audioState.currentUtterance = null;
-        clearActiveHighlight();
         if (audioState.htmlAudio) {
           try {
             audioState.htmlAudio.onended = null;
@@ -410,6 +424,39 @@
             }
           } catch (_) {}
         }
+      }
+
+      function saveCurrentSectionPosition() {
+        if (audioState.activeSectionId) {
+          audioState.savedPos[audioState.activeSectionId] = {
+            segIdx: audioState.index,
+            chunkIdx: audioState.chunkIndex
+          };
+        }
+      }
+
+      // Close / dismiss sticky bar (remembers exact resume spot for current section!)
+      function dismissAudioBar() {
+        saveCurrentSectionPosition();
+        haltPlaybackEngines();
+        audioState.playing = false;
+        audioState.paused = false;
+        audioState.barVisible = false;
+        clearActiveHighlight();
+        syncAudioBarUI();
+      }
+
+      // Full stop (used when leaving study, going Home, or switching language)
+      function stopReaderAudio() {
+        haltPlaybackEngines();
+        audioState.playing = false;
+        audioState.paused = false;
+        audioState.barVisible = false;
+        audioState.activeSectionId = null;
+        audioState.savedPos = {};
+        audioState.index = 0;
+        audioState.chunkIndex = 0;
+        clearActiveHighlight();
         syncAudioBarUI();
       }
 
@@ -428,18 +475,25 @@
         }
       }
 
-      function advanceAfterChunk(segIdx, chunkIdx, chunksLen, token) {
+      function advanceAfterChunk(sec, segIdx, chunkIdx, chunksLen, token) {
         if (token !== audioState.runToken) return;
         if (chunkIdx + 1 < chunksLen) {
-          speakChunkAt(segIdx, chunkIdx + 1, token, false);
-        } else if (segIdx + 1 < audioState.segments.length) {
-          speakChunkAt(segIdx + 1, 0, token, false);
+          speakSectionChunk(sec, segIdx, chunkIdx + 1, token, false);
+        } else if (segIdx + 1 < sec.segments.length) {
+          speakSectionChunk(sec, segIdx + 1, 0, token, false);
         } else {
-          stopReaderAudio();
+          // Section finished cleanly -> clear saved spot for this section so next tap starts from 0
+          delete audioState.savedPos[sec.id];
+          audioState.playing = false;
+          audioState.paused = false;
+          audioState.index = 0;
+          audioState.chunkIndex = 0;
+          clearActiveHighlight();
+          syncAudioBarUI();
         }
       }
 
-      async function tryNeuralTtsChunk(text, langCode, segIdx, chunkIdx, chunksLen, token) {
+      async function tryNeuralTtsChunk(sec, text, langCode, segIdx, chunkIdx, chunksLen, token) {
         if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
         if (typeof location !== 'undefined' && /^(127\.0\.0\.1|localhost)$/i.test(location.hostname || '')) return false;
         if (audioState.neuralAvailable === false) return false;
@@ -447,7 +501,7 @@
         if (!endpoint || typeof fetch !== 'function') return false;
 
         const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
-        const timeoutId = ctrl ? setTimeout(() => ctrl.abort(), 2400) : null;
+        const timeoutId = ctrl ? setTimeout(() => ctrl.abort(), 2600) : null;
         try {
           const res = await fetch(endpoint, {
             method: 'POST',
@@ -476,13 +530,13 @@
           a.playbackRate = audioState.rate;
           a.onended = () => {
             revokeBlobUrl();
-            advanceAfterChunk(segIdx, chunkIdx, chunksLen, token);
+            advanceAfterChunk(sec, segIdx, chunkIdx, chunksLen, token);
           };
           a.onerror = () => {
             revokeBlobUrl();
             if (token !== audioState.runToken) return;
             audioState.neuralAvailable = false;
-            speakWithWebSpeech(text, langCode, segIdx, chunkIdx, chunksLen, token, false, false);
+            speakWithWebSpeech(sec, text, langCode, segIdx, chunkIdx, chunksLen, token, false, false);
           };
           await a.play();
           return true;
@@ -493,10 +547,10 @@
         }
       }
 
-      function speakWithWebSpeech(text, langCode, segIdx, chunkIdx, chunksLen, token, needsCancelFirst, omitVoiceRetry) {
+      function speakWithWebSpeech(sec, text, langCode, segIdx, chunkIdx, chunksLen, token, needsCancelFirst, omitVoiceRetry) {
         if (token !== audioState.runToken) return;
         if (!isSpeechSupported(window)) {
-          stopReaderAudio();
+          dismissAudioBar();
           return;
         }
         audioState.engine = 'speech';
@@ -514,7 +568,6 @@
           if (token !== audioState.runToken) return;
           clearTimers();
           try {
-            // Only resume when actually paused (calling resume() when not paused stalls iPadOS Safari)
             if (synth.paused && typeof synth.resume === 'function') {
               try { synth.resume(); } catch (_) {}
             }
@@ -537,7 +590,7 @@
             utt.onend = () => {
               started = true;
               clearTimers();
-              advanceAfterChunk(segIdx, chunkIdx, chunksLen, token);
+              advanceAfterChunk(sec, segIdx, chunkIdx, chunksLen, token);
             };
 
             utt.onerror = (ev) => {
@@ -546,26 +599,25 @@
               const errCode = ev && ev.error;
               if (errCode === 'canceled' || errCode === 'interrupted') return;
               if (!omitVoiceRetry && voice) {
-                speakWithWebSpeech(text, langCode, segIdx, chunkIdx, chunksLen, token, true, true);
+                speakWithWebSpeech(sec, text, langCode, segIdx, chunkIdx, chunksLen, token, true, true);
                 return;
               }
               notifyAudioError();
-              stopReaderAudio();
+              dismissAudioBar();
             };
 
             synth.speak(utt);
 
-            // Watchdog: if Safari/Chrome fails to start within 1600ms, retry once with OS default voice
             audioState.watchdogTimer = setTimeout(() => {
               audioState.watchdogTimer = null;
               if (token !== audioState.runToken || started || synth.speaking) return;
               if (!omitVoiceRetry && voice) {
-                speakWithWebSpeech(text, langCode, segIdx, chunkIdx, chunksLen, token, true, true);
+                speakWithWebSpeech(sec, text, langCode, segIdx, chunkIdx, chunksLen, token, true, true);
               }
             }, 1600);
           } catch (_) {
             notifyAudioError();
-            stopReaderAudio();
+            dismissAudioBar();
           }
         };
 
@@ -582,81 +634,96 @@
         }
       }
 
-      function speakChunkAt(segIdx, chunkIdx, token, needsCancelFirst) {
-        if (token !== audioState.runToken) return;
-        if (segIdx < 0 || segIdx >= audioState.segments.length) {
-          stopReaderAudio();
-          return;
-        }
-
-        const seg = audioState.segments[segIdx];
+      function speakSectionChunk(sec, segIdx, chunkIdx, token, needsCancelFirst) {
+        if (token !== audioState.runToken || !sec || !sec.segments.length) return;
+        const clampedSeg = Math.max(0, Math.min(sec.segments.length - 1, segIdx));
+        const seg = sec.segments[clampedSeg];
         const chunks = Array.isArray(seg.chunks) && seg.chunks.length ? seg.chunks : [seg.text];
-        if (chunkIdx < 0 || chunkIdx >= chunks.length) {
-          speakChunkAt(segIdx + 1, 0, token, false);
-          return;
-        }
+        const clampedChunk = Math.max(0, Math.min(chunks.length - 1, chunkIdx));
 
-        audioState.index = segIdx;
-        audioState.chunkIndex = chunkIdx;
+        audioState.activeSectionId = sec.id;
+        audioState.barVisible = true;
+        audioState.index = clampedSeg;
+        audioState.chunkIndex = clampedChunk;
         audioState.playing = true;
         audioState.paused = false;
-        if (chunkIdx === 0 || audioState.activeEl !== seg.el) {
+        saveCurrentSectionPosition();
+
+        if (clampedChunk === 0 || audioState.activeEl !== seg.el) {
           setActiveHighlight(seg.el);
         }
         syncAudioBarUI();
 
         const langCode = getSpeechLang(getCurrentLang());
-        const chunkText = chunks[chunkIdx];
+        const chunkText = chunks[clampedChunk];
 
-        // If Neural TTS endpoint is confirmed live, use MP3 <audio> directly
-        if (audioState.neuralAvailable === true) {
-          tryNeuralTtsChunk(chunkText, langCode, segIdx, chunkIdx, chunks.length, token).then((ok) => {
+        // Use Neural TTS MP3 when online on deployed host (and not already known unavailable)
+        const isLocal = typeof location !== 'undefined' && /^(127\.0\.0\.1|localhost)$/i.test(location.hostname || '');
+        if (!isLocal && audioState.neuralAvailable !== false && (audioState.neuralAvailable === true || window.BSFA_TTS_ENABLED === true)) {
+          tryNeuralTtsChunk(sec, chunkText, langCode, clampedSeg, clampedChunk, chunks.length, token).then((ok) => {
             if (!ok && token === audioState.runToken) {
-              speakWithWebSpeech(chunkText, langCode, segIdx, chunkIdx, chunks.length, token, false, false);
+              speakWithWebSpeech(sec, chunkText, langCode, clampedSeg, clampedChunk, chunks.length, token, false, false);
             }
           });
           return;
         }
 
-        // For synchronous iPadOS gesture compliance on first tap:
-        // Probe neural TTS once in background on idle if untested; speak immediately via Web Speech
-        // unless window.BSFA_TTS_ENDPOINT is explicitly configured.
-        if (audioState.neuralAvailable === null && typeof window.BSFA_TTS_ENDPOINT === 'string' && window.BSFA_TTS_ENDPOINT) {
-          tryNeuralTtsChunk(chunkText, langCode, segIdx, chunkIdx, chunks.length, token).then((ok) => {
-            if (!ok && token === audioState.runToken) {
-              speakWithWebSpeech(chunkText, langCode, segIdx, chunkIdx, chunks.length, token, false, false);
-            }
-          });
-          return;
-        }
-
-        speakWithWebSpeech(chunkText, langCode, segIdx, chunkIdx, chunks.length, token, needsCancelFirst, false);
+        speakWithWebSpeech(sec, chunkText, langCode, clampedSeg, clampedChunk, chunks.length, token, needsCancelFirst, false);
       }
 
-      function startOrToggleAudio() {
-        if (audioState.voiceUnavailable) return;
+      function playOrToggleSection(sectionId) {
+        const sec = audioState.sections.find(s => s.id === sectionId);
+        if (!sec || !sec.segments.length || audioState.voiceUnavailable) return;
 
-        // Pause if currently playing
-        if (audioState.playing && !audioState.paused) {
-          audioState.paused = true;
-          audioState.playing = false;
-          if (audioState.engine === 'neural' && audioState.htmlAudio) {
-            try { audioState.htmlAudio.pause(); } catch (_) {}
-          } else if (isSpeechSupported(window)) {
-            const synth = window.speechSynthesis;
-            try {
-              if (typeof synth.pause === 'function') synth.pause();
-              else {
-                audioState.runToken += 1;
-                if (synth.speaking || synth.pending) synth.cancel();
-              }
-            } catch (_) {}
-          }
-          syncAudioBarUI();
+        // If user taps the CURRENTLY PLAYING section -> Pause right where they are!
+        if (audioState.activeSectionId === sectionId && audioState.playing && !audioState.paused) {
+          pauseActiveAudio();
           return;
         }
 
-        // Resume if paused
+        // If user taps the CURRENTLY PAUSED section -> Resume right where they left off!
+        if (audioState.activeSectionId === sectionId && audioState.paused) {
+          resumeActiveAudio();
+          return;
+        }
+
+        // Switching from another section -> save old section's spot, halt it, and start/resume new section!
+        if (audioState.activeSectionId && audioState.activeSectionId !== sectionId) {
+          saveCurrentSectionPosition();
+        }
+        const wasActive = audioState.playing || audioState.paused;
+        if (wasActive) haltPlaybackEngines();
+
+        const saved = audioState.savedPos[sectionId] || { segIdx: 0, chunkIdx: 0 };
+        const token = ++audioState.runToken;
+        if (audioState.neuralAvailable === true || window.BSFA_TTS_ENABLED === true) ensureHtmlAudio();
+        speakSectionChunk(sec, saved.segIdx || 0, saved.chunkIdx || 0, token, wasActive);
+      }
+
+      function pauseActiveAudio() {
+        if (!audioState.playing || audioState.paused) return;
+        saveCurrentSectionPosition();
+        audioState.paused = true;
+        audioState.playing = false;
+        if (audioState.engine === 'neural' && audioState.htmlAudio) {
+          try { audioState.htmlAudio.pause(); } catch (_) {}
+        } else if (isSpeechSupported(window)) {
+          const synth = window.speechSynthesis;
+          try {
+            if (typeof synth.pause === 'function') synth.pause();
+            else {
+              audioState.runToken += 1;
+              if (synth.speaking || synth.pending) synth.cancel();
+            }
+          } catch (_) {}
+        }
+        syncAudioBarUI();
+      }
+
+      function resumeActiveAudio() {
+        const sec = getActiveSection();
+        if (!sec || audioState.voiceUnavailable) return;
+
         if (audioState.paused) {
           audioState.paused = false;
           audioState.playing = true;
@@ -678,59 +745,122 @@
             } catch (_) {}
           }
           const token = ++audioState.runToken;
-          speakChunkAt(audioState.index, audioState.chunkIndex, token, true);
+          speakSectionChunk(sec, audioState.index, audioState.chunkIndex, token, true);
           return;
         }
 
-        // Fresh start directly inside user tap
-        const bodyEl = document.getElementById('reader-body');
-        const includeLeader = Boolean(typeof state !== 'undefined' && state && state.leaderRevealed);
-        audioState.segments = extractReadableSegments(bodyEl, { includeLeader });
-        if (!audioState.segments.length) return;
-
-        // Unlock HTMLAudioElement synchronously inside gesture if neural TTS is active
-        if (audioState.neuralAvailable === true || (typeof window.BSFA_TTS_ENDPOINT === 'string' && window.BSFA_TTS_ENDPOINT)) {
-          ensureHtmlAudio();
-        }
+        const saved = audioState.savedPos[sec.id] || { segIdx: audioState.index || 0, chunkIdx: audioState.chunkIndex || 0 };
         const token = ++audioState.runToken;
-        speakChunkAt(0, 0, token, false);
+        speakSectionChunk(sec, saved.segIdx, saved.chunkIdx, token, false);
+      }
+
+      function togglePlayPauseBar() {
+        if (audioState.playing && !audioState.paused) pauseActiveAudio();
+        else resumeActiveAudio();
+      }
+
+      function restartActiveSection() {
+        const sec = getActiveSection();
+        if (!sec || !sec.segments.length) return;
+        const wasActive = audioState.playing || audioState.paused;
+        if (wasActive) haltPlaybackEngines();
+        audioState.savedPos[sec.id] = { segIdx: 0, chunkIdx: 0 };
+        const token = ++audioState.runToken;
+        speakSectionChunk(sec, 0, 0, token, wasActive);
       }
 
       function stepAudio(delta) {
-        if (!audioState.segments.length) return;
-        const nextIdx = Math.max(0, Math.min(audioState.segments.length - 1, audioState.index + delta));
-        if (audioState.htmlAudio) {
-          try { audioState.htmlAudio.pause(); } catch (_) {}
-        }
+        const sec = getActiveSection();
+        if (!sec || !sec.segments.length) return;
+        const nextIdx = Math.max(0, Math.min(sec.segments.length - 1, audioState.index + delta));
+        const wasActive = audioState.playing || audioState.paused;
+        if (wasActive) haltPlaybackEngines();
         const token = ++audioState.runToken;
-        speakChunkAt(nextIdx, 0, token, true);
+        speakSectionChunk(sec, nextIdx, 0, token, wasActive);
       }
 
       function toggleAudioSpeed() {
         audioState.rate = nextAudioRate(audioState.rate);
         try { localStorage.setItem(AUDIO_RATE_KEY, String(audioState.rate)); } catch (_) {}
-        if (audioState.playing && !audioState.paused && audioState.segments.length) {
+        const sec = getActiveSection();
+        if (sec && audioState.playing && !audioState.paused) {
           if (audioState.engine === 'neural' && audioState.htmlAudio) {
             try { audioState.htmlAudio.playbackRate = audioState.rate; } catch (_) {}
             syncAudioBarUI();
           } else {
+            haltPlaybackEngines();
             const token = ++audioState.runToken;
-            speakChunkAt(audioState.index, audioState.chunkIndex, token, true);
+            speakSectionChunk(sec, audioState.index, audioState.chunkIndex, token, true);
           }
         } else {
           syncAudioBarUI();
         }
       }
 
-      function resetReaderAudio() {
-        stopReaderAudio();
-        audioState.segments = [];
+      // Inject compact 🔊 button right next to every readable section heading inside #reader-body
+      function injectPerSectionAudioButtons() {
+        audioState.sections = [];
+        const bodyEl = document.getElementById('reader-body');
+        if (!bodyEl) return;
+
+        // Clean any old injected buttons
+        bodyEl.querySelectorAll('.btn-section-audio').forEach(b => b.remove());
+        if (!isSpeechSupported(window) && audioState.neuralAvailable !== true) return;
+
+        const includeLeader = Boolean(typeof state !== 'undefined' && state && state.leaderRevealed);
+        const cards = [...bodyEl.querySelectorAll('.worship-card, .closing-prayer-card')];
+        let secNum = 0;
+
+        cards.forEach(card => {
+          if (!card) return;
+          if (!includeLeader && card.closest('.leader-section')) return;
+          if (card.classList.contains('prayer-collapsible') && card.classList.contains('prayer-collapsed')) return;
+
+          const headingEl = card.querySelector('h2, h3, .closing-prayer-title');
+          if (!headingEl) return;
+
+          const segs = extractReadableSegments(card, { includeLeader });
+          if (!segs.length) return;
+
+          secNum += 1;
+          const secId = `sec-audio-${secNum}`;
+          const rawTitle = cleanSpokenText(headingEl.textContent || '');
+          const shortTitle = rawTitle.length > 26 ? `${rawTitle.slice(0, 25)}…` : rawTitle;
+
+          headingEl.classList.add('section-audio-heading');
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-section-audio';
+          btn.dataset.audioSection = secId;
+          btn.setAttribute('aria-label', `${rawTitle} audio`);
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            playOrToggleSection(secId);
+          });
+          headingEl.appendChild(btn);
+
+          audioState.sections.push({
+            id: secId,
+            title: shortTitle || `Section ${secNum}`,
+            containerEl: card,
+            headingEl,
+            btnEl: btn,
+            segments: segs
+          });
+        });
+
         syncAudioBarUI();
       }
 
+      function resetReaderAudio() {
+        stopReaderAudio();
+        injectPerSectionAudioButtons();
+      }
+
       function wireAudioControls() {
-        document.getElementById('btn-audio-play')?.addEventListener('click', startOrToggleAudio);
-        document.getElementById('btn-audio-stop')?.addEventListener('click', stopReaderAudio);
+        document.getElementById('btn-audio-play')?.addEventListener('click', togglePlayPauseBar);
+        document.getElementById('btn-audio-restart')?.addEventListener('click', restartActiveSection);
+        document.getElementById('btn-audio-stop')?.addEventListener('click', dismissAudioBar);
         document.getElementById('btn-audio-prev')?.addEventListener('click', () => stepAudio(-1));
         document.getElementById('btn-audio-next')?.addEventListener('click', () => stepAudio(1));
         document.getElementById('btn-audio-speed')?.addEventListener('click', toggleAudioSpeed);
@@ -764,8 +894,6 @@
           }
         }
 
-        // Never fire unsolicited cross-origin /api/tts probes on page load (keeps localhost/CI smoke_test 100% clean)
-
         refreshVoices();
         syncAudioBarUI();
       }
@@ -774,19 +902,26 @@
         getState: () => ({
           playing: audioState.playing,
           paused: audioState.paused,
+          barVisible: audioState.barVisible,
+          activeSectionId: audioState.activeSectionId,
+          activeSectionTitle: getActiveSection() ? getActiveSection().title : null,
+          sectionCount: audioState.sections.length,
           rate: audioState.rate,
           index: audioState.index,
           chunkIndex: audioState.chunkIndex,
-          total: audioState.segments.length,
+          savedPos: Object.assign({}, audioState.savedPos),
           engine: audioState.engine,
-          neuralAvailable: audioState.neuralAvailable,
           hasCurrentUtterance: Boolean(audioState.currentUtterance),
           voiceUnavailable: audioState.voiceUnavailable
         }),
-        startOrToggleAudio,
+        playOrToggleSection,
+        togglePlayPauseBar,
+        restartActiveSection,
+        dismissAudioBar,
         stopReaderAudio,
         stepAudio,
         toggleAudioSpeed,
+        injectPerSectionAudioButtons,
         syncAudioBarUI
       });
       window.stopReaderAudio = stopReaderAudio;
