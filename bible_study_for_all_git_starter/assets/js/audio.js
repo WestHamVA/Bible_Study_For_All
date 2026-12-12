@@ -4,7 +4,7 @@
     (function initBsfaAudioModule() {
       const AUDIO_RATE_KEY = 'bsfa_audio_rate';
       const SUPPORTED_RATES = [1.0, 1.25];
-      const MAX_CHUNK_CHARS = 180;
+      const MAX_CHUNK_CHARS = 110;
       const DEFAULT_TTS_ENDPOINT = 'https://bsfa-vault-api.dntrlwlak2929.workers.dev/api/tts';
 
       function isSpeechSupported(win) {
@@ -112,11 +112,9 @@
       function chunkTextBySentence(text, maxLen = MAX_CHUNK_CHARS) {
         const clean = String(text || '').replace(/\s+/g, ' ').trim();
         if (!clean) return [];
-        if (clean.length <= maxLen) return [clean];
 
         const sentences = clean.split(/(?<=[.!?。？！])\s+/).filter(Boolean);
         const chunks = [];
-        let buf = '';
 
         const flushLongPiece = (piece) => {
           let rem = piece.trim();
@@ -132,20 +130,22 @@
         for (const s of sentences) {
           const sent = s.trim();
           if (!sent) continue;
-          if (!buf) {
-            if (sent.length > maxLen) flushLongPiece(sent);
-            else buf = sent;
-          } else if (buf.length + 1 + sent.length <= maxLen) {
-            buf = `${buf} ${sent}`;
-          } else {
-            chunks.push(buf);
-            buf = '';
-            if (sent.length > maxLen) flushLongPiece(sent);
-            else buf = sent;
-          }
+          if (sent.length > maxLen) flushLongPiece(sent);
+          else chunks.push(sent);
         }
-        if (buf) chunks.push(buf);
-        return chunks;
+        return chunks.length ? chunks : [clean];
+      }
+
+      function sliceFromWordBoundary(text, charOffset) {
+        const str = String(text || '');
+        const off = Math.max(0, Math.floor(Number(charOffset) || 0));
+        if (off <= 0 || off >= str.length - 4) return { text: str, baseOffset: 0 };
+        let start = off;
+        // If mid-word, step back to start of that word so it doesn't clip a syllable
+        while (start > 0 && !/\s/.test(str[start - 1])) start -= 1;
+        while (start < str.length && /\s/.test(str[start])) start += 1;
+        if (start >= str.length - 4) return { text: str, baseOffset: 0 };
+        return { text: str.slice(start), baseOffset: start };
       }
 
       function extractReadableSegments(rootEl, opts) {
@@ -196,6 +196,7 @@
         hasMatchingVoice,
         cleanSpokenText,
         chunkTextBySentence,
+        sliceFromWordBoundary,
         extractReadableSegments,
         SUPPORTED_RATES
       };
@@ -216,9 +217,11 @@
         })(),
         sections: [],          // [{ id, title, containerEl, headingEl, btnEl, segments }]
         activeSectionId: null, // currently selected section id
-        savedPos: {},          // { [sectionId]: { segIdx, chunkIdx } } — persists resume position until leaving study/home
+        savedPos: {},          // { [sectionId]: { segIdx, chunkIdx, charOffset, audioTime } }
         index: 0,
         chunkIndex: 0,
+        charOffset: 0,
+        audioTime: 0,
         runToken: 0,
         activeEl: null,
         currentUtterance: null,
@@ -315,7 +318,7 @@
           const isCurrent = sec.id === audioState.activeSectionId;
           const isPlayingThis = isCurrent && audioState.playing && !audioState.paused;
           const isPausedThis = isCurrent && audioState.paused;
-          const hasSavedSpot = Boolean(audioState.savedPos[sec.id] && (audioState.savedPos[sec.id].segIdx > 0 || audioState.savedPos[sec.id].chunkIdx > 0));
+          const hasSavedSpot = Boolean(audioState.savedPos[sec.id] && (audioState.savedPos[sec.id].segIdx > 0 || audioState.savedPos[sec.id].chunkIdx > 0 || audioState.savedPos[sec.id].charOffset > 0 || audioState.savedPos[sec.id].audioTime > 0.25));
 
           sec.btnEl.classList.toggle('playing', isPlayingThis);
           sec.btnEl.classList.toggle('paused', isPausedThis);
@@ -428,9 +431,15 @@
 
       function saveCurrentSectionPosition() {
         if (audioState.activeSectionId) {
+          const curTime = (audioState.engine === 'neural' && audioState.htmlAudio && Number.isFinite(audioState.htmlAudio.currentTime))
+            ? audioState.htmlAudio.currentTime
+            : audioState.audioTime;
+          audioState.audioTime = curTime || 0;
           audioState.savedPos[audioState.activeSectionId] = {
             segIdx: audioState.index,
-            chunkIdx: audioState.chunkIndex
+            chunkIdx: audioState.chunkIndex,
+            charOffset: audioState.charOffset || 0,
+            audioTime: audioState.audioTime || 0
           };
         }
       }
@@ -456,6 +465,8 @@
         audioState.savedPos = {};
         audioState.index = 0;
         audioState.chunkIndex = 0;
+        audioState.charOffset = 0;
+        audioState.audioTime = 0;
         clearActiveHighlight();
         syncAudioBarUI();
       }
@@ -477,10 +488,12 @@
 
       function advanceAfterChunk(sec, segIdx, chunkIdx, chunksLen, token) {
         if (token !== audioState.runToken) return;
+        audioState.charOffset = 0;
+        audioState.audioTime = 0;
         if (chunkIdx + 1 < chunksLen) {
-          speakSectionChunk(sec, segIdx, chunkIdx + 1, token, false);
+          speakSectionChunk(sec, segIdx, chunkIdx + 1, token, false, 0, 0);
         } else if (segIdx + 1 < sec.segments.length) {
-          speakSectionChunk(sec, segIdx + 1, 0, token, false);
+          speakSectionChunk(sec, segIdx + 1, 0, token, false, 0, 0);
         } else {
           // Section finished cleanly -> clear saved spot for this section so next tap starts from 0
           delete audioState.savedPos[sec.id];
@@ -493,7 +506,7 @@
         }
       }
 
-      async function tryNeuralTtsChunk(sec, text, langCode, segIdx, chunkIdx, chunksLen, token) {
+      async function tryNeuralTtsChunk(sec, text, langCode, segIdx, chunkIdx, chunksLen, token, resumeTime) {
         if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
         if (typeof location !== 'undefined' && /^(127\.0\.0\.1|localhost)$/i.test(location.hostname || '')) return false;
         if (audioState.neuralAvailable === false) return false;
@@ -512,7 +525,7 @@
           if (timeoutId) clearTimeout(timeoutId);
           const ct = String(res.headers.get('Content-Type') || '').toLowerCase();
           if (!res.ok || !ct.startsWith('audio/')) {
-            if (res.status === 404 || res.status === 405 || res.status === 501) {
+            if (res.status === 400 || res.status === 404 || res.status === 405 || res.status === 501) {
               audioState.neuralAvailable = false;
             }
             return false;
@@ -528,6 +541,9 @@
           audioState.currentBlobUrl = url;
           a.src = url;
           a.playbackRate = audioState.rate;
+          if (resumeTime && resumeTime > 0.2) {
+            try { a.currentTime = resumeTime; } catch (_) {}
+          }
           a.onended = () => {
             revokeBlobUrl();
             advanceAfterChunk(sec, segIdx, chunkIdx, chunksLen, token);
@@ -547,7 +563,7 @@
         }
       }
 
-      function speakWithWebSpeech(sec, text, langCode, segIdx, chunkIdx, chunksLen, token, needsCancelFirst, omitVoiceRetry) {
+      function speakWithWebSpeech(sec, text, langCode, segIdx, chunkIdx, chunksLen, token, needsCancelFirst, omitVoiceRetry, startOffset) {
         if (token !== audioState.runToken) return;
         if (!isSpeechSupported(window)) {
           dismissAudioBar();
@@ -571,13 +587,23 @@
             if (synth.paused && typeof synth.resume === 'function') {
               try { synth.resume(); } catch (_) {}
             }
-            const utt = new window.SpeechSynthesisUtterance(text);
+            const sliced = sliceFromWordBoundary(text, startOffset || 0);
+            const utt = new window.SpeechSynthesisUtterance(sliced.text);
             utt.lang = langCode;
             utt.rate = audioState.rate;
             if (voice) utt.voice = voice;
 
             audioState.currentUtterance = utt;
+            audioState.charOffset = sliced.baseOffset;
             let started = false;
+
+            utt.onboundary = (ev) => {
+              if (token !== audioState.runToken) return;
+              if (ev && typeof ev.charIndex === 'number' && ev.charIndex >= 0) {
+                audioState.charOffset = sliced.baseOffset + ev.charIndex;
+                saveCurrentSectionPosition();
+              }
+            };
 
             utt.onstart = () => {
               started = true;
@@ -634,7 +660,7 @@
         }
       }
 
-      function speakSectionChunk(sec, segIdx, chunkIdx, token, needsCancelFirst) {
+      function speakSectionChunk(sec, segIdx, chunkIdx, token, needsCancelFirst, startOffset, resumeTime) {
         if (token !== audioState.runToken || !sec || !sec.segments.length) return;
         const clampedSeg = Math.max(0, Math.min(sec.segments.length - 1, segIdx));
         const seg = sec.segments[clampedSeg];
@@ -645,6 +671,8 @@
         audioState.barVisible = true;
         audioState.index = clampedSeg;
         audioState.chunkIndex = clampedChunk;
+        audioState.charOffset = Math.max(0, Math.floor(Number(startOffset) || 0));
+        audioState.audioTime = Math.max(0, Number(resumeTime) || 0);
         audioState.playing = true;
         audioState.paused = false;
         saveCurrentSectionPosition();
@@ -657,18 +685,18 @@
         const langCode = getSpeechLang(getCurrentLang());
         const chunkText = chunks[clampedChunk];
 
-        // Use Neural TTS MP3 when online on deployed host (and not already known unavailable)
+        // Auto-try Neural TTS MP3 on deployed hosts (never on 127.0.0.1/localhost)
         const isLocal = typeof location !== 'undefined' && /^(127\.0\.0\.1|localhost)$/i.test(location.hostname || '');
-        if (!isLocal && audioState.neuralAvailable !== false && (audioState.neuralAvailable === true || window.BSFA_TTS_ENABLED === true)) {
-          tryNeuralTtsChunk(sec, chunkText, langCode, clampedSeg, clampedChunk, chunks.length, token).then((ok) => {
+        if (!isLocal && audioState.neuralAvailable !== false) {
+          tryNeuralTtsChunk(sec, chunkText, langCode, clampedSeg, clampedChunk, chunks.length, token, audioState.audioTime).then((ok) => {
             if (!ok && token === audioState.runToken) {
-              speakWithWebSpeech(sec, chunkText, langCode, clampedSeg, clampedChunk, chunks.length, token, false, false);
+              speakWithWebSpeech(sec, chunkText, langCode, clampedSeg, clampedChunk, chunks.length, token, false, false, audioState.charOffset);
             }
           });
           return;
         }
 
-        speakWithWebSpeech(sec, chunkText, langCode, clampedSeg, clampedChunk, chunks.length, token, needsCancelFirst, false);
+        speakWithWebSpeech(sec, chunkText, langCode, clampedSeg, clampedChunk, chunks.length, token, needsCancelFirst, false, audioState.charOffset);
       }
 
       function playOrToggleSection(sectionId) {
@@ -694,10 +722,10 @@
         const wasActive = audioState.playing || audioState.paused;
         if (wasActive) haltPlaybackEngines();
 
-        const saved = audioState.savedPos[sectionId] || { segIdx: 0, chunkIdx: 0 };
+        const saved = audioState.savedPos[sectionId] || { segIdx: 0, chunkIdx: 0, charOffset: 0, audioTime: 0 };
         const token = ++audioState.runToken;
-        if (audioState.neuralAvailable === true || window.BSFA_TTS_ENABLED === true) ensureHtmlAudio();
-        speakSectionChunk(sec, saved.segIdx || 0, saved.chunkIdx || 0, token, wasActive);
+        ensureHtmlAudio();
+        speakSectionChunk(sec, saved.segIdx || 0, saved.chunkIdx || 0, token, wasActive, saved.charOffset || 0, saved.audioTime || 0);
       }
 
       function pauseActiveAudio() {
@@ -708,13 +736,14 @@
         if (audioState.engine === 'neural' && audioState.htmlAudio) {
           try { audioState.htmlAudio.pause(); } catch (_) {}
         } else if (isSpeechSupported(window)) {
+          // Mobile WebKit & Android Chrome speechSynthesis.pause() is unreliable/no-op;
+          // invalidate runToken first and cancel cleanly while keeping exact {index, chunkIndex, charOffset}.
+          audioState.runToken += 1;
+          clearTimers();
+          audioState.currentUtterance = null;
           const synth = window.speechSynthesis;
           try {
-            if (typeof synth.pause === 'function') synth.pause();
-            else {
-              audioState.runToken += 1;
-              if (synth.speaking || synth.pending) synth.cancel();
-            }
+            if (synth.speaking || synth.pending || synth.paused) synth.cancel();
           } catch (_) {}
         }
         syncAudioBarUI();
@@ -723,6 +752,13 @@
       function resumeActiveAudio() {
         const sec = getActiveSection();
         if (!sec || audioState.voiceUnavailable) return;
+
+        const saved = audioState.savedPos[sec.id] || {
+          segIdx: audioState.index || 0,
+          chunkIdx: audioState.chunkIndex || 0,
+          charOffset: audioState.charOffset || 0,
+          audioTime: audioState.audioTime || 0
+        };
 
         if (audioState.paused) {
           audioState.paused = false;
@@ -734,24 +770,14 @@
               syncAudioBarUI();
               return;
             } catch (_) {}
-          } else if (isSpeechSupported(window)) {
-            const synth = window.speechSynthesis;
-            try {
-              if (synth.paused && typeof synth.resume === 'function') {
-                synth.resume();
-                syncAudioBarUI();
-                return;
-              }
-            } catch (_) {}
           }
           const token = ++audioState.runToken;
-          speakSectionChunk(sec, audioState.index, audioState.chunkIndex, token, true);
+          speakSectionChunk(sec, saved.segIdx || 0, saved.chunkIdx || 0, token, true, saved.charOffset || 0, saved.audioTime || 0);
           return;
         }
 
-        const saved = audioState.savedPos[sec.id] || { segIdx: audioState.index || 0, chunkIdx: audioState.chunkIndex || 0 };
         const token = ++audioState.runToken;
-        speakSectionChunk(sec, saved.segIdx, saved.chunkIdx, token, false);
+        speakSectionChunk(sec, saved.segIdx || 0, saved.chunkIdx || 0, token, false, saved.charOffset || 0, saved.audioTime || 0);
       }
 
       function togglePlayPauseBar() {
@@ -764,9 +790,11 @@
         if (!sec || !sec.segments.length) return;
         const wasActive = audioState.playing || audioState.paused;
         if (wasActive) haltPlaybackEngines();
-        audioState.savedPos[sec.id] = { segIdx: 0, chunkIdx: 0 };
+        audioState.charOffset = 0;
+        audioState.audioTime = 0;
+        audioState.savedPos[sec.id] = { segIdx: 0, chunkIdx: 0, charOffset: 0, audioTime: 0 };
         const token = ++audioState.runToken;
-        speakSectionChunk(sec, 0, 0, token, wasActive);
+        speakSectionChunk(sec, 0, 0, token, wasActive, 0, 0);
       }
 
       function stepAudio(delta) {
@@ -775,8 +803,10 @@
         const nextIdx = Math.max(0, Math.min(sec.segments.length - 1, audioState.index + delta));
         const wasActive = audioState.playing || audioState.paused;
         if (wasActive) haltPlaybackEngines();
+        audioState.charOffset = 0;
+        audioState.audioTime = 0;
         const token = ++audioState.runToken;
-        speakSectionChunk(sec, nextIdx, 0, token, wasActive);
+        speakSectionChunk(sec, nextIdx, 0, token, wasActive, 0, 0);
       }
 
       function toggleAudioSpeed() {
@@ -788,9 +818,10 @@
             try { audioState.htmlAudio.playbackRate = audioState.rate; } catch (_) {}
             syncAudioBarUI();
           } else {
+            const curOff = audioState.charOffset || 0;
             haltPlaybackEngines();
             const token = ++audioState.runToken;
-            speakSectionChunk(sec, audioState.index, audioState.chunkIndex, token, true);
+            speakSectionChunk(sec, audioState.index, audioState.chunkIndex, token, true, curOff, 0);
           }
         } else {
           syncAudioBarUI();
@@ -909,6 +940,7 @@
           rate: audioState.rate,
           index: audioState.index,
           chunkIndex: audioState.chunkIndex,
+          charOffset: audioState.charOffset,
           savedPos: Object.assign({}, audioState.savedPos),
           engine: audioState.engine,
           hasCurrentUtterance: Boolean(audioState.currentUtterance),

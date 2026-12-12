@@ -964,10 +964,14 @@
       const prayerCard = document.getElementById('opening-prayer-card');
       const prayerOpen = !!(prayerCard && !prayerCard.classList.contains('prayer-collapsed'));
       const leaderWrap = document.getElementById('leader-wrap');
-      const leaderOpen = !!(leaderWrap && !leaderWrap.classList.contains('hidden'));
+      const leaderOpen = Boolean(
+        state.leaderRevealed ||
+        (leaderWrap && !leaderWrap.classList.contains('locked') && !leaderWrap.classList.contains('hidden'))
+      );
 
       let sectionKey = null;
       let liIdx = -1;
+      let leaderChildIdx = -1;
       let offsetInEl = 0;
 
       const bodyEl = document.getElementById('reader-body');
@@ -998,15 +1002,29 @@
               else if (card.classList.contains('card-narrative')) sectionKey = 'card-narrative';
               else if (card.classList.contains('card-questions')) sectionKey = 'card-questions';
               else if (card.classList.contains('card-thinking')) sectionKey = 'card-thinking';
-              else if (card.classList.contains('leader-section')) sectionKey = 'leader-section';
+              else if (card.classList.contains('leader-section')) {
+                sectionKey = 'leader-section';
+                if (leaderOpen) {
+                  const lInner = document.getElementById('leader-inner');
+                  const lKids = lInner ? [...lInner.querySelectorAll('h2, h3, h4, p, li')] : [];
+                  for (let k = 0; k < lKids.length; k++) {
+                    const kr = lKids[k].getBoundingClientRect();
+                    if (kr.bottom > probeY) {
+                      leaderChildIdx = k;
+                      offsetInEl = Math.max(0, probeY - kr.top);
+                      break;
+                    }
+                  }
+                }
+              }
               else sectionKey = 'idx:' + cards.indexOf(card);
-              offsetInEl = Math.max(0, probeY - r.top);
+              if (leaderChildIdx < 0) offsetInEl = Math.max(0, probeY - r.top);
               break;
             }
           }
         }
       }
-      return { scrollY, scrollRatio, probeY, sectionKey, liIdx, offsetInEl, prayerOpen, leaderOpen };
+      return { scrollY, scrollRatio, probeY, sectionKey, liIdx, leaderChildIdx, offsetInEl, prayerOpen, leaderOpen };
     }
 
     function restoreReaderScrollAnchor(anchor) {
@@ -1020,7 +1038,7 @@
         }
         if (anchor.leaderOpen) {
           const lw = document.getElementById('leader-wrap');
-          if (lw && lw.classList.contains('hidden')) {
+          if (lw && (lw.classList.contains('locked') || lw.classList.contains('hidden') || !state.leaderRevealed)) {
             document.getElementById('btn-leader-toggle')?.click();
           }
         }
@@ -1038,7 +1056,14 @@
           }
           if (targetCard) {
             let targetEl = targetCard;
-            if (anchor.liIdx >= 0) {
+            if (anchor.sectionKey === 'leader-section' && anchor.leaderChildIdx >= 0) {
+              const lInner = document.getElementById('leader-inner');
+              const lKids = lInner ? [...lInner.querySelectorAll('h2, h3, h4, p, li')] : [];
+              if (lKids.length) {
+                const idx = Math.min(anchor.leaderChildIdx, lKids.length - 1);
+                targetEl = lKids[idx];
+              }
+            } else if (anchor.liIdx >= 0) {
               const lis = targetCard.querySelectorAll('ol > li, ul > li');
               if (lis[anchor.liIdx]) targetEl = lis[anchor.liIdx];
             }
@@ -1059,6 +1084,7 @@
     async function openStudy(study, list, opts = {}) {
       if (typeof window.stopReaderAudio === 'function') window.stopReaderAudio();
       const wasInReader = !document.getElementById('view-reader').classList.contains('hidden');
+      const prevStudyId = state.currentStudy ? state.currentStudy.id : null;
       state.currentStudy = study;
       state.currentList = list || [];
       state.leaderRevealed = false;
@@ -1089,7 +1115,8 @@
       };
       if (!opts.fromPopstate) {
         try {
-          if (opts.replaceState || opts.replaceOverlay || wasInReader) {
+          const isSameStudy = wasInReader && prevStudyId && prevStudyId === study.id;
+          if (opts.replaceState || opts.replaceOverlay || isSameStudy) {
             history.replaceState(navState, '', url.toString());
           } else {
             history.pushState(navState, '', url.toString());
@@ -1347,7 +1374,7 @@
             if (item.kind === 'leader') {
               const lBtn = document.getElementById('btn-leader-toggle');
               const lWrap = document.getElementById('leader-wrap');
-              if (lBtn && lWrap && lWrap.classList.contains('hidden')) lBtn.click();
+              if (lBtn && lWrap && (lWrap.classList.contains('locked') || lWrap.classList.contains('hidden'))) lBtn.click();
             }
             const tbH = document.getElementById('topbar')?.offsetHeight || 46;
             const pileH = pile.offsetHeight || 0;
