@@ -5596,6 +5596,36 @@
         padding: 9px 14px !important;
       }
     }
+
+    /* =====================================================================
+       v1.6.4 Always-Available Unblurred & Highlighted #dock-lang Over Modals
+       ===================================================================== */
+    body.has-modal-lang-spot #bottom-dock {
+      z-index: 2600 !important;
+      filter: none !important;
+      pointer-events: auto !important;
+      opacity: 1 !important;
+    }
+    body.has-modal-lang-spot #bottom-dock .dock-btn:not(#dock-lang),
+    body.has-modal-lang-spot #bottom-dock .reader-bar-left,
+    body.has-modal-lang-spot #bottom-dock .dock-sep {
+      opacity: 0.28 !important;
+      pointer-events: none !important;
+    }
+    body.has-modal-lang-spot #dock-lang {
+      opacity: 1 !important;
+      pointer-events: auto !important;
+      position: relative !important;
+      z-index: 5 !important;
+      background: var(--surface) !important;
+      border-radius: 12px !important;
+      box-shadow: 0 0 0 2.5px #B55239, 0 4px 16px rgba(181, 82, 57, 0.42) !important;
+      transform: scale(1.08) !important;
+      transition: transform 0.16s ease, box-shadow 0.16s ease !important;
+    }
+    [data-theme="dark"] body.has-modal-lang-spot #dock-lang {
+      box-shadow: 0 0 0 2.5px #E28B72, 0 4px 18px rgba(226, 139, 114, 0.46) !important;
+    }
   </style>
   <script>
     (function(){
@@ -5623,7 +5653,7 @@
           <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For All" />
           <span class="brand-update-dot hidden" id="brand-update-dot" aria-hidden="true"></span>
         </span>
-        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v1.6.3</span>
+        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v1.6.4</span>
         <span class="brand-sub hidden" id="brand-sub" aria-hidden="true">Family Worship Guide</span>
       </div>
       <button type="button" class="v162-topbar-qt-pill" id="topbar-qt-btn" title="Today's Q.T." aria-label="Today's Q.T."><span aria-hidden="true">📖</span><span id="lbl-topbar-qt">오늘의 Q.T.</span><span class="topbar-qt-caret" aria-hidden="true">▾</span></button>
@@ -7392,7 +7422,7 @@
           const newMax = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
           targetY = Math.min(newMax, Math.round(anchor.scrollRatio * newMax));
         }
-        window.scrollTo({ top: Math.max(0, targetY), behavior: 'instant' });
+        window.scrollTo(0, Math.max(0, Math.round(targetY)));
         if (typeof _sectionTabsScrollHandler === 'function') _sectionTabsScrollHandler();
       } catch (_) {}
     }
@@ -7481,7 +7511,9 @@
 
       updateDockState();
       if (typeof syncStudyCompleteBox === 'function') syncStudyCompleteBox(study);
+      const prevBodyH = opts.preserveScroll ? bodyEl.offsetHeight : 0;
       const rawHtml = await fetchStudyHtml(study);
+      if (prevBodyH > 0) bodyEl.style.minHeight = prevBodyH + 'px';
       bodyEl.innerHTML = '';
       bodyEl.appendChild(buildStructuredReader(rawHtml));
       bodyEl.style.opacity = '';
@@ -7492,7 +7524,11 @@
       if (typeof renderReaderDepthBridge === 'function') renderReaderDepthBridge(study);
       if (opts.preserveScroll) {
         restoreReaderScrollAnchor(opts.preserveScroll);
-        requestAnimationFrame(() => restoreReaderScrollAnchor(opts.preserveScroll));
+        requestAnimationFrame(() => {
+          bodyEl.style.minHeight = '';
+          restoreReaderScrollAnchor(opts.preserveScroll);
+        });
+        setTimeout(() => restoreReaderScrollAnchor(opts.preserveScroll), 120);
       }
 
       // Silent background prefetch of next guide
@@ -7910,10 +7946,21 @@
 
         state.lang = targetLang;
         localStorage.setItem('bsfa_lang', state.lang);
+        const libContentEl = document.getElementById('library-content');
+        const prevLibH = (savedLibScrollY > 0 && libContentEl) ? libContentEl.offsetHeight : 0;
+        if (prevLibH > 0 && libContentEl) libContentEl.style.minHeight = prevLibH + 'px';
         await renderLibrary();
         if (savedLibScrollY > 0) {
-          const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-          window.scrollTo({ top: Math.min(savedLibScrollY, maxY), behavior: 'instant' });
+          const restoreLibY = () => {
+            const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+            window.scrollTo(0, Math.min(savedLibScrollY, maxY));
+          };
+          restoreLibY();
+          requestAnimationFrame(() => {
+            if (libContentEl) libContentEl.style.minHeight = '';
+            restoreLibY();
+          });
+          setTimeout(restoreLibY, 100);
         }
       };
     });
@@ -13606,7 +13653,12 @@ ${ta.value.trim()}`.trim();
           ...p.qtDates.maeil.filter(d => d.startsWith(prefix))
         ]);
         const n = uniqueDays.size;
-        if (isKo) return `📅 ${now.getMonth() + 1}월 ${n}일 완료 ›`;
+        if (isKo) {
+          const koDayWords = ['', '하루', '이틀', '사흘', '나흘', '닷새', '엿새', '이레', '여드레', '아흐레', '열흘'];
+          if (n <= 0) return `📅 ${now.getMonth() + 1}월 Q.T. 시작 ›`;
+          const countTxt = n <= 10 ? koDayWords[n] : `총 ${n}일`;
+          return `📅 ${now.getMonth() + 1}월 ${countTxt} 완료 ›`;
+        }
         const mon = now.toLocaleString('en-US', { month: 'short' });
         return `📅 ${n}d in ${mon} ›`;
       }
@@ -14631,6 +14683,25 @@ ${ta.value.trim()}`.trim();
       window.openProgressModal = openProgressModal;
       window.syncQtFloatBubble = syncQtFloatBubble;
       window.flushAnyOpenNoteInputs = flushAnyOpenNoteInputs;
+
+      // v1.6.4 Modal Spotlight Observer: keep #dock-lang unblurred, highlighted & tappable over ANY open popup
+      (function initModalLangSpotlight() {
+        const modalSelectors = '.v31-modal-backdrop, .qt-float-backdrop, .left-drawer-backdrop, .notes-drawer-backdrop, .bible-drawer-backdrop';
+        const syncModalSpot = () => {
+          const anyOpen = [...document.querySelectorAll(modalSelectors)].some(el => {
+            if (el.classList.contains('hidden')) return false;
+            const cs = getComputedStyle(el);
+            return cs.display !== 'none' && cs.visibility !== 'hidden' && Number(cs.opacity) > 0;
+          });
+          document.body.classList.toggle('has-modal-lang-spot', anyOpen);
+        };
+        const obs = new MutationObserver(syncModalSpot);
+        document.querySelectorAll(modalSelectors).forEach(el => {
+          obs.observe(el, { attributes: true, attributeFilter: ['class', 'style'] });
+        });
+        document.addEventListener('click', () => setTimeout(syncModalSpot, 30), true);
+        syncModalSpot();
+      })();
       window.renderNotesDrawer = renderNotesDrawer;
       window.extractScriptureAnchor = extractScriptureAnchor;
       window.loadNotesStore = loadNotesStore;
