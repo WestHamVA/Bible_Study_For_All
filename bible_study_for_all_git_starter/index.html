@@ -4456,41 +4456,85 @@
       transform: translateX(-110%) !important;
     }
     /* 3b. Q.T. Plan Choice Buttons: Neutral same color at rest, ONLY highlight on cursor hover/focus! */
-    .left-qt-choice-btn,
-    .left-qt-choice-btn.active {
+    /* v1.6.4 RC5: High-Contrast Active vs. Inactive Q.T. Plan Toggle (생명의 삶 vs. 매일성경) */
+    .qt-plan-tabs {
+      display: flex !important;
+      width: min(320px, 100%) !important;
+      gap: 4px !important;
       background: var(--surface-alt) !important;
-      border: 1px solid var(--border) !important;
-      color: var(--text) !important;
-      box-shadow: none !important;
+      border: 1.5px solid var(--border) !important;
+      padding: 4px !important;
+      border-radius: 999px !important;
+      margin-bottom: 12px !important;
     }
-    .left-qt-choice-btn:hover,
-    .left-qt-choice-btn:focus-visible {
-      background: #35505B !important;
-      border-color: #35505B !important;
-      color: #ffffff !important;
+    .qt-plan-tab {
+      flex: 1 1 50% !important;
+      text-align: center !important;
+      justify-content: center !important;
     }
-    .qt-plan-tab,
-    .qt-plan-tab.active,
-    .qt-stepper-plan-btn,
-    .qt-stepper-plan-btn.active {
+    .left-qt-choice-btn:not(.active),
+    .qt-plan-tab:not(.active),
+    .qt-stepper-plan-btn:not(.active) {
       background: transparent !important;
-      color: var(--text) !important;
+      color: var(--text-muted) !important;
+      font-weight: 600 !important;
+      opacity: 0.72 !important;
       box-shadow: none !important;
       border: 1px solid transparent !important;
     }
-    .qt-plan-tab:hover,
-    .qt-plan-tab:focus-visible,
-    .qt-stepper-plan-btn:hover,
-    .qt-stepper-plan-btn:focus-visible {
-      background: #35505B !important;
-      color: #ffffff !important;
+    .left-qt-choice-btn:not(.active) {
+      border-color: var(--border) !important;
     }
-    [data-theme="dark"] .left-qt-choice-btn:hover,
-    [data-theme="dark"] .qt-plan-tab:hover,
-    [data-theme="dark"] .qt-stepper-plan-btn:hover {
+    .left-qt-choice-btn:not(.active):hover,
+    .qt-plan-tab:not(.active):hover,
+    .qt-stepper-plan-btn:not(.active):hover {
+      background: rgba(128, 128, 128, 0.14) !important;
+      color: var(--text) !important;
+      opacity: 0.96 !important;
+    }
+    /* Active: 생명의 삶 (Living Life) -> Warm Terracotta solid pill */
+    .qt-plan-tab.active,
+    .qt-stepper-plan-btn.active,
+    .left-qt-choice-btn.active,
+    .qt-plan-tab[data-qt-plan="living_life"].active,
+    .qt-stepper-plan-btn[data-qt-switch-plan="living_life"].active,
+    .left-qt-choice-btn[data-left-qt-plan="living_life"].active {
+      background: #B55239 !important;
+      border: 1px solid #B55239 !important;
+      color: #ffffff !important;
+      font-weight: 800 !important;
+      opacity: 1 !important;
+      box-shadow: 0 2px 8px rgba(181, 82, 57, 0.32) !important;
+    }
+    [data-theme="dark"] .qt-plan-tab.active,
+    [data-theme="dark"] .qt-stepper-plan-btn.active,
+    [data-theme="dark"] .left-qt-choice-btn.active,
+    [data-theme="dark"] .qt-plan-tab[data-qt-plan="living_life"].active,
+    [data-theme="dark"] .qt-stepper-plan-btn[data-qt-switch-plan="living_life"].active,
+    [data-theme="dark"] .left-qt-choice-btn[data-left-qt-plan="living_life"].active {
       background: #C96A50 !important;
       border-color: #C96A50 !important;
       color: #ffffff !important;
+      box-shadow: 0 2px 10px rgba(201, 106, 80, 0.38) !important;
+    }
+    /* Active: 매일성경 (Daily Bible) -> Deep Sanctuary Slate solid pill */
+    .qt-plan-tab[data-qt-plan="maeil"].active,
+    .qt-stepper-plan-btn[data-qt-switch-plan="maeil"].active,
+    .left-qt-choice-btn[data-left-qt-plan="maeil"].active {
+      background: #2E5266 !important;
+      border: 1px solid #2E5266 !important;
+      color: #ffffff !important;
+      font-weight: 800 !important;
+      opacity: 1 !important;
+      box-shadow: 0 2px 8px rgba(46, 82, 102, 0.32) !important;
+    }
+    [data-theme="dark"] .qt-plan-tab[data-qt-plan="maeil"].active,
+    [data-theme="dark"] .qt-stepper-plan-btn[data-qt-switch-plan="maeil"].active,
+    [data-theme="dark"] .left-qt-choice-btn[data-left-qt-plan="maeil"].active {
+      background: #3F728A !important;
+      border-color: #3F728A !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 10px rgba(63, 114, 138, 0.38) !important;
     }
     /* Always-visible #bottom-dock — never hide off-screen */
     .bottom-dock.dock-hidden {
@@ -8946,8 +8990,8 @@
 
       const planTabsHtml = `
         <div class="qt-plan-tabs" role="tablist">
-          <button type="button" class="qt-plan-tab ${plan === 'living_life' ? 'active' : ''}" data-qt-plan="living_life">${isKo ? '📖 생명의 삶' : '📖 Living Life'}</button>
-          <button type="button" class="qt-plan-tab ${plan === 'maeil' ? 'active' : ''}" data-qt-plan="maeil">${isKo ? '📅 매일성경' : '📅 Daily Bible'}</button>
+          <button type="button" role="tab" aria-selected="${plan === 'living_life' ? 'true' : 'false'}" class="qt-plan-tab ${plan === 'living_life' ? 'active' : ''}" data-qt-plan="living_life">${isKo ? '📖 생명의 삶' : '📖 Living Life'}</button>
+          <button type="button" role="tab" aria-selected="${plan === 'maeil' ? 'true' : 'false'}" class="qt-plan-tab ${plan === 'maeil' ? 'active' : ''}" data-qt-plan="maeil">${isKo ? '📅 매일성경' : '📅 Daily Bible'}</button>
         </div>
       `;
 
@@ -9046,10 +9090,10 @@
           </div>
         </div>
         <div class="qt-stepper-title-row">
-          <h1 class="qt-stepper-title">${escapeHtml(study.label)}</h1>
+          <h1 class="qt-stepper-title">${escapeHtml(sess.refLabel || study.label)}${sess.titleKo && isKo ? ` <span class="qt-stepper-qt-name" style="font-size:0.86rem;font-weight:500;color:var(--text-muted);">— ${escapeHtml(sess.titleKo)}</span>` : ''}</h1>
           <p class="qt-stepper-sub hidden" id="qt-stepper-sub"></p>
         </div>
-        ${sess.parts.length > 1 ? `
+        ${sess.parts.length >= 1 ? `
         <div class="qt-stepper-actions">
           <div class="qt-plan-parts-row" style="margin-top:0;">
             ${sess.parts.map((p, idx) => `
