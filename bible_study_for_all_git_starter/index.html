@@ -4366,19 +4366,21 @@
     /* 2. Auto-Tuck Left-Edge Menu Tab (mirrors right-side section rail 2.2s timing!) */
     .v16-float-menu-tab {
       position: fixed;
-      top: 14px;
+      top: 16px;
       left: 0;
       z-index: 940;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 6px 12px 6px 11px;
+      gap: 10px;
+      min-height: 56px;
+      padding: 10px 20px 10px 16px;
       border-radius: 0 999px 999px 0;
-      border: 1.5px solid rgba(53, 80, 91, 0.34);
+      border: 2px solid rgba(53, 80, 91, 0.38);
       border-left: none;
       background: var(--surface);
       color: var(--text);
-      box-shadow: 0 6px 20px rgba(44, 34, 30, 0.18);
+      font-size: 1.35rem;
+      box-shadow: 0 10px 28px rgba(44, 34, 30, 0.22);
       cursor: pointer;
       opacity: 0;
       pointer-events: none;
@@ -4391,33 +4393,34 @@
       transform: translateX(0);
     }
     .v16-float-menu-tab.visible.tucked {
-      opacity: 0.72;
-      transform: translateX(calc(-100% + 16px));
+      opacity: 0.78;
+      transform: translateX(calc(-100% + 26px));
     }
     .v16-float-menu-tab img {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
       display: block;
     }
-    /* 3. Keep floating 📖 성경 & 📝 노트 FABs visible everywhere; add separate docked Q.T. tab right below Menu */
+    /* 3. Keep floating 📖 성경 & 📝 노트 FABs visible everywhere; 3x-sized docked Q.T. tab synced with Menu */
     .v16-float-qt-tab {
       position: fixed;
-      top: 62px;
+      top: 84px;
       left: 0;
       z-index: 939;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 12px 6px 11px;
+      gap: 9px;
+      min-height: 54px;
+      padding: 10px 22px 10px 16px;
       border-radius: 0 999px 999px 0;
-      border: 1.5px solid rgba(181, 82, 57, 0.42);
+      border: 2px solid rgba(181, 82, 57, 0.48);
       border-left: none;
       background: var(--surface);
       color: #B55239;
-      font-size: 0.78rem;
+      font-size: 1.08rem;
       font-weight: 800;
-      box-shadow: 0 6px 18px rgba(44, 34, 30, 0.16);
+      box-shadow: 0 10px 26px rgba(44, 34, 30, 0.20);
       cursor: pointer;
       opacity: 0;
       pointer-events: none;
@@ -4434,8 +4437,8 @@
       transform: translateX(0);
     }
     .v16-float-qt-tab.visible.tucked {
-      opacity: 0.72;
-      transform: translateX(calc(-100% + 16px));
+      opacity: 0.78;
+      transform: translateX(calc(-100% + 26px));
     }
     .v16-float-qt-tab.is-done {
       border-color: rgba(46, 125, 91, 0.45);
@@ -4622,6 +4625,48 @@
       .lang-lbl-short { display: inline !important; }
       .v161-topbar-center-title {
         font-size: 0.92rem;
+      }
+    }
+    /* Anywhere Prev/Next Chevrons flanking #bottom-dock */
+    .dock-nav-chev {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      transition: background 0.16s ease, color 0.16s ease, opacity 0.16s ease, transform 0.12s ease;
+    }
+    .dock-nav-chev:hover:not(:disabled) {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .dock-nav-chev:active:not(:disabled) {
+      transform: scale(0.93);
+    }
+    .dock-nav-chev:disabled {
+      opacity: 0.28;
+      cursor: default;
+    }
+    @media (max-width: 560px) {
+      .dock-nav-chev {
+        width: 26px;
+        height: 26px;
+        font-size: 1rem;
+      }
+      .bottom-dock .dock-btn {
+        padding: 4px 5.5px !important;
+        font-size: 10.5px !important;
       }
     }
     /* v1.6.2 Final Polish: Center ALL Q.T. & Info Modals + Hide Topbar Subtitle */
@@ -5065,6 +5110,7 @@
   <!-- v7.2 Auto-Hiding Floating Bottom Pill Dock (Reader Only) -->
   <nav class="bottom-dock hidden" id="bottom-dock" aria-label="Reader controls">
     <div class="reader-bar-inner">
+      <button class="dock-nav-chev" id="dock-prev-float" type="button" title="Previous Passage" aria-label="Previous Passage">‹</button>
       <div class="reader-bar-left">
         <button class="dock-btn" id="btn-back-library" type="button" title="Back to Books"><span>←</span><span id="lbl-back">Books</span></button>
         <span class="reader-bar-title" id="sticky-passage-title"></span>
@@ -5093,6 +5139,7 @@
           <span>⋯</span><span id="lbl-dock-more">More</span>
         </button>
       </div>
+      <button class="dock-nav-chev" id="dock-next-float" type="button" title="Next Passage" aria-label="Next Passage">›</button>
     </div>
   </nav>
 
@@ -6730,8 +6777,14 @@
     function updateDockState() {
       const hasStudy = !!state.currentStudy;
       const idx = hasStudy ? state.currentList.findIndex(x => x.id === state.currentStudy.id) : -1;
-      document.getElementById('dock-prev').disabled = !hasStudy || idx <= 0;
-      document.getElementById('dock-next').disabled = !hasStudy || idx < 0 || idx >= state.currentList.length - 1;
+      const prevDis = !hasStudy || idx <= 0;
+      const nextDis = !hasStudy || idx < 0 || idx >= state.currentList.length - 1;
+      document.getElementById('dock-prev').disabled = prevDis;
+      document.getElementById('dock-next').disabled = nextDis;
+      const pf = document.getElementById('dock-prev-float');
+      const nf = document.getElementById('dock-next-float');
+      if (pf) pf.disabled = prevDis;
+      if (nf) nf.disabled = nextDis;
       ['dock-leader', 'dock-bookmark', 'dock-share', 'dock-print'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.disabled = !hasStudy;
@@ -12863,7 +12916,12 @@ ${ta.value.trim()}`.trim();
           }
         } else {
           // Tab 2: Clean Unified (KOR+ENG) Bible Progress by Mode (Full 66 | Chapter 1,189 | Disect)
-          const curCatalog = (typeof state !== 'undefined' && Array.isArray(state.studies)) ? state.studies : [];
+          const CANONICAL_CHAPTERS = [
+            0,
+            50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,
+            28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22
+          ];
+          const curCatalog = (typeof state !== 'undefined' && state.studiesByLang && (state.studiesByLang[state.lang] || state.studiesByLang.km || state.studiesByLang.em)) || [];
           const totalByBook = new Map();
           curCatalog.forEach(s => {
             if ((s.mode || '').toLowerCase() === progBibleMode) {
@@ -12871,11 +12929,25 @@ ${ta.value.trim()}`.trim();
               if (ord > 0) totalByBook.set(ord, (totalByBook.get(ord) || 0) + 1);
             }
           });
+          if (progBibleMode === 'chapter') {
+            for (let ord = 1; ord <= 66; ord++) {
+              if (!totalByBook.get(ord)) totalByBook.set(ord, CANONICAL_CHAPTERS[ord] || 0);
+            }
+          } else if (progBibleMode === 'full') {
+            for (let ord = 1; ord <= 66; ord++) {
+              totalByBook.set(ord, 1);
+            }
+          }
+          // Deduplicate strictly by canonical key so legacy km-/em- keys never double-count!
+          const seenCanon = new Set();
           const doneByBook = new Map();
           let modeDoneTotal = 0;
           Object.entries(p.studies).forEach(([k, st]) => {
-            const m = (st && st.mode ? String(st.mode).toLowerCase() : (k.split('-')[0] || 'chapter'));
+            const canon = getCanonicalStudyKey(k);
+            if (!canon || seenCanon.has(canon)) return;
+            const m = (st && st.mode ? String(st.mode).toLowerCase() : (canon.split('-')[0] || 'chapter'));
             if (m !== progBibleMode) return;
+            seenCanon.add(canon);
             modeDoneTotal++;
             const ord = Number(st.bookOrder || 0);
             if (ord > 0) doneByBook.set(ord, (doneByBook.get(ord) || 0) + 1);
@@ -13518,8 +13590,8 @@ ${ta.value.trim()}`.trim();
           const scrolled = window.scrollY > 72;
           const qtDocked = !!localStorage.getItem(QT_BUBBLE_CLICKED_KEY);
           if (floatTab) floatTab.classList.toggle('visible', scrolled);
-          if (qtTab) qtTab.classList.toggle('visible', qtDocked);
-          if (scrolled || qtDocked) {
+          if (qtTab) qtTab.classList.toggle('visible', scrolled && qtDocked);
+          if (scrolled) {
             wakeTabs();
           } else {
             if (floatTab) floatTab.classList.remove('tucked');
@@ -13552,6 +13624,8 @@ ${ta.value.trim()}`.trim();
       })();
 
       // v1.6.2 Scope Bridge: expose progress, notes, and Q.T. helpers to top-level reader/library callers
+      document.getElementById('dock-prev-float')?.addEventListener('click', () => document.getElementById('dock-prev')?.click());
+      document.getElementById('dock-next-float')?.addEventListener('click', () => document.getElementById('dock-next')?.click());
       document.getElementById('btn-topbar-theme-toggle')?.addEventListener('click', () => {
         state.theme = state.theme === 'dark' ? 'light' : 'dark';
         try { localStorage.setItem('bsfa_theme', state.theme); } catch (_) {}
