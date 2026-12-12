@@ -15,10 +15,16 @@ from pathlib import Path
 import requests
 from bs4 import BeautifulSoup
 
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from fetch_living_life import translate_title_ko_to_en
+
 BASE_URL = "https://sum.su.or.kr:8888"
 TODAY_URL = f"{BASE_URL}/bible/today"
 BODY_TOP_URL = f"{BASE_URL}/Ajax/Bible/BodyTop"
-OUT_PATH = Path(__file__).resolve().parent.parent / "data" / "maeil_bible.json"
+OUT_PATH = SCRIPT_DIR.parent / "data" / "maeil_bible.json"
 USER_AGENT = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
 
 CANONICAL_BOOKS = [
@@ -102,12 +108,13 @@ def parse_passage_ranges(ref_text: str):
     return [], "", ""
 
 
-def build_entry(date_str: str, title_ko: str, bible_ref_raw: str):
+def build_entry(date_str: str, title_ko: str, bible_ref_raw: str, existing_entry: dict | None = None):
     book_info = resolve_book(bible_ref_raw)
     ranges, span_ko, span_en = parse_passage_ranges(bible_ref_raw)
     if not book_info or not ranges:
         return None
     book_order, book_ko, book_en = book_info
+    clean_ko = (title_ko or "").strip()
     return {
         "date": date_str,
         "bookOrder": book_order,
@@ -115,13 +122,14 @@ def build_entry(date_str: str, title_ko: str, bible_ref_raw: str):
         "bookEn": book_en,
         "refKo": f"{book_ko} {span_ko}".strip(),
         "refEn": f"{book_en} {span_en}".strip(),
-        "titleKo": (title_ko or "").strip(),
+        "titleKo": clean_ko,
+        "titleEn": translate_title_ko_to_en(clean_ko, existing_entry=existing_entry),
         "ranges": ranges,
         "sourceUrl": TODAY_URL,
     }
 
 
-def fetch_via_body_top(session: requests.Session, date_str: str):
+def fetch_via_body_top(session: requests.Session, date_str: str, existing_entry: dict | None = None):
     headers = {
         "User-Agent": USER_AGENT,
         "Content-Type": "application/json; charset=utf-8",
@@ -144,13 +152,13 @@ def fetch_via_body_top(session: requests.Session, date_str: str):
         chapter_info = (data.get("Bible_chapter") or "").strip()
         if not chapter_info:
             return None
-        return build_entry(date_str, title, chapter_info)
+        return build_entry(date_str, title, chapter_info, existing_entry=existing_entry)
     except Exception as e:
         print(f"  [BodyTop {date_str}] warning: {e}", file=sys.stderr)
         return None
 
 
-def fetch_via_today_html(session: requests.Session):
+def fetch_via_today_html(session: requests.Session, existing_entries: dict | None = None):
     try:
         resp = session.get(TODAY_URL, headers={"User-Agent": USER_AGENT}, timeout=15)
         if resp.status_code != 200:
@@ -169,7 +177,8 @@ def fetch_via_today_html(session: requests.Session):
             if m_date
             else datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
         )
-        return build_entry(date_str, title_txt, box_txt)
+        prior = (existing_entries or {}).get(date_str)
+        return build_entry(date_str, title_txt, box_txt, existing_entry=prior)
     except Exception as e:
         print(f"  [TodayHTML] warning: {e}", file=sys.stderr)
         return None
@@ -193,20 +202,32 @@ def main():
     ]
 
     session = requests.Session()
-    entries = dict(existing_entries)
+    entries = {}
+    for k, v in existing_entries.items():
+        if isinstance(v, dict):
+            preserved = dict(v)
+            if not preserved.get("titleEn") and preserved.get("titleKo"):
+                preserved["titleEn"] = translate_title_ko_to_en(preserved["titleKo"], existing_entry=preserved)
+            entries[k] = preserved
 
     # First try today's HTML page (always works even if AJAX changes)
-    html_entry = fetch_via_today_html(session)
+    html_entry = fetch_via_today_html(session, existing_entries=entries)
     if html_entry:
         entries[html_entry["date"]] = html_entry
-        print(f"  [HTML] {html_entry['date']} -> {html_entry['refKo']} ({html_entry['titleKo']})", flush=True)
+        print(
+            f"  [HTML] {html_entry['date']} -> {html_entry['refKo']} ({html_entry['titleKo']} | EN: {html_entry['titleEn'] or 'none'})",
+            flush=True,
+        )
 
     # Then fetch surrounding dates via BodyTop JSON endpoint for EST/PST/KST parity
     for dt in target_dates:
-        ent = fetch_via_body_top(session, dt)
+        ent = fetch_via_body_top(session, dt, existing_entry=entries.get(dt))
         if ent:
             entries[dt] = ent
-            print(f"  [API]  {dt} -> {ent['refKo']} ({ent['titleKo']})", flush=True)
+            print(
+                f"  [API]  {dt} -> {ent['refKo']} ({ent['titleKo']} | EN: {ent['titleEn'] or 'none'})",
+                flush=True,
+            )
 
     # Keep only the most recent 14 days so file stays lightweight
     sorted_dates = sorted(entries.keys())[-14:]

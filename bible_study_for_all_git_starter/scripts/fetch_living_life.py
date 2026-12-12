@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Fetch public Living Life (생명의 삶) passage metadata ONLY from Duranno
-(no copyrighted Bible text, hymns, or prayers) for Bible Study For All v8.0.
+(no copyrighted Bible text, hymns, or prayers) for Bible Study For All.
 
 Rolling window keyed by America/New_York (EST/EDT):
   - Yesterday (EST)
@@ -12,6 +12,7 @@ Output: bible_study_for_all_git_starter/data/living_life.json
 """
 import datetime
 import json
+import os
 import pathlib
 import re
 import sys
@@ -131,6 +132,116 @@ SITE_NOISE_RE = re.compile(
     re.IGNORECASE,
 )
 
+HANGUL_RE = re.compile(r"[\uac00-\ud7a3]")
+
+
+def clean_english_title(text: str) -> str:
+    text = re.sub(r"\s+", " ", text or "").strip()
+    text = text.strip(" -|·:()[]\"'‘’“”`")
+    if not text or len(text) > 120:
+        return ""
+    if HANGUL_RE.search(text):
+        return ""
+    return text
+
+
+def _translate_via_gemini(title_ko: str, api_key: str) -> str:
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+    payload = {
+        "contents": [
+            {
+                "parts": [
+                    {
+                        "text": (
+                            "Translate this Korean Christian daily Bible devotional title into a concise, "
+                            "natural English devotional title (max 10 words, plain text, no quotes or commentary): "
+                            f"{title_ko}"
+                        )
+                    }
+                ]
+            }
+        ],
+        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 48},
+    }
+    resp = requests.post(url, json=payload, timeout=10)
+    if resp.status_code != 200:
+        return ""
+    data = resp.json()
+    candidates = data.get("candidates") or []
+    if not candidates:
+        return ""
+    parts = ((candidates[0].get("content") or {}).get("parts")) or []
+    raw = "".join(p.get("text", "") for p in parts if isinstance(p, dict))
+    return clean_english_title(raw.splitlines()[0] if raw else "")
+
+
+def _translate_via_gtx(title_ko: str) -> str:
+    resp = requests.get(
+        "https://translate.googleapis.com/translate_a/single",
+        params={"client": "gtx", "sl": "ko", "tl": "en", "dt": "t", "q": title_ko},
+        headers={"User-Agent": "Mozilla/5.0 (compatible; BibleStudyForAllBot/8.0)"},
+        timeout=10,
+    )
+    if resp.status_code != 200:
+        return ""
+    data = resp.json()
+    if not isinstance(data, list) or not data or not isinstance(data[0], list):
+        return ""
+    translated = "".join(seg[0] for seg in data[0] if isinstance(seg, list) and seg and isinstance(seg[0], str))
+    return clean_english_title(translated)
+
+
+def _translate_via_mymemory(title_ko: str) -> str:
+    resp = requests.get(
+        "https://api.mymemory.translated.net/get",
+        params={"q": title_ko, "langpair": "ko|en"},
+        headers={"User-Agent": "Mozilla/5.0 (compatible; BibleStudyForAllBot/8.0)"},
+        timeout=10,
+    )
+    if resp.status_code != 200:
+        return ""
+    data = resp.json()
+    translated = ((data.get("responseData") or {}).get("translatedText")) if isinstance(data, dict) else ""
+    return clean_english_title(translated or "")
+
+
+def translate_title_ko_to_en(title_ko: str, existing_entry: dict | None = None) -> str:
+    """
+    Translate a Korean Q.T. devotional title into concise English with zero-cost resilience:
+      1. Reuse cached titleEn if existing_entry already translated the identical titleKo.
+      2. Optional GEMINI_API_KEY tier (if configured in environment) for theological nuance.
+      3. Zero-secret primary translator (Google Translate GTX).
+      4. Zero-secret fallback translator (MyMemory).
+      5. Graceful empty-string fallback so daily Q.T. sync never breaks.
+    """
+    ko = (title_ko or "").strip()
+    if not ko:
+        return ""
+
+    if isinstance(existing_entry, dict) and existing_entry.get("titleKo") == ko:
+        cached = clean_english_title(existing_entry.get("titleEn") or "")
+        if cached:
+            return cached
+
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if api_key:
+        try:
+            res = _translate_via_gemini(ko, api_key)
+            if res:
+                return res
+        except Exception as exc:
+            print(f"  [titleEn] Gemini fallback warning: {exc}", flush=True)
+
+    for label, fn in (("gtx", _translate_via_gtx), ("mymemory", _translate_via_mymemory)):
+        try:
+            res = fn(ko)
+            if res:
+                return res
+        except Exception as exc:
+            print(f"  [titleEn] {label} fallback warning: {exc}", flush=True)
+
+    return ""
+
 
 def decode_html(raw: bytes, header_encoding: str | None) -> str:
     # Check HTML meta charset first, then try UTF-8 and CP949/EUC-KR
@@ -237,7 +348,12 @@ def build_ranges_and_refs(book_order: int, book_ko: str, book_en: str, match: re
     return ranges, ref_ko, ref_en
 
 
-def parse_passage_metadata(html: str, date_str: str, source_url: str) -> dict:
+def parse_passage_metadata(
+    html: str,
+    date_str: str,
+    source_url: str,
+    existing_entry: dict | None = None,
+) -> dict:
     soup = BeautifulSoup(html, "html.parser")
 
     # Gather candidate metadata strings in priority order (never scrape verse body)
@@ -273,6 +389,7 @@ def parse_passage_metadata(html: str, date_str: str, source_url: str) -> dict:
         trailing = clean_title(text[m.end():])
         leading = clean_title(text[:m.start()])
         title_ko = trailing or clean_title(sibling_txt) or leading
+        title_en = translate_title_ko_to_en(title_ko, existing_entry=existing_entry)
 
         return {
             "date": date_str,
@@ -282,6 +399,7 @@ def parse_passage_metadata(html: str, date_str: str, source_url: str) -> dict:
             "refKo": ref_ko,
             "refEn": ref_en,
             "titleKo": title_ko,
+            "titleEn": title_en,
             "ranges": ranges,
             "sourceUrl": source_url,
         }
@@ -314,7 +432,10 @@ def main():
     cutoff = (today_est - datetime.timedelta(days=7)).isoformat()
     for k, v in existing.items():
         if isinstance(k, str) and k >= cutoff and isinstance(v, dict):
-            entries[k] = v
+            preserved = dict(v)
+            if not preserved.get("titleEn") and preserved.get("titleKo"):
+                preserved["titleEn"] = translate_title_ko_to_en(preserved["titleKo"], existing_entry=preserved)
+            entries[k] = preserved
 
     fetched_count = 0
     for date_str in target_dates:
@@ -322,11 +443,12 @@ def main():
         try:
             print(f"[LivingLife] Fetching metadata for {date_str} ({url})...", flush=True)
             html = fetch_page(url)
-            entry = parse_passage_metadata(html, date_str, url)
+            entry = parse_passage_metadata(html, date_str, url, existing_entry=existing.get(date_str))
             entries[date_str] = entry
             fetched_count += 1
             print(
-                f"  -> {entry['refKo']} ({entry['refEn']}) | {entry['titleKo'] or '(no title)'} | ranges={entry['ranges']}",
+                f"  -> {entry['refKo']} ({entry['refEn']}) | {entry['titleKo'] or '(no title)'} | "
+                f"EN: {entry['titleEn'] or '(none)'} | ranges={entry['ranges']}",
                 flush=True,
             )
         except Exception as exc:
