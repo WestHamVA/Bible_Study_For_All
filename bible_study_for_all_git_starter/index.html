@@ -4561,24 +4561,41 @@
     body.qt-container-mode #topbar-qt-switcher {
       display: inline-flex !important;
     }
-    .topbar-qt-label-btn {
-      border: none;
-      background: transparent;
+    .topbar-qt-label-static {
       color: var(--text);
       font-family: var(--font-sans);
       font-size: 12px !important;
       font-weight: 800;
       letter-spacing: 0.01em;
       padding: 2px 4px 2px 2px;
-      cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      user-select: none;
+      pointer-events: none;
     }
-    .topbar-qt-label-btn:hover {
-      opacity: 0.8;
+    /* v1.6.4 RC9: Compact Warm Streak Pill in Q.T. Popup Header */
+    .qt-header-streak-pill {
+      font-size: 0.74rem !important;
+      font-weight: 800 !important;
+      padding: 4px 10px !important;
+      border-radius: 999px !important;
+      background: rgba(181, 82, 57, 0.10) !important;
+      border: 1px solid rgba(181, 82, 57, 0.28) !important;
+      color: #9E422B !important;
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .qt-header-streak-pill:hover {
+      background: rgba(181, 82, 57, 0.18) !important;
+    }
+    [data-theme="dark"] .qt-header-streak-pill {
+      background: rgba(226, 139, 114, 0.16) !important;
+      border-color: rgba(226, 139, 114, 0.36) !important;
+      color: #F2B09C !important;
     }
     .topbar-qt-pill-group {
       display: inline-flex;
@@ -5840,7 +5857,7 @@
       <div class="topbar-qt-center">
         <button type="button" class="v162-topbar-qt-pill" id="topbar-qt-btn" title="Today's Q.T." aria-label="Today's Q.T."><span aria-hidden="true">📖</span><span id="lbl-topbar-qt">오늘의 Q.T.</span><span class="topbar-qt-caret" aria-hidden="true">▾</span></button>
         <div class="topbar-qt-switcher" id="topbar-qt-switcher" role="group" aria-label="Q.T. Plan Switcher">
-          <button type="button" class="topbar-qt-label-btn" id="topbar-qt-label-btn" title="Today's Q.T. Details" aria-label="Open Today's Q.T. Details">Q.T.</button>
+          <span class="topbar-qt-label-static" id="topbar-qt-label-btn">Q.T.</span>
           <div class="topbar-qt-pill-group" role="tablist" aria-label="Switch Living Life or Daily Bible">
             <button type="button" role="tab" class="topbar-qt-plan-pill" id="topbar-qt-pill-ll" data-topbar-qt-plan="living_life" aria-selected="true">생명</button>
             <button type="button" role="tab" class="topbar-qt-plan-pill" id="topbar-qt-pill-maeil" data-topbar-qt-plan="maeil" aria-selected="false">매일</button>
@@ -6477,9 +6494,12 @@
   </button>
   <div class="qt-float-backdrop hidden" id="qt-float-backdrop" role="dialog" aria-modal="true" aria-label="Today's Q.T.">
     <div class="qt-float-sheet" id="qt-float-sheet">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-        <span style="font-size:0.84rem;font-weight:900;color:#B55239;" id="lbl-qt-sheet-heading">✨ 오늘의 10분 Q.T.</span>
-        <button type="button" class="v31-close-btn" id="btn-close-qt-float" aria-label="Close">✕</button>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+        <span style="font-size:0.84rem;font-weight:900;color:#B55239;white-space:nowrap;" id="lbl-qt-sheet-heading">✨ 오늘의 10분 Q.T.</span>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button type="button" class="qt-progress-pill qt-header-streak-pill" id="btn-home-qt-progress">✨ Q.T. ›</button>
+          <button type="button" class="v31-close-btn" id="btn-close-qt-float" aria-label="Close">✕</button>
+        </div>
       </div>
       <div id="daily-qt-slot"></div>
     </div>
@@ -9133,10 +9153,7 @@
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
             <div style="min-width:0;flex:1 1 240px;">
               ${planTabsHtml}
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                <div class="daily-qt-eyebrow">${escapeHtml(eyebrow)}</div>
-                <button type="button" class="qt-progress-pill" id="btn-home-qt-progress">${escapeHtml(typeof getHomeMonthlyProgressLabel === 'function' ? getHomeMonthlyProgressLabel(isKo) : (isKo ? '📊 나의 기록 ›' : '📊 My Progress ›'))}</button>
-              </div>
+              <div class="daily-qt-eyebrow">${escapeHtml(eyebrow)}</div>
               <h2 class="daily-qt-title">${escapeHtml(session.refLabel)}${session.titleKo && isKo ? ` <span style="font-size:0.86rem;font-weight:500;color:var(--text-muted);">— ${escapeHtml(session.titleKo)}</span>` : ''}</h2>
               <p class="daily-qt-sub">${escapeHtml(sub)}</p>
             </div>
@@ -9154,11 +9171,17 @@
           renderDailyQtCard(studies);
         };
       });
-      document.getElementById('btn-home-qt-progress')?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        document.getElementById('qt-float-backdrop')?.classList.add('hidden');
-        if (typeof openProgressModal === 'function') openProgressModal('calendar');
-      });
+      const headerProgressPill = document.getElementById('btn-home-qt-progress');
+      if (headerProgressPill) {
+        headerProgressPill.textContent = typeof getHomeMonthlyProgressLabel === 'function'
+          ? getHomeMonthlyProgressLabel(isKo)
+          : (isKo ? '✨ Q.T. ›' : '✨ Q.T. ›');
+        headerProgressPill.onclick = (e) => {
+          e.stopPropagation();
+          document.getElementById('qt-float-backdrop')?.classList.add('hidden');
+          if (typeof openProgressModal === 'function') openProgressModal('calendar');
+        };
+      }
       const startBtn = document.getElementById('btn-start-living-life');
       if (startBtn) {
         startBtn.onclick = () => {
@@ -13873,13 +13896,12 @@ ${ta.value.trim()}`.trim();
         ]);
         const n = uniqueDays.size;
         if (isKo) {
-          const koDayWords = ['', '하루', '이틀', '사흘', '나흘', '닷새', '엿새', '이레', '여드레', '아흐레', '열흘'];
-          if (n <= 0) return `📅 ${now.getMonth() + 1}월 Q.T. 시작 ›`;
-          const countTxt = n <= 10 ? koDayWords[n] : `총 ${n}일`;
-          return `📅 ${now.getMonth() + 1}월 ${countTxt} 완료 ›`;
+          if (n <= 0) return `✨ ${now.getMonth() + 1}월 첫 Q.T. ›`;
+          return `🔥 ${now.getMonth() + 1}월 · ${n}회 완료 ›`;
         }
         const mon = now.toLocaleString('en-US', { month: 'short' });
-        return `📅 ${n}d in ${mon} ›`;
+        if (n <= 0) return `✨ Start ${mon} Q.T. ›`;
+        return `🔥 ${mon} · ${n} done ›`;
       }
 
       function updateProgressBadges() {
@@ -14902,9 +14924,7 @@ ${ta.value.trim()}`.trim();
         if (typeof openQtFloatSheet === 'function') openQtFloatSheet();
         else document.getElementById('btn-float-qt-tab')?.click();
       });
-      document.getElementById('topbar-qt-label-btn')?.addEventListener('click', () => {
-        if (typeof openQtFloatSheet === 'function') openQtFloatSheet();
-      });
+
       document.querySelectorAll('[data-topbar-qt-plan]').forEach(btn => {
         btn.addEventListener('click', async () => {
           const nextPlan = btn.dataset.topbarQtPlan;
