@@ -4,6 +4,7 @@
     (function initBsfaAudioModule() {
       const AUDIO_RATE_KEY = 'bsfa_audio_rate';
       const SUPPORTED_RATES = [1.0, 1.25];
+      const MAX_CHUNK_CHARS = 180;
 
       function isSpeechSupported(win) {
         try {
@@ -35,14 +36,20 @@
         if (!Array.isArray(voices) || !voices.length) return null;
         const target = String(langCode || 'en-US').toLowerCase();
         const prefix = target.split('-')[0];
-        const exact = voices.find(v => String(v && v.lang || '').toLowerCase().replace('_', '-') === target);
-        if (exact) return exact;
-        const prefixed = voices.find(v => String(v && v.lang || '').toLowerCase().startsWith(prefix));
-        return prefixed || null;
+        const norm = v => String(v && v.lang || '').toLowerCase().replace('_', '-');
+
+        // Prefer local OS voices (localService === true) over remote cloud voices
+        const exactLocal = voices.find(v => norm(v) === target && v && v.localService === true);
+        if (exactLocal) return exactLocal;
+        const prefixLocal = voices.find(v => norm(v).startsWith(prefix) && v && v.localService === true);
+        if (prefixLocal) return prefixLocal;
+        const exactAny = voices.find(v => norm(v) === target);
+        if (exactAny) return exactAny;
+        const prefixAny = voices.find(v => norm(v).startsWith(prefix));
+        return prefixAny || null;
       }
 
       function hasMatchingVoice(voices, langCode) {
-        // If voices array is empty (async load or iOS Safari OS default), treat as available
         if (!Array.isArray(voices) || voices.length === 0) return true;
         return Boolean(selectBestVoice(voices, langCode));
       }
@@ -52,6 +59,46 @@
           .replace(/[✦📖💡🙏🔥✨›▾▸◀▶■🔊⏸•·]+/g, ' ')
           .replace(/\s+/g, ' ')
           .trim();
+      }
+
+      function chunkTextBySentence(text, maxLen = MAX_CHUNK_CHARS) {
+        const clean = String(text || '').replace(/\s+/g, ' ').trim();
+        if (!clean) return [];
+        if (clean.length <= maxLen) return [clean];
+
+        // Split on sentence-ending punctuation followed by whitespace
+        const sentences = clean.split(/(?<=[.!?。？！])\s+/).filter(Boolean);
+        const chunks = [];
+        let buf = '';
+
+        const flushLongPiece = (piece) => {
+          let rem = piece.trim();
+          while (rem.length > maxLen) {
+            let cut = rem.lastIndexOf(' ', maxLen);
+            if (cut < Math.floor(maxLen * 0.4)) cut = maxLen;
+            chunks.push(rem.slice(0, cut).trim());
+            rem = rem.slice(cut).trim();
+          }
+          if (rem) chunks.push(rem);
+        };
+
+        for (const s of sentences) {
+          const sent = s.trim();
+          if (!sent) continue;
+          if (!buf) {
+            if (sent.length > maxLen) flushLongPiece(sent);
+            else buf = sent;
+          } else if (buf.length + 1 + sent.length <= maxLen) {
+            buf = `${buf} ${sent}`;
+          } else {
+            chunks.push(buf);
+            buf = '';
+            if (sent.length > maxLen) flushLongPiece(sent);
+            else buf = sent;
+          }
+        }
+        if (buf) chunks.push(buf);
+        return chunks;
       }
 
       function extractReadableSegments(rootEl, opts) {
@@ -71,7 +118,6 @@
             el.closest('[aria-hidden="true"]') ||
             el.closest('button')
           )) return;
-          // Avoid double-reading <p> inside <li>
           if (el.tagName === 'P' && el.closest && el.closest('li')) return;
 
           const clone = el.cloneNode(true);
@@ -81,7 +127,12 @@
           const text = cleanSpokenText(clone.textContent || '');
           if (!text || text.length < 2) return;
           seen.add(el);
-          segments.push({ el, text, tag: (el.tagName || '').toLowerCase() });
+          segments.push({
+            el,
+            text,
+            chunks: chunkTextBySentence(text, MAX_CHUNK_CHARS),
+            tag: (el.tagName || '').toLowerCase()
+          });
         });
 
         return segments;
@@ -95,6 +146,7 @@
         selectBestVoice,
         hasMatchingVoice,
         cleanSpokenText,
+        chunkTextBySentence,
         extractReadableSegments,
         SUPPORTED_RATES
       };
@@ -114,14 +166,24 @@
         })(),
         segments: [],
         index: 0,
+        chunkIndex: 0,
         runToken: 0,
         activeEl: null,
+        currentUtterance: null,
+        pendingSpeakTimer: null,
         voices: [],
         voiceUnavailable: false
       };
 
       function getCurrentLang() {
         return (typeof state !== 'undefined' && state && state.lang === 'km') ? 'km' : 'em';
+      }
+
+      function clearPendingTimer() {
+        if (audioState.pendingSpeakTimer !== null) {
+          clearTimeout(audioState.pendingSpeakTimer);
+          audioState.pendingSpeakTimer = null;
+        }
       }
 
       function clearActiveHighlight() {
@@ -224,80 +286,134 @@
 
       function stopReaderAudio() {
         audioState.runToken += 1;
+        clearPendingTimer();
         audioState.playing = false;
         audioState.paused = false;
         audioState.index = 0;
+        audioState.chunkIndex = 0;
+        audioState.currentUtterance = null;
         clearActiveHighlight();
         if (isSpeechSupported(window)) {
-          try { window.speechSynthesis.cancel(); } catch (_) {}
+          try {
+            const synth = window.speechSynthesis;
+            if (synth.speaking || synth.pending || synth.paused) {
+              synth.cancel();
+            }
+          } catch (_) {}
         }
         syncAudioBarUI();
       }
 
-      function speakSegmentAt(idx, token) {
+      function notifyAudioError() {
+        const isKo = getCurrentLang() === 'km';
+        const msg = isKo
+          ? '음성 재생을 시작할 수 없습니다. 기기 음량과 음성 설정을 확인해 주세요.'
+          : 'Unable to play audio. Please check your device volume or voice settings.';
+        if (typeof showToast === 'function') {
+          try { showToast(msg); } catch (_) {}
+        }
+      }
+
+      function speakChunkAt(segIdx, chunkIdx, token, needsCancelFirst) {
         if (token !== audioState.runToken) return;
         if (!isSpeechSupported(window)) {
           stopReaderAudio();
           return;
         }
-        if (idx < 0 || idx >= audioState.segments.length) {
+        if (segIdx < 0 || segIdx >= audioState.segments.length) {
           stopReaderAudio();
           return;
         }
 
-        audioState.index = idx;
+        const seg = audioState.segments[segIdx];
+        const chunks = Array.isArray(seg.chunks) && seg.chunks.length ? seg.chunks : [seg.text];
+        if (chunkIdx < 0 || chunkIdx >= chunks.length) {
+          speakChunkAt(segIdx + 1, 0, token, false);
+          return;
+        }
+
+        audioState.index = segIdx;
+        audioState.chunkIndex = chunkIdx;
         audioState.playing = true;
         audioState.paused = false;
-        const seg = audioState.segments[idx];
-        setActiveHighlight(seg.el);
+        if (chunkIdx === 0 || audioState.activeEl !== seg.el) {
+          setActiveHighlight(seg.el);
+        }
         syncAudioBarUI();
 
+        const synth = window.speechSynthesis;
         const langCode = getSpeechLang(getCurrentLang());
         refreshVoices();
         const voice = selectBestVoice(audioState.voices, langCode);
 
-        try {
-          window.speechSynthesis.cancel();
-          const utt = new window.SpeechSynthesisUtterance(seg.text);
-          utt.lang = langCode;
-          utt.rate = audioState.rate;
-          if (voice) utt.voice = voice;
-
-          utt.onend = () => {
-            if (token !== audioState.runToken) return;
-            if (audioState.index + 1 < audioState.segments.length) {
-              speakSegmentAt(audioState.index + 1, token);
-            } else {
-              stopReaderAudio();
+        const queueUtterance = () => {
+          if (token !== audioState.runToken) return;
+          try {
+            if (typeof synth.resume === 'function') {
+              try { synth.resume(); } catch (_) {}
             }
-          };
+            const utt = new window.SpeechSynthesisUtterance(chunks[chunkIdx]);
+            utt.lang = langCode;
+            utt.rate = audioState.rate;
+            if (voice) utt.voice = voice;
 
-          utt.onerror = (ev) => {
-            if (token !== audioState.runToken) return;
-            const errCode = ev && ev.error;
-            if (errCode === 'canceled' || errCode === 'interrupted') return;
+            // Retain strong reference so Chrome never garbage-collects mid-speech
+            audioState.currentUtterance = utt;
+
+            utt.onend = () => {
+              if (token !== audioState.runToken) return;
+              if (chunkIdx + 1 < chunks.length) {
+                speakChunkAt(segIdx, chunkIdx + 1, token, false);
+              } else if (segIdx + 1 < audioState.segments.length) {
+                speakChunkAt(segIdx + 1, 0, token, false);
+              } else {
+                stopReaderAudio();
+              }
+            };
+
+            utt.onerror = (ev) => {
+              if (token !== audioState.runToken) return;
+              const errCode = ev && ev.error;
+              if (errCode === 'canceled' || errCode === 'interrupted') return;
+              notifyAudioError();
+              stopReaderAudio();
+            };
+
+            synth.speak(utt);
+          } catch (_) {
+            notifyAudioError();
             stopReaderAudio();
-          };
+          }
+        };
 
-          window.speechSynthesis.speak(utt);
-        } catch (_) {
-          stopReaderAudio();
+        // Never call cancel() unconditionally on the same tick before speak()
+        const isBusy = Boolean(synth.speaking || synth.pending || synth.paused);
+        if (needsCancelFirst && isBusy) {
+          clearPendingTimer();
+          try { synth.cancel(); } catch (_) {}
+          audioState.pendingSpeakTimer = setTimeout(() => {
+            audioState.pendingSpeakTimer = null;
+            queueUtterance();
+          }, 60);
+        } else {
+          queueUtterance();
         }
       }
 
       function startOrToggleAudio() {
         if (!isSpeechSupported(window) || audioState.voiceUnavailable) return;
+        const synth = window.speechSynthesis;
 
         // Pause if currently speaking
         if (audioState.playing && !audioState.paused) {
           audioState.paused = true;
           audioState.playing = false;
           try {
-            if (typeof window.speechSynthesis.pause === 'function') {
-              window.speechSynthesis.pause();
+            if (typeof synth.pause === 'function') {
+              synth.pause();
             } else {
               audioState.runToken += 1;
-              window.speechSynthesis.cancel();
+              if (synth.speaking || synth.pending) synth.cancel();
             }
           } catch (_) {}
           syncAudioBarUI();
@@ -309,32 +425,31 @@
           audioState.paused = false;
           audioState.playing = true;
           try {
-            if (window.speechSynthesis.paused && typeof window.speechSynthesis.resume === 'function') {
-              window.speechSynthesis.resume();
+            if (synth.paused && typeof synth.resume === 'function') {
+              synth.resume();
               syncAudioBarUI();
               return;
             }
           } catch (_) {}
-          // Fallback if browser did not retain paused queue
           const token = ++audioState.runToken;
-          speakSegmentAt(audioState.index, token);
+          speakChunkAt(audioState.index, audioState.chunkIndex, token, true);
           return;
         }
 
-        // Fresh start
+        // Fresh start directly inside the user gesture (no unconditional cancel)
         const bodyEl = document.getElementById('reader-body');
         const includeLeader = Boolean(typeof state !== 'undefined' && state && state.leaderRevealed);
         audioState.segments = extractReadableSegments(bodyEl, { includeLeader });
         if (!audioState.segments.length) return;
         const token = ++audioState.runToken;
-        speakSegmentAt(0, token);
+        speakChunkAt(0, 0, token, false);
       }
 
       function stepAudio(delta) {
         if (!audioState.segments.length) return;
         const nextIdx = Math.max(0, Math.min(audioState.segments.length - 1, audioState.index + delta));
         const token = ++audioState.runToken;
-        speakSegmentAt(nextIdx, token);
+        speakChunkAt(nextIdx, 0, token, true);
       }
 
       function toggleAudioSpeed() {
@@ -342,7 +457,7 @@
         try { localStorage.setItem(AUDIO_RATE_KEY, String(audioState.rate)); } catch (_) {}
         if (audioState.playing && !audioState.paused && audioState.segments.length) {
           const token = ++audioState.runToken;
-          speakSegmentAt(audioState.index, token);
+          speakChunkAt(audioState.index, audioState.chunkIndex, token, true);
         } else {
           syncAudioBarUI();
         }
@@ -399,7 +514,9 @@
           paused: audioState.paused,
           rate: audioState.rate,
           index: audioState.index,
+          chunkIndex: audioState.chunkIndex,
           total: audioState.segments.length,
+          hasCurrentUtterance: Boolean(audioState.currentUtterance),
           voiceUnavailable: audioState.voiceUnavailable
         }),
         startOrToggleAudio,

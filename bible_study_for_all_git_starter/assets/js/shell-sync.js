@@ -975,23 +975,43 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '1.6.0',
-          notes: isKo
-            ? '왼쪽 메뉴 패널(홈·앱 소개), 카카오톡 자동 이동 및 설치 가이드, 2탭 묵상 노트, 상단 업데이트 알림 배지 적용'
-            : 'Left navigation drawer (Home & About), KakaoTalk redirect & install guide, 2-tab Notes revamp, and subtle topbar update badge.'
+          version: '1.7.1',
+          titleKo: 'v1.7.1 업데이트 — 원터치 말씀·Q.T. 음성 읽어주기 (오디오 듣기)',
+          titleEn: 'v1.7.1 Update — 1-Tap Study & Q.T. Audio Read-Aloud',
+          highlightsKo: [
+            '🔊 원터치 말씀·Q.T. 듣기: 성경공부 본문과 질문을 한국어(ko-KR) 또는 영어(en-US) 음성으로 편하게 들을 수 있습니다.',
+            '⏩ 1.0x / 1.25x 배속 & 단락 자동 하이라이트를 지원합니다.'
+          ],
+          highlightsEn: [
+            '🔊 1-Tap Study & Q.T. Read-Aloud: Listen hands-free in Korean (ko-KR) or English (en-US) using offline-friendly device speech.',
+            '⏩ Supports 1.0x / 1.25x speed toggle and smooth auto-scrolling section highlights.'
+          ],
+          notesKo: [],
+          notesEn: []
         };
         const verEl = document.getElementById('lbl-release-ver');
         const titleEl = document.getElementById('lbl-release-title');
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        if (verEl) verEl.textContent = 'v' + String(rel.version || '1.6.0');
+        if (verEl) verEl.textContent = 'v' + String(rel.version || '1.7.1');
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
-          : (isKo ? '업데이트 소식 (최신 버전)' : "What's New (Up to Date)");
-        if (msgEl) msgEl.textContent = rel.notes || (isKo ? '최신 기능이 반영되어 있습니다.' : 'You are running the latest version.');
+          : ((isKo ? rel.titleKo : rel.titleEn) || (isKo ? '업데이트 소식 (최신 버전)' : "What's New (Up to Date)"));
+
+        const highlights = isKo ? rel.highlightsKo : rel.highlightsEn;
+        const localizedNotes = isKo ? rel.notesKo : rel.notesEn;
+        const summaryText = (Array.isArray(highlights) && highlights.length)
+          ? highlights.join(' ')
+          : (typeof rel.notes === 'string' && rel.notes)
+            ? rel.notes
+            : (isKo ? '최신 기능이 반영되어 있습니다.' : 'You are running the latest version.');
+        if (msgEl) msgEl.textContent = summaryText;
+
         if (listEl) {
-          const items = Array.isArray(rel.changelog) ? rel.changelog : [];
+          const items = (Array.isArray(localizedNotes) && localizedNotes.length)
+            ? localizedNotes
+            : (Array.isArray(highlights) && highlights.length > 1 ? highlights : (Array.isArray(rel.changelog) ? rel.changelog : []));
           if (items.length) {
             listEl.innerHTML = items.map(c => `<li>${escapeHtml(c)}</li>`).join('');
             listEl.style.display = 'block';
