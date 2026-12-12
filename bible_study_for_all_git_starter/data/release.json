@@ -1,29 +1,27 @@
 {
-  "version": "1.6.5",
-  "userFacing": false,
+  "version": "1.7.0",
+  "userFacing": true,
   "releasedAt": "2026-12-12",
-  "titleKo": "v1.6.5 업데이트 — Q.T. 상단 전환 바 · 72시간 노트 휴지통 & 복구",
-  "titleEn": "v1.6.5 Update — Inline Q.T. Topbar Switcher & 72-Hour Notes Trash",
+  "titleKo": "v1.7.0 업데이트 — 영어 첫 방문 자동 감지 · 더 빨라진 모듈화 앱",
+  "titleEn": "v1.7.0 Update — Automatic English First-Visit & Faster Modular App",
   "highlightsKo": [
-    "🗑 72시간 노트 휴지통 & 복구: 실수로 삭제한 Q.T.·말씀·개인 노트를 72시간 동안 휴지통에 보관하고, 원터치로 원래 위치에 복구할 수 있습니다.",
-    "✨ Q.T. 상단 빠른 전환 & 1탭 Q.T. 노트: Q.T. 화면 상단에서 생명/매일 계획을 바로 전환하고, Q.T. 노트 버튼을 누르면 오늘 본문 양식이 즉시 열립니다."
+    "🌐 영어 첫 방문 자동 감지: 처음 방문한 영어 브라우저 사용자는 자동으로 English 화면으로 열리며, 설치 팝업 상단에서도 한국어 | English를 바로 전환할 수 있습니다.",
+    "📖 영문 Q.T. 제목 표시 & 모듈화: 생명의 삶 영문 제목(titleEn)을 지원하고, CSS/JS를 깔끔하게 분리해 오프라인 캐시와 로딩 효율을 높였습니다."
   ],
   "highlightsEn": [
-    "🗑 72-Hour Notes Trash & Restore: Deleted Q.T., Study, and Personal notes are safely kept in Trash for 72 hours with 1-tap restore back to their original location.",
-    "✨ Inline Q.T. Topbar Switcher & 1-Tap Prebuilt Q.T. Note: Switch between Living Life and Daily Bible directly from the Q.T. topbar and open today's pre-filled Q.T. note in one tap."
+    "🌐 Automatic English First-Visit: New visitors on non-Korean browsers start in English automatically, with a compact 한국어 | English toggle right inside install modal headers.",
+    "📖 English Q.T. Titles & Modular Architecture: Living Life Q.T. cards now display English titles when available, backed by a faster modular CSS/JS app shell with full offline caching."
   ],
   "notesKo": [
-    "오늘의 10분 Q.T. 팝업 헤더에 월간 완료 배지(🔥 N월 · N회 완료 ›)를 깔끔하게 배치했습니다.",
-    "Q.T. 화면 진입 시 상단 바가 Q.T. [ 생명 | 매일 ] 전환 바로 바뀌어 언제든 플랜을 오갈 수 있습니다.",
-    "삭제된 노트를 72시간 동안 휴지통에 보관 후 자동 영구 삭제하며, 원래 위치로 즉시 복구할 수 있습니다.",
-    "하단 독 여백을 넓혀 화면 맨 아래 본문과 버튼이 가려지지 않도록 개선했습니다.",
-    "Cloudflare Web Analytics를 적용했습니다."
+    "저장된 언어 설정이 없을 때 브라우저 언어(navigator.language)가 한국어(ko)가 아니면 자동으로 English(em)로 시작합니다.",
+    "앱 설치 안내 및 주간 설치 알림 팝업 헤더에 컴팩트한 한국어 | English 전환 버튼을 통합했습니다.",
+    "생명의 삶 Q.T. 카드, 리더 상단 바, 스마트 Q.T. 노트 선택기에 영문 제목(titleEn)을 표시합니다(없으면 영문 본문으로 자연스럽게 폴백).",
+    "index.html의 CSS와 JS를 assets/styles.css 및 7개 모듈로 분리하고 sw.js(bsfa-v1-7-0)에 전체 사전 캐싱을 적용했습니다."
   ],
   "notesEn": [
-    "Revamped the monthly Q.T. progress indicator into a sleek header streak pill (🔥 Month · N done ›).",
-    "Added an inline Q.T. [ Living | Daily ] topbar switcher inside containerized Q.T. mode.",
-    "Added 72-hour Notes Trash with automatic expiry and 1-tap restore back to the original passage or list.",
-    "Added safe-area bottom clearance so the floating bottom dock never obscures scrolled content.",
-    "Added privacy-first Cloudflare Web Analytics."
+    "Auto-detects English (em) on first visit when no saved bsfa_lang exists and navigator.language does not start with ko.",
+    "Added a compact 한국어 | English language toggle directly inside the #ios-install-modal and #weekly-install-modal headers.",
+    "Renders English Living Life titles (titleEn) across Q.T. cards, the Q.T. reader stepper, and the Smart Q.T. Picker with clean fallback to refEn.",
+    "Modularized index.html into assets/styles.css and 7 native JS modules, all pre-cached in sw.js (bsfa-v1-7-0)."
   ]
 }
