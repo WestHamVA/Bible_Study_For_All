@@ -305,16 +305,20 @@
 
     <!-- Reader View -->
     <section id="view-reader" class="hidden">
-      <div id="reader-audio-bar" class="reader-audio-bar hidden" role="region" aria-label="Audio Read-Aloud Controls">
+      <div id="reader-audio-bar" class="reader-audio-bar hidden" role="region" aria-label="Now Playing Audio Controls">
         <div class="reader-audio-inner">
-          <div class="reader-audio-left">
-            <button type="button" class="audio-btn audio-btn-play" id="btn-audio-play">🔊 듣기</button>
-            <button type="button" class="audio-btn audio-btn-icon hidden" id="btn-audio-prev" aria-label="Previous section">‹</button>
-            <button type="button" class="audio-btn audio-btn-icon hidden" id="btn-audio-next" aria-label="Next section">›</button>
-            <button type="button" class="audio-btn audio-btn-icon hidden" id="btn-audio-stop" aria-label="Stop">■</button>
-            <span class="audio-progress-pill hidden" id="audio-progress-pill" aria-live="polite"></span>
+          <div class="reader-audio-meta">
+            <span class="audio-now-title" id="audio-section-title"></span>
+            <span class="audio-progress-pill" id="audio-progress-pill" aria-live="polite"></span>
           </div>
-          <button type="button" class="audio-speed-btn" id="btn-audio-speed" aria-label="Playback speed 1.0x">1.0x</button>
+          <div class="reader-audio-controls">
+            <button type="button" class="audio-btn audio-btn-icon" id="btn-audio-restart" aria-label="Restart section from beginning" title="Restart">⏮</button>
+            <button type="button" class="audio-btn audio-btn-icon" id="btn-audio-prev" aria-label="Previous paragraph">‹</button>
+            <button type="button" class="audio-btn audio-btn-play" id="btn-audio-play" aria-label="Pause or resume">⏸</button>
+            <button type="button" class="audio-btn audio-btn-icon" id="btn-audio-next" aria-label="Next paragraph">›</button>
+            <button type="button" class="audio-speed-btn" id="btn-audio-speed" aria-label="Playback speed 1.0x">1.0x</button>
+            <button type="button" class="audio-btn audio-btn-icon audio-btn-close" id="btn-audio-stop" aria-label="Close audio bar" title="Close">✕</button>
+          </div>
         </div>
       </div>
       <div id="reader-sticky-pile" class="reader-sticky-pile hidden" aria-label="Section Quick Jump"></div>
