@@ -31,13 +31,15 @@ jobs:
             pip install requests beautifulsoup4 google-auth
           fi
 
-      - name: Run Fence Guard, HTML/JS Integrity & Schema Contract
+      - name: Run Fence Guard, HTML/CSS/JS Integrity & Schema Contract
         run: node tests/ci/check_integrity.mjs
 
       - name: Run Sync & CI Python Compile & Unit Tests
         run: |
           python -m py_compile \
             bible_study_for_all_git_starter/scripts/sync_drive.py \
+            bible_study_for_all_git_starter/scripts/fetch_living_life.py \
+            bible_study_for_all_git_starter/scripts/fetch_maeil_bible.py \
             tests/ci/check_manifest_gate.py \
             tests/ci/split_manifests.py
           python -m unittest discover -s tests/ci -p "test_*.py" -v
