@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -5009,7 +5010,7 @@
     }
     .nav-toggles-left {
       display: grid !important;
-      grid-template-columns: 1fr 1fr !important;
+      grid-template-columns: 1fr !important;
       gap: 0.45rem !important;
       width: 100% !important;
     }
@@ -5034,6 +5035,23 @@
       letter-spacing: -0.01em !important;
       white-space: nowrap !important;
       text-align: center !important;
+    }
+    /* High-contrast active state for 한국어 | English switcher (Light & Dark) */
+    #main-lang-switcher .seg-btn {
+      color: var(--text-muted) !important;
+      background: transparent !important;
+      opacity: 0.82;
+    }
+    #main-lang-switcher .seg-btn.active {
+      background: #35505B !important;
+      color: #FFFFFF !important;
+      opacity: 1 !important;
+      box-shadow: 0 2px 6px rgba(53, 80, 91, 0.32) !important;
+    }
+    [data-theme="dark"] #main-lang-switcher .seg-btn.active {
+      background: #C96A50 !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.42) !important;
     }
     /* Always show full clear 한국어 / English labels (never cramped 한/EN) */
     .lang-lbl-full { display: inline !important; }
@@ -5081,7 +5099,32 @@
 
     /* 4. True Universal rem Font Scaling across Bottom Dock, FABs, Cards & Modals */
     .bottom-dock .reader-bar-title { font-size: 0.84rem !important; }
-    .bottom-dock .dock-btn { font-size: 0.76rem !important; padding: 0.36rem 0.52rem !important; }
+    .bottom-dock .dock-btn { font-size: 0.74rem !important; padding: 0.34rem 0.42rem !important; }
+    .dock-lang-badge {
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.55rem;
+      padding: 0.08rem 0.34rem;
+      border-radius: 999px;
+      background: #35505B;
+      color: #FFFFFF !important;
+      font-weight: 800;
+      font-size: 0.72rem;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      box-shadow: 0 1px 3px rgba(53, 80, 91, 0.28);
+    }
+    [data-theme="dark"] .dock-lang-badge {
+      background: #C96A50;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+    @media (max-width: 440px) {
+      .bottom-dock .reader-bar-inner { gap: 2px !important; padding: 5px 6px !important; }
+      .bottom-dock .reader-bar-actions { gap: 2px !important; }
+      .bottom-dock .dock-btn { padding: 0.3rem 0.32rem !important; font-size: 0.7rem !important; }
+      .dock-nav-chev { width: 1.65rem !important; height: 1.65rem !important; font-size: 1rem !important; }
+    }
     .dock-nav-chev { width: 1.85rem !important; height: 1.85rem !important; font-size: 1.1rem !important; }
     #btn-fab-bible, #btn-fab-notes { font-size: 0.86rem !important; padding: 0.56rem 0.88rem !important; }
     #aa-popover .pop-label { font-size: 0.84rem !important; }
@@ -5110,6 +5153,225 @@
       }
     }
 
+
+    /* =====================================================================
+       v1.6.2 Book-First Progressive Depth Hub & In-Reader Go Deeper Bridge
+       ===================================================================== */
+    #mode-switcher { display: none !important; }
+    #view-library.in-book-hub .nav-bar { display: none !important; }
+
+    .book-hub-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      margin: 0.15rem 0 0.9rem;
+      padding-bottom: 0.7rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .book-hub-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.42rem 0.78rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .book-hub-back:active { transform: scale(0.97); }
+    .book-hub-title-wrap {
+      flex: 1 1 auto;
+      min-width: 0;
+      text-align: right;
+    }
+    .book-hub-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+    }
+    .book-hub-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    /* Featured Level 1: Book Overview Hero Card */
+    .book-hub-overview-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      padding: 0.95rem 1.05rem;
+      margin-bottom: 0.95rem;
+      border-radius: 0.95rem;
+      border: 1.5px solid rgba(53, 80, 91, 0.28);
+      background: linear-gradient(135deg, rgba(53, 80, 91, 0.08), rgba(181, 82, 57, 0.06));
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    [data-theme="dark"] .book-hub-overview-card {
+      border-color: rgba(201, 106, 80, 0.42);
+      background: linear-gradient(135deg, rgba(53, 80, 91, 0.32), rgba(201, 106, 80, 0.18));
+    }
+    .book-hub-overview-card:active { transform: scale(0.985); }
+    .book-hub-ov-left {
+      display: flex;
+      align-items: center;
+      gap: 0.72rem;
+      min-width: 0;
+    }
+    .book-hub-ov-ico {
+      font-size: 1.45rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .book-hub-ov-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .book-hub-ov-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.18rem;
+      line-height: 1.35;
+    }
+    .book-hub-ov-cta {
+      flex-shrink: 0;
+      padding: 0.36rem 0.72rem;
+      border-radius: 999px;
+      background: #35505B;
+      color: #FFFFFF;
+      font-size: 0.76rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    [data-theme="dark"] .book-hub-ov-cta {
+      background: #C96A50;
+    }
+    .book-hub-overview-card.is-done .book-hub-ov-cta {
+      background: #2E7D5B;
+    }
+
+    /* Level 2 & 3: Book Hub Depth Switcher (Chapters vs Deep Dive) */
+    .book-hub-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.25rem;
+      padding: 0.22rem;
+      margin-bottom: 0.85rem;
+      border-radius: 0.78rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .book-hub-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 0.52rem 0.5rem;
+      border-radius: 0.58rem;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .book-hub-tab.active[data-hub-tab="chapter"] {
+      background: #35505B;
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(53, 80, 91, 0.28);
+    }
+    .book-hub-tab.active[data-hub-tab="disect"] {
+      background: #B55239;
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(181, 82, 57, 0.28);
+    }
+
+    /* Subtle Disect sparkle indicator on chapter tiles */
+    .chapter-cell { position: relative; }
+    .chapter-cell .disect-spark {
+      position: absolute;
+      top: 0.18rem;
+      left: 0.26rem;
+      font-size: 0.62rem;
+      color: #B55239;
+      line-height: 1;
+      pointer-events: none;
+    }
+    [data-theme="dark"] .chapter-cell .disect-spark { color: #E28B72; }
+    .book-hub-hint {
+      margin-top: 0.75rem;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    /* In-Reader Go Deeper Bridge */
+    .reader-depth-bridge {
+      margin: 1.25rem 0 0.75rem;
+      padding: 0.95rem 1rem;
+      border-radius: 0.95rem;
+      border: 1.5px solid rgba(181, 82, 57, 0.28);
+      background: linear-gradient(135deg, rgba(181, 82, 57, 0.06), rgba(53, 80, 91, 0.05));
+    }
+    [data-theme="dark"] .reader-depth-bridge {
+      border-color: rgba(201, 106, 80, 0.38);
+      background: linear-gradient(135deg, rgba(201, 106, 80, 0.14), rgba(53, 80, 91, 0.18));
+    }
+    .reader-depth-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 0.55rem;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .reader-depth-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .reader-depth-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+      padding: 0.44rem 0.82rem;
+      border-radius: 999px;
+      border: 1px solid rgba(181, 82, 57, 0.38);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .reader-depth-pill.primary {
+      background: #B55239;
+      border-color: #B55239;
+      color: #FFFFFF;
+    }
+    .reader-depth-pill.secondary {
+      background: #35505B;
+      border-color: #35505B;
+      color: #FFFFFF;
+    }
+    .reader-depth-pill.is-current {
+      opacity: 0.55;
+      pointer-events: none;
+    }
   </style>
   <script>
     (function(){
@@ -5311,6 +5573,9 @@
         <button class="dock-btn" id="dock-bookmark" type="button" title="Favorites" aria-label="Favorites">
           <span id="ico-dock-bm">☆</span><span id="lbl-dock-bm">Save</span>
         </button>
+        <button class="dock-btn" id="dock-lang" type="button" title="Switch Korean / English" aria-label="Switch Korean and English">
+          <span id="ico-dock-lang" class="dock-lang-badge">한</span><span id="lbl-dock-lang">한/EN</span>
+        </button>
         <button class="dock-btn" id="dock-aa" type="button" title="Font Size" aria-label="Font Size">
           <span id="ico-dock-aa">Aa+</span><span id="lbl-dock-aa">Text</span>
         </button>
@@ -5370,10 +5635,7 @@
               <button type="button" class="seg-btn active" data-testament="OT" id="btn-sticky-ot">구약</button>
               <button type="button" class="seg-btn" data-testament="NT" id="btn-sticky-nt">신약</button>
             </div>
-            <div class="seg-control lang-seg" id="main-lang-switcher" role="group" aria-label="Language">
-              <button type="button" class="seg-btn" data-lang-btn="km"><span class="lang-lbl-full">한국어</span><span class="lang-lbl-short">한</span></button>
-              <button type="button" class="seg-btn" data-lang-btn="em"><span class="lang-lbl-full">English</span><span class="lang-lbl-short">EN</span></button>
-            </div>
+
           </div>
           <div class="seg-control" id="mode-switcher" role="group" aria-label="Study Mode"></div>
         </div>
@@ -5416,6 +5678,7 @@
           <button class="daily-qt-cta" id="btn-finish-qt" type="button">✓ Finish Today's Q.T.</button>
         </div>
         <nav id="reader-section-tabs" class="section-index-rail hidden" aria-label="Study Section Index"></nav>
+        <div id="reader-depth-bridge" class="reader-depth-bridge hidden"></div>
         <div class="reader-nav-footer v16-nav-footer">
           <button class="reader-nav-btn" id="dock-prev" type="button">← <span id="lbl-dock-prev">Previous</span></button>
           <div class="study-complete-inline hidden" id="study-complete-box">
@@ -6419,6 +6682,14 @@
       document.querySelectorAll('[data-lang-btn]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.langBtn === state.lang);
       });
+      const dockLangIco = document.getElementById('ico-dock-lang');
+      const dockLangLbl = document.getElementById('lbl-dock-lang');
+      const dockLangBtn = document.getElementById('dock-lang');
+      if (dockLangIco) dockLangIco.textContent = state.lang === 'km' ? '한' : 'EN';
+      if (dockLangLbl) dockLangLbl.textContent = '한/EN';
+      if (dockLangBtn) {
+        dockLangBtn.title = state.lang === 'km' ? 'Switch to English (영어로 전환)' : '한국어로 전환 (Switch to Korean)';
+      }
       document.getElementById('bm-count').textContent = state.bookmarks.size;
       const stOt = document.getElementById('btn-sticky-ot');
       const stNt = document.getElementById('btn-sticky-nt');
@@ -6554,13 +6825,30 @@
         return;
       }
 
-      const modeStudies = studies.filter(s => (s.mode || '').toLowerCase() === state.mode);
-
-      // Selected Book -> Chapter Grid or Disect Pills
+      // Book-First Progressive Depth Hub (v1.6.2)
+      const libElForHub = document.getElementById('view-library');
       if (state.selectedBookOrder) {
+        libElForHub?.classList.add('in-book-hub');
+        const isKo = state.lang === 'km';
         const bookMeta = BOOK_BY_ORDER.get(state.selectedBookOrder);
-        const bookStudies = modeStudies.filter(s => Number(s.bookOrder) === state.selectedBookOrder).sort(compareStudies);
-        const bookTitle = bookMeta ? (state.lang === 'km' ? bookMeta.ko : bookMeta.en) : (bookStudies[0]?.book || '');
+        const allBookStudies = studies.filter(s => Number(s.bookOrder) === state.selectedBookOrder);
+        const fullStudies = allBookStudies.filter(s => (s.mode || '').toLowerCase() === 'full').sort(compareStudies);
+        const chapterStudies = allBookStudies.filter(s => (s.mode || '').toLowerCase() === 'chapter').sort(compareStudies);
+        const disectStudies = allBookStudies.filter(s => (s.mode || '').toLowerCase() === 'disect').sort(compareStudies);
+        const bookTitle = bookMeta ? (isKo ? bookMeta.ko : bookMeta.en) : (allBookStudies[0]?.book || '');
+
+        const disectChapterSet = new Set();
+        disectStudies.forEach(st => {
+          const tup = parseVerseTuple(st);
+          const chNum = tup[1] || st.chapter || 0;
+          if (chNum > 0) disectChapterSet.add(Number(chNum));
+        });
+
+        // Default hub tab: chapter if available, else disect
+        if (!state.bookHubTab || (state.bookHubTab === 'chapter' && chapterStudies.length === 0) || (state.bookHubTab === 'disect' && disectStudies.length === 0)) {
+          state.bookHubTab = chapterStudies.length > 0 ? 'chapter' : (disectStudies.length > 0 ? 'disect' : 'full');
+        }
+        state.mode = state.bookHubTab;
 
         const dockBackBtn = document.getElementById('btn-back-library');
         const dockBackLbl = document.getElementById('lbl-back');
@@ -6569,33 +6857,77 @@
         const dockTitle = document.getElementById('sticky-passage-title');
         if (dockTitle) dockTitle.textContent = bookTitle;
 
+        const depthParts = [];
+        if (fullStudies.length > 0) depthParts.push(isKo ? '전체 나눔' : 'Book Overview');
+        if (chapterStudies.length > 0) depthParts.push(isKo ? `${chapterStudies.length}장` : `${chapterStudies.length} ch`);
+        if (disectStudies.length > 0) depthParts.push(isKo ? `절별 ${disectStudies.length}` : `Deep Dive ${disectStudies.length}`);
+
         let innerHtml = `
-          <div class="breadcrumb">
-            <strong>${escapeHtml(bookTitle)}</strong>
-            <span>· ${bookStudies.length} ${escapeHtml(t.guides)}</span>
+          <div class="book-hub-header">
+            <button type="button" class="book-hub-back" id="btn-book-hub-back">← ${escapeHtml(isKo ? '성경 목록' : 'All Books')}</button>
+            <div class="book-hub-title-wrap">
+              <div class="book-hub-title">${escapeHtml(bookTitle)}</div>
+              <div class="book-hub-sub">${escapeHtml(depthParts.join(' · '))}</div>
+            </div>
           </div>
         `;
 
-        if (state.mode === 'chapter') {
-          innerHtml += `<div class="chapter-grid">${bookStudies.map(s => {
-            const done = typeof isStudyDone === 'function' && isStudyDone(s.id);
-            return `<button class="chapter-cell${done ? ' is-done' : ''}" data-study-id="${escapeHtml(s.id)}">${escapeHtml(s.chapter || s.label)}${done ? '<span class="done-check-mini">✓</span>' : ''}</button>`;
+        // Level 1: Featured Book Overview Hero Card (only when available)
+        if (fullStudies.length > 0) {
+          const ov = fullStudies[0];
+          const ovDone = typeof isStudyDone === 'function' && isStudyDone(ov.id);
+          innerHtml += `
+            <button type="button" class="book-hub-overview-card${ovDone ? ' is-done' : ''}" data-hub-study-id="${escapeHtml(ov.id)}" data-hub-mode="full">
+              <div class="book-hub-ov-left">
+                <span class="book-hub-ov-ico" aria-hidden="true">📖</span>
+                <div>
+                  <div class="book-hub-ov-title">${escapeHtml(isKo ? `${bookTitle} 전체 나눔` : `${bookTitle} Book Overview`)}</div>
+                  <div class="book-hub-ov-desc">${escapeHtml(isKo ? '한눈에 보는 책 전체 핵심과 가족 나눔' : 'Big-picture themes & family discussion')}</div>
+                </div>
+              </div>
+              <span class="book-hub-ov-cta">${ovDone ? (isKo ? '✓ 완료' : '✓ Done') : (isKo ? '열기 →' : 'Open →')}</span>
+            </button>
+          `;
+        }
+
+        // Level 2 & 3 Switcher (only when both Chapters and Disect exist for this book)
+        if (chapterStudies.length > 0 && disectStudies.length > 0) {
+          innerHtml += `
+            <div class="book-hub-tabs" role="tablist" aria-label="Study Depth">
+              <button type="button" class="book-hub-tab${state.bookHubTab === 'chapter' ? ' active' : ''}" data-hub-tab="chapter">
+                ${escapeHtml(isKo ? `장별 묵상 (${chapterStudies.length})` : `Chapters (${chapterStudies.length})`)}
+              </button>
+              <button type="button" class="book-hub-tab${state.bookHubTab === 'disect' ? ' active' : ''}" data-hub-tab="disect">
+                ✦ ${escapeHtml(isKo ? `절별 깊이보기 (${disectStudies.length})` : `Deep Dive (${disectStudies.length})`)}
+              </button>
+            </div>
+          `;
+        }
+
+        if (state.bookHubTab === 'chapter' && chapterStudies.length > 0) {
+          innerHtml += `<div class="chapter-grid">${chapterStudies.map(st => {
+            const done = typeof isStudyDone === 'function' && isStudyDone(st.id);
+            const chNum = Number(st.chapter || parseVerseTuple(st)[1] || 0);
+            const hasDisect = disectChapterSet.has(chNum);
+            return `<button class="chapter-cell${done ? ' is-done' : ''}" data-hub-study-id="${escapeHtml(st.id)}" data-hub-mode="chapter"${hasDisect ? ` title="${isKo ? '절별 깊이보기 있음' : 'Includes Verse-by-Verse Deep Dive'}"` : ''}>${hasDisect ? '<span class="disect-spark" aria-hidden="true">✦</span>' : ''}${escapeHtml(st.chapter || st.label)}${done ? '<span class="done-check-mini">✓</span>' : ''}</button>`;
           }).join('')}</div>`;
-        } else {
-          // Group Disect pills by chapter
+          if (disectChapterSet.size > 0) {
+            innerHtml += `<div class="book-hub-hint">${escapeHtml(isKo ? '✦ 표시된 장은 본문 안에서 절별 깊이보기로 바로 이어집니다.' : '✦ Chapters with a star include Verse-by-Verse Deep Dive inside.')}</div>`;
+          }
+        } else if (disectStudies.length > 0) {
           const byCh = new Map();
-          bookStudies.forEach(s => {
-            const tup = parseVerseTuple(s);
-            const ch = tup[1] || s.chapter || 0;
+          disectStudies.forEach(st => {
+            const tup = parseVerseTuple(st);
+            const ch = tup[1] || st.chapter || 0;
             if (!byCh.has(ch)) byCh.set(ch, []);
-            byCh.get(ch).push(s);
+            byCh.get(ch).push(st);
           });
           innerHtml += [...byCh.entries()].sort((a, b) => a[0] - b[0]).map(([ch, items]) => `
             <div class="disect-chapter-block">
-              <div class="disect-chapter-title">${escapeHtml(state.lang === 'km' ? `${ch}${t.chapterLabel}` : `${t.chapterLabel} ${ch}`)}</div>
-              <div class="pill-wrap">${items.map(s => {
-                const done = typeof isStudyDone === 'function' && isStudyDone(s.id);
-                return `<button class="verse-pill${done ? ' is-done' : ''}" data-study-id="${escapeHtml(s.id)}">${escapeHtml(s.verseRange || s.label)}${done ? '<span class="done-check-mini">✓</span>' : ''}</button>`;
+              <div class="disect-chapter-title">${escapeHtml(isKo ? `${ch}${t.chapterLabel}` : `${t.chapterLabel} ${ch}`)}</div>
+              <div class="pill-wrap">${items.map(st => {
+                const done = typeof isStudyDone === 'function' && isStudyDone(st.id);
+                return `<button class="verse-pill${done ? ' is-done' : ''}" data-hub-study-id="${escapeHtml(st.id)}" data-hub-mode="disect">${escapeHtml(st.verseRange || st.label)}${done ? '<span class="done-check-mini">✓</span>' : ''}</button>`;
               }).join('')}</div>
             </div>
           `).join('');
@@ -6603,42 +6935,74 @@
 
         container.innerHTML = innerHtml;
 
-        container.querySelectorAll('[data-study-id]').forEach(el => {
+        document.getElementById('btn-book-hub-back')?.addEventListener('click', () => {
+          state.selectedBookOrder = null;
+          renderLibrary();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        container.querySelectorAll('[data-hub-tab]').forEach(tabBtn => {
+          tabBtn.onclick = () => {
+            state.bookHubTab = tabBtn.dataset.hubTab;
+            state.mode = state.bookHubTab;
+            renderLibrary();
+          };
+        });
+
+        container.querySelectorAll('[data-hub-study-id]').forEach(el => {
           el.onclick = () => {
-            const st = bookStudies.find(x => x.id === el.dataset.studyId);
-            if (st) openStudy(st, bookStudies);
+            const m = el.dataset.hubMode;
+            const pool = m === 'full' ? fullStudies : (m === 'disect' ? disectStudies : chapterStudies);
+            const st = pool.find(x => x.id === el.dataset.hubStudyId) || allBookStudies.find(x => x.id === el.dataset.hubStudyId);
+            if (st) {
+              state.mode = m || 'chapter';
+              openStudy(st, pool);
+            }
           };
         });
         return;
       }
 
-      // OT / NT Book Picker grouped by Biblical Section
-      const counts = new Map();
-      modeStudies.forEach(s => {
-        const ord = Number(s.bookOrder);
-        counts.set(ord, (counts.get(ord) || 0) + 1);
+      libElForHub?.classList.remove('in-book-hub');
+
+      // Home Screen: Clean 66-Book Picker grouped by Biblical Section (Book-First!)
+      const isKoHome = state.lang === 'km';
+      const bookStats = new Map();
+      studies.forEach(st => {
+        const ord = Number(st.bookOrder);
+        if (!bookStats.has(ord)) bookStats.set(ord, { ch: 0, full: 0, disect: 0, total: 0 });
+        const rec = bookStats.get(ord);
+        const m = (st.mode || '').toLowerCase();
+        if (m === 'chapter') rec.ch++;
+        else if (m === 'full') rec.full++;
+        else if (m === 'disect') rec.disect++;
+        rec.total++;
       });
 
-      const booksInTestament = BIBLE_BOOKS.filter(b => b.t === state.testament && counts.has(b.order));
+      const booksInTestament = BIBLE_BOOKS.filter(b => b.t === state.testament && bookStats.has(b.order));
       const sections = new Map();
       booksInTestament.forEach(b => {
-        const secName = state.lang === 'km' ? b.secKo : b.secEn;
+        const secName = isKoHome ? b.secKo : b.secEn;
         if (!sections.has(secName)) sections.set(secName, []);
         sections.get(secName).push(b);
       });
 
       let html = '';
-
       sections.forEach((books, secName) => {
         html += `
           <div class="section-group">
             <div class="section-label">${escapeHtml(secName)}</div>
-            <div class="book-grid">${books.map(b => `
+            <div class="book-grid">${books.map(b => {
+              const st = bookStats.get(b.order);
+              const metaLabel = st.ch > 0
+                ? (isKoHome ? `${st.ch}장${st.disect > 0 ? ' · ✦ 깊이' : ''}` : `${st.ch} ch${st.disect > 0 ? ' · ✦ Deep' : ''}`)
+                : (st.disect > 0 ? (isKoHome ? `절별 ${st.disect}` : `Deep ${st.disect}`) : (isKoHome ? '전체 나눔' : 'Overview'));
+              return `
               <button class="book-card" data-book-order="${b.order}">
-                <span class="book-name">${escapeHtml(state.lang === 'km' ? b.ko : b.en)}</span>
-                <span class="book-count">${counts.get(b.order)} ${escapeHtml(t.guides)}</span>
-              </button>
-            `).join('')}</div>
+                <span class="book-name">${escapeHtml(isKoHome ? b.ko : b.en)}</span>
+                <span class="book-count">${escapeHtml(metaLabel)}</span>
+              </button>`;
+            }).join('')}</div>
           </div>
         `;
       });
@@ -6653,18 +7017,16 @@
       container.querySelectorAll('[data-book-order]').forEach(btn => {
         btn.onclick = () => {
           const order = Number(btn.dataset.bookOrder);
-          const bookStudies = modeStudies.filter(s => Number(s.bookOrder) === order).sort(compareStudies);
-          if (state.mode === 'full' && bookStudies.length === 1) {
-            openStudy(bookStudies[0], modeStudies);
-          } else {
-            state.selectedBookOrder = order;
-            try {
-              const bookUrl = new URL(window.location.href);
-              bookUrl.searchParams.delete('id');
-              history.pushState({ bsfaView: 'book', bookOrder: order, mode: state.mode, bsfaFromApp: true }, '', bookUrl.pathname + bookUrl.search);
-            } catch (_) {}
-            renderLibrary();
-          }
+          const rec = bookStats.get(order) || { ch: 0, disect: 0 };
+          state.selectedBookOrder = order;
+          state.bookHubTab = rec.ch > 0 ? 'chapter' : 'disect';
+          try {
+            const bookUrl = new URL(window.location.href);
+            bookUrl.searchParams.delete('id');
+            history.pushState({ bsfaView: 'book', bookOrder: order, mode: state.bookHubTab, bsfaFromApp: true }, '', bookUrl.pathname + bookUrl.search);
+          } catch (_) {}
+          renderLibrary();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         };
       });
     }
@@ -6758,12 +7120,84 @@
       if (typeof syncQtCompleteBox === 'function') syncQtCompleteBox(study);
       if (typeof injectPerQuestionBibleButtons === 'function') injectPerQuestionBibleButtons(study);
       if (typeof buildReaderSectionTabs === 'function') buildReaderSectionTabs();
+      if (typeof renderReaderDepthBridge === 'function') renderReaderDepthBridge(study);
 
       // Silent background prefetch of next guide
       const idx = state.currentList.findIndex(x => x.id === study.id);
       if (idx >= 0 && idx + 1 < state.currentList.length) {
         fetchStudyHtml(state.currentList[idx + 1]).catch(() => {});
       }
+    }
+
+    function renderReaderDepthBridge(study) {
+      const box = document.getElementById('reader-depth-bridge');
+      if (!box) return;
+      if (!study || state.qtSession) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      const catalog = (state.studiesByLang && state.studiesByLang[state.lang]) || [];
+      const isKo = state.lang === 'km';
+      const curMode = (study.mode || '').toLowerCase();
+      const bOrd = Number(study.bookOrder || 0);
+      const chNum = Number(study.chapter || parseVerseTuple(study)[1] || 0);
+      const bookMeta = BOOK_BY_ORDER.get(bOrd);
+      const bookName = bookMeta ? (isKo ? bookMeta.ko : bookMeta.en) : (study.book || '');
+
+      const bookAll = catalog.filter(x => Number(x.bookOrder) === bOrd);
+      const chStudies = bookAll.filter(x => (x.mode || '').toLowerCase() === 'chapter').sort(compareStudies);
+      const disectAll = bookAll.filter(x => (x.mode || '').toLowerCase() === 'disect').sort(compareStudies);
+      const sameChDisects = disectAll.filter(x => Number(x.chapter || parseVerseTuple(x)[1] || 0) === chNum);
+      const sameChStudy = chStudies.find(x => Number(x.chapter || parseVerseTuple(x)[1] || 0) === chNum);
+
+      let html = '';
+      if (curMode === 'chapter' && sameChDisects.length > 0) {
+        html = `
+          <div class="reader-depth-title">✦ ${escapeHtml(isKo ? `${bookName} ${chNum}장 더 깊이보기 (절별 깊이보기)` : `Go Deeper in ${bookName} ${chNum} (Verse-by-Verse)`)}</div>
+          <div class="reader-depth-pills">
+            ${sameChDisects.map(d => `<button type="button" class="reader-depth-pill primary" data-bridge-id="${escapeHtml(d.id)}" data-bridge-mode="disect">${escapeHtml(d.verseRange || d.label)} →</button>`).join('')}
+          </div>
+        `;
+      } else if (curMode === 'disect' && (sameChStudy || sameChDisects.length > 1)) {
+        html = `
+          <div class="reader-depth-title">📖 ${escapeHtml(isKo ? `${bookName} ${chNum}장 말씀 연결` : `${bookName} Chapter ${chNum} Study Flow`)}</div>
+          <div class="reader-depth-pills">
+            ${sameChStudy ? `<button type="button" class="reader-depth-pill secondary" data-bridge-id="${escapeHtml(sameChStudy.id)}" data-bridge-mode="chapter">📖 ${escapeHtml(isKo ? `${chNum}장 전체 묵상` : `Ch. ${chNum} Overview`)}</button>` : ''}
+            ${sameChDisects.map(d => `<button type="button" class="reader-depth-pill${d.id === study.id ? ' is-current' : ''}" data-bridge-id="${escapeHtml(d.id)}" data-bridge-mode="disect">${escapeHtml(d.verseRange || d.label)}</button>`).join('')}
+          </div>
+        `;
+      } else if (curMode === 'full' && chStudies.length > 0) {
+        const firstCh = chStudies[0];
+        html = `
+          <div class="reader-depth-title">📚 ${escapeHtml(isKo ? `${bookName} 장별 묵상으로 이어가기` : `Continue into ${bookName} Chapters`)}</div>
+          <div class="reader-depth-pills">
+            <button type="button" class="reader-depth-pill secondary" data-bridge-id="${escapeHtml(firstCh.id)}" data-bridge-mode="chapter">${escapeHtml(isKo ? `${bookName} ${firstCh.chapter || 1}장 시작하기 →` : `Start ${bookName} Ch. ${firstCh.chapter || 1} →`)}</button>
+          </div>
+        `;
+      }
+
+      if (!html) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = html;
+      box.classList.remove('hidden');
+      box.querySelectorAll('[data-bridge-id]').forEach(btn => {
+        btn.onclick = () => {
+          const targetId = btn.dataset.bridgeId;
+          const m = btn.dataset.bridgeMode;
+          const pool = m === 'disect' ? disectAll : chStudies;
+          const target = pool.find(x => x.id === targetId) || bookAll.find(x => x.id === targetId);
+          if (target) {
+            state.selectedBookOrder = bOrd;
+            state.bookHubTab = m === 'disect' ? 'disect' : 'chapter';
+            state.mode = state.bookHubTab;
+            openStudy(target, pool);
+          }
+        };
+      });
     }
 
     let _sectionTabsScrollHandler = null;
@@ -7229,6 +7663,17 @@
     document.getElementById('dock-leader').onclick = () => {
       const btn = document.getElementById('btn-leader-toggle');
       if (btn) btn.click();
+    };
+    document.getElementById('dock-lang').onclick = () => {
+      const nextLang = state.lang === 'km' ? 'em' : 'km';
+      const proxyBtn = document.querySelector('[data-lang-btn="' + nextLang + '"]');
+      if (proxyBtn) {
+        proxyBtn.click();
+      } else {
+        state.lang = nextLang;
+        localStorage.setItem('bsfa_lang', nextLang);
+        applyThemeAndFont();
+      }
     };
     document.getElementById('dock-aa').onclick = () => {
       document.getElementById('aa-popover').classList.toggle('open');
@@ -13254,7 +13699,7 @@ ${ta.value.trim()}`.trim();
               : 'Tap this combined <strong>☰ + Bible icon</strong> (auto-tucks cleanly on the left edge as you scroll) for <strong>Today\'s Q.T.</strong>, <strong>📊 Progress Calendar</strong>, <strong>☁️ Cloud Sync</strong>, and this <strong>Tips Tour</strong>!'
           },
           {
-            selector: '#main-lang-switcher',
+            selector: '#dock-lang',
             scrollTop: true,
             title: isKo ? '🌐 한국어 · English 원터치 전환' : '🌐 Instant Korean & English Switch',
             desc: isKo
