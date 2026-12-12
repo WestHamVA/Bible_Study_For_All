@@ -4576,9 +4576,20 @@
       border-color: #2E7D5B;
       color: #ffffff;
     }
-    /* Extra bottom padding in reader so always-visible dock never covers the last line */
+    /* v1.6.4 RC7: Generous bottom clearance so always-visible #bottom-dock never hides bottom content */
     #view-reader {
-      padding-bottom: 96px !important;
+      padding-bottom: calc(168px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    #view-library {
+      padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    .notes-drawer-body,
+    .bible-drawer-body {
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    .notes-drawer,
+    .bible-drawer {
+      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
     }
     /* v1.6.2 Always-Visible 1-Tap Mark Complete button inside #bottom-dock */
     /* =====================================================================
@@ -10699,6 +10710,27 @@
       if (wasHidden && (!history.state || history.state.bsfaOverlay !== 'notes')) {
         try { history.pushState({ bsfaOverlay: 'notes' }, ''); } catch (_) {}
       }
+
+      // v1.6.4 RC7: When opened from an active Q.T. screen, jump straight into today's prebuilt Q.T. note for that exact plan (매일성경 / 생명의 삶)
+      const inReader = !document.getElementById('view-reader')?.classList.contains('hidden');
+      if (!defaultTab && inReader && state.qtSession) {
+        const sess = state.qtSession;
+        const qtPlan = sess.plan || 'living_life';
+        const todayKey = sess.date || getDailyQtDateKey();
+        const v2 = loadNotesV2();
+        const existingQt = v2.notes
+          .filter(n => n.type === 'qt' && n.date === todayKey && (n.plan === qtPlan || (!n.plan && qtPlan === 'living_life')) && ((n.text || '').trim() || n.completedAt))
+          .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')))[0];
+        if (existingQt) {
+          notesState.draftNote = null;
+          notesState.viewingNoteId = existingQt.id;
+          renderNotesDrawer();
+          return;
+        }
+        createQtDraftFromSession(sess, qtPlan);
+        return;
+      }
+
       renderNotesDrawer();
     }
 
