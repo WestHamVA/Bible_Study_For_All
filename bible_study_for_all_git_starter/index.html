@@ -4537,17 +4537,36 @@
     /* =====================================================================
        v1.6.2: Centered Topbar Title, Main-Page Lang Toggle, Per-Question 💡 해설
        ===================================================================== */
+    /* Collision-proof 3-column grid topbar + permanently hidden topbar install proxy */
+    #btn-install-app {
+      display: none !important;
+    }
     header.topbar .topbar-inner {
+      display: grid !important;
+      grid-template-columns: auto minmax(0, 1fr) auto !important;
+      align-items: center !important;
+      gap: 8px !important;
       position: relative;
     }
+    header.topbar .topbar-controls {
+      margin-left: 0 !important;
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
     .v161-topbar-center-title {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
+      position: static !important;
+      transform: none !important;
+      justify-self: center;
+      text-align: center;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
       font-family: var(--font-serif-en, Georgia, serif);
       font-weight: 800;
-      font-size: clamp(0.96rem, 2.8vw, 1.18rem);
+      font-size: clamp(0.94rem, 3.6vw, 1.18rem);
       letter-spacing: -0.015em;
       color: var(--text);
       white-space: nowrap;
@@ -7245,7 +7264,7 @@
         e.preventDefault();
         deferredInstallPrompt = e;
         window.__bsfaDeferredPrompt = e;
-        if (!isStandalone && installBtn) installBtn.classList.remove('hidden');
+        // v1.6.2: keep #btn-install-app permanently hidden in topbar (Install lives inside Left Menu)
         if (typeof window.__bsfaOnInstallPromptReady === 'function') {
           window.__bsfaOnInstallPromptReady();
         }
