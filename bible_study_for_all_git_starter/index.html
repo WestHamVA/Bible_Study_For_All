@@ -5623,7 +5623,7 @@
           <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For All" />
           <span class="brand-update-dot hidden" id="brand-update-dot" aria-hidden="true"></span>
         </span>
-        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v1.6.2</span>
+        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v1.6.3</span>
         <span class="brand-sub hidden" id="brand-sub" aria-hidden="true">Family Worship Guide</span>
       </div>
       <button type="button" class="v162-topbar-qt-pill" id="topbar-qt-btn" title="Today's Q.T." aria-label="Today's Q.T."><span aria-hidden="true">📖</span><span id="lbl-topbar-qt">오늘의 Q.T.</span><span class="topbar-qt-caret" aria-hidden="true">▾</span></button>
@@ -7293,6 +7293,110 @@
     // =========================================================================
     // 7. Reader View & Background Prefetching
     // =========================================================================
+    function captureReaderScrollAnchor() {
+      const scrollY = window.scrollY || 0;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const scrollRatio = Math.max(0, Math.min(1, scrollY / maxScroll));
+      const topbarH = document.getElementById('topbar')?.offsetHeight || 46;
+      const pileEl = document.getElementById('reader-sticky-pile');
+      const pileH = (pileEl && !pileEl.classList.contains('hidden')) ? pileEl.offsetHeight : 0;
+      const probeY = topbarH + pileH + 28;
+
+      const prayerCard = document.getElementById('opening-prayer-card');
+      const prayerOpen = !!(prayerCard && !prayerCard.classList.contains('prayer-collapsed'));
+      const leaderWrap = document.getElementById('leader-wrap');
+      const leaderOpen = !!(leaderWrap && !leaderWrap.classList.contains('hidden'));
+
+      let sectionKey = null;
+      let liIdx = -1;
+      let offsetInEl = 0;
+
+      const bodyEl = document.getElementById('reader-body');
+      if (bodyEl && scrollY > 40) {
+        // First try exact question <li> anchor inside questions/thinking cards
+        const qLists = bodyEl.querySelectorAll('.card-questions, .card-thinking');
+        for (const card of qLists) {
+          const cardKey = card.classList.contains('card-questions') ? 'card-questions' : 'card-thinking';
+          const lis = [...card.querySelectorAll('ol > li, ul > li')];
+          for (let i = 0; i < lis.length; i++) {
+            const r = lis[i].getBoundingClientRect();
+            if (r.bottom > probeY && r.top <= probeY + 140) {
+              sectionKey = cardKey;
+              liIdx = i;
+              offsetInEl = probeY - r.top;
+              break;
+            }
+          }
+          if (sectionKey) break;
+        }
+        // Fallback to matching section card
+        if (!sectionKey) {
+          const cards = [...bodyEl.querySelectorAll('.worship-card, .leader-section')];
+          for (const card of cards) {
+            const r = card.getBoundingClientRect();
+            if (r.bottom > probeY) {
+              if (card.id === 'opening-prayer-card' || card.classList.contains('card-prayer')) sectionKey = 'card-prayer';
+              else if (card.classList.contains('card-narrative')) sectionKey = 'card-narrative';
+              else if (card.classList.contains('card-questions')) sectionKey = 'card-questions';
+              else if (card.classList.contains('card-thinking')) sectionKey = 'card-thinking';
+              else if (card.classList.contains('leader-section')) sectionKey = 'leader-section';
+              else sectionKey = 'idx:' + cards.indexOf(card);
+              offsetInEl = Math.max(0, probeY - r.top);
+              break;
+            }
+          }
+        }
+      }
+      return { scrollY, scrollRatio, probeY, sectionKey, liIdx, offsetInEl, prayerOpen, leaderOpen };
+    }
+
+    function restoreReaderScrollAnchor(anchor) {
+      if (!anchor) return;
+      try {
+        if (anchor.prayerOpen) {
+          const pc = document.getElementById('opening-prayer-card');
+          if (pc && pc.classList.contains('prayer-collapsed')) {
+            document.getElementById('btn-opening-prayer-toggle')?.click();
+          }
+        }
+        if (anchor.leaderOpen) {
+          const lw = document.getElementById('leader-wrap');
+          if (lw && lw.classList.contains('hidden')) {
+            document.getElementById('btn-leader-toggle')?.click();
+          }
+        }
+
+        let targetY = null;
+        const bodyEl = document.getElementById('reader-body');
+        if (bodyEl && anchor.sectionKey && anchor.scrollY > 40) {
+          let targetCard = null;
+          if (anchor.sectionKey.startsWith('idx:')) {
+            const idx = Number(anchor.sectionKey.slice(4));
+            targetCard = bodyEl.querySelectorAll('.worship-card, .leader-section')[idx] || null;
+          } else {
+            targetCard = bodyEl.querySelector('.' + anchor.sectionKey)
+              || (anchor.sectionKey === 'card-prayer' ? document.getElementById('opening-prayer-card') : null);
+          }
+          if (targetCard) {
+            let targetEl = targetCard;
+            if (anchor.liIdx >= 0) {
+              const lis = targetCard.querySelectorAll('ol > li, ul > li');
+              if (lis[anchor.liIdx]) targetEl = lis[anchor.liIdx];
+            }
+            const rect = targetEl.getBoundingClientRect();
+            const elDocTop = rect.top + window.scrollY;
+            targetY = Math.max(0, elDocTop - (anchor.probeY || 80) + Math.min(anchor.offsetInEl || 0, Math.max(0, rect.height - 24)));
+          }
+        }
+        if (targetY === null) {
+          const newMax = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+          targetY = Math.min(newMax, Math.round(anchor.scrollRatio * newMax));
+        }
+        window.scrollTo({ top: Math.max(0, targetY), behavior: 'instant' });
+        if (typeof _sectionTabsScrollHandler === 'function') _sectionTabsScrollHandler();
+      } catch (_) {}
+    }
+
     async function openStudy(study, list, opts = {}) {
       const wasInReader = !document.getElementById('view-reader').classList.contains('hidden');
       state.currentStudy = study;
@@ -7349,7 +7453,7 @@
       const nextLbl = document.getElementById('lbl-dock-next');
       if (prevLbl) prevLbl.textContent = state.qtSession ? (state.lang === 'km' ? '이전 Q.T. 본문' : 'Prev Q.T. Part') : (state.lang === 'km' ? '이전 본문' : 'Previous');
       if (nextLbl) nextLbl.textContent = state.qtSession ? (state.lang === 'km' ? '다음 Q.T. 본문' : 'Next Q.T. Part') : (state.lang === 'km' ? '다음 본문' : 'Next');
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (!opts.preserveScroll) window.scrollTo({ top: 0, behavior: 'instant' });
 
       const t = UI_TEXT[state.lang];
       document.getElementById('reader-kicker').textContent = state.qtSession
@@ -7364,22 +7468,32 @@
       document.getElementById('reader-crumb').textContent = study.book || '';
 
       const bodyEl = document.getElementById('reader-body');
-      bodyEl.innerHTML = `
-        <div class="skeleton" style="height:22px;width:65%;margin-bottom:14px;"></div>
-        <div class="skeleton" style="height:110px;width:100%;margin-bottom:14px;"></div>
-        <div class="skeleton" style="height:110px;width:100%;"></div>
-      `;
+      if (opts.preserveScroll) {
+        bodyEl.style.transition = 'opacity 0.12s ease';
+        bodyEl.style.opacity = '0.62';
+      } else {
+        bodyEl.innerHTML = `
+          <div class="skeleton" style="height:22px;width:65%;margin-bottom:14px;"></div>
+          <div class="skeleton" style="height:110px;width:100%;margin-bottom:14px;"></div>
+          <div class="skeleton" style="height:110px;width:100%;"></div>
+        `;
+      }
 
       updateDockState();
       if (typeof syncStudyCompleteBox === 'function') syncStudyCompleteBox(study);
       const rawHtml = await fetchStudyHtml(study);
       bodyEl.innerHTML = '';
       bodyEl.appendChild(buildStructuredReader(rawHtml));
+      bodyEl.style.opacity = '';
       wireLeaderControls();
       if (typeof syncQtCompleteBox === 'function') syncQtCompleteBox(study);
       if (typeof injectPerQuestionBibleButtons === 'function') injectPerQuestionBibleButtons(study);
       if (typeof buildReaderSectionTabs === 'function') buildReaderSectionTabs();
       if (typeof renderReaderDepthBridge === 'function') renderReaderDepthBridge(study);
+      if (opts.preserveScroll) {
+        restoreReaderScrollAnchor(opts.preserveScroll);
+        requestAnimationFrame(() => restoreReaderScrollAnchor(opts.preserveScroll));
+      }
 
       // Silent background prefetch of next guide
       const idx = state.currentList.findIndex(x => x.id === study.id);
@@ -7721,6 +7835,7 @@
 
         if (inReader) {
           const cur = state.currentStudy;
+          const savedAnchor = captureReaderScrollAnchor();
           const prevQtSession = state.qtSession ? { ...state.qtSession } : null;
           if (prevQtSession && typeof flushAnyOpenNoteInputs === 'function') {
             flushAnyOpenNoteInputs();
@@ -7741,7 +7856,7 @@
                 return pt[0] === curTup[0] && pt[1] === curTup[1] && pt[2] <= (curTup[3] || curTup[2]) && (pt[3] || pt[2]) >= curTup[2];
               });
               if (nextIdx < 0) nextIdx = Math.min(prevIdx, targetSess.parts.length - 1);
-              await openLivingLifePart(targetSess, nextIdx);
+              await openLivingLifePart(targetSess, nextIdx, { preserveScroll: savedAnchor });
               if (typeof renderNotesDrawer === 'function' && !document.getElementById('notes-drawer-backdrop')?.classList.contains('hidden')) {
                 renderNotesDrawer();
               }
@@ -7758,7 +7873,7 @@
             const modeList = targetStudies
               .filter(s => (s.mode || '').toLowerCase() === state.mode)
               .sort(compareStudies);
-            await openStudy(match, modeList, { qtSession: null });
+            await openStudy(match, modeList, { qtSession: null, preserveScroll: savedAnchor });
             if (found.fallbackNote === 'book') {
               showToast(targetLang === 'em'
                 ? 'Switched to English (opened Chapter view for this book).'
@@ -7781,20 +7896,25 @@
           return;
         }
 
-        // Library screen: ALWAYS allow switching language; gracefully adjust mode/book if needed
+        // Library / Book Hub screen: switch language right in place without jumping to top!
+        const savedLibScrollY = window.scrollY || 0;
         const availModes = ['chapter', 'disect', 'full'].filter(m => targetStudies.some(s => (s.mode || '').toLowerCase() === m));
         if (availModes.length && !availModes.includes((state.mode || '').toLowerCase())) {
           state.mode = availModes[0];
           localStorage.setItem('bsfa_mode', state.mode);
         }
         if (state.selectedBookOrder !== null) {
-          const hasBook = targetStudies.some(s => Number(s.bookOrder) === Number(state.selectedBookOrder) && (s.mode || '').toLowerCase() === (state.mode || '').toLowerCase());
+          const hasBook = targetStudies.some(s => Number(s.bookOrder) === Number(state.selectedBookOrder));
           if (!hasBook) state.selectedBookOrder = null;
         }
 
         state.lang = targetLang;
         localStorage.setItem('bsfa_lang', state.lang);
         await renderLibrary();
+        if (savedLibScrollY > 0) {
+          const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+          window.scrollTo({ top: Math.min(savedLibScrollY, maxY), behavior: 'instant' });
+        }
       };
     });
 
@@ -8701,13 +8821,13 @@
       return resolveQtSession('living_life', catalog, dateKeyOverride);
     }
 
-    async function openLivingLifePart(session, partIndex) {
+    async function openLivingLifePart(session, partIndex, extraOpts = {}) {
       if (!session || !session.parts || !session.parts.length) return;
       const idx = Math.max(0, Math.min(Number(partIndex) || 0, session.parts.length - 1));
       const target = session.parts[idx];
       if (!target) return;
       state.selectedBookOrder = Number(target.bookOrder) || state.selectedBookOrder;
-      await openStudy(target, session.parts, { qtSession: session });
+      await openStudy(target, session.parts, Object.assign({ qtSession: session }, extraOpts));
     }
 
     async function openRegularStudyFromQt(study) {

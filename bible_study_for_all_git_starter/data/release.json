@@ -1,5 +1,5 @@
 {
-  "version": "1.6.2",
+  "version": "1.6.3",
   "userFacing": false,
   "releasedAt": "2026-12-11",
   "titleKo": "v1.6.2 핫픽스 — 모바일 한 줄 메뉴 정렬 & 상단 라이트/다크 토글",
@@ -11,5 +11,11 @@
   "highlightsEn": [
     "📱 Single-Line Mobile Nav: Old/New, Language, and Study Mode stay cleanly aligned on one single row on mobile viewports without wrapping.",
     "🌙 Topbar Light/Dark Toggle & ◐ Aa Icon: Instant 1-tap Light/Dark toggle in the top-right header plus an upgraded ◐ Aa display icon in the bottom dock."
+  ],
+  "notesKo": [
+    "한국어 ↔ English 전환 시 맨 위로 올라가지 않고 보고 있던 위치(질문·본문·목록) 그대로 즉시 전환됩니다."
+  ],
+  "notesEn": [
+    "Switching Korean ↔ English now translates right in place without jumping back to the top of the page."
   ]
 }
