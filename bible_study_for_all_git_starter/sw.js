@@ -1,7 +1,15 @@
-const CACHE_NAME = 'bsfa-v1-6-5';
+const CACHE_NAME = 'bsfa-v1-7-0';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './assets/styles.css',
+  './assets/js/core.js',
+  './assets/js/pwa-release.js',
+  './assets/js/qt.js',
+  './assets/js/bible.js',
+  './assets/js/notes.js',
+  './assets/js/shell-sync.js',
+  './assets/js/boot.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -37,7 +45,7 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-/* Fetch: same-origin only; Network-Only release.json; Network-First HTML/manifests; Cache-First studies/assets */
+/* Fetch: same-origin only; Network-Only release.json; Network-First HTML/assets/manifests; Cache-First studies/icons */
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -53,10 +61,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  const isHtmlOrManifest =
+  const isAppShellOrManifest =
     req.mode === 'navigate' ||
     url.pathname.endsWith('/') ||
     url.pathname.endsWith('.html') ||
+    url.pathname.includes('/assets/') ||
+    url.pathname.endsWith('.css') ||
+    url.pathname.endsWith('.js') ||
     url.pathname.endsWith('.webmanifest') ||
     url.pathname.endsWith('manifest.json') ||
     url.pathname.endsWith('manifest_km.json') ||
@@ -64,7 +75,7 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('living_life.json') ||
     url.pathname.endsWith('maeil_bible.json');
 
-  if (isHtmlOrManifest) {
+  if (isAppShellOrManifest) {
     event.respondWith(
       fetch(req, { cache: 'no-cache' })
         .then((res) => {
