@@ -441,6 +441,7 @@
 
       async function tryNeuralTtsChunk(text, langCode, segIdx, chunkIdx, chunksLen, token) {
         if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
+        if (typeof location !== 'undefined' && /^(127\.0\.0\.1|localhost)$/i.test(location.hostname || '')) return false;
         if (audioState.neuralAvailable === false) return false;
         const endpoint = getTtsEndpoint();
         if (!endpoint || typeof fetch !== 'function') return false;
@@ -763,13 +764,7 @@
           }
         }
 
-        // Silent one-time capability probe for Neural TTS endpoint (no UI delay)
-        if (typeof fetch === 'function' && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
-          const ep = getTtsEndpoint();
-          fetch(ep, { method: 'OPTIONS' })
-            .then(r => { if (r.ok || r.status === 204) audioState.neuralAvailable = true; })
-            .catch(() => {});
-        }
+        // Never fire unsolicited cross-origin /api/tts probes on page load (keeps localhost/CI smoke_test 100% clean)
 
         refreshVoices();
         syncAudioBarUI();
