@@ -47,7 +47,7 @@
           <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For All" />
           <span class="brand-update-dot hidden" id="brand-update-dot" aria-hidden="true"></span>
         </span>
-        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v1.7.0</span>
+        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v1.7.1</span>
         <span class="brand-sub hidden" id="brand-sub" aria-hidden="true">Family Worship Guide</span>
       </div>
       <div class="topbar-qt-center">
@@ -172,7 +172,7 @@
           </div>
         </div>
         <div class="left-drawer-foot">
-          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v1.7.0</div>
+          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v1.7.1</div>
         </div>
       </div>
 
@@ -320,6 +320,16 @@
           <p class="reader-subtitle hidden" id="reader-subtitle"></p>
         </div>
         <div id="qt-stepper-bar" class="qt-stepper-bar hidden"></div>
+        <div id="reader-audio-bar" class="reader-audio-bar hidden" role="region" aria-label="Audio Read-Aloud Controls">
+          <div class="reader-audio-left">
+            <button type="button" class="audio-btn audio-btn-play" id="btn-audio-play">🔊 듣기</button>
+            <button type="button" class="audio-btn audio-btn-icon hidden" id="btn-audio-prev" aria-label="Previous section">‹</button>
+            <button type="button" class="audio-btn audio-btn-icon hidden" id="btn-audio-next" aria-label="Next section">›</button>
+            <button type="button" class="audio-btn audio-btn-icon hidden" id="btn-audio-stop" aria-label="Stop">■</button>
+            <span class="audio-progress-pill hidden" id="audio-progress-pill" aria-live="polite"></span>
+          </div>
+          <button type="button" class="audio-speed-btn" id="btn-audio-speed" aria-label="Playback speed 1.0x">1.0x</button>
+        </div>
         <article class="reader-body" id="reader-body"></article>
         <div class="qt-inline-note-card hidden" id="qt-inline-note-card">
           <div class="qt-inline-note-head">
@@ -786,7 +796,8 @@
   <script defer src="./assets/js/bible.js"></script>
   <script defer src="./assets/js/notes.js"></script>
   <script defer src="./assets/js/shell-sync.js"></script>
+  <script defer src="./assets/js/audio.js"></script>
   <script defer src="./assets/js/boot.js"></script>
-<!-- Cloudflare Web Analytics (Production Only) --><script>(function(){if(location.hostname==='westhamva.github.io'){var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "32e1d4627f8b41409ece809b0e4626b2"}');document.body.appendChild(s);}})();</script><!-- End Cloudflare Web Analytics -->
+<!-- Cloudflare Web Analytics (Production Only) --><script>(function(){if(location.hostname==='westhamva.github.io'){var s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "32e1d4627f8b41409ece809b0e4626b2"}');document.body.appendChild(s);}})();</script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

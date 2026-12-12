@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bsfa-v1-7-0';
+const CACHE_NAME = 'bsfa-v1-7-1';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const CORE_ASSETS = [
   './assets/js/bible.js',
   './assets/js/notes.js',
   './assets/js/shell-sync.js',
+  './assets/js/audio.js',
   './assets/js/boot.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
