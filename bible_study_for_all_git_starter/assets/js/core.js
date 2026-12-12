@@ -671,6 +671,7 @@
     }
 
     async function renderLibrary() {
+      if (typeof window.stopReaderAudio === 'function') window.stopReaderAudio();
       state.currentStudy = null;
       state.qtSession = null;
       document.getElementById('dock-complete')?.classList.add('hidden');
@@ -1056,6 +1057,7 @@
     }
 
     async function openStudy(study, list, opts = {}) {
+      if (typeof window.stopReaderAudio === 'function') window.stopReaderAudio();
       const wasInReader = !document.getElementById('view-reader').classList.contains('hidden');
       state.currentStudy = study;
       state.currentList = list || [];
@@ -1150,6 +1152,7 @@
       if (typeof injectPerQuestionBibleButtons === 'function') injectPerQuestionBibleButtons(study);
       if (typeof buildReaderSectionTabs === 'function') buildReaderSectionTabs();
       if (typeof renderReaderDepthBridge === 'function') renderReaderDepthBridge(study);
+      if (typeof window.resetReaderAudio === 'function') window.resetReaderAudio(study);
       if (opts.preserveScroll) {
         restoreReaderScrollAnchor(opts.preserveScroll);
         requestAnimationFrame(() => {
