@@ -7932,6 +7932,8 @@
               });
               if (nextIdx < 0) nextIdx = Math.min(prevIdx, targetSess.parts.length - 1);
               await openLivingLifePart(targetSess, nextIdx, { preserveScroll: savedAnchor });
+              if (typeof renderDailyQtCard === 'function') await renderDailyQtCard(targetStudies);
+              if (typeof syncQtFloatBubble === 'function') syncQtFloatBubble();
               if (typeof renderNotesDrawer === 'function' && !document.getElementById('notes-drawer-backdrop')?.classList.contains('hidden')) {
                 renderNotesDrawer();
               }
@@ -7949,6 +7951,11 @@
               .filter(s => (s.mode || '').toLowerCase() === state.mode)
               .sort(compareStudies);
             await openStudy(match, modeList, { qtSession: null, preserveScroll: savedAnchor });
+            if (typeof renderDailyQtCard === 'function') await renderDailyQtCard(targetStudies);
+            if (typeof syncQtFloatBubble === 'function') syncQtFloatBubble();
+            if (typeof renderNotesDrawer === 'function' && !document.getElementById('notes-drawer-backdrop')?.classList.contains('hidden')) {
+              renderNotesDrawer();
+            }
             if (found.fallbackNote === 'book') {
               showToast(targetLang === 'em'
                 ? 'Switched to English (opened Chapter view for this book).'
@@ -14407,6 +14414,11 @@ ${ta.value.trim()}`.trim();
         bd.classList.remove('hidden');
         if (fab) fab.setAttribute('aria-expanded', 'true');
         syncQtFloatBubble();
+        if (typeof loadLanguageCatalog === 'function' && typeof renderDailyQtCard === 'function') {
+          loadLanguageCatalog(state.lang).then(studies => {
+            if (studies && studies.length) renderDailyQtCard(studies);
+          }).catch(() => {});
+        }
       }
       function closeQtFloatSheet() {
         const bd = document.getElementById('qt-float-backdrop');
