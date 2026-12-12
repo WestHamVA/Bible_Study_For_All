@@ -305,6 +305,18 @@
 
     <!-- Reader View -->
     <section id="view-reader" class="hidden">
+      <div id="reader-audio-bar" class="reader-audio-bar hidden" role="region" aria-label="Audio Read-Aloud Controls">
+        <div class="reader-audio-inner">
+          <div class="reader-audio-left">
+            <button type="button" class="audio-btn audio-btn-play" id="btn-audio-play">🔊 듣기</button>
+            <button type="button" class="audio-btn audio-btn-icon hidden" id="btn-audio-prev" aria-label="Previous section">‹</button>
+            <button type="button" class="audio-btn audio-btn-icon hidden" id="btn-audio-next" aria-label="Next section">›</button>
+            <button type="button" class="audio-btn audio-btn-icon hidden" id="btn-audio-stop" aria-label="Stop">■</button>
+            <span class="audio-progress-pill hidden" id="audio-progress-pill" aria-live="polite"></span>
+          </div>
+          <button type="button" class="audio-speed-btn" id="btn-audio-speed" aria-label="Playback speed 1.0x">1.0x</button>
+        </div>
+      </div>
       <div id="reader-sticky-pile" class="reader-sticky-pile hidden" aria-label="Section Quick Jump"></div>
       <div class="reader-container">
         <div class="reader-top-nav" id="reader-top-nav">
@@ -320,16 +332,6 @@
           <p class="reader-subtitle hidden" id="reader-subtitle"></p>
         </div>
         <div id="qt-stepper-bar" class="qt-stepper-bar hidden"></div>
-        <div id="reader-audio-bar" class="reader-audio-bar hidden" role="region" aria-label="Audio Read-Aloud Controls">
-          <div class="reader-audio-left">
-            <button type="button" class="audio-btn audio-btn-play" id="btn-audio-play">🔊 듣기</button>
-            <button type="button" class="audio-btn audio-btn-icon hidden" id="btn-audio-prev" aria-label="Previous section">‹</button>
-            <button type="button" class="audio-btn audio-btn-icon hidden" id="btn-audio-next" aria-label="Next section">›</button>
-            <button type="button" class="audio-btn audio-btn-icon hidden" id="btn-audio-stop" aria-label="Stop">■</button>
-            <span class="audio-progress-pill hidden" id="audio-progress-pill" aria-live="polite"></span>
-          </div>
-          <button type="button" class="audio-speed-btn" id="btn-audio-speed" aria-label="Playback speed 1.0x">1.0x</button>
-        </div>
         <article class="reader-body" id="reader-body"></article>
         <div class="qt-inline-note-card hidden" id="qt-inline-note-card">
           <div class="qt-inline-note-head">
