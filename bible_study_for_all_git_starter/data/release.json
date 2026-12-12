@@ -1,25 +1,29 @@
 {
-  "version": "1.6.4",
+  "version": "1.6.5",
   "userFacing": false,
-  "releasedAt": "2026-12-11",
-  "titleKo": "v1.6.2 핫픽스 — 모바일 한 줄 메뉴 정렬 & 상단 라이트/다크 토글",
-  "titleEn": "v1.6.2 Hotfix — Single-Line Mobile Nav Bar & Topbar Light/Dark Toggle",
+  "releasedAt": "2026-12-12",
+  "titleKo": "v1.6.5 업데이트 — Q.T. 상단 전환 바 · 72시간 노트 휴지통 & 복구",
+  "titleEn": "v1.6.5 Update — Inline Q.T. Topbar Switcher & 72-Hour Notes Trash",
   "highlightsKo": [
-    "📱 모바일 한 줄 정렬: 구약/신약 · 한/EN · 권별/장별/구절별 버튼이 모바일에서도 두 줄로 내려가지 않고 깔끔하게 한 줄에 정렬됩니다.",
-    "🌙 상단 라이트/다크 원터치 토글 & ◐ Aa 아이콘: 상단 오른쪽 🌙/☀️ 버튼으로 라이트·다크 모드를 즉시 전환할 수 있고, 하단 화면 설정 아이콘도 ◐ Aa로 개선했습니다."
+    "🗑 72시간 노트 휴지통 & 복구: 실수로 삭제한 Q.T.·말씀·개인 노트를 72시간 동안 휴지통에 보관하고, 원터치로 원래 위치에 복구할 수 있습니다.",
+    "✨ Q.T. 상단 빠른 전환 & 1탭 Q.T. 노트: Q.T. 화면 상단에서 생명/매일 계획을 바로 전환하고, Q.T. 노트 버튼을 누르면 오늘 본문 양식이 즉시 열립니다."
   ],
   "highlightsEn": [
-    "📱 Single-Line Mobile Nav: Old/New, Language, and Study Mode stay cleanly aligned on one single row on mobile viewports without wrapping.",
-    "🌙 Topbar Light/Dark Toggle & ◐ Aa Icon: Instant 1-tap Light/Dark toggle in the top-right header plus an upgraded ◐ Aa display icon in the bottom dock."
+    "🗑 72-Hour Notes Trash & Restore: Deleted Q.T., Study, and Personal notes are safely kept in Trash for 72 hours with 1-tap restore back to their original location.",
+    "✨ Inline Q.T. Topbar Switcher & 1-Tap Prebuilt Q.T. Note: Switch between Living Life and Daily Bible directly from the Q.T. topbar and open today's pre-filled Q.T. note in one tap."
   ],
   "notesKo": [
-    "월간 Q.T. 완료 표기를 자연스러운 한국어 일수(하루·이틀·사흘…)로 개선했습니다.",
-    "오늘의 10분 Q.T. 및 모든 팝업이 열려 있을 때도 하단 한/EN 버튼을 선명하게 강조하여 바로 언어를 전환할 수 있습니다.",
-    "모바일에서 한국어 ↔ English 전환 시 맨 위로 튀지 않고 보던 위치를 그대로 유지하도록 강화했습니다."
+    "오늘의 10분 Q.T. 팝업 헤더에 월간 완료 배지(🔥 N월 · N회 완료 ›)를 깔끔하게 배치했습니다.",
+    "Q.T. 화면 진입 시 상단 바가 Q.T. [ 생명 | 매일 ] 전환 바로 바뀌어 언제든 플랜을 오갈 수 있습니다.",
+    "삭제된 노트를 72시간 동안 휴지통에 보관 후 자동 영구 삭제하며, 원래 위치로 즉시 복구할 수 있습니다.",
+    "하단 독 여백을 넓혀 화면 맨 아래 본문과 버튼이 가려지지 않도록 개선했습니다.",
+    "Cloudflare Web Analytics를 적용했습니다."
   ],
   "notesEn": [
-    "Improved Korean monthly Q.T. day-count phrasing (하루, 이틀, 사흘…) so it never looks like a calendar date.",
-    "Kept the bottom 한/EN toggle unblurred, highlighted, and tappable even while Q.T. or any popup modal is open.",
-    "Hardened mobile in-place scroll preservation when toggling Korean ↔ English."
+    "Revamped the monthly Q.T. progress indicator into a sleek header streak pill (🔥 Month · N done ›).",
+    "Added an inline Q.T. [ Living | Daily ] topbar switcher inside containerized Q.T. mode.",
+    "Added 72-hour Notes Trash with automatic expiry and 1-tap restore back to the original passage or list.",
+    "Added safe-area bottom clearance so the floating bottom dock never obscures scrolled content.",
+    "Added privacy-first Cloudflare Web Analytics."
   ]
 }
