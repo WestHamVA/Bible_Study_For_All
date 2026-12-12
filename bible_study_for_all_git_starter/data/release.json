@@ -1,17 +1,15 @@
 {
-  "version": "1.6.1",
-  "userFacing": true,
+  "version": "1.6.2",
+  "userFacing": false,
   "releasedAt": "2026-12-11",
-  "titleKo": "v1.6.1 업데이트 — 질문별 💡 해설 팝업 & 깔끔한 메인 화면",
-  "titleEn": "v1.6.1 Update — Per-Question 💡 Answer Popups & Cleaner Main Layout",
+  "titleKo": "v1.6.2 핫픽스 — 모바일 한 줄 메뉴 정렬 & 상단 라이트/다크 토글",
+  "titleEn": "v1.6.2 Hotfix — Single-Line Mobile Nav Bar & Topbar Light/Dark Toggle",
   "highlightsKo": [
-    "💡 질문별 해설 팝업: 각 말씀질문과 Critical Thinking 옆의 [💡 해설 / 가이드] 버튼을 누르면 해당 질문의 정답과 해설만 질문 바로 아래에 깔끔하게 열립니다. (전체 리더용 해설은 기본 숨김 유지)",
-    "🧭 깔끔한 상단 & 메인 바: 상단 중앙에 'Bible Study For All'을 배치하고, '한국어 | English' 전환 버튼을 '구약 | 신약' 바로 옆으로 옮겼습니다.",
-    "📝 스마트 노트 & 성경 진도: 최신 생명의 삶/매일성경 Q.T. 자동 입력, 66권 말씀 노트 선택, 개인 노트(0/30), 한·영 통합 완료 기록을 지원합니다."
+    "📱 모바일 한 줄 정렬: 구약/신약 · 한/EN · 권별/장별/구절별 버튼이 모바일에서도 두 줄로 내려가지 않고 깔끔하게 한 줄에 정렬됩니다.",
+    "🌙 상단 라이트/다크 원터치 토글 & ◐ Aa 아이콘: 상단 오른쪽 🌙/☀️ 버튼으로 라이트·다크 모드를 즉시 전환할 수 있고, 하단 화면 설정 아이콘도 ◐ Aa로 개선했습니다."
   ],
   "highlightsEn": [
-    "💡 Per-Question Answer Popups: Tap [💡 Answer / Guide] right next to each question's verse bubble to view only that question's cropped answer inline below the question—easy to close while keeping full Leader Mode hidden by default.",
-    "🧭 Cleaner Header & Main Controls: Centered 'Bible Study For All' in the top bar and placed the '한국어 | English' switcher right next to Old/New Testament.",
-    "📝 Smart Notes & Unified Progress: Auto-fill latest Q.T. plans, 66-book study note picker, up to 30 Personal Notes, and unified Korean/English completion tracking."
+    "📱 Single-Line Mobile Nav: Old/New, Language, and Study Mode stay cleanly aligned on one single row on mobile viewports without wrapping.",
+    "🌙 Topbar Light/Dark Toggle & ◐ Aa Icon: Instant 1-tap Light/Dark toggle in the top-right header plus an upgraded ◐ Aa display icon in the bottom dock."
   ]
 }

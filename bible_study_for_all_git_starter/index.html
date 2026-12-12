@@ -3227,7 +3227,7 @@
        v1.2.1 App-Wide Aa+ Typography Scaling & Mobile Chrome Guardrails
        ===================================================================== */
     html {
-      transition: font-size 0.14s ease;
+      transition: none;
     }
 
     /* Protect fixed chrome from wrapping/clipping at 125% & 150% Senior scale */
@@ -3385,7 +3385,7 @@
       }
       header.topbar .brand-icon { width: 34px !important; height: 34px !important; }
       header.topbar .brand-title { font-size: 16.5px !important; }
-      header.topbar .brand-sub { display: inline !important; font-size: 11.5px !important; }
+      header.topbar .brand-sub { display: none !important; }
       header.topbar .seg-btn { font-size: 12.5px !important; padding: 6px 12px !important; }
     }
 
@@ -3398,7 +3398,7 @@
       }
       header.topbar .brand-icon { width: 36px !important; height: 36px !important; }
       header.topbar .brand-title { font-size: 18px !important; }
-      header.topbar .brand-sub { display: inline !important; font-size: 12px !important; }
+      header.topbar .brand-sub { display: none !important; }
       header.topbar .seg-btn { font-size: 13px !important; padding: 6px 14px !important; }
     }
 
@@ -4290,9 +4290,9 @@
       background: rgba(20, 18, 16, 0.48);
       backdrop-filter: blur(2px);
       display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 14px 12px calc(18px + env(safe-area-inset-bottom));
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 16px !important;
     }
     .qt-float-backdrop.hidden {
       display: none !important;
@@ -4321,7 +4321,7 @@
       .qt-float-fab, .qt-float-backdrop, .v16-float-menu-tab { display: none !important; }
     }
     /* =========================================================================
-       v1.6.1 Calm-Sanctuary UI Revamp (Graphic Design + UX Consolidation)
+       v1.6.2 Calm-Sanctuary UI Revamp (Graphic Design + UX Consolidation)
        ========================================================================= */
     /* 1. Topbar is NO LONGER sticky/fixed all the time — scrolls away naturally for calm reading */
     header.topbar {
@@ -4366,19 +4366,21 @@
     /* 2. Auto-Tuck Left-Edge Menu Tab (mirrors right-side section rail 2.2s timing!) */
     .v16-float-menu-tab {
       position: fixed;
-      top: 14px;
+      top: 16px;
       left: 0;
       z-index: 940;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 6px 12px 6px 11px;
+      gap: 10px;
+      min-height: 56px;
+      padding: 10px 20px 10px 16px;
       border-radius: 0 999px 999px 0;
-      border: 1.5px solid rgba(53, 80, 91, 0.34);
+      border: 2px solid rgba(53, 80, 91, 0.38);
       border-left: none;
       background: var(--surface);
       color: var(--text);
-      box-shadow: 0 6px 20px rgba(44, 34, 30, 0.18);
+      font-size: 1.35rem;
+      box-shadow: 0 10px 28px rgba(44, 34, 30, 0.22);
       cursor: pointer;
       opacity: 0;
       pointer-events: none;
@@ -4391,33 +4393,34 @@
       transform: translateX(0);
     }
     .v16-float-menu-tab.visible.tucked {
-      opacity: 0.72;
-      transform: translateX(calc(-100% + 16px));
+      opacity: 0.78;
+      transform: translateX(calc(-100% + 26px));
     }
     .v16-float-menu-tab img {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
       display: block;
     }
-    /* 3. Keep floating 📖 성경 & 📝 노트 FABs visible everywhere; add separate docked Q.T. tab right below Menu */
+    /* 3. Keep floating 📖 성경 & 📝 노트 FABs visible everywhere; 3x-sized docked Q.T. tab synced with Menu */
     .v16-float-qt-tab {
       position: fixed;
-      top: 62px;
+      top: 84px;
       left: 0;
       z-index: 939;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 12px 6px 11px;
+      gap: 9px;
+      min-height: 54px;
+      padding: 10px 22px 10px 16px;
       border-radius: 0 999px 999px 0;
-      border: 1.5px solid rgba(181, 82, 57, 0.42);
+      border: 2px solid rgba(181, 82, 57, 0.48);
       border-left: none;
       background: var(--surface);
       color: #B55239;
-      font-size: 0.78rem;
+      font-size: 1.08rem;
       font-weight: 800;
-      box-shadow: 0 6px 18px rgba(44, 34, 30, 0.16);
+      box-shadow: 0 10px 26px rgba(44, 34, 30, 0.20);
       cursor: pointer;
       opacity: 0;
       pointer-events: none;
@@ -4434,8 +4437,8 @@
       transform: translateX(0);
     }
     .v16-float-qt-tab.visible.tucked {
-      opacity: 0.72;
-      transform: translateX(calc(-100% + 16px));
+      opacity: 0.78;
+      transform: translateX(calc(-100% + 26px));
     }
     .v16-float-qt-tab.is-done {
       border-color: rgba(46, 125, 91, 0.45);
@@ -4533,21 +4536,40 @@
     #view-reader {
       padding-bottom: 96px !important;
     }
-    /* v1.6.1 Always-Visible 1-Tap Mark Complete button inside #bottom-dock */
+    /* v1.6.2 Always-Visible 1-Tap Mark Complete button inside #bottom-dock */
     /* =====================================================================
-       v1.6.1: Centered Topbar Title, Main-Page Lang Toggle, Per-Question 💡 해설
+       v1.6.2: Centered Topbar Title, Main-Page Lang Toggle, Per-Question 💡 해설
        ===================================================================== */
+    /* Collision-proof 3-column grid topbar + permanently hidden topbar install proxy */
+    #btn-install-app {
+      display: none !important;
+    }
     header.topbar .topbar-inner {
+      display: grid !important;
+      grid-template-columns: auto minmax(0, 1fr) auto !important;
+      align-items: center !important;
+      gap: 8px !important;
       position: relative;
     }
+    header.topbar .topbar-controls {
+      margin-left: 0 !important;
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
     .v161-topbar-center-title {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
+      position: static !important;
+      transform: none !important;
+      justify-self: center;
+      text-align: center;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
       font-family: var(--font-serif-en, Georgia, serif);
       font-weight: 800;
-      font-size: clamp(0.96rem, 2.8vw, 1.18rem);
+      font-size: clamp(0.94rem, 3.6vw, 1.18rem);
       letter-spacing: -0.015em;
       color: var(--text);
       white-space: nowrap;
@@ -4557,14 +4579,19 @@
       z-index: 2;
     }
     .nav-toggles-row {
-      flex-wrap: wrap !important;
-      gap: 6px 8px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      flex-wrap: nowrap !important;
+      gap: 6px !important;
+      width: 100%;
     }
     .nav-toggles-left {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-wrap: nowrap;
+      flex-shrink: 0;
     }
     #main-lang-switcher .seg-btn {
       font-size: 12.5px !important;
@@ -4572,14 +4599,122 @@
       font-weight: 700;
       white-space: nowrap;
     }
-    @media (max-width: 420px) {
-      #main-lang-switcher .seg-btn {
-        font-size: 11.5px !important;
-        padding: 5px 8px !important;
+    .lang-lbl-short { display: none; }
+    .lang-lbl-full { display: inline; }
+    @media (max-width: 540px) {
+      .nav-toggles-row {
+        gap: 4px !important;
+        overflow-x: auto;
+        scrollbar-width: none;
       }
+      .nav-toggles-row::-webkit-scrollbar { display: none; }
+      .nav-toggles-left { gap: 4px !important; }
+      .nav-toggles-row .seg-control {
+        padding: 2px !important;
+        gap: 1px !important;
+      }
+      #testament-switcher .seg-btn,
+      #main-lang-switcher .seg-btn,
+      #mode-switcher .seg-btn {
+        font-size: 11px !important;
+        padding: 5px 6px !important;
+        letter-spacing: -0.025em !important;
+        white-space: nowrap !important;
+      }
+      .lang-lbl-full { display: none !important; }
+      .lang-lbl-short { display: inline !important; }
       .v161-topbar-center-title {
         font-size: 0.92rem;
       }
+    }
+    /* Anywhere Prev/Next Chevrons flanking #bottom-dock */
+    .dock-nav-chev {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      transition: background 0.16s ease, color 0.16s ease, opacity 0.16s ease, transform 0.12s ease;
+    }
+    .dock-nav-chev:hover:not(:disabled) {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .dock-nav-chev:active:not(:disabled) {
+      transform: scale(0.93);
+    }
+    .dock-nav-chev:disabled {
+      opacity: 0.28;
+      cursor: default;
+    }
+    @media (max-width: 560px) {
+      .dock-nav-chev {
+        width: 26px;
+        height: 26px;
+        font-size: 1rem;
+      }
+      .bottom-dock .dock-btn {
+        padding: 4px 5.5px !important;
+        font-size: 10.5px !important;
+      }
+    }
+    /* v1.6.2 Final Polish: Center ALL Q.T. & Info Modals + Hide Topbar Subtitle */
+    header.topbar .brand-sub, #brand-sub {
+      display: none !important;
+    }
+    .qt-float-backdrop,
+    .v31-modal-backdrop {
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 16px !important;
+    }
+    .qt-float-sheet,
+    .v31-modal-card {
+      max-height: 86vh;
+      overflow-y: auto;
+      margin: auto;
+    }
+    /* v1.6.2 Topbar 1-Tap Light / Dark Toggle */
+    .v162-theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(44, 34, 30, 0.08);
+      transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease;
+      padding: 0;
+      flex-shrink: 0;
+    }
+    .v162-theme-toggle:hover {
+      transform: scale(1.06);
+      border-color: var(--accent);
+    }
+    .v162-theme-toggle:active {
+      transform: scale(0.95);
+    }
+    [data-theme="dark"] .v162-theme-toggle {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
     }
     .left-drawer-lang-row {
       padding: 10px 14px 4px;
@@ -4793,12 +4928,680 @@
       width: 22px;
       background: #B55239;
     }
+  
+    /* =========================================================================
+       v1.6.2 Designer + Engineer Cohesion & Universal Font Scaling Overhaul
+       ========================================================================= */
+    /* 1. Bespoke Unified Editorial Topbar (harmonized left / center / right) */
+    header.topbar {
+      background: color-mix(in srgb, var(--bg, #FAF9F6) 92%, transparent) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border) !important;
+      box-shadow: 0 1px 10px rgba(44, 34, 30, 0.04);
+    }
+    header.topbar .topbar-inner {
+      min-height: 3.5rem !important;
+      padding: 0.55rem 0.9rem !important;
+      gap: 0.6rem !important;
+    }
+    header.topbar .brand.v16-menu-pill {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 0.42rem !important;
+      height: 2.35rem !important;
+      padding: 0 0.65rem !important;
+      border-radius: 999px !important;
+      border: 1px solid var(--border) !important;
+      background: var(--surface) !important;
+      box-shadow: 0 1px 4px rgba(44, 34, 30, 0.06) !important;
+    }
+    header.topbar .v16-burger-ico {
+      font-size: 1.05rem !important;
+      line-height: 1 !important;
+    }
+    header.topbar .brand-icon {
+      width: 1.5rem !important;
+      height: 1.5rem !important;
+      border-radius: 0.35rem !important;
+    }
+    .v161-topbar-center-title {
+      font-family: var(--font-serif-en, Georgia, serif) !important;
+      font-weight: 700 !important;
+      font-size: 1.12rem !important;
+      letter-spacing: 0.01em !important;
+      color: var(--text) !important;
+      line-height: 1.2 !important;
+    }
+    .v162-theme-toggle {
+      width: 2.35rem !important;
+      height: 2.35rem !important;
+      font-size: 1.02rem !important;
+      border-radius: 999px !important;
+      border: 1px solid var(--border) !important;
+      background: var(--surface) !important;
+      box-shadow: 0 1px 4px rgba(44, 34, 30, 0.06) !important;
+    }
+
+    /* 2. Generous, Balanced 2-Row Main Nav Controls (zero cramped 11px pills!) */
+    #view-library .nav-bar {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 0.55rem !important;
+    }
+    #view-library .search-wrap {
+      flex: 0 0 auto !important;
+      width: 100% !important;
+      margin: 0 !important;
+    }
+    #view-library .search-wrap input#search-input {
+      font-size: 0.94rem !important;
+      padding-top: 0.62rem !important;
+      padding-bottom: 0.62rem !important;
+    }
+    .nav-toggles-row {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 0.45rem !important;
+      width: 100% !important;
+      overflow: visible !important;
+    }
+    .nav-toggles-left {
+      display: grid !important;
+      grid-template-columns: 1fr !important;
+      gap: 0.45rem !important;
+      width: 100% !important;
+    }
+    .nav-toggles-row .seg-control {
+      display: grid !important;
+      grid-auto-flow: column !important;
+      grid-auto-columns: 1fr !important;
+      width: 100% !important;
+      padding: 0.2rem !important;
+      border-radius: 0.75rem !important;
+      background: var(--surface) !important;
+      border: 1px solid var(--border) !important;
+    }
+    #testament-switcher .seg-btn,
+    #main-lang-switcher .seg-btn,
+    #mode-switcher .seg-btn {
+      font-size: 0.86rem !important;
+      padding: 0.48rem 0.5rem !important;
+      min-height: 2.25rem !important;
+      font-weight: 700 !important;
+      border-radius: 0.58rem !important;
+      letter-spacing: -0.01em !important;
+      white-space: nowrap !important;
+      text-align: center !important;
+    }
+    /* High-contrast active state for 한국어 | English switcher (Light & Dark) */
+    #main-lang-switcher .seg-btn {
+      color: var(--text-muted) !important;
+      background: transparent !important;
+      opacity: 0.82;
+    }
+    #main-lang-switcher .seg-btn.active {
+      background: #35505B !important;
+      color: #FFFFFF !important;
+      opacity: 1 !important;
+      box-shadow: 0 2px 6px rgba(53, 80, 91, 0.32) !important;
+    }
+    [data-theme="dark"] #main-lang-switcher .seg-btn.active {
+      background: #C96A50 !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.42) !important;
+    }
+    /* Always show full clear 한국어 / English labels (never cramped 한/EN) */
+    .lang-lbl-full { display: inline !important; }
+    .lang-lbl-short { display: none !important; }
+
+    @media (min-width: 760px) {
+      .nav-toggles-row {
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+      }
+      .nav-toggles-left {
+        width: auto !important;
+        display: flex !important;
+        gap: 0.55rem !important;
+      }
+      .nav-toggles-row .seg-control {
+        width: auto !important;
+        display: inline-flex !important;
+      }
+      #testament-switcher .seg-btn,
+      #main-lang-switcher .seg-btn,
+      #mode-switcher .seg-btn {
+        padding: 0.48rem 0.9rem !important;
+      }
+    }
+
+    /* 3. Mid-Left Thumb-Zone Docked Menu & Q.T. Tabs (never overlaps top nav!) */
+    .v16-float-menu-tab {
+      top: 38% !important;
+      min-height: 3.35rem !important;
+      padding: 0.6rem 1.15rem 0.6rem 0.95rem !important;
+      font-size: 1.25rem !important;
+    }
+    .v16-float-menu-tab img {
+      width: 2.15rem !important;
+      height: 2.15rem !important;
+    }
+    .v16-float-qt-tab {
+      top: calc(38% + 4.05rem) !important;
+      min-height: 3.25rem !important;
+      padding: 0.6rem 1.25rem 0.6rem 0.95rem !important;
+      font-size: 1.05rem !important;
+    }
+
+    /* 4. True Universal rem Font Scaling across Bottom Dock, FABs, Cards & Modals */
+    .bottom-dock .reader-bar-title { font-size: 0.84rem !important; }
+    .bottom-dock .dock-btn { font-size: 0.74rem !important; padding: 0.34rem 0.42rem !important; }
+    .dock-lang-badge {
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.55rem;
+      padding: 0.08rem 0.34rem;
+      border-radius: 999px;
+      background: #35505B;
+      color: #FFFFFF !important;
+      font-weight: 800;
+      font-size: 0.72rem;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      box-shadow: 0 1px 3px rgba(53, 80, 91, 0.28);
+    }
+    [data-theme="dark"] .dock-lang-badge {
+      background: #C96A50;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+    @media (max-width: 440px) {
+      .bottom-dock .reader-bar-inner { gap: 2px !important; padding: 5px 6px !important; }
+      .bottom-dock .reader-bar-actions { gap: 2px !important; }
+      .bottom-dock .dock-btn { padding: 0.3rem 0.32rem !important; font-size: 0.7rem !important; }
+      .dock-nav-chev { width: 1.65rem !important; height: 1.65rem !important; font-size: 1rem !important; }
+    }
+    .dock-nav-chev { width: 1.85rem !important; height: 1.85rem !important; font-size: 1.1rem !important; }
+    #btn-fab-bible, #btn-fab-notes { font-size: 0.86rem !important; padding: 0.56rem 0.88rem !important; }
+    #aa-popover .pop-label { font-size: 0.84rem !important; }
+    #aa-popover .seg-btn { font-size: 0.82rem !important; padding: 0.38rem 0.6rem !important; }
+    .book-card, .study-card { font-size: 0.92rem; }
+    .q-bible-chip, .q-answer-chip { font-size: 0.8rem !important; }
+    .q-answer-popover { font-size: 0.94rem !important; }
+    .qt-float-fab { font-size: 0.88rem !important; z-index: 120 !important; }
+    .qt-float-fab .qt-fab-sub { font-size: 0.72rem !important; }
+    .book-card .book-name { font-size: 0.96rem !important; }
+    .book-card .book-meta, .book-card .book-progress-label { font-size: 0.78rem !important; }
+    .section-heading, .testament-heading { font-size: 1.05rem !important; }
+    /* Prevent 150% (22px root) horizontal squeeze on 375px mobile */
+    @media (max-width: 440px) {
+      html[data-app-scale="125"] .v161-topbar-center-title { font-size: 0.96rem !important; }
+      html[data-app-scale="150"] .v161-topbar-center-title { font-size: 0.77rem !important; letter-spacing: -0.025em !important; }
+      html[data-app-scale="150"] #testament-switcher .seg-btn,
+      html[data-app-scale="150"] #main-lang-switcher .seg-btn,
+      html[data-app-scale="150"] #mode-switcher .seg-btn {
+        font-size: 0.78rem !important;
+        padding: 0.42rem 0.25rem !important;
+      }
+      html[data-app-scale="150"] .bottom-dock .dock-btn {
+        font-size: 0.72rem !important;
+        padding: 0.3rem 0.36rem !important;
+      }
+    }
+
+
+    /* =====================================================================
+       v1.6.2 Book-First Progressive Depth Hub & In-Reader Go Deeper Bridge
+       ===================================================================== */
+    #mode-switcher { display: none !important; }
+    #view-library.in-book-hub .nav-bar { display: none !important; }
+
+    .book-hub-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      margin: 0.15rem 0 0.9rem;
+      padding-bottom: 0.7rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .book-hub-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.42rem 0.78rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .book-hub-back:active { transform: scale(0.97); }
+    .book-hub-title-wrap {
+      flex: 1 1 auto;
+      min-width: 0;
+      text-align: right;
+    }
+    .book-hub-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+    }
+    .book-hub-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    /* Featured Level 1: Book Overview Hero Card */
+    .book-hub-overview-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      padding: 0.95rem 1.05rem;
+      margin-bottom: 0.95rem;
+      border-radius: 0.95rem;
+      border: 1.5px solid rgba(53, 80, 91, 0.28);
+      background: linear-gradient(135deg, rgba(53, 80, 91, 0.08), rgba(181, 82, 57, 0.06));
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    [data-theme="dark"] .book-hub-overview-card {
+      border-color: rgba(201, 106, 80, 0.42);
+      background: linear-gradient(135deg, rgba(53, 80, 91, 0.32), rgba(201, 106, 80, 0.18));
+    }
+    .book-hub-overview-card:active { transform: scale(0.985); }
+    .book-hub-ov-left {
+      display: flex;
+      align-items: center;
+      gap: 0.72rem;
+      min-width: 0;
+    }
+    .book-hub-ov-ico {
+      font-size: 1.45rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .book-hub-ov-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .book-hub-ov-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.18rem;
+      line-height: 1.35;
+    }
+    .book-hub-ov-cta {
+      flex-shrink: 0;
+      padding: 0.36rem 0.72rem;
+      border-radius: 999px;
+      background: #35505B;
+      color: #FFFFFF;
+      font-size: 0.76rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    [data-theme="dark"] .book-hub-ov-cta {
+      background: #C96A50;
+    }
+    .book-hub-overview-card.is-done .book-hub-ov-cta {
+      background: #2E7D5B;
+    }
+
+    /* Level 2 & 3: Book Hub Depth Switcher (Chapters vs Deep Dive) */
+    .book-hub-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.25rem;
+      padding: 0.22rem;
+      margin-bottom: 0.85rem;
+      border-radius: 0.78rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .book-hub-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 0.52rem 0.5rem;
+      border-radius: 0.58rem;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .book-hub-tab.active[data-hub-tab="chapter"] {
+      background: #35505B;
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(53, 80, 91, 0.28);
+    }
+    .book-hub-tab.active[data-hub-tab="disect"] {
+      background: #B55239;
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(181, 82, 57, 0.28);
+    }
+
+    /* Subtle Disect sparkle indicator on chapter tiles */
+    .chapter-cell { position: relative; }
+    .chapter-cell .disect-spark {
+      position: absolute;
+      top: 0.18rem;
+      left: 0.26rem;
+      font-size: 0.62rem;
+      color: #B55239;
+      line-height: 1;
+      pointer-events: none;
+    }
+    [data-theme="dark"] .chapter-cell .disect-spark { color: #E28B72; }
+    .book-hub-hint {
+      margin-top: 0.75rem;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    /* In-Reader Go Deeper Bridge */
+    .reader-depth-bridge {
+      margin: 1.25rem 0 0.75rem;
+      padding: 0.95rem 1rem;
+      border-radius: 0.95rem;
+      border: 1.5px solid rgba(181, 82, 57, 0.28);
+      background: linear-gradient(135deg, rgba(181, 82, 57, 0.06), rgba(53, 80, 91, 0.05));
+    }
+    [data-theme="dark"] .reader-depth-bridge {
+      border-color: rgba(201, 106, 80, 0.38);
+      background: linear-gradient(135deg, rgba(201, 106, 80, 0.14), rgba(53, 80, 91, 0.18));
+    }
+    .reader-depth-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 0.55rem;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .reader-depth-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .reader-depth-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+      padding: 0.44rem 0.82rem;
+      border-radius: 999px;
+      border: 1px solid rgba(181, 82, 57, 0.38);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .reader-depth-pill.primary {
+      background: #B55239;
+      border-color: #B55239;
+      color: #FFFFFF;
+    }
+    .reader-depth-pill.secondary {
+      background: #35505B;
+      border-color: #35505B;
+      color: #FFFFFF;
+    }
+    .reader-depth-pill.is-current {
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    /* =====================================================================
+       v1.6.2 RC7: Compact Permanent Topbar + Center Q.T. Pill + Top Prev/Next
+       + Sticky Stacked Section Pile + Rock-Solid 125%/150% Mobile Alignment
+       ===================================================================== */
+    /* Always-pinned, sleek compact topbar (20% smaller left menu, no floating left tabs or roaming Q.T. bubble) */
+    header.topbar {
+      position: sticky !important;
+      top: 0 !important;
+      transform: none !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+    }
+    header.topbar .topbar-inner {
+      min-height: 46px !important;
+      padding: 6px 12px !important;
+    }
+    header.topbar .v16-menu-pill {
+      height: 30px !important;
+      min-height: 30px !important;
+      max-height: 32px !important;
+      padding: 0 9px !important;
+      gap: 5px !important;
+    }
+    header.topbar .v16-burger-ico {
+      font-size: 14px !important;
+    }
+    header.topbar .brand-icon {
+      width: 19px !important;
+      height: 19px !important;
+      border-radius: 5px !important;
+    }
+    .v162-theme-toggle {
+      width: 32px !important;
+      height: 32px !important;
+      font-size: 15px !important;
+    }
+
+    /* Centered Q.T. Pill in Topbar */
+    .v162-topbar-qt-pill {
+      grid-column: 2;
+      justify-self: center;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(181, 82, 57, 0.35);
+      background: linear-gradient(135deg, #C86348, #B55239);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(181, 82, 57, 0.25);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .v162-topbar-qt-pill:active { transform: scale(0.96); }
+    .v162-topbar-qt-pill.is-done {
+      background: linear-gradient(135deg, #2E7D5B, #236348);
+      border-color: rgba(46, 125, 91, 0.45);
+      box-shadow: 0 2px 8px rgba(46, 125, 91, 0.26);
+    }
+    .topbar-qt-caret { font-size: 10px; opacity: 0.85; }
+
+    /* Permanently hide floating left Menu/Q.T. tabs, roaming Q.T. bubble, right rail, and bottom-dock prev/next arrows */
+    #btn-float-menu-tab,
+    #btn-float-qt-tab,
+    #qt-float-fab,
+    #reader-section-tabs,
+    #dock-prev-float,
+    #dock-next-float {
+      display: none !important;
+    }
+
+    /* Top-of-Reader Prev / Next Navigation Bar */
+    .reader-top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 0.85rem;
+    }
+    .reader-top-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0.42rem 0.82rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 1px 4px rgba(44, 34, 30, 0.05);
+    }
+    .reader-top-nav-btn:disabled {
+      opacity: 0.36;
+      pointer-events: none;
+    }
+    .reader-top-nav-btn:active { transform: scale(0.97); }
+
+    /* Sticky Stacked Section Pile Bar right below Topbar */
+    .reader-sticky-pile {
+      position: sticky;
+      top: var(--topbar-h, 46px);
+      z-index: 88;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      background: rgba(250, 249, 246, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 4px 12px rgba(44, 34, 30, 0.06);
+    }
+    [data-theme="dark"] .reader-sticky-pile {
+      background: rgba(20, 20, 20, 0.94);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+    .reader-sticky-pile.hidden { display: none !important; }
+    .sticky-pile-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .sticky-pile-chip.is-latest {
+      background: #35505B;
+      border-color: #35505B;
+      color: #FFFFFF;
+    }
+    [data-theme="dark"] .sticky-pile-chip.is-latest {
+      background: #C96A50;
+      border-color: #C96A50;
+      color: #FFFFFF;
+    }
+    .sticky-pile-chip:active { transform: scale(0.96); }
+
+    /* Rock-Solid 125% & 150% Mobile Alignment Guardrails (zero squished/broken grids or docks) */
+    .bottom-dock .reader-bar-inner {
+      flex-wrap: nowrap !important;
+      max-width: calc(100vw - 16px) !important;
+    }
+    .bottom-dock .dock-btn {
+      font-size: 12px !important;
+      padding: 6px 8px !important;
+      white-space: nowrap !important;
+    }
+    .dock-lang-badge {
+      font-size: 11.5px !important;
+      min-width: 24px !important;
+      padding: 2px 6px !important;
+    }
+    html[data-app-scale="125"] .bottom-dock .dock-btn,
+    html[data-app-scale="150"] .bottom-dock .dock-btn {
+      font-size: 12.5px !important;
+      padding: 6px 7px !important;
+    }
+    html[data-app-scale="125"] .v162-topbar-qt-pill,
+    html[data-app-scale="150"] .v162-topbar-qt-pill {
+      font-size: 14px !important;
+      padding: 0 14px !important;
+    }
+    @media (max-width: 480px) {
+      html[data-app-scale="125"] .chapter-grid {
+        grid-template-columns: repeat(4, 1fr) !important;
+      }
+      html[data-app-scale="150"] .chapter-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+      }
+      html[data-app-scale="150"] .book-grid {
+        grid-template-columns: 1fr !important;
+      }
+      html[data-app-scale="125"] .book-hub-tabs,
+      html[data-app-scale="150"] .book-hub-tabs {
+        grid-template-columns: 1fr 1fr !important;
+      }
+      html[data-app-scale="125"] .book-hub-tab,
+      html[data-app-scale="150"] .book-hub-tab {
+        font-size: 0.78rem !important;
+        padding: 0.45rem 0.25rem !important;
+        white-space: normal !important;
+        line-height: 1.2 !important;
+      }
+      html[data-app-scale="150"] .book-hub-header {
+        flex-wrap: wrap !important;
+        gap: 0.45rem !important;
+      }
+      html[data-app-scale="150"] .book-hub-title-wrap {
+        text-align: left !important;
+        width: 100% !important;
+      }
+      html[data-app-scale="150"] .book-hub-overview-card {
+        flex-wrap: wrap !important;
+      }
+      html[data-app-scale="150"] .reader-top-nav-btn {
+        font-size: 0.76rem !important;
+        padding: 0.36rem 0.65rem !important;
+      }
+      html[data-app-scale="150"] #btn-fab-bible,
+      html[data-app-scale="150"] #btn-fab-notes {
+        font-size: 14px !important;
+        padding: 9px 14px !important;
+      }
+    }
   </style>
   <script>
     (function(){
       try {
         var fs = Number(localStorage.getItem('bsfa_fontSize')) || 18;
-        var rootPx = fs <= 15 ? 14 : (fs >= 26 ? 21 : (fs >= 21 ? 19 : 16));
+        var rootPx = fs <= 15 ? 13 : (fs >= 26 ? 22 : (fs >= 21 ? 19 : 16));
         var scaleTag = fs <= 15 ? '75' : (fs >= 26 ? '150' : (fs >= 21 ? '125' : '100'));
         document.documentElement.style.fontSize = rootPx + 'px';
         document.documentElement.style.setProperty('--reader-size', fs + 'px');
@@ -4820,13 +5623,16 @@
           <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For All" />
           <span class="brand-update-dot hidden" id="brand-update-dot" aria-hidden="true"></span>
         </span>
-        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v1.6.1</span>
+        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v1.6.2</span>
         <span class="brand-sub hidden" id="brand-sub" aria-hidden="true">Family Worship Guide</span>
       </div>
-      <span class="v161-topbar-center-title" id="topbar-center-title" role="button" tabindex="0" title="Bible Study For All">Bible Study For All</span>
+      <button type="button" class="v162-topbar-qt-pill" id="topbar-qt-btn" title="Today's Q.T." aria-label="Today's Q.T."><span aria-hidden="true">📖</span><span id="lbl-topbar-qt">오늘의 Q.T.</span><span class="topbar-qt-caret" aria-hidden="true">▾</span></button>
       <div class="topbar-controls">
         <button class="topbar-update-pill hidden" id="btn-topbar-update" type="button" title="What's New">
           <span class="update-pulse-dot" aria-hidden="true"></span><span id="lbl-topbar-update">새 버전</span>
+        </button>
+        <button class="v162-theme-toggle" id="btn-topbar-theme-toggle" type="button" title="Light / Dark Mode" aria-label="Toggle Light and Dark Mode">
+          <span id="ico-topbar-theme" aria-hidden="true">🌙</span>
         </button>
         <!-- Preserved DOM proxies (moved cleanly into Left Slide-Out Drawer in v1.2.0) -->
         <button class="icon-btn hidden" id="btn-bookmarks-filter" type="button" title="Favorites" aria-hidden="true" tabindex="-1">
@@ -4844,12 +5650,12 @@
       </div>
     </div>
   </header>
-  <!-- v1.6.1 Floating Auto-Tuck Left-Edge Menu Tab (mirrors right-side section rail 2.2s timing) -->
+  <!-- v1.6.2 Floating Auto-Tuck Left-Edge Menu Tab (mirrors right-side section rail 2.2s timing) -->
   <button type="button" class="v16-float-menu-tab" id="btn-float-menu-tab" aria-label="Open Menu">
     <span class="v16-burger-ico" aria-hidden="true">☰</span>
     <img src="./icons/icon-192.png" alt="" />
   </button>
-  <!-- v1.6.1 Separate Q.T. Left-Edge Tab (appears right below Menu after user clicks floating Q.T. bubble once) -->
+  <!-- v1.6.2 Separate Q.T. Left-Edge Tab (appears right below Menu after user clicks floating Q.T. bubble once) -->
   <button type="button" class="v16-float-qt-tab" id="btn-float-qt-tab" aria-label="Today's Q.T.">
     <span aria-hidden="true">📖</span>
     <span id="lbl-float-qt-tab">Q.T.</span>
@@ -4933,7 +5739,7 @@
           </div>
         </div>
         <div class="left-drawer-foot">
-          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v1.6.1</div>
+          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v1.6.2</div>
         </div>
       </div>
 
@@ -4972,6 +5778,7 @@
   <!-- v7.2 Auto-Hiding Floating Bottom Pill Dock (Reader Only) -->
   <nav class="bottom-dock hidden" id="bottom-dock" aria-label="Reader controls">
     <div class="reader-bar-inner">
+      <button class="dock-nav-chev" id="dock-prev-float" type="button" title="Previous Passage" aria-label="Previous Passage">‹</button>
       <div class="reader-bar-left">
         <button class="dock-btn" id="btn-back-library" type="button" title="Back to Books"><span>←</span><span id="lbl-back">Books</span></button>
         <span class="reader-bar-title" id="sticky-passage-title"></span>
@@ -4990,8 +5797,11 @@
         <button class="dock-btn" id="dock-bookmark" type="button" title="Favorites" aria-label="Favorites">
           <span id="ico-dock-bm">☆</span><span id="lbl-dock-bm">Save</span>
         </button>
-        <button class="dock-btn" id="dock-aa" type="button" title="Theme &amp; Font Size" aria-label="Display">
-          <span>Aa+</span><span id="lbl-dock-aa">Display</span>
+        <button class="dock-btn" id="dock-lang" type="button" title="Switch Korean / English" aria-label="Switch Korean and English">
+          <span id="ico-dock-lang" class="dock-lang-badge">한</span><span id="lbl-dock-lang">한/EN</span>
+        </button>
+        <button class="dock-btn" id="dock-aa" type="button" title="Font Size" aria-label="Font Size">
+          <span id="ico-dock-aa">Aa+</span><span id="lbl-dock-aa">Text</span>
         </button>
         <button class="dock-btn" id="dock-share" type="button" title="Share Link">
           <span>↗</span><span id="lbl-dock-share">Share</span>
@@ -5000,6 +5810,7 @@
           <span>⋯</span><span id="lbl-dock-more">More</span>
         </button>
       </div>
+      <button class="dock-nav-chev" id="dock-next-float" type="button" title="Next Passage" aria-label="Next Passage">›</button>
     </div>
   </nav>
 
@@ -5048,10 +5859,7 @@
               <button type="button" class="seg-btn active" data-testament="OT" id="btn-sticky-ot">구약</button>
               <button type="button" class="seg-btn" data-testament="NT" id="btn-sticky-nt">신약</button>
             </div>
-            <div class="seg-control lang-seg" id="main-lang-switcher" role="group" aria-label="Language">
-              <button type="button" class="seg-btn" data-lang-btn="km">한국어</button>
-              <button type="button" class="seg-btn" data-lang-btn="em">English</button>
-            </div>
+
           </div>
           <div class="seg-control" id="mode-switcher" role="group" aria-label="Study Mode"></div>
         </div>
@@ -5064,7 +5872,12 @@
 
     <!-- Reader View -->
     <section id="view-reader" class="hidden">
+      <div id="reader-sticky-pile" class="reader-sticky-pile hidden" aria-label="Section Quick Jump"></div>
       <div class="reader-container">
+        <div class="reader-top-nav" id="reader-top-nav">
+          <button type="button" class="reader-top-nav-btn" id="reader-top-prev" aria-label="Previous Passage">‹ <span id="lbl-top-prev">이전 말씀</span></button>
+          <button type="button" class="reader-top-nav-btn" id="reader-top-next" aria-label="Next Passage"><span id="lbl-top-next">다음 말씀</span> ›</button>
+        </div>
         <div class="breadcrumb hidden" style="margin-bottom:8px;" aria-hidden="true">
           <span id="reader-crumb"></span>
         </div>
@@ -5094,6 +5907,7 @@
           <button class="daily-qt-cta" id="btn-finish-qt" type="button">✓ Finish Today's Q.T.</button>
         </div>
         <nav id="reader-section-tabs" class="section-index-rail hidden" aria-label="Study Section Index"></nav>
+        <div id="reader-depth-bridge" class="reader-depth-bridge hidden"></div>
         <div class="reader-nav-footer v16-nav-footer">
           <button class="reader-nav-btn" id="dock-prev" type="button">← <span id="lbl-dock-prev">Previous</span></button>
           <div class="study-complete-inline hidden" id="study-complete-box">
@@ -5106,16 +5920,8 @@
     </section>
   </main>
 
-  <!-- Appearance Popover -->
+  <!-- Font Size Popover (Light/Dark moved exclusively to Topbar Toggle) -->
   <div class="popover bottom-anchored" id="aa-popover">
-    <div class="pop-row">
-      <span class="pop-label" id="lbl-theme">Theme</span>
-      <div class="seg-control">
-        <button class="seg-btn" data-theme-btn="light">Light</button>
-        <button class="seg-btn" data-theme-btn="sepia">Sepia</button>
-        <button class="seg-btn" data-theme-btn="dark">Dark</button>
-      </div>
-    </div>
     <div class="pop-row">
       <span class="pop-label" id="lbl-font">Font Size</span>
       <div class="seg-control">
@@ -5933,20 +6739,50 @@
             const tag = node.tagName;
             const txt = (node.textContent || '').replace(/\s+/g, ' ').trim();
             const isSectionHeading = /^(🙏\s*)?(가족\s*기도문|Family\s*Prayer|서사\s*연결|Narrative|핵심|Key|질문|Question|생각|Critical|적용|Application)/i.test(txt);
+            const normTitle = (str) => (str || '').replace(/\s+/g, '').replace(/서(?=[0-9]+장)/g, '').replace(/[^0-9a-zA-Z가-힣]/g, '').toLowerCase();
+            const curLabelNorm = normTitle(state.currentStudy?.label || '');
+            const curBookBase = (state.currentStudy?.book || '').replace(/서$/, '');
+            const curChNum = state.currentStudy?.chapter ? String(state.currentStudy.chapter) : '';
+            const stripBookChPrefix = (str) => {
+              let out = (str || '').replace(/^(가족예배|가정예배|오늘의\s*예배|장별\s*묵상|말씀\s*나눔|Family\s*Worship|Today'?s\s*Worship|Bible\s*Study)\s*[-–—:·|]?\s*/i, '').trim();
+              if (state.currentStudy?.label) {
+                const esc = state.currentStudy.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                out = out.replace(new RegExp('^' + esc + '\\s*[-–—:·|]?\\s*', 'i'), '').trim();
+              }
+              if (curBookBase && curChNum) {
+                const escB = curBookBase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                out = out.replace(new RegExp('^' + escB + '서?\\s*(?:제)?' + curChNum + '(?:장|편)?(?:\\s*\\([^)]*\\))?\\s*[-–—:·|]?\\s*', 'i'), '').trim();
+              }
+              return out;
+            };
+            const isDupBookChText = (str) => {
+              if (!str) return true;
+              const n = normTitle(str);
+              if (curLabelNorm && (n === curLabelNorm || (n.includes(curLabelNorm) && str.length <= 55))) return true;
+              if (curBookBase && curChNum) {
+                const reExact = new RegExp('^(본문\\s*[:：]?\\s*)?' + curBookBase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '서?\\s*(?:제)?' + curChNum + '(?:장|편)?(\\s*[:：-]\\s*[0-9~-]+절?)?$', 'i');
+                if (reExact.test(str.trim())) return true;
+              }
+              return /^(Today'?s\s*Worship|오늘의\s*예배|가족예배|가정예배|Family\s*Worship|장별\s*묵상)$/i.test(str.trim());
+            };
             if (tag === 'H1') {
-              const cleanedTheme = txt
-                .replace(/^(가족예배|가정예배|Family\s*Worship|Today'?s\s*Worship)\s*[-–—:]\s*/i, '')
-                .trim();
-              if (cleanedTheme && cleanedTheme !== (state.currentStudy?.label || '')) {
+              const cleanedTheme = stripBookChPrefix(txt);
+              if (cleanedTheme && !isDupBookChText(cleanedTheme)) {
                 extractedThemeSubtitle = cleanedTheme;
               }
               continue; // Always drop duplicate H1 inside body
             }
-            if ((tag === 'H2' || tag === 'H3') && !isSectionHeading) {
-              const isDupHeader = /^(Today'?s\s*Worship|오늘의\s*예배|가족예배|Family\s*Worship)/i.test(txt)
-                || (state.currentStudy && txt.includes(state.currentStudy.label));
-              if (isDupHeader) {
-                continue; // Drop duplicate title banner inside body
+            if ((tag === 'H2' || tag === 'H3' || tag === 'H4' || (tag === 'P' && txt.length <= 65)) && !isSectionHeading) {
+              if (isDupBookChText(txt)) {
+                continue; // Drop duplicate chapter title banners inside body
+              }
+              if ((tag === 'H2' || tag === 'H3') && !extractedThemeSubtitle) {
+                const cleanedSub = stripBookChPrefix(txt);
+                if (!cleanedSub || isDupBookChText(cleanedSub)) continue;
+                if (cleanedSub !== txt) {
+                  extractedThemeSubtitle = cleanedSub;
+                  continue;
+                }
               }
             }
           }
@@ -6074,7 +6910,7 @@
       document.documentElement.setAttribute('data-theme', state.theme);
       document.documentElement.setAttribute('data-lang', state.lang);
       const activePreset = state.fontSize <= 15 ? 14 : (state.fontSize >= 26 ? 27 : (state.fontSize >= 21 ? 23 : 18));
-      const rootPxMap = { 14: 14, 18: 16, 23: 19, 27: 21 };
+      const rootPxMap = { 14: 13, 18: 16, 23: 19, 27: 22 };
       const scaleTagMap = { 14: '75', 18: '100', 23: '125', 27: '150' };
       document.documentElement.style.fontSize = (rootPxMap[activePreset] || 16) + 'px';
       document.documentElement.setAttribute('data-app-scale', scaleTagMap[activePreset] || '100');
@@ -6090,12 +6926,29 @@
       document.querySelectorAll('[data-theme-btn]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.themeBtn === state.theme);
       });
+      const topThemeIco = document.getElementById('ico-topbar-theme');
+      const topThemeBtn = document.getElementById('btn-topbar-theme-toggle');
+      if (topThemeIco) topThemeIco.textContent = state.theme === 'dark' ? '☀️' : '🌙';
+      if (topThemeBtn) {
+        const isKoT = state.lang === 'km';
+        topThemeBtn.title = state.theme === 'dark'
+          ? (isKoT ? '라이트 모드로 전환' : 'Switch to Light Mode')
+          : (isKoT ? '다크 모드로 전환' : 'Switch to Dark Mode');
+      }
       document.querySelectorAll('[data-font-size]').forEach(btn => {
         btn.classList.toggle('active', Number(btn.dataset.fontSize) === activePreset);
       });
       document.querySelectorAll('[data-lang-btn]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.langBtn === state.lang);
       });
+      const dockLangIco = document.getElementById('ico-dock-lang');
+      const dockLangLbl = document.getElementById('lbl-dock-lang');
+      const dockLangBtn = document.getElementById('dock-lang');
+      if (dockLangIco) dockLangIco.textContent = state.lang === 'km' ? '한' : 'EN';
+      if (dockLangLbl) dockLangLbl.textContent = '한/EN';
+      if (dockLangBtn) {
+        dockLangBtn.title = state.lang === 'km' ? 'Switch to English (영어로 전환)' : '한국어로 전환 (Switch to Korean)';
+      }
       document.getElementById('bm-count').textContent = state.bookmarks.size;
       const stOt = document.getElementById('btn-sticky-ot');
       const stNt = document.getElementById('btn-sticky-nt');
@@ -6231,13 +7084,30 @@
         return;
       }
 
-      const modeStudies = studies.filter(s => (s.mode || '').toLowerCase() === state.mode);
-
-      // Selected Book -> Chapter Grid or Disect Pills
+      // Book-First Progressive Depth Hub (v1.6.2)
+      const libElForHub = document.getElementById('view-library');
       if (state.selectedBookOrder) {
+        libElForHub?.classList.add('in-book-hub');
+        const isKo = state.lang === 'km';
         const bookMeta = BOOK_BY_ORDER.get(state.selectedBookOrder);
-        const bookStudies = modeStudies.filter(s => Number(s.bookOrder) === state.selectedBookOrder).sort(compareStudies);
-        const bookTitle = bookMeta ? (state.lang === 'km' ? bookMeta.ko : bookMeta.en) : (bookStudies[0]?.book || '');
+        const allBookStudies = studies.filter(s => Number(s.bookOrder) === state.selectedBookOrder);
+        const fullStudies = allBookStudies.filter(s => (s.mode || '').toLowerCase() === 'full').sort(compareStudies);
+        const chapterStudies = allBookStudies.filter(s => (s.mode || '').toLowerCase() === 'chapter').sort(compareStudies);
+        const disectStudies = allBookStudies.filter(s => (s.mode || '').toLowerCase() === 'disect').sort(compareStudies);
+        const bookTitle = bookMeta ? (isKo ? bookMeta.ko : bookMeta.en) : (allBookStudies[0]?.book || '');
+
+        const disectChapterSet = new Set();
+        disectStudies.forEach(st => {
+          const tup = parseVerseTuple(st);
+          const chNum = tup[1] || st.chapter || 0;
+          if (chNum > 0) disectChapterSet.add(Number(chNum));
+        });
+
+        // Default hub tab: chapter if available, else disect
+        if (!state.bookHubTab || (state.bookHubTab === 'chapter' && chapterStudies.length === 0) || (state.bookHubTab === 'disect' && disectStudies.length === 0)) {
+          state.bookHubTab = chapterStudies.length > 0 ? 'chapter' : (disectStudies.length > 0 ? 'disect' : 'full');
+        }
+        state.mode = state.bookHubTab;
 
         const dockBackBtn = document.getElementById('btn-back-library');
         const dockBackLbl = document.getElementById('lbl-back');
@@ -6246,33 +7116,77 @@
         const dockTitle = document.getElementById('sticky-passage-title');
         if (dockTitle) dockTitle.textContent = bookTitle;
 
+        const depthParts = [];
+        if (fullStudies.length > 0) depthParts.push(isKo ? '전체 나눔' : 'Book Overview');
+        if (chapterStudies.length > 0) depthParts.push(isKo ? `${chapterStudies.length}장` : `${chapterStudies.length} ch`);
+        if (disectStudies.length > 0) depthParts.push(isKo ? `절별 ${disectStudies.length}` : `Deep Dive ${disectStudies.length}`);
+
         let innerHtml = `
-          <div class="breadcrumb">
-            <strong>${escapeHtml(bookTitle)}</strong>
-            <span>· ${bookStudies.length} ${escapeHtml(t.guides)}</span>
+          <div class="book-hub-header">
+            <button type="button" class="book-hub-back" id="btn-book-hub-back">← ${escapeHtml(isKo ? '성경 목록' : 'All Books')}</button>
+            <div class="book-hub-title-wrap">
+              <div class="book-hub-title">${escapeHtml(bookTitle)}</div>
+              <div class="book-hub-sub">${escapeHtml(depthParts.join(' · '))}</div>
+            </div>
           </div>
         `;
 
-        if (state.mode === 'chapter') {
-          innerHtml += `<div class="chapter-grid">${bookStudies.map(s => {
-            const done = typeof isStudyDone === 'function' && isStudyDone(s.id);
-            return `<button class="chapter-cell${done ? ' is-done' : ''}" data-study-id="${escapeHtml(s.id)}">${escapeHtml(s.chapter || s.label)}${done ? '<span class="done-check-mini">✓</span>' : ''}</button>`;
+        // Level 1: Featured Book Overview Hero Card (only when available)
+        if (fullStudies.length > 0) {
+          const ov = fullStudies[0];
+          const ovDone = typeof isStudyDone === 'function' && isStudyDone(ov.id);
+          innerHtml += `
+            <button type="button" class="book-hub-overview-card${ovDone ? ' is-done' : ''}" data-hub-study-id="${escapeHtml(ov.id)}" data-hub-mode="full">
+              <div class="book-hub-ov-left">
+                <span class="book-hub-ov-ico" aria-hidden="true">📖</span>
+                <div>
+                  <div class="book-hub-ov-title">${escapeHtml(isKo ? `${bookTitle} 전체 나눔` : `${bookTitle} Book Overview`)}</div>
+                  <div class="book-hub-ov-desc">${escapeHtml(isKo ? '한눈에 보는 책 전체 핵심과 가족 나눔' : 'Big-picture themes & family discussion')}</div>
+                </div>
+              </div>
+              <span class="book-hub-ov-cta">${ovDone ? (isKo ? '✓ 완료' : '✓ Done') : (isKo ? '열기 →' : 'Open →')}</span>
+            </button>
+          `;
+        }
+
+        // Level 2 & 3 Switcher (only when both Chapters and Disect exist for this book)
+        if (chapterStudies.length > 0 && disectStudies.length > 0) {
+          innerHtml += `
+            <div class="book-hub-tabs" role="tablist" aria-label="Study Depth">
+              <button type="button" class="book-hub-tab${state.bookHubTab === 'chapter' ? ' active' : ''}" data-hub-tab="chapter">
+                ${escapeHtml(isKo ? `장별 묵상 (${chapterStudies.length})` : `Chapters (${chapterStudies.length})`)}
+              </button>
+              <button type="button" class="book-hub-tab${state.bookHubTab === 'disect' ? ' active' : ''}" data-hub-tab="disect">
+                ✦ ${escapeHtml(isKo ? `절별 깊이보기 (${disectStudies.length})` : `Deep Dive (${disectStudies.length})`)}
+              </button>
+            </div>
+          `;
+        }
+
+        if (state.bookHubTab === 'chapter' && chapterStudies.length > 0) {
+          innerHtml += `<div class="chapter-grid">${chapterStudies.map(st => {
+            const done = typeof isStudyDone === 'function' && isStudyDone(st.id);
+            const chNum = Number(st.chapter || parseVerseTuple(st)[1] || 0);
+            const hasDisect = disectChapterSet.has(chNum);
+            return `<button class="chapter-cell${done ? ' is-done' : ''}" data-hub-study-id="${escapeHtml(st.id)}" data-hub-mode="chapter"${hasDisect ? ` title="${isKo ? '절별 깊이보기 있음' : 'Includes Verse-by-Verse Deep Dive'}"` : ''}>${hasDisect ? '<span class="disect-spark" aria-hidden="true">✦</span>' : ''}${escapeHtml(st.chapter || st.label)}${done ? '<span class="done-check-mini">✓</span>' : ''}</button>`;
           }).join('')}</div>`;
-        } else {
-          // Group Disect pills by chapter
+          if (disectChapterSet.size > 0) {
+            innerHtml += `<div class="book-hub-hint">${escapeHtml(isKo ? '✦ 표시된 장은 본문 안에서 절별 깊이보기로 바로 이어집니다.' : '✦ Chapters with a star include Verse-by-Verse Deep Dive inside.')}</div>`;
+          }
+        } else if (disectStudies.length > 0) {
           const byCh = new Map();
-          bookStudies.forEach(s => {
-            const tup = parseVerseTuple(s);
-            const ch = tup[1] || s.chapter || 0;
+          disectStudies.forEach(st => {
+            const tup = parseVerseTuple(st);
+            const ch = tup[1] || st.chapter || 0;
             if (!byCh.has(ch)) byCh.set(ch, []);
-            byCh.get(ch).push(s);
+            byCh.get(ch).push(st);
           });
           innerHtml += [...byCh.entries()].sort((a, b) => a[0] - b[0]).map(([ch, items]) => `
             <div class="disect-chapter-block">
-              <div class="disect-chapter-title">${escapeHtml(state.lang === 'km' ? `${ch}${t.chapterLabel}` : `${t.chapterLabel} ${ch}`)}</div>
-              <div class="pill-wrap">${items.map(s => {
-                const done = typeof isStudyDone === 'function' && isStudyDone(s.id);
-                return `<button class="verse-pill${done ? ' is-done' : ''}" data-study-id="${escapeHtml(s.id)}">${escapeHtml(s.verseRange || s.label)}${done ? '<span class="done-check-mini">✓</span>' : ''}</button>`;
+              <div class="disect-chapter-title">${escapeHtml(isKo ? `${ch}${t.chapterLabel}` : `${t.chapterLabel} ${ch}`)}</div>
+              <div class="pill-wrap">${items.map(st => {
+                const done = typeof isStudyDone === 'function' && isStudyDone(st.id);
+                return `<button class="verse-pill${done ? ' is-done' : ''}" data-hub-study-id="${escapeHtml(st.id)}" data-hub-mode="disect">${escapeHtml(st.verseRange || st.label)}${done ? '<span class="done-check-mini">✓</span>' : ''}</button>`;
               }).join('')}</div>
             </div>
           `).join('');
@@ -6280,42 +7194,74 @@
 
         container.innerHTML = innerHtml;
 
-        container.querySelectorAll('[data-study-id]').forEach(el => {
+        document.getElementById('btn-book-hub-back')?.addEventListener('click', () => {
+          state.selectedBookOrder = null;
+          renderLibrary();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        container.querySelectorAll('[data-hub-tab]').forEach(tabBtn => {
+          tabBtn.onclick = () => {
+            state.bookHubTab = tabBtn.dataset.hubTab;
+            state.mode = state.bookHubTab;
+            renderLibrary();
+          };
+        });
+
+        container.querySelectorAll('[data-hub-study-id]').forEach(el => {
           el.onclick = () => {
-            const st = bookStudies.find(x => x.id === el.dataset.studyId);
-            if (st) openStudy(st, bookStudies);
+            const m = el.dataset.hubMode;
+            const pool = m === 'full' ? fullStudies : (m === 'disect' ? disectStudies : chapterStudies);
+            const st = pool.find(x => x.id === el.dataset.hubStudyId) || allBookStudies.find(x => x.id === el.dataset.hubStudyId);
+            if (st) {
+              state.mode = m || 'chapter';
+              openStudy(st, pool);
+            }
           };
         });
         return;
       }
 
-      // OT / NT Book Picker grouped by Biblical Section
-      const counts = new Map();
-      modeStudies.forEach(s => {
-        const ord = Number(s.bookOrder);
-        counts.set(ord, (counts.get(ord) || 0) + 1);
+      libElForHub?.classList.remove('in-book-hub');
+
+      // Home Screen: Clean 66-Book Picker grouped by Biblical Section (Book-First!)
+      const isKoHome = state.lang === 'km';
+      const bookStats = new Map();
+      studies.forEach(st => {
+        const ord = Number(st.bookOrder);
+        if (!bookStats.has(ord)) bookStats.set(ord, { ch: 0, full: 0, disect: 0, total: 0 });
+        const rec = bookStats.get(ord);
+        const m = (st.mode || '').toLowerCase();
+        if (m === 'chapter') rec.ch++;
+        else if (m === 'full') rec.full++;
+        else if (m === 'disect') rec.disect++;
+        rec.total++;
       });
 
-      const booksInTestament = BIBLE_BOOKS.filter(b => b.t === state.testament && counts.has(b.order));
+      const booksInTestament = BIBLE_BOOKS.filter(b => b.t === state.testament && bookStats.has(b.order));
       const sections = new Map();
       booksInTestament.forEach(b => {
-        const secName = state.lang === 'km' ? b.secKo : b.secEn;
+        const secName = isKoHome ? b.secKo : b.secEn;
         if (!sections.has(secName)) sections.set(secName, []);
         sections.get(secName).push(b);
       });
 
       let html = '';
-
       sections.forEach((books, secName) => {
         html += `
           <div class="section-group">
             <div class="section-label">${escapeHtml(secName)}</div>
-            <div class="book-grid">${books.map(b => `
+            <div class="book-grid">${books.map(b => {
+              const st = bookStats.get(b.order);
+              const metaLabel = st.ch > 0
+                ? (isKoHome ? `${st.ch}장${st.disect > 0 ? ' · ✦ 깊이' : ''}` : `${st.ch} ch${st.disect > 0 ? ' · ✦ Deep' : ''}`)
+                : (st.disect > 0 ? (isKoHome ? `절별 ${st.disect}` : `Deep ${st.disect}`) : (isKoHome ? '전체 나눔' : 'Overview'));
+              return `
               <button class="book-card" data-book-order="${b.order}">
-                <span class="book-name">${escapeHtml(state.lang === 'km' ? b.ko : b.en)}</span>
-                <span class="book-count">${counts.get(b.order)} ${escapeHtml(t.guides)}</span>
-              </button>
-            `).join('')}</div>
+                <span class="book-name">${escapeHtml(isKoHome ? b.ko : b.en)}</span>
+                <span class="book-count">${escapeHtml(metaLabel)}</span>
+              </button>`;
+            }).join('')}</div>
           </div>
         `;
       });
@@ -6330,18 +7276,16 @@
       container.querySelectorAll('[data-book-order]').forEach(btn => {
         btn.onclick = () => {
           const order = Number(btn.dataset.bookOrder);
-          const bookStudies = modeStudies.filter(s => Number(s.bookOrder) === order).sort(compareStudies);
-          if (state.mode === 'full' && bookStudies.length === 1) {
-            openStudy(bookStudies[0], modeStudies);
-          } else {
-            state.selectedBookOrder = order;
-            try {
-              const bookUrl = new URL(window.location.href);
-              bookUrl.searchParams.delete('id');
-              history.pushState({ bsfaView: 'book', bookOrder: order, mode: state.mode, bsfaFromApp: true }, '', bookUrl.pathname + bookUrl.search);
-            } catch (_) {}
-            renderLibrary();
-          }
+          const rec = bookStats.get(order) || { ch: 0, disect: 0 };
+          state.selectedBookOrder = order;
+          state.bookHubTab = rec.ch > 0 ? 'chapter' : 'disect';
+          try {
+            const bookUrl = new URL(window.location.href);
+            bookUrl.searchParams.delete('id');
+            history.pushState({ bsfaView: 'book', bookOrder: order, mode: state.bookHubTab, bsfaFromApp: true }, '', bookUrl.pathname + bookUrl.search);
+          } catch (_) {}
+          renderLibrary();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         };
       });
     }
@@ -6435,6 +7379,7 @@
       if (typeof syncQtCompleteBox === 'function') syncQtCompleteBox(study);
       if (typeof injectPerQuestionBibleButtons === 'function') injectPerQuestionBibleButtons(study);
       if (typeof buildReaderSectionTabs === 'function') buildReaderSectionTabs();
+      if (typeof renderReaderDepthBridge === 'function') renderReaderDepthBridge(study);
 
       // Silent background prefetch of next guide
       const idx = state.currentList.findIndex(x => x.id === study.id);
@@ -6443,35 +7388,97 @@
       }
     }
 
+    function renderReaderDepthBridge(study) {
+      const box = document.getElementById('reader-depth-bridge');
+      if (!box) return;
+      if (!study || state.qtSession) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      const catalog = (state.studiesByLang && state.studiesByLang[state.lang]) || [];
+      const isKo = state.lang === 'km';
+      const curMode = (study.mode || '').toLowerCase();
+      const bOrd = Number(study.bookOrder || 0);
+      const chNum = Number(study.chapter || parseVerseTuple(study)[1] || 0);
+      const bookMeta = BOOK_BY_ORDER.get(bOrd);
+      const bookName = bookMeta ? (isKo ? bookMeta.ko : bookMeta.en) : (study.book || '');
+
+      const bookAll = catalog.filter(x => Number(x.bookOrder) === bOrd);
+      const chStudies = bookAll.filter(x => (x.mode || '').toLowerCase() === 'chapter').sort(compareStudies);
+      const disectAll = bookAll.filter(x => (x.mode || '').toLowerCase() === 'disect').sort(compareStudies);
+      const sameChDisects = disectAll.filter(x => Number(x.chapter || parseVerseTuple(x)[1] || 0) === chNum);
+      const sameChStudy = chStudies.find(x => Number(x.chapter || parseVerseTuple(x)[1] || 0) === chNum);
+
+      let html = '';
+      if (curMode === 'chapter' && sameChDisects.length > 0) {
+        html = `
+          <div class="reader-depth-title">✦ ${escapeHtml(isKo ? `${bookName} ${chNum}장 더 깊이보기 (절별 깊이보기)` : `Go Deeper in ${bookName} ${chNum} (Verse-by-Verse)`)}</div>
+          <div class="reader-depth-pills">
+            ${sameChDisects.map(d => `<button type="button" class="reader-depth-pill primary" data-bridge-id="${escapeHtml(d.id)}" data-bridge-mode="disect">${escapeHtml(d.verseRange || d.label)} →</button>`).join('')}
+          </div>
+        `;
+      } else if (curMode === 'disect' && (sameChStudy || sameChDisects.length > 1)) {
+        html = `
+          <div class="reader-depth-title">📖 ${escapeHtml(isKo ? `${bookName} ${chNum}장 말씀 연결` : `${bookName} Chapter ${chNum} Study Flow`)}</div>
+          <div class="reader-depth-pills">
+            ${sameChStudy ? `<button type="button" class="reader-depth-pill secondary" data-bridge-id="${escapeHtml(sameChStudy.id)}" data-bridge-mode="chapter">📖 ${escapeHtml(isKo ? `${chNum}장 전체 묵상` : `Ch. ${chNum} Overview`)}</button>` : ''}
+            ${sameChDisects.map(d => `<button type="button" class="reader-depth-pill${d.id === study.id ? ' is-current' : ''}" data-bridge-id="${escapeHtml(d.id)}" data-bridge-mode="disect">${escapeHtml(d.verseRange || d.label)}</button>`).join('')}
+          </div>
+        `;
+      } else if (curMode === 'full' && chStudies.length > 0) {
+        const firstCh = chStudies[0];
+        html = `
+          <div class="reader-depth-title">📚 ${escapeHtml(isKo ? `${bookName} 장별 묵상으로 이어가기` : `Continue into ${bookName} Chapters`)}</div>
+          <div class="reader-depth-pills">
+            <button type="button" class="reader-depth-pill secondary" data-bridge-id="${escapeHtml(firstCh.id)}" data-bridge-mode="chapter">${escapeHtml(isKo ? `${bookName} ${firstCh.chapter || 1}장 시작하기 →` : `Start ${bookName} Ch. ${firstCh.chapter || 1} →`)}</button>
+          </div>
+        `;
+      }
+
+      if (!html) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = html;
+      box.classList.remove('hidden');
+      box.querySelectorAll('[data-bridge-id]').forEach(btn => {
+        btn.onclick = () => {
+          const targetId = btn.dataset.bridgeId;
+          const m = btn.dataset.bridgeMode;
+          const pool = m === 'disect' ? disectAll : chStudies;
+          const target = pool.find(x => x.id === targetId) || bookAll.find(x => x.id === targetId);
+          if (target) {
+            state.selectedBookOrder = bOrd;
+            state.bookHubTab = m === 'disect' ? 'disect' : 'chapter';
+            state.mode = state.bookHubTab;
+            openStudy(target, pool);
+          }
+        };
+      });
+    }
+
     let _sectionTabsScrollHandler = null;
     let _sectionTabsOutsideHandler = null;
 
     function teardownReaderSectionTabs() {
-      if (window._sectionTabsIdleTimer) {
-        clearTimeout(window._sectionTabsIdleTimer);
-        window._sectionTabsIdleTimer = null;
-      }
-      const rail = document.getElementById('reader-section-tabs');
-      if (rail) {
-        rail.classList.remove('visible', 'expanded', 'tucked');
-        rail.classList.add('hidden');
-        rail.innerHTML = '';
+      const pile = document.getElementById('reader-sticky-pile');
+      if (pile) {
+        pile.classList.add('hidden');
+        pile.innerHTML = '';
       }
       if (_sectionTabsScrollHandler) {
         window.removeEventListener('scroll', _sectionTabsScrollHandler);
         _sectionTabsScrollHandler = null;
       }
-      if (_sectionTabsOutsideHandler) {
-        document.removeEventListener('click', _sectionTabsOutsideHandler);
-        _sectionTabsOutsideHandler = null;
-      }
     }
 
     function buildReaderSectionTabs() {
       teardownReaderSectionTabs();
-      const rail = document.getElementById('reader-section-tabs');
+      const pile = document.getElementById('reader-sticky-pile');
       const bodyEl = document.getElementById('reader-body');
-      if (!rail || !bodyEl) return;
+      if (!pile || !bodyEl) return;
 
       const isKo = state.lang === 'km';
       const items = [];
@@ -6482,136 +7489,101 @@
         const rawEl = card.querySelector('.prayer-toggle-title, h2, h3, .leader-bar-title');
         const rawText = rawEl ? (rawEl.textContent || '').trim() : '';
         let kind = 'theme';
-        let shortLabel = '';
+        let label = '';
 
-        let miniLabel = '';
         if (card.id === 'opening-prayer-card' || card.classList.contains('card-prayer') || /기도|prayer/i.test(rawText)) {
           kind = 'prayer';
-          shortLabel = isKo ? '기도문' : 'Prayer';
-          miniLabel = isKo ? '기도' : 'Pray';
+          label = isKo ? '🙏 기도문' : '🙏 Prayer';
         } else if (card.classList.contains('card-narrative') || /서사|연결|흐름|배경|narrative/i.test(rawText)) {
           kind = 'narrative';
-          shortLabel = isKo ? '서사 연결' : 'Narrative';
-          miniLabel = isKo ? '서사' : 'Flow';
+          label = isKo ? '🔗 서사 연결' : '🔗 Narrative';
         } else if (/핵심|주제|theme|core|key\s*point|overview|요약/i.test(rawText)) {
           kind = 'theme';
-          shortLabel = isKo ? '핵심 주제' : 'Key Theme';
-          miniLabel = isKo ? '핵심' : 'Key';
+          label = isKo ? '✨ 핵심 주제' : '✨ Key Theme';
         } else if (card.classList.contains('card-questions') || /말씀\s*질문|질문|question/i.test(rawText)) {
           kind = 'questions';
-          shortLabel = isKo ? '말씀 질문' : 'Questions';
-          miniLabel = isKo ? '질문' : 'Q&A';
+          label = isKo ? '❓ 말씀 질문' : '❓ Questions';
         } else if (card.classList.contains('card-thinking') || /critical|thinking|적용|생각/i.test(rawText)) {
           kind = 'thinking';
-          shortLabel = 'Critical Thinking';
-          miniLabel = isKo ? '생각' : 'Think';
+          label = isKo ? '💭 Critical Thinking' : '💭 Critical Thinking';
         } else if (card.classList.contains('leader-section') || /리더|leader/i.test(rawText)) {
           kind = 'leader';
-          shortLabel = isKo ? '리더 해설' : 'Leader';
-          miniLabel = isKo ? '해설' : 'Lead';
+          label = isKo ? '🔑 리더 해설' : '🔑 Leader';
         } else {
-          shortLabel = rawText.replace(/^[^\w가-힣]+/, '').slice(0, 14) || (isKo ? `항목 ${idx + 1}` : `Part ${idx + 1}`);
-          miniLabel = shortLabel.slice(0, isKo ? 2 : 4);
+          const clean = rawText.replace(/^[^\w가-힣]+/, '').slice(0, 14);
+          label = clean || (isKo ? `항목 ${idx + 1}` : `Part ${idx + 1}`);
         }
 
-        const key = kind + '_' + shortLabel;
+        const key = kind + '_' + label;
         if (seenKinds.has(key)) return;
         seenKinds.add(key);
 
         if (!card.id) card.id = `bsfa-sec-${idx}`;
-        items.push({ el: card, id: card.id, kind, label: shortLabel, mini: miniLabel });
+        items.push({ el: card, id: card.id, kind, label });
       });
 
-      if (items.length < 2) return;
+      if (items.length < 1) return;
 
-      const stack = document.createElement('div');
-      stack.className = 'section-index-stack';
-      items.forEach((item, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'section-index-tab' + (idx === 0 ? ' active' : '');
-        btn.dataset.secTarget = item.id;
-        btn.dataset.secKind = item.kind;
-        btn.style.setProperty('--idx', String(idx));
-        btn.setAttribute('aria-label', item.label);
-        btn.title = item.label;
-        btn.innerHTML = `<span class="section-index-dot" aria-hidden="true"></span><span class="section-index-mini" aria-hidden="true">${escapeHtml(item.mini)}</span><span class="section-index-label">${escapeHtml(item.label)}</span>`;
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          if (item.kind === 'prayer' && item.el.classList.contains('prayer-collapsed')) {
-            const pBtn = document.getElementById('btn-opening-prayer-toggle');
-            if (pBtn) pBtn.click();
-          }
-          const topbarH = (document.getElementById('topbar')?.offsetHeight || 60) + 14;
-          const y = item.el.getBoundingClientRect().top + window.scrollY - topbarH;
-          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-          stack.querySelectorAll('.section-index-tab').forEach(b => b.classList.toggle('active', b === btn));
-          scheduleAutoTuck();
-        });
-        stack.appendChild(btn);
-      });
-
-      rail.appendChild(stack);
-      rail.classList.remove('hidden');
-
-      let isPointerOnRail = false;
-      const scheduleAutoTuck = () => {
-        if (window._sectionTabsIdleTimer) clearTimeout(window._sectionTabsIdleTimer);
-        // Auto-tuck back into right edge after 2.2s of idle so reading text is never covered
-        window._sectionTabsIdleTimer = setTimeout(() => {
-          if (!isPointerOnRail && rail.classList.contains('visible')) {
-            rail.classList.add('tucked');
-            rail.classList.remove('expanded');
-          }
-        }, 2200);
-      };
-
-      const wakeRail = () => {
-        rail.classList.remove('tucked');
-        scheduleAutoTuck();
-      };
-
-      rail.addEventListener('mouseenter', () => { isPointerOnRail = true; rail.classList.remove('tucked'); });
-      rail.addEventListener('mouseleave', () => { isPointerOnRail = false; scheduleAutoTuck(); });
-      rail.addEventListener('touchstart', () => {
-        if (rail.classList.contains('tucked')) wakeRail();
-        else scheduleAutoTuck();
-      }, { passive: true });
-
-      const updateActiveAndVisibility = () => {
-        if (document.getElementById('view-reader')?.classList.contains('hidden')) {
-          rail.classList.remove('visible', 'tucked');
+      let lastSignature = '';
+      const updateStickyPile = () => {
+        const readerView = document.getElementById('view-reader');
+        if (!readerView || readerView.classList.contains('hidden')) {
+          pile.classList.add('hidden');
           return;
         }
-        const shouldShow = window.scrollY > 90 || window.innerWidth >= 1180;
-        rail.classList.toggle('visible', shouldShow);
-        if (!shouldShow) {
-          rail.classList.remove('expanded', 'tucked');
-        } else {
-          wakeRail();
-        }
+        const topbarH = document.getElementById('topbar')?.offsetHeight || 46;
+        document.documentElement.style.setProperty('--topbar-h', topbarH + 'px');
+        const threshold = topbarH + (pile.classList.contains('hidden') ? 8 : pile.offsetHeight + 8);
 
-        const topOffset = (document.getElementById('topbar')?.offsetHeight || 60) + 90;
-        let activeIdx = 0;
-        for (let i = 0; i < items.length; i++) {
-          const rect = items[i].el.getBoundingClientRect();
-          if (rect.top <= topOffset) activeIdx = i;
-        }
-        stack.querySelectorAll('.section-index-tab').forEach((b, i) => {
-          b.classList.toggle('active', i === activeIdx);
+        const passed = [];
+        items.forEach(item => {
+          const rect = item.el.getBoundingClientRect();
+          if (rect.top < threshold) {
+            passed.push(item);
+          }
         });
+
+        const sig = passed.map(p => p.id).join('|');
+        if (sig === lastSignature) return;
+        lastSignature = sig;
+
+        if (passed.length === 0) {
+          pile.classList.add('hidden');
+          pile.innerHTML = '';
+          return;
+        }
+
+        pile.innerHTML = '';
+        passed.forEach((item, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'sticky-pile-chip' + (idx === passed.length - 1 ? ' is-latest' : '');
+          btn.textContent = item.label;
+          btn.addEventListener('click', () => {
+            if (item.kind === 'prayer' && item.el.classList.contains('prayer-collapsed')) {
+              document.getElementById('btn-opening-prayer-toggle')?.click();
+            }
+            if (item.kind === 'leader') {
+              const lBtn = document.getElementById('btn-leader-toggle');
+              const lWrap = document.getElementById('leader-wrap');
+              if (lBtn && lWrap && lWrap.classList.contains('hidden')) lBtn.click();
+            }
+            const tbH = document.getElementById('topbar')?.offsetHeight || 46;
+            const pileH = pile.offsetHeight || 0;
+            const y = item.el.getBoundingClientRect().top + window.scrollY - tbH - pileH - 8;
+            window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+          });
+          pile.appendChild(btn);
+        });
+        pile.classList.remove('hidden');
       };
 
-      _sectionTabsScrollHandler = updateActiveAndVisibility;
+      _sectionTabsScrollHandler = updateStickyPile;
       window.addEventListener('scroll', _sectionTabsScrollHandler, { passive: true });
-      _sectionTabsOutsideHandler = (e) => {
-        if (!rail.contains(e.target)) rail.classList.remove('expanded');
-      };
-      document.addEventListener('click', _sectionTabsOutsideHandler);
-      requestAnimationFrame(updateActiveAndVisibility);
+      updateStickyPile();
     }
 
-    function wireLeaderControls() {
+        function wireLeaderControls() {
       const wrap = document.getElementById('leader-wrap');
       if (!wrap) return;
       const isKoL = state.lang === 'km';
@@ -6636,8 +7608,22 @@
     function updateDockState() {
       const hasStudy = !!state.currentStudy;
       const idx = hasStudy ? state.currentList.findIndex(x => x.id === state.currentStudy.id) : -1;
-      document.getElementById('dock-prev').disabled = !hasStudy || idx <= 0;
-      document.getElementById('dock-next').disabled = !hasStudy || idx < 0 || idx >= state.currentList.length - 1;
+      const prevDis = !hasStudy || idx <= 0;
+      const nextDis = !hasStudy || idx < 0 || idx >= state.currentList.length - 1;
+      document.getElementById('dock-prev').disabled = prevDis;
+      document.getElementById('dock-next').disabled = nextDis;
+      const pf = document.getElementById('dock-prev-float');
+      const nf = document.getElementById('dock-next-float');
+      if (pf) pf.disabled = prevDis;
+      if (nf) nf.disabled = nextDis;
+      const tp = document.getElementById('reader-top-prev');
+      const tn = document.getElementById('reader-top-next');
+      const tlp = document.getElementById('lbl-top-prev');
+      const tln = document.getElementById('lbl-top-next');
+      if (tp) tp.disabled = prevDis;
+      if (tn) tn.disabled = nextDis;
+      if (tlp) tlp.textContent = state.qtSession ? (state.lang === 'km' ? '이전 Q.T.' : 'Prev Q.T.') : (state.lang === 'km' ? '이전 말씀' : 'Previous');
+      if (tln) tln.textContent = state.qtSession ? (state.lang === 'km' ? '다음 Q.T.' : 'Next Q.T.') : (state.lang === 'km' ? '다음 말씀' : 'Next');
       ['dock-leader', 'dock-bookmark', 'dock-share', 'dock-print'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.disabled = !hasStudy;
@@ -6900,6 +7886,17 @@
     document.getElementById('dock-leader').onclick = () => {
       const btn = document.getElementById('btn-leader-toggle');
       if (btn) btn.click();
+    };
+    document.getElementById('dock-lang').onclick = () => {
+      const nextLang = state.lang === 'km' ? 'em' : 'km';
+      const proxyBtn = document.querySelector('[data-lang-btn="' + nextLang + '"]');
+      if (proxyBtn) {
+        proxyBtn.click();
+      } else {
+        state.lang = nextLang;
+        localStorage.setItem('bsfa_lang', nextLang);
+        applyThemeAndFont();
+      }
     };
     document.getElementById('dock-aa').onclick = () => {
       document.getElementById('aa-popover').classList.toggle('open');
@@ -7170,7 +8167,7 @@
         e.preventDefault();
         deferredInstallPrompt = e;
         window.__bsfaDeferredPrompt = e;
-        if (!isStandalone && installBtn) installBtn.classList.remove('hidden');
+        // v1.6.2: keep #btn-install-app permanently hidden in topbar (Install lives inside Left Menu)
         if (typeof window.__bsfaOnInstallPromptReady === 'function') {
           window.__bsfaOnInstallPromptReady();
         }
@@ -10670,7 +11667,7 @@ ${ta.value.trim()}`.trim();
           scrollDelta = 0;
           return;
         }
-        // v1.6.1 Always-visible bottom dock: close popovers on scroll down, never hide the dock itself
+        // v1.6.2 Always-visible bottom dock: close popovers on scroll down, never hide the dock itself
         dock.classList.remove('dock-hidden');
         if (diff > 24) {
           if (morePop) morePop.classList.remove('open');
@@ -12769,7 +13766,12 @@ ${ta.value.trim()}`.trim();
           }
         } else {
           // Tab 2: Clean Unified (KOR+ENG) Bible Progress by Mode (Full 66 | Chapter 1,189 | Disect)
-          const curCatalog = (typeof state !== 'undefined' && Array.isArray(state.studies)) ? state.studies : [];
+          const CANONICAL_CHAPTERS = [
+            0,
+            50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,
+            28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22
+          ];
+          const curCatalog = (typeof state !== 'undefined' && state.studiesByLang && (state.studiesByLang[state.lang] || state.studiesByLang.km || state.studiesByLang.em)) || [];
           const totalByBook = new Map();
           curCatalog.forEach(s => {
             if ((s.mode || '').toLowerCase() === progBibleMode) {
@@ -12777,11 +13779,25 @@ ${ta.value.trim()}`.trim();
               if (ord > 0) totalByBook.set(ord, (totalByBook.get(ord) || 0) + 1);
             }
           });
+          if (progBibleMode === 'chapter') {
+            for (let ord = 1; ord <= 66; ord++) {
+              if (!totalByBook.get(ord)) totalByBook.set(ord, CANONICAL_CHAPTERS[ord] || 0);
+            }
+          } else if (progBibleMode === 'full') {
+            for (let ord = 1; ord <= 66; ord++) {
+              totalByBook.set(ord, 1);
+            }
+          }
+          // Deduplicate strictly by canonical key so legacy km-/em- keys never double-count!
+          const seenCanon = new Set();
           const doneByBook = new Map();
           let modeDoneTotal = 0;
           Object.entries(p.studies).forEach(([k, st]) => {
-            const m = (st && st.mode ? String(st.mode).toLowerCase() : (k.split('-')[0] || 'chapter'));
+            const canon = getCanonicalStudyKey(k);
+            if (!canon || seenCanon.has(canon)) return;
+            const m = (st && st.mode ? String(st.mode).toLowerCase() : (canon.split('-')[0] || 'chapter'));
             if (m !== progBibleMode) return;
+            seenCanon.add(canon);
             modeDoneTotal++;
             const ord = Number(st.bookOrder || 0);
             if (ord > 0) doneByBook.set(ord, (doneByBook.get(ord) || 0) + 1);
@@ -12906,7 +13922,7 @@ ${ta.value.trim()}`.trim();
               : 'Tap this combined <strong>☰ + Bible icon</strong> (auto-tucks cleanly on the left edge as you scroll) for <strong>Today\'s Q.T.</strong>, <strong>📊 Progress Calendar</strong>, <strong>☁️ Cloud Sync</strong>, and this <strong>Tips Tour</strong>!'
           },
           {
-            selector: '#main-lang-switcher',
+            selector: '#dock-lang',
             scrollTop: true,
             title: isKo ? '🌐 한국어 · English 원터치 전환' : '🌐 Instant Korean & English Switch',
             desc: isKo
@@ -12914,7 +13930,7 @@ ${ta.value.trim()}`.trim();
               : 'Tap <strong>English</strong> or <strong>한국어</strong> anytime to switch the entire app and every Bible study immediately.'
           },
           {
-            selector: qtDocked ? '#btn-float-qt-tab' : '#qt-float-fab',
+            selector: '#topbar-qt-btn',
             title: isKo ? '📖 오늘의 Q.T. (생명의 삶 · 매일성경)' : "📖 Today's Q.T. (Living Life & Daily Bible)",
             desc: isKo
               ? '떠다니는 <strong>오늘의 Q.T.</strong> 버블을 한 번 누르면 <strong>생명의 삶 · 매일성경</strong>이 열리고, 그 뒤로는 왼쪽 메뉴 버튼 바로 아래에 깔끔하게 자리잡아요!'
@@ -13150,6 +14166,14 @@ ${ta.value.trim()}`.trim();
         const tEl = document.getElementById('lbl-qt-float-title');
         const sEl = document.getElementById('lbl-qt-float-sub');
         const hEl = document.getElementById('lbl-qt-sheet-heading');
+        const topQtBtn = document.getElementById('topbar-qt-btn');
+        const topQtLbl = document.getElementById('lbl-topbar-qt');
+        if (topQtBtn) topQtBtn.classList.toggle('is-done', anyDone);
+        if (topQtLbl) {
+          topQtLbl.textContent = anyDone
+            ? (isKo ? '✓ 오늘 Q.T.' : '✓ Q.T. Done')
+            : (isKo ? '오늘의 Q.T.' : "Today's Q.T.");
+        }
         if (tEl) {
           tEl.textContent = anyDone
             ? (isKo ? '✓ 오늘 Q.T. 완료' : '✓ Q.T. Done Today')
@@ -13202,8 +14226,8 @@ ${ta.value.trim()}`.trim();
         function getBounds() {
           const w = fab.offsetWidth || 184;
           const h = fab.offsetHeight || 58;
-          const topPad = (document.getElementById('topbar')?.offsetHeight || 58) + 12;
-          const bottomPad = (document.body.classList.contains('dock-visible') || document.body.classList.contains('in-reader')) ? 86 : 20;
+          const _navEl = document.querySelector('#view-library .nav-bar'); const _navBot = (_navEl && _navEl.offsetParent !== null) ? _navEl.getBoundingClientRect().bottom : 0; const topPad = Math.max((document.getElementById('topbar')?.offsetHeight || 58) + 14, _navBot + 16);
+          const bottomPad = window.innerWidth <= 640 ? 215 : 120;
           return {
             minX: 10,
             maxX: Math.max(10, window.innerWidth - w - 10),
@@ -13387,7 +14411,7 @@ ${ta.value.trim()}`.trim();
       syncQtFloatBubble();
 
       // =========================================================================
-      // v1.6.1 Auto-Tuck Left-Edge Menu Tab (2.2s idle timing) + Reader FAB Declutter
+      // v1.6.2 Auto-Tuck Left-Edge Menu Tab (2.2s idle timing) + Reader FAB Declutter
       // =========================================================================
       (function initV16MenuAndQtTabs() {
         const floatTab = document.getElementById('btn-float-menu-tab');
@@ -13421,11 +14445,11 @@ ${ta.value.trim()}`.trim();
           scheduleTabsTuck();
         };
         const updateTabsVisibility = () => {
-          const scrolled = window.scrollY > 72;
+          const scrolled = window.scrollY > 150;
           const qtDocked = !!localStorage.getItem(QT_BUBBLE_CLICKED_KEY);
           if (floatTab) floatTab.classList.toggle('visible', scrolled);
-          if (qtTab) qtTab.classList.toggle('visible', qtDocked);
-          if (scrolled || qtDocked) {
+          if (qtTab) qtTab.classList.toggle('visible', scrolled && qtDocked);
+          if (scrolled) {
             wakeTabs();
           } else {
             if (floatTab) floatTab.classList.remove('tucked');
@@ -13457,7 +14481,20 @@ ${ta.value.trim()}`.trim();
         updateTabsVisibility();
       })();
 
-      // v1.6.1 Scope Bridge: expose progress, notes, and Q.T. helpers to top-level reader/library callers
+      // v1.6.2 Scope Bridge: expose progress, notes, and Q.T. helpers to top-level reader/library callers
+      document.getElementById('dock-prev-float')?.addEventListener('click', () => document.getElementById('dock-prev')?.click());
+      document.getElementById('dock-next-float')?.addEventListener('click', () => document.getElementById('dock-next')?.click());
+      document.getElementById('reader-top-prev')?.addEventListener('click', () => document.getElementById('dock-prev')?.click());
+      document.getElementById('reader-top-next')?.addEventListener('click', () => document.getElementById('dock-next')?.click());
+      document.getElementById('topbar-qt-btn')?.addEventListener('click', () => {
+        if (typeof openQtFloatSheet === 'function') openQtFloatSheet();
+        else document.getElementById('btn-float-qt-tab')?.click();
+      });
+      document.getElementById('btn-topbar-theme-toggle')?.addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('bsfa_theme', state.theme); } catch (_) {}
+        applyThemeAndFont();
+      });
       document.getElementById('topbar-center-title')?.addEventListener('click', () => {
         if (typeof goBackToLibrary === 'function') goBackToLibrary();
         else window.scrollTo({ top: 0, behavior: 'smooth' });
