@@ -47,7 +47,7 @@
           <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For All" />
           <span class="brand-update-dot hidden" id="brand-update-dot" aria-hidden="true"></span>
         </span>
-        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v1.7.0</span>
+        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v1.7.1</span>
         <span class="brand-sub hidden" id="brand-sub" aria-hidden="true">Family Worship Guide</span>
       </div>
       <div class="topbar-qt-center">
@@ -164,15 +164,8 @@
           </button>
         </nav>
 
-        <div class="left-drawer-lang-row">
-          <span style="font-size:0.78rem;font-weight:700;color:var(--text-muted);">🌐 Language</span>
-          <div class="seg-control" role="group" aria-label="Menu Language">
-            <button type="button" class="seg-btn" data-lang-btn="km">한국어</button>
-            <button type="button" class="seg-btn" data-lang-btn="em">English</button>
-          </div>
-        </div>
         <div class="left-drawer-foot">
-          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v1.7.0</div>
+          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v1.7.1</div>
         </div>
       </div>
 
@@ -305,6 +298,22 @@
 
     <!-- Reader View -->
     <section id="view-reader" class="hidden">
+      <div id="reader-audio-bar" class="reader-audio-bar hidden" role="region" aria-label="Now Playing Audio Controls">
+        <div class="reader-audio-inner">
+          <div class="reader-audio-meta">
+            <span class="audio-now-title" id="audio-section-title"></span>
+            <span class="audio-progress-pill" id="audio-progress-pill" aria-live="polite"></span>
+          </div>
+          <div class="reader-audio-controls">
+            <button type="button" class="audio-btn audio-btn-icon" id="btn-audio-restart" aria-label="Restart section from beginning" title="Restart">⏮</button>
+            <button type="button" class="audio-btn audio-btn-icon" id="btn-audio-prev" aria-label="Previous paragraph">‹</button>
+            <button type="button" class="audio-btn audio-btn-play" id="btn-audio-play" aria-label="Pause or resume">⏸</button>
+            <button type="button" class="audio-btn audio-btn-icon" id="btn-audio-next" aria-label="Next paragraph">›</button>
+            <button type="button" class="audio-speed-btn" id="btn-audio-speed" aria-label="Playback speed 1.0x">1.0x</button>
+            <button type="button" class="audio-btn audio-btn-icon audio-btn-close" id="btn-audio-stop" aria-label="Close audio bar" title="Close">✕</button>
+          </div>
+        </div>
+      </div>
       <div id="reader-sticky-pile" class="reader-sticky-pile hidden" aria-label="Section Quick Jump"></div>
       <div class="reader-container">
         <div class="reader-top-nav" id="reader-top-nav">
@@ -786,7 +795,8 @@
   <script defer src="./assets/js/bible.js"></script>
   <script defer src="./assets/js/notes.js"></script>
   <script defer src="./assets/js/shell-sync.js"></script>
+  <script defer src="./assets/js/audio.js"></script>
   <script defer src="./assets/js/boot.js"></script>
-<!-- Cloudflare Web Analytics (Production Only) --><script>(function(){if(location.hostname==='westhamva.github.io'){var s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "32e1d4627f8b41409ece809b0e4626b2"}');document.body.appendChild(s);}})();</script><!-- End Cloudflare Web Analytics -->
+<!-- Cloudflare Web Analytics (Production Only) --><script>(function(){if(location.hostname==='westhamva.github.io'){var s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "32e1d4627f8b41409ece809b0e4626b2"}');document.body.appendChild(s);}})();</script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
