@@ -4536,6 +4536,93 @@
       color: #ffffff !important;
       box-shadow: 0 2px 10px rgba(63, 114, 138, 0.38) !important;
     }
+    /* v1.6.4 RC8: Compact Topbar "Q.T. | 생명 / 매일" Switcher inside Containerized Q.T. Mode */
+    .topbar-qt-center {
+      justify-self: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+    }
+    .topbar-qt-switcher {
+      display: none !important;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 4px 3px 8px;
+      max-width: 100%;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+    body.qt-container-mode #topbar-qt-btn {
+      display: none !important;
+    }
+    body.qt-container-mode #topbar-qt-switcher {
+      display: inline-flex !important;
+    }
+    .topbar-qt-label-btn {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12px !important;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      padding: 2px 4px 2px 2px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .topbar-qt-label-btn:hover {
+      opacity: 0.8;
+    }
+    .topbar-qt-pill-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+    }
+    .topbar-qt-plan-pill {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 11.5px !important;
+      font-weight: 700;
+      line-height: 1.15;
+      padding: 4px 9px !important;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .topbar-qt-plan-pill[data-topbar-qt-plan="living_life"].active {
+      background: #B55239 !important;
+      color: #ffffff !important;
+      font-weight: 800 !important;
+      box-shadow: 0 1px 5px rgba(181, 82, 57, 0.34);
+    }
+    [data-theme="dark"] .topbar-qt-plan-pill[data-topbar-qt-plan="living_life"].active {
+      background: #C96A50 !important;
+      color: #ffffff !important;
+    }
+    .topbar-qt-plan-pill[data-topbar-qt-plan="maeil"].active {
+      background: #2E5266 !important;
+      color: #ffffff !important;
+      font-weight: 800 !important;
+      box-shadow: 0 1px 5px rgba(46, 82, 102, 0.34);
+    }
+    [data-theme="dark"] .topbar-qt-plan-pill[data-topbar-qt-plan="maeil"].active {
+      background: #3F728A !important;
+      color: #ffffff !important;
+    }
     /* Always-visible #bottom-dock — never hide off-screen */
     .bottom-dock.dock-hidden {
       transform: none !important;
@@ -5750,7 +5837,16 @@
         <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v1.6.4</span>
         <span class="brand-sub hidden" id="brand-sub" aria-hidden="true">Family Worship Guide</span>
       </div>
-      <button type="button" class="v162-topbar-qt-pill" id="topbar-qt-btn" title="Today's Q.T." aria-label="Today's Q.T."><span aria-hidden="true">📖</span><span id="lbl-topbar-qt">오늘의 Q.T.</span><span class="topbar-qt-caret" aria-hidden="true">▾</span></button>
+      <div class="topbar-qt-center">
+        <button type="button" class="v162-topbar-qt-pill" id="topbar-qt-btn" title="Today's Q.T." aria-label="Today's Q.T."><span aria-hidden="true">📖</span><span id="lbl-topbar-qt">오늘의 Q.T.</span><span class="topbar-qt-caret" aria-hidden="true">▾</span></button>
+        <div class="topbar-qt-switcher" id="topbar-qt-switcher" role="group" aria-label="Q.T. Plan Switcher">
+          <button type="button" class="topbar-qt-label-btn" id="topbar-qt-label-btn" title="Today's Q.T. Details" aria-label="Open Today's Q.T. Details">Q.T.</button>
+          <div class="topbar-qt-pill-group" role="tablist" aria-label="Switch Living Life or Daily Bible">
+            <button type="button" role="tab" class="topbar-qt-plan-pill" id="topbar-qt-pill-ll" data-topbar-qt-plan="living_life" aria-selected="true">생명</button>
+            <button type="button" role="tab" class="topbar-qt-plan-pill" id="topbar-qt-pill-maeil" data-topbar-qt-plan="maeil" aria-selected="false">매일</button>
+          </div>
+        </div>
+      </div>
       <div class="topbar-controls">
         <button class="topbar-update-pill hidden" id="btn-topbar-update" type="button" title="What's New">
           <span class="update-pulse-dot" aria-hidden="true"></span><span id="lbl-topbar-update">새 버전</span>
@@ -9092,6 +9188,7 @@
       const isKo = state.lang === 'km';
       const curIdx = Math.max(0, sess.parts.findIndex(p => p.id === study.id));
       bar.classList.remove('hidden');
+      if (typeof syncQtFloatBubble === 'function') syncQtFloatBubble();
       bar.innerHTML = `
         <div class="qt-stepper-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
           <span>✦ ${escapeHtml(`${getQtPlanDisplayName(sess.plan, isKo)} Q.T. · ${sess.date}`)}</span>
@@ -14480,6 +14577,21 @@ ${ta.value.trim()}`.trim();
         if (hEl) {
           hEl.textContent = isKo ? '✨ 오늘의 10분 Q.T.' : "✨ Today's 10-Min Q.T.";
         }
+        const activePlan = (state.qtSession && state.qtSession.plan) || getActiveQtPlan();
+        const llPill = document.getElementById('topbar-qt-pill-ll');
+        const maeilPill = document.getElementById('topbar-qt-pill-maeil');
+        if (llPill) {
+          llPill.textContent = isKo ? '생명' : 'Living';
+          const isLL = activePlan !== 'maeil';
+          llPill.classList.toggle('active', isLL);
+          llPill.setAttribute('aria-selected', String(isLL));
+        }
+        if (maeilPill) {
+          maeilPill.textContent = isKo ? '매일' : 'Daily';
+          const isM = activePlan === 'maeil';
+          maeilPill.classList.toggle('active', isM);
+          maeilPill.setAttribute('aria-selected', String(isM));
+        }
       }
 
       function openQtFloatSheet() {
@@ -14789,6 +14901,25 @@ ${ta.value.trim()}`.trim();
       document.getElementById('topbar-qt-btn')?.addEventListener('click', () => {
         if (typeof openQtFloatSheet === 'function') openQtFloatSheet();
         else document.getElementById('btn-float-qt-tab')?.click();
+      });
+      document.getElementById('topbar-qt-label-btn')?.addEventListener('click', () => {
+        if (typeof openQtFloatSheet === 'function') openQtFloatSheet();
+      });
+      document.querySelectorAll('[data-topbar-qt-plan]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const nextPlan = btn.dataset.topbarQtPlan;
+          if (!nextPlan || (state.qtSession && state.qtSession.plan === nextPlan)) return;
+          if (typeof flushAnyOpenNoteInputs === 'function') flushAnyOpenNoteInputs();
+          state.activeQtPlan = nextPlan;
+          try { localStorage.setItem('bsfa_qt_plan', nextPlan); } catch (_) {}
+          const catalog = await loadLanguageCatalog(state.lang);
+          const nextSess = await resolveQtSession(nextPlan, catalog, getDailyQtDateKey());
+          if (nextSess && nextSess.parts && nextSess.parts.length) {
+            await openLivingLifePart(nextSess, 0);
+            if (typeof renderDailyQtCard === 'function') await renderDailyQtCard(catalog);
+            if (typeof syncQtFloatBubble === 'function') syncQtFloatBubble();
+          }
+        });
       });
       document.getElementById('btn-topbar-theme-toggle')?.addEventListener('click', () => {
         state.theme = state.theme === 'dark' ? 'light' : 'dark';
