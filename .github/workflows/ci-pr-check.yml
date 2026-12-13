@@ -1,13 +1,15 @@
 name: CI PR Quality Gate
 
 on:
+  push:
+    branches: [test]
   pull_request:
     branches: [main, test]
   workflow_dispatch:
 
 jobs:
   validate:
-    name: Integrity, Schema, Unit & Smoke Tests
+    name: Integrity, Parity, PII, Unit & 3-Viewport Smoke Tests
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -31,7 +33,7 @@ jobs:
             pip install requests beautifulsoup4 google-auth
           fi
 
-      - name: Run Fence Guard, HTML/CSS/JS Integrity & Schema Contract
+      - name: Run Fence Guard, PII/Secret Scan, SW/Release Parity & Asset Integrity
         run: node tests/ci/check_integrity.mjs
 
       - name: Run Sync & CI Python Compile & Unit Tests
@@ -44,11 +46,11 @@ jobs:
             tests/ci/split_manifests.py
           python -m unittest discover -s tests/ci -p "test_*.py" -v
 
-      - name: Install Playwright Chromium for Smoke Test
+      - name: Install Playwright Chromium for 3-Viewport Smoke Test
         run: |
           npm init -y > /dev/null 2>&1 || true
           npm install --no-save playwright
           npx playwright install chromium
 
-      - name: Run Headless Browser Smoke Test
+      - name: Run 3-Viewport Headless Browser Smoke Test
         run: node tests/ci/smoke_test.mjs

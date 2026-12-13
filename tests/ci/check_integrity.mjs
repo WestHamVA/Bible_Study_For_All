@@ -6,13 +6,21 @@ const ROOT = process.cwd();
 const APP_DIR = path.join(ROOT, "bible_study_for_all_git_starter");
 const INDEX_PATH = path.join(APP_DIR, "index.html");
 const SW_PATH = path.join(APP_DIR, "sw.js");
+const RELEASE_PATH = path.join(APP_DIR, "data", "release.json");
 const SYNC_PATH = path.join(APP_DIR, "scripts", "sync_drive.py");
 const ASSETS_DIR = path.join(APP_DIR, "assets");
 
 const errors = [];
 
-// 1. Markdown Fence Guard across .html, .css, .js, .mjs, .py, .yml, .yaml
-const EXTS = new Set([".html", ".css", ".js", ".mjs", ".py", ".yml", ".yaml"]);
+// 1. Markdown Fence Guard & Public-Repo PII / Secret Scan
+const EXTS = new Set([".html", ".css", ".js", ".mjs", ".py", ".yml", ".yaml", ".json"]);
+const SECRET_PATTERNS = [
+  { name: "Google API key", re: /\bAIza[0-9A-Za-z_-]{35}\b/ },
+  { name: "Private Key block", re: /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/ },
+  { name: "GitHub PAT", re: /\b(?:ghp|github_pat)_[0-9A-Za-z_]{20,}\b/ },
+  { name: "Personal Gmail address", re: /\b[a-zA-Z0-9._%+-]+@gmail\.com\b/i }
+];
+
 function walk(dir, callback) {
   if (!fs.existsSync(dir)) return;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -24,10 +32,16 @@ function walk(dir, callback) {
 }
 
 walk(ROOT, (full) => {
-  if (EXTS.has(path.extname(full))) {
-    const content = fs.readFileSync(full, "utf8");
-    if (/^\s*```/m.test(content)) {
-      errors.push(`Fence Guard: Stray markdown backticks found in ${path.relative(ROOT, full)}`);
+  const ext = path.extname(full);
+  if (!EXTS.has(ext)) return;
+  const rel = path.relative(ROOT, full);
+  const content = fs.readFileSync(full, "utf8");
+  if (ext !== ".json" && /^\s*```/m.test(content)) {
+    errors.push(`Fence Guard: Stray markdown backticks found in ${rel}`);
+  }
+  for (const pat of SECRET_PATTERNS) {
+    if (pat.re.test(content)) {
+      errors.push(`PII/Secret Guard: Detected ${pat.name} in public repo file ${rel}`);
     }
   }
 });
@@ -117,7 +131,6 @@ const checkedJsFiles = new Set();
 const checkedCssFiles = new Set();
 const frontendSources = [html];
 
-// Check inline <script> blocks and local <script src="..."> references
 const scriptMatches = [...html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
 scriptMatches.forEach((match, idx) => {
   const attrs = match[1] || "";
@@ -149,7 +162,6 @@ scriptMatches.forEach((match, idx) => {
   }
 });
 
-// Check local <link rel="stylesheet" href="..."> references
 const linkMatches = [...html.matchAll(/<link\b([^>]+)>/gi)];
 for (const match of linkMatches) {
   const attrs = match[1] || "";
@@ -168,7 +180,6 @@ for (const match of linkMatches) {
   }
 }
 
-// Also validate any additional modular .js/.mjs/.css files under assets/ (e.g. ES module imports)
 walk(ASSETS_DIR, (full) => {
   const ext = path.extname(full).toLowerCase();
   if ((ext === ".js" || ext === ".mjs") && !checkedJsFiles.has(full)) {
@@ -181,13 +192,31 @@ walk(ASSETS_DIR, (full) => {
   }
 });
 
-// 3. Service Worker JS Syntax & Local Asset Reference Check
+// 3. Service Worker Syntax, CORE_ASSETS & sw.js <-> data/release.json Parity Check
 checkJsSyntax(SW_PATH, "sw.js");
 const swCode = fs.readFileSync(SW_PATH, "utf8");
 for (const m of swCode.matchAll(/['"](\.\/assets\/[^'"]+)['"]/g)) {
   const assetPath = resolveAppAsset(m[1]);
   if (!assetPath || !fs.existsSync(assetPath)) {
     errors.push(`SW Asset Integrity: sw.js references missing asset "${m[1]}"`);
+  }
+}
+
+if (fs.existsSync(RELEASE_PATH)) {
+  try {
+    const relJson = JSON.parse(fs.readFileSync(RELEASE_PATH, "utf8"));
+    const baseVer = String(relJson.version || "").split("+")[0].trim();
+    const swMatch = swCode.match(/CACHE_NAME\s*=\s*['"]bsfa-v(\d+)-(\d+)-(\d+)['"]/);
+    if (!swMatch) {
+      errors.push("Version Parity: sw.js CACHE_NAME must follow bsfa-vX-Y-Z format");
+    } else if (baseVer) {
+      const swVer = `${swMatch[1]}.${swMatch[2]}.${swMatch[3]}`;
+      if (swVer !== baseVer) {
+        errors.push(`Version Parity: sw.js (${swVer}) does not match data/release.json (${baseVer})`);
+      }
+    }
+  } catch (err) {
+    errors.push(`Release JSON Integrity: Failed to parse data/release.json (${err.message})`);
   }
 }
 
@@ -208,5 +237,5 @@ if (errors.length > 0) {
   process.exit(1);
 }
 console.log(
-  `PASS: Fence Guard, HTML/CSS/JS Integrity (${checkedJsFiles.size} modular JS, ${checkedCssFiles.size} CSS), and Schema Contract checks passed.`
+  `PASS: Fence Guard, PII/Secret Scan, SW/Release Parity, HTML/CSS/JS Integrity (${checkedJsFiles.size} modular JS, ${checkedCssFiles.size} CSS), and Schema Contract checks passed.`
 );

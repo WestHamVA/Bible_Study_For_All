@@ -389,7 +389,6 @@
       }
 
       async function checkRelease(force) {
-        if (SUPPRESS_STAGING_ALERTS) return;
         const now = Date.now();
         if (!force && now - lastCheckAt < 10000) return;
         lastCheckAt = now;
@@ -399,12 +398,15 @@
           const data = await res.json();
           if (!data || !data.version) return;
 
-          // Respect userFacing === false contract: silently record version without modal or notification
+          // Always populate latest release metadata & version tags (including staging)
           window.__bsfaLatestRelease = data;
           if (data && data.version) {
             const vt = document.getElementById('app-ver-tag'); if (vt) vt.textContent = 'v' + data.version;
             const lv = document.getElementById('left-nav-ver-btn'); if (lv) lv.textContent = 'Bible Study For All · v' + data.version;
           }
+          // Suppress staging auto-reload / update popups while keeping What's New metadata fresh
+          if (SUPPRESS_STAGING_ALERTS) return;
+          // Respect userFacing === false contract: silently record version without modal or notification
           if (data.userFacing === false) {
             try { localStorage.setItem(VERSION_KEY, String(data.version)); } catch (_) {}
             return;
