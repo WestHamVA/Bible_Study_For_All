@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Bible Study For All — Family Worship Guide</title>
+  <meta name="description" content="Free, bilingual (Korean & English) Family Worship Bible Study PWA across all 66 books." />
+  <meta name="theme-color" content="#FAF9F6" id="meta-theme-color" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Bible Study" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/styles.css" />
+  <script>
+    (function(){
+      try {
+        var fs = Number(localStorage.getItem('bsfa_fontSize')) || 18;
+        var rootPx = fs <= 15 ? 13 : (fs >= 26 ? 22 : (fs >= 21 ? 19 : 16));
+        var scaleTag = fs <= 15 ? '75' : (fs >= 26 ? '150' : (fs >= 21 ? '125' : '100'));
+        document.documentElement.style.fontSize = rootPx + 'px';
+        document.documentElement.style.setProperty('--reader-size', fs + 'px');
+        document.documentElement.setAttribute('data-app-scale', scaleTag);
+        var th = localStorage.getItem('bsfa_theme');
+        if (th) document.documentElement.setAttribute('data-theme', th);
+        var savedLang = localStorage.getItem('bsfa_lang');
+        var initLang = (savedLang === 'km' || savedLang === 'em')
+          ? savedLang
+          : (String((navigator && navigator.language) || '').toLowerCase().indexOf('ko') === 0 ? 'km' : 'em');
+        document.documentElement.lang = initLang === 'km' ? 'ko' : 'en';
+      } catch (_) {}
+    })();
+  </script>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <div class="brand v16-menu-pill" id="btn-home" title="Menu / Home" role="button" tabindex="0" aria-label="Open Navigation Menu">
+        <span class="v16-burger-ico" aria-hidden="true">☰</span>
+        <span class="brand-icon-wrap">
+          <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For All" />
+          <span class="brand-update-dot hidden" id="brand-update-dot" aria-hidden="true"></span>
+        </span>
+        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v1.7.1</span>
+        <span class="brand-sub hidden" id="brand-sub" aria-hidden="true">Family Worship Guide</span>
+      </div>
+      <div class="topbar-qt-center">
+        <button type="button" class="v162-topbar-qt-pill" id="topbar-qt-btn" title="Today's Q.T." aria-label="Today's Q.T."><span aria-hidden="true">📖</span><span id="lbl-topbar-qt">오늘의 Q.T.</span><span class="topbar-qt-caret" aria-hidden="true">▾</span></button>
+        <div class="topbar-qt-switcher" id="topbar-qt-switcher" role="group" aria-label="Q.T. Plan Switcher">
+          <span class="topbar-qt-label-static" id="topbar-qt-label-btn">Q.T.</span>
+          <div class="topbar-qt-pill-group" role="tablist" aria-label="Switch Living Life or Daily Bible">
+            <button type="button" role="tab" class="topbar-qt-plan-pill" id="topbar-qt-pill-ll" data-topbar-qt-plan="living_life" aria-selected="true">생명</button>
+            <button type="button" role="tab" class="topbar-qt-plan-pill" id="topbar-qt-pill-maeil" data-topbar-qt-plan="maeil" aria-selected="false">매일</button>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-controls">
+        <button class="topbar-update-pill hidden" id="btn-topbar-update" type="button" title="What's New">
+          <span class="update-pulse-dot" aria-hidden="true"></span><span id="lbl-topbar-update">새 버전</span>
+        </button>
+        <button class="v162-theme-toggle" id="btn-topbar-theme-toggle" type="button" title="Light / Dark Mode" aria-label="Toggle Light and Dark Mode">
+          <span id="ico-topbar-theme" aria-hidden="true">🌙</span>
+        </button>
+        <!-- Preserved DOM proxies (moved cleanly into Left Slide-Out Drawer in v1.2.0) -->
+        <button class="icon-btn hidden" id="btn-bookmarks-filter" type="button" title="Favorites" aria-hidden="true" tabindex="-1">
+          <span>☆</span><span id="lbl-top-favorites" class="top-fav-label">Favorites</span><span id="bm-count">0</span>
+        </button>
+        <button class="install-pill-btn hidden" id="btn-install-app" type="button" aria-hidden="true" tabindex="-1">
+          <span>↓</span><span id="lbl-install-app">Install App</span>
+        </button>
+        <button class="icon-btn hidden" id="btn-about-info" type="button" aria-hidden="true" tabindex="-1">
+          <span>ⓘ</span>
+        </button>
+        <button class="icon-btn hidden" id="dock-report" type="button" aria-hidden="true" tabindex="-1">
+          <span>⚑</span><span id="lbl-dock-report">Feedback</span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <!-- v1.6.2 Floating Auto-Tuck Left-Edge Menu Tab (mirrors right-side section rail 2.2s timing) -->
+  <button type="button" class="v16-float-menu-tab" id="btn-float-menu-tab" aria-label="Open Menu">
+    <span class="v16-burger-ico" aria-hidden="true">☰</span>
+    <img src="./icons/icon-192.png" alt="" />
+  </button>
+  <!-- v1.6.2 Separate Q.T. Left-Edge Tab (appears right below Menu after user clicks floating Q.T. bubble once) -->
+  <button type="button" class="v16-float-qt-tab" id="btn-float-qt-tab" aria-label="Today's Q.T.">
+    <span aria-hidden="true">📖</span>
+    <span id="lbl-float-qt-tab">Q.T.</span>
+  </button>
+
+  <!-- v1.2.0 Left Slide-Out Navigation Drawer (Home, Today's Q.T., Favorites, About Panel, Updates, Feedback, Install) -->
+  <div class="left-drawer-backdrop hidden" id="left-nav-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Navigation Menu">
+    <aside class="left-drawer" id="left-nav-drawer">
+      <div class="left-drawer-panel" id="left-nav-main-panel">
+        <div class="left-drawer-head">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <img src="./icons/icon-192.png" alt="Bible Study For All" style="width:38px;height:38px;border-radius:10px;box-shadow:0 3px 10px rgba(44,34,30,0.18);" />
+            <div>
+              <div style="font-family:var(--font-serif-en);font-weight:700;font-size:1rem;line-height:1.2;">Bible Study For All</div>
+              <div id="lbl-left-drawer-sub" style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">가족예배 성경공부</div>
+            </div>
+          </div>
+          <button class="v31-close-btn" id="btn-close-left-drawer" type="button" aria-label="Close">✕</button>
+        </div>
+
+        <nav class="left-drawer-list">
+          <button type="button" class="left-nav-item" id="left-nav-home">
+            <span class="left-nav-ico">🏠</span>
+            <span id="lbl-left-home">홈 (메인 화면)</span>
+          </button>
+          <button type="button" class="left-nav-item" id="left-nav-qt">
+            <span class="left-nav-ico">📖</span>
+            <span id="lbl-left-qt">오늘의 Q.T.</span>
+          </button>
+          <div class="left-qt-choices" id="left-nav-qt-choices" role="group" aria-label="Choose Q.T. Plan">
+            <button type="button" class="left-qt-choice-btn" id="left-nav-qt-living" data-left-qt-plan="living_life">📖 생명의 삶</button>
+            <button type="button" class="left-qt-choice-btn" id="left-nav-qt-maeil" data-left-qt-plan="maeil">📅 매일성경</button>
+          </div>
+          <button type="button" class="left-nav-item" id="left-nav-favorites">
+            <span class="left-nav-ico">☆</span>
+            <span id="lbl-left-fav">내 즐겨찾기</span>
+            <span class="left-nav-pill" id="left-nav-bm-count">0</span>
+          </button>
+          <button type="button" class="left-nav-item" id="left-nav-progress">
+            <span class="left-nav-ico">📊</span>
+            <span id="lbl-left-progress">나의 말씀 기록</span>
+            <span class="left-nav-pill" id="left-nav-progress-count">0</span>
+          </button>
+          <button type="button" class="left-nav-item" id="left-nav-cloud-sync">
+            <span class="left-nav-ico">☁️</span>
+            <span id="lbl-left-cloud-sync">노트 클라우드 동기화</span>
+            <span class="left-nav-pill hidden" id="left-nav-sync-badge" style="background:rgba(53,80,91,0.14);color:#35505B;">ON</span>
+          </button>
+
+          <div class="left-nav-divider"></div>
+
+          <button type="button" class="left-nav-item" id="left-nav-tips">
+            <span class="left-nav-ico">💡</span>
+            <span id="lbl-left-tips">앱 사용 가이드 (TIPS!)</span>
+          </button>
+          <button type="button" class="left-nav-item" id="left-nav-about">
+            <span class="left-nav-ico">ℹ️</span>
+            <span id="lbl-left-about">앱 소개 및 주석 출처</span>
+            <span class="left-nav-arrow">›</span>
+          </button>
+          <button type="button" class="left-nav-item" id="left-nav-updates">
+            <span class="left-nav-ico">✨</span>
+            <span id="lbl-left-updates">업데이트 소식</span>
+            <span class="left-nav-update-badge hidden" id="left-nav-update-badge">NEW</span>
+          </button>
+          <button type="button" class="left-nav-item" id="left-nav-feedback">
+            <span class="left-nav-ico">⚑</span>
+            <span id="lbl-left-feedback">피드백 보내기</span>
+          </button>
+          <button type="button" class="left-nav-item" id="left-nav-install">
+            <span class="left-nav-ico">📲</span>
+            <span id="lbl-left-install">앱 설치 가이드</span>
+          </button>
+        </nav>
+
+        <div class="left-drawer-foot">
+          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v1.7.1</div>
+        </div>
+      </div>
+
+      <!-- Nested Slide-Over About & Sources Panel (replaces main screen ⓘ icon) -->
+      <div class="left-drawer-panel hidden" id="left-nav-about-panel">
+        <div class="left-drawer-head">
+          <button type="button" class="left-back-btn" id="btn-left-about-back">← <span id="lbl-left-about-back">메뉴</span></button>
+          <button class="v31-close-btn" id="btn-close-left-drawer-about" type="button" aria-label="Close">✕</button>
+        </div>
+        <div class="left-about-scroll" id="left-about-content"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- v1.2.0 Blocking KakaoTalk In-App Browser Redirect Popup -->
+  <div class="v31-modal-backdrop hidden" id="kakao-escape-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-kakao-modal-title">
+    <div class="v31-modal-card kakao-escape-card">
+      <div class="modal-lang-bar" role="group" aria-label="Language Switcher">
+        <span class="modal-lang-ico" aria-hidden="true">🌐</span>
+        <div class="seg-control">
+          <button type="button" class="seg-btn" data-lang-btn="km">한국어</button>
+          <button type="button" class="seg-btn" data-lang-btn="em">English</button>
+        </div>
+      </div>
+      <div class="kakao-escape-badge">💬 KakaoTalk</div>
+      <img src="./icons/icon-192.png" alt="Bible Study For All" style="width:58px;height:58px;border-radius:14px;margin:10px auto 12px;display:block;box-shadow:0 6px 16px rgba(44,34,30,0.22);" />
+      <h3 class="v31-modal-title" id="lbl-kakao-modal-title" style="margin:0 0 8px;font-size:1.12rem;">외부 브라우저로 이동해 주세요</h3>
+      <p id="lbl-kakao-modal-desc" style="font-size:0.86rem;line-height:1.58;color:var(--text-muted);margin:0 0 18px;">
+        카카오톡 브라우저에서는 앱 설치와 일부 기능이 제한됩니다.<br/>아래 버튼을 눌러 <strong>Chrome 또는 Safari</strong>로 이동해 주세요!
+      </p>
+      <button type="button" class="kakao-escape-cta" id="btn-kakao-must-redirect">🌐 외부 브라우저로 이동하기</button>
+      <button type="button" class="kakao-escape-copy" id="btn-kakao-copy-fallback">🔗 이동이 안 되면 주소 복사하기</button>
+    </div>
+  </div>
+
+  <!-- v7.2 Auto-Hiding Floating Bottom Pill Dock (Reader Only) -->
+  <nav class="bottom-dock hidden" id="bottom-dock" aria-label="Reader controls">
+    <div class="reader-bar-inner">
+      <button class="dock-nav-chev" id="dock-prev-float" type="button" title="Previous Passage" aria-label="Previous Passage">‹</button>
+      <div class="reader-bar-left">
+        <button class="dock-btn" id="btn-back-library" type="button" title="Back to Books"><span>←</span><span id="lbl-back">Books</span></button>
+        <span class="reader-bar-title" id="sticky-passage-title"></span>
+      </div>
+      <span class="dock-sep" aria-hidden="true"></span>
+      <div class="reader-bar-actions">
+        <button class="dock-btn hidden" id="dock-bible" type="button" aria-hidden="true" tabindex="-1">
+          <span>📖</span><span id="lbl-dock-bible">Bible</span>
+        </button>
+        <button class="dock-btn hidden" id="dock-notes" type="button" aria-hidden="true" tabindex="-1">
+          <span>📝</span><span id="lbl-dock-notes">Notes</span>
+        </button>
+        <button class="dock-btn hidden" id="dock-complete" type="button" title="Mark Study Complete" aria-label="Mark Study Complete">
+          <span id="ico-dock-complete">○</span><span id="lbl-dock-complete">완료</span>
+        </button>
+        <button class="dock-btn" id="dock-bookmark" type="button" title="Favorites" aria-label="Favorites">
+          <span id="ico-dock-bm">☆</span><span id="lbl-dock-bm">Save</span>
+        </button>
+        <button class="dock-btn" id="dock-lang" type="button" title="Switch Korean / English" aria-label="Switch Korean and English">
+          <span id="ico-dock-lang" class="dock-lang-badge">한</span><span id="lbl-dock-lang">한/EN</span>
+        </button>
+        <button class="dock-btn" id="dock-aa" type="button" title="Font Size" aria-label="Font Size">
+          <span id="ico-dock-aa">Aa+</span><span id="lbl-dock-aa">Text</span>
+        </button>
+        <button class="dock-btn" id="dock-share" type="button" title="Share Link">
+          <span>↗</span><span id="lbl-dock-share">Share</span>
+        </button>
+        <button class="dock-btn" id="dock-more" type="button" title="More Tools" aria-label="More Tools">
+          <span>⋯</span><span id="lbl-dock-more">More</span>
+        </button>
+      </div>
+      <button class="dock-nav-chev" id="dock-next-float" type="button" title="Next Passage" aria-label="Next Passage">›</button>
+    </div>
+  </nav>
+
+  <!-- v7.4 Compact More Tools Sheet (Print, Alerts) -->
+  <div class="popover bottom-anchored" id="more-popover" role="menu">
+    <div class="more-grid" style="grid-template-columns: repeat(2, 1fr);">
+      <button class="more-tile hidden" id="dock-leader" type="button" aria-hidden="true" tabindex="-1">
+        <span class="more-tile-ico" id="ico-dock-leader">👁</span>
+        <span id="lbl-dock-leader">Leader</span>
+      </button>
+      <button class="more-tile" id="dock-print" type="button" title="Print Handout">
+        <span class="more-tile-ico">🖨</span>
+        <span id="lbl-dock-print">Print</span>
+      </button>
+      <button class="more-tile" id="btn-noti-toggle" type="button" title="Update Notifications">
+        <span class="more-tile-ico" id="ico-noti-bell">🔔</span>
+        <span id="lbl-dock-noti">Alerts</span>
+      </button>
+    </div>
+  </div>
+
+  <main id="app-main">
+    <!-- Library View -->
+    <section id="view-library">
+      <div class="install-hero-banner hidden" id="install-hero-banner" role="region" aria-label="Install App">
+        <div class="install-hero-left">
+          <img class="install-hero-icon" src="./icons/icon-192.png" alt="" />
+          <div>
+            <div class="install-hero-title" id="lbl-install-hero-title">앱으로 설치해서 더 편하게 사용하세요</div>
+            <div class="install-hero-sub" id="lbl-install-hero-sub">홈 화면에서 1초 만에 열기 · 오프라인 성경공부 지원</div>
+          </div>
+        </div>
+        <div class="install-hero-actions">
+          <button type="button" class="install-hero-cta" id="btn-install-hero-cta">↓ 앱 설치하기</button>
+          <button type="button" class="install-hero-close" id="btn-install-hero-close" aria-label="Dismiss">✕</button>
+        </div>
+      </div>
+      <div class="nav-bar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="search" id="search-input" placeholder="Search book, chapter, or verse (e.g. Genesis 15, 창세기 1)..." autocomplete="off" />
+        </div>
+        <div class="nav-toggles-row">
+          <div class="nav-toggles-left">
+            <div class="seg-control testament-seg" id="testament-switcher" role="group" aria-label="Testament">
+              <button type="button" class="seg-btn active" data-testament="OT" id="btn-sticky-ot">구약</button>
+              <button type="button" class="seg-btn" data-testament="NT" id="btn-sticky-nt">신약</button>
+            </div>
+
+          </div>
+          <div class="seg-control" id="mode-switcher" role="group" aria-label="Study Mode"></div>
+        </div>
+      </div>
+
+      <!-- Today Q.T. moved to Floating Thumb-Zone Bubble (#qt-float-fab) so Bibles start immediately -->
+      <div id="resume-slot"></div>
+      <div id="library-content"></div>
+    </section>
+
+    <!-- Reader View -->
+    <section id="view-reader" class="hidden">
+      <div id="reader-audio-bar" class="reader-audio-bar hidden" role="region" aria-label="Now Playing Audio Controls">
+        <div class="reader-audio-inner">
+          <div class="reader-audio-meta">
+            <span class="audio-now-title" id="audio-section-title"></span>
+            <span class="audio-progress-pill" id="audio-progress-pill" aria-live="polite"></span>
+          </div>
+          <div class="reader-audio-controls">
+            <button type="button" class="audio-btn audio-btn-icon" id="btn-audio-restart" aria-label="Restart section from beginning" title="Restart">⏮</button>
+            <button type="button" class="audio-btn audio-btn-icon" id="btn-audio-prev" aria-label="Previous paragraph">‹</button>
+            <button type="button" class="audio-btn audio-btn-play" id="btn-audio-play" aria-label="Pause or resume">⏸</button>
+            <button type="button" class="audio-btn audio-btn-icon" id="btn-audio-next" aria-label="Next paragraph">›</button>
+            <button type="button" class="audio-speed-btn" id="btn-audio-speed" aria-label="Playback speed 1.0x">1.0x</button>
+            <button type="button" class="audio-btn audio-btn-icon audio-btn-close" id="btn-audio-stop" aria-label="Close audio bar" title="Close">✕</button>
+          </div>
+        </div>
+      </div>
+      <div id="reader-sticky-pile" class="reader-sticky-pile hidden" aria-label="Section Quick Jump"></div>
+      <div class="reader-container">
+        <div class="reader-top-nav" id="reader-top-nav">
+          <button type="button" class="reader-top-nav-btn" id="reader-top-prev" aria-label="Previous Passage">‹ <span id="lbl-top-prev">이전 말씀</span></button>
+          <button type="button" class="reader-top-nav-btn" id="reader-top-next" aria-label="Next Passage"><span id="lbl-top-next">다음 말씀</span> ›</button>
+        </div>
+        <div class="breadcrumb hidden" style="margin-bottom:8px;" aria-hidden="true">
+          <span id="reader-crumb"></span>
+        </div>
+        <div class="reader-header" id="reader-header">
+          <div class="reader-kicker" id="reader-kicker"></div>
+          <h1 class="reader-title" id="reader-title"></h1>
+          <p class="reader-subtitle hidden" id="reader-subtitle"></p>
+        </div>
+        <div id="qt-stepper-bar" class="qt-stepper-bar hidden"></div>
+        <article class="reader-body" id="reader-body"></article>
+        <div class="qt-inline-note-card hidden" id="qt-inline-note-card">
+          <div class="qt-inline-note-head">
+            <span class="qt-inline-note-title" id="lbl-qt-inline-title">📝 Today's Q.T. Note</span>
+            <span class="qt-inline-note-status" id="lbl-qt-inline-status">Auto-saved</span>
+          </div>
+          <textarea id="qt-inline-textarea" class="notes-textarea" style="min-height:110px;" placeholder="Jot down your Q.T. reflections and prayer as you read..."></textarea>
+          <div class="qt-inline-note-foot">
+            <span id="lbl-qt-inline-hint" style="font-size:0.76rem;color:var(--text-muted);">Saved separately from regular study notes &amp; auto-included when sharing.</span>
+            <button type="button" class="qt-inline-save-btn" id="btn-qt-inline-save">✓ Save Note</button>
+          </div>
+        </div>
+        <div class="qt-complete-box hidden" id="qt-complete-box">
+          <div class="qt-complete-text">
+            <strong id="lbl-qt-complete-title">Today's 10-Min Q.T.</strong>
+            <span id="lbl-qt-complete-sub">Finished reading and praying through today's passage?</span>
+          </div>
+          <button class="daily-qt-cta" id="btn-finish-qt" type="button">✓ Finish Today's Q.T.</button>
+        </div>
+        <nav id="reader-section-tabs" class="section-index-rail hidden" aria-label="Study Section Index"></nav>
+        <div id="reader-depth-bridge" class="reader-depth-bridge hidden"></div>
+        <div class="reader-nav-footer v16-nav-footer">
+          <button class="reader-nav-btn" id="dock-prev" type="button">← <span id="lbl-dock-prev">Previous</span></button>
+          <div class="study-complete-inline hidden" id="study-complete-box">
+            <button class="study-complete-pill" id="btn-toggle-study-complete" type="button">○ 완료 표시</button>
+          </div>
+          <button class="reader-nav-btn" id="dock-next" type="button"><span id="lbl-dock-next">Next</span> →</button>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Font Size Popover (Light/Dark moved exclusively to Topbar Toggle) -->
+  <div class="popover bottom-anchored" id="aa-popover">
+    <div class="pop-row">
+      <span class="pop-label" id="lbl-font">Font Size</span>
+      <div class="seg-control">
+        <button class="seg-btn" data-font-size="14">75%</button>
+        <button class="seg-btn" data-font-size="18">100%</button>
+        <button class="seg-btn" data-font-size="23">125%</button>
+        <button class="seg-btn" data-font-size="27">150%</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v3.1 Option A Report / Feedback Modal -->
+  <div class="v31-modal-backdrop hidden" id="report-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-report-modal-title">
+    <div class="v31-modal-card">
+      <div class="v31-modal-head">
+        <h3 class="v31-modal-title" id="lbl-report-modal-title">Report / Feedback</h3>
+        <button class="v31-close-btn" id="btn-close-report" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="v31-ctx-pill">
+        <span><span id="lbl-report-ctx-prefix">Passage:</span> <strong id="report-ctx-title">—</strong></span>
+        <span id="report-ctx-meta"></span>
+      </div>
+      <form id="report-form" novalidate>
+        <input class="v31-hp" type="text" name="website_url" id="report-hp" tabindex="-1" autocomplete="off" />
+        <label class="v31-label" id="lbl-report-cat">Category</label>
+        <div class="v31-chips" id="report-cats">
+          <button class="v31-chip active" data-report-cat="typo" type="button">Typo / Translation</button>
+          <button class="v31-chip" data-report-cat="layout" type="button">Layout / Bug</button>
+          <button class="v31-chip" data-report-cat="idea" type="button">Feature Idea / Advice</button>
+        </div>
+        <label class="v31-label" for="report-msg" id="lbl-report-msg">Details</label>
+        <textarea class="v31-textarea" id="report-msg" required placeholder="Share what you noticed or suggest an improvement..."></textarea>
+        <label class="v31-label" for="report-email" id="lbl-report-email">Your Email (optional)</label>
+        <input class="v31-input" id="report-email" type="email" placeholder="name@example.com" />
+        <p class="v31-helper" id="lbl-report-email-help">Leaving your email helps me know who shared great advice so we can stay in touch.</p>
+        <div class="v31-saved-bar hidden" id="report-saved-email-bar">
+          <span id="lbl-report-saved-email">Remembered on this device for future reports</span>
+          <button class="v31-link-btn" id="btn-clear-report-email" type="button">Clear</button>
+        </div>
+        <div class="v31-modal-foot">
+          <span class="v31-helper" style="margin:0;" id="lbl-report-privacy">Sent privately · No login required</span>
+          <button class="v31-submit-btn" id="btn-submit-report" type="submit">Send Feedback</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- v1.1.0 Smart 3-Tab Animated Install Guide (KakaoTalk / Android / iOS) -->
+  <div class="v31-modal-backdrop hidden" id="ios-install-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-ios-install-title">
+    <div class="v31-modal-card install-guide-card">
+      <div class="v31-modal-head v31-modal-head--with-lang" style="margin-bottom:10px;">
+        <h3 class="v31-modal-title" id="lbl-ios-install-title">앱 설치 방법 (Install Guide)</h3>
+        <div class="modal-head-actions">
+          <div class="modal-head-lang" role="group" aria-label="Language Switcher">
+            <button type="button" class="seg-btn" data-lang-btn="km">한국어</button>
+            <button type="button" class="seg-btn" data-lang-btn="em">English</button>
+          </div>
+          <button class="v31-close-btn" id="btn-close-ios-install" type="button" aria-label="Close">✕</button>
+        </div>
+      </div>
+
+      <div class="ig-tabs" role="tablist" aria-label="Device Install Guide">
+        <button type="button" class="ig-tab" data-ig-tab="android" id="tab-ig-android">🤖 안드로이드</button>
+        <button type="button" class="ig-tab" data-ig-tab="ios" id="tab-ig-ios">🍎 아이폰</button>
+        <button type="button" class="ig-tab" data-ig-tab="kakao" id="tab-ig-kakao">💬 카카오톡</button>
+      </div>
+      <div id="ig-direct-install-card" class="hidden" style="text-align:center;padding:16px 14px;margin:6px 0 10px;background:var(--surface-alt);border:1.5px solid var(--border);border-radius:16px;"></div>
+
+      <div class="ig-stage" id="ig-stage" aria-live="polite">
+        <div class="ig-phone">
+          <div class="ig-phone-notch"></div>
+          <div class="ig-phone-screen" id="ig-phone-screen"></div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px;">
+          <button type="button" id="btn-ig-prev-step" style="border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;">◀ 이전</button>
+          <div class="ig-step-dots" id="ig-step-dots" style="margin:0;">
+            <button type="button" class="ig-dot active" data-ig-step="0" aria-label="Step 1"></button>
+            <button type="button" class="ig-dot" data-ig-step="1" aria-label="Step 2"></button>
+            <button type="button" class="ig-dot" data-ig-step="2" aria-label="Step 3"></button>
+            <button type="button" class="ig-dot hidden" data-ig-step="3" aria-label="Step 4"></button>
+          </div>
+          <button type="button" id="btn-ig-next-step" style="border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;">다음 ▶</button>
+        </div>
+        <div class="ig-caption" id="ig-caption"></div>
+      </div>
+
+      <div class="ig-steps-list" id="ig-steps-list"></div>
+
+      <div class="ig-action-row" id="ig-action-row"></div>
+
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:10px;">
+        <button class="v31-submit-btn" id="btn-installed-complete" type="button" style="width:100%;padding:11px 14px;font-size:14px;background:#35505B;">✓ 설치 완료했어요!</button>
+        <button type="button" id="btn-done-ios-install" class="ig-subtle-browser-link">아니요, 브라우저에서 계속 볼게요</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v1.5.0 Zero-Knowledge Cloud Note Sync Modal (Cloudflare D1 Vault) -->
+  <div class="v31-modal-backdrop hidden" id="cloud-sync-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-cloud-sync-title">
+    <div class="v31-modal-card" style="max-width:440px;">
+      <div class="modal-lang-bar" role="group" aria-label="Language Switcher">
+        <span class="modal-lang-ico" aria-hidden="true">🌐</span>
+        <div class="seg-control">
+          <button type="button" class="seg-btn" data-lang-btn="km">한국어</button>
+          <button type="button" class="seg-btn" data-lang-btn="em">English</button>
+        </div>
+      </div>
+      <div class="v31-modal-head" style="margin-bottom:10px;">
+        <h3 class="v31-modal-title" id="lbl-cloud-sync-title">☁️ 노트 클라우드 동기화</h3>
+        <button class="v31-close-btn" id="btn-close-cloud-sync" type="button" aria-label="Close">✕</button>
+      </div>
+      <div id="cloud-sync-body"></div>
+      <input type="file" id="cloud-sync-file-input" accept=".json,application/json" class="hidden" />
+    </div>
+  </div>
+
+  <!-- v1.5.0 Cloud Sync First-Run Onboarding Prompt & No-Sync Warning -->
+  <div class="v31-modal-backdrop hidden" id="cloud-sync-prompt-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-cloud-prompt-title">
+    <div class="v31-modal-card" style="max-width:440px;text-align:center;padding:20px 20px 22px;">
+      <div class="modal-lang-bar" role="group" aria-label="Language Switcher">
+        <span class="modal-lang-ico" aria-hidden="true">🌐</span>
+        <div class="seg-control">
+          <button type="button" class="seg-btn" data-lang-btn="km">한국어</button>
+          <button type="button" class="seg-btn" data-lang-btn="em">English</button>
+        </div>
+      </div>
+      <div id="cloud-sync-prompt-body"></div>
+    </div>
+  </div>
+
+  <!-- v1.5.0 Option C: My Progress Hub (Tab 1: Monthly Q.T. Calendar | Tab 2: 66-Book Bible Progress) -->
+  <div class="v31-modal-backdrop hidden" id="progress-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-progress-modal-title">
+    <div class="v31-modal-card" style="max-width:470px;max-height:88vh;overflow-y:auto;padding:18px 18px 20px;">
+      <div class="modal-lang-bar" role="group" aria-label="Language Switcher">
+        <span class="modal-lang-ico" aria-hidden="true">🌐</span>
+        <div class="seg-control">
+          <button type="button" class="seg-btn" data-lang-btn="km">한국어</button>
+          <button type="button" class="seg-btn" data-lang-btn="em">English</button>
+        </div>
+      </div>
+      <div class="v31-modal-head" style="margin-bottom:10px;">
+        <h3 class="v31-modal-title" id="lbl-progress-modal-title">📊 나의 말씀 기록</h3>
+        <button class="v31-close-btn" id="btn-close-progress-modal" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="prog-tabs" role="tablist">
+        <button type="button" class="prog-tab-btn active" id="tab-prog-calendar" data-prog-tab="calendar">📅 Q.T. 캘린더</button>
+        <button type="button" class="prog-tab-btn" id="tab-prog-bible" data-prog-tab="bible">📚 성경 진도</button>
+      </div>
+      <div id="progress-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- v1.5.0 BIG Interactive Spotlight Walkthrough Tour ("💡 TIPS!") -->
+  <div class="tips-tour-backdrop hidden" id="tips-tour-overlay" role="dialog" aria-modal="true" aria-labelledby="lbl-tips-tour-title">
+    <div class="tips-spotlight-ring hidden" id="tips-spotlight-ring" aria-hidden="true"></div>
+    <div class="tips-tour-card" id="tips-tour-card">
+      <div class="modal-lang-bar" role="group" aria-label="Language Switcher" style="margin-bottom:10px;padding-bottom:8px;">
+        <span class="modal-lang-ico" aria-hidden="true">🌐</span>
+        <div class="seg-control">
+          <button type="button" class="seg-btn" data-lang-btn="km">한국어</button>
+          <button type="button" class="seg-btn" data-lang-btn="em">English</button>
+        </div>
+      </div>
+      <div id="tips-tour-body"></div>
+    </div>
+  </div>
+
+  <!-- v1.1.1 Post-Install "Leave Browser & Open App Icon" Handoff Screen -->
+  <div class="v31-modal-backdrop hidden" id="post-install-handoff" role="dialog" aria-modal="true" aria-labelledby="lbl-handoff-title">
+    <div class="v31-modal-card handoff-card">
+      <div class="modal-lang-bar" role="group" aria-label="Language Switcher">
+        <span class="modal-lang-ico" aria-hidden="true">🌐</span>
+        <div class="seg-control">
+          <button type="button" class="seg-btn" data-lang-btn="km">한국어</button>
+          <button type="button" class="seg-btn" data-lang-btn="em">English</button>
+        </div>
+      </div>
+      <div class="handoff-badge" id="lbl-handoff-badge">🎉 설치 완료</div>
+      <h3 class="v31-modal-title" id="lbl-handoff-title" style="margin:6px 0 8px;font-size:1.15rem;">이제 브라우저를 닫고 앱으로 열어주세요!</h3>
+      <p id="lbl-handoff-sub" style="font-size:0.86rem;line-height:1.55;color:var(--text-muted);margin:0 0 14px;">
+        바탕화면에서 아래 아이콘을 찾거나, 휴대폰 검색창에 <strong>"Bible Study"</strong>를 검색해서 열어주세요.
+      </p>
+      <div class="handoff-homescreen-mock">
+        <div class="handoff-app-slot">
+          <div class="handoff-icon-glow">
+            <img src="./icons/icon-192.png" alt="Bible Study For All" />
+          </div>
+          <span class="handoff-icon-label">Bible Study</span>
+        </div>
+        <div class="handoff-search-pill">🔍 <span>Bible Study</span></div>
+      </div>
+      <p id="lbl-handoff-exit-note" class="hidden" style="font-size:0.82rem;font-weight:700;color:#B55239;margin:10px 0 4px;">
+        👆 지금 홈 화면으로 나가서 위 아이콘을 눌러 실행해 주세요!
+      </p>
+      <button type="button" class="v31-submit-btn" id="btn-handoff-close-tab" style="width:100%;padding:12px 16px;font-size:14.5px;margin-top:12px;">이 브라우저 창 닫기</button>
+      <div style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:10px;">
+        <button type="button" id="btn-handoff-stay" style="background:none;border:none;color:var(--text-muted);font-size:0.78rem;cursor:pointer;text-decoration:underline;">그냥 브라우저에서 계속 볼게요</button>
+        <button type="button" id="btn-handoff-reinstall" style="background:none;border:none;color:var(--accent);font-size:0.78rem;font-weight:700;cursor:pointer;text-decoration:underline;">앱을 지웠어요 · 다시 설치하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v4.1 Daily Q.T. Completion Encouragement Modal (Matthew 25:21) -->
+  <div class="v31-modal-backdrop hidden" id="qt-blessing-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-qt-blessing-verse">
+    <div class="v31-modal-card" style="max-width:420px;text-align:center;padding:28px 24px;">
+      <div style="width:48px;height:48px;border-radius:999px;background:var(--accent-soft);color:#C59B43;font-size:22px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px;">✦</div>
+      <p class="qt-blessing-verse" id="lbl-qt-blessing-verse">“Well done, good and faithful servant.”</p>
+      <div class="qt-blessing-ref" id="lbl-qt-blessing-ref">Matthew 25:21</div>
+      <p id="lbl-qt-blessing-note" style="font-size:14px;line-height:1.6;color:var(--text-muted);margin:0 0 12px;">Thank you for pausing to spend 10 quiet minutes in God's Word today.</p>
+      <div style="text-align:left;margin:0 0 14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <label for="qt-blessing-textarea" id="lbl-qt-blessing-note-label" style="font-size:12px;font-weight:700;color:var(--accent);">📝 My Q.T. Reflection (included when sharing)</label>
+          <button type="button" id="btn-toggle-blessing-edit" style="border:none;background:transparent;color:var(--accent);font-size:12px;font-weight:700;cursor:pointer;padding:2px 6px;">✏️ Edit</button>
+        </div>
+        <div id="qt-blessing-preview" class="qt-preview-card"></div>
+        <textarea id="qt-blessing-textarea" class="notes-textarea hidden" style="min-height:92px;font-size:13.5px;margin-top:6px;" placeholder="Write a brief reflection or prayer to include when sharing..."></textarea>
+        <button type="button" class="bible-select hidden" id="btn-pull-passage-to-qt" style="margin-top:8px;width:100%;cursor:pointer;font-size:12.5px;padding:7px 10px;">📋 Pull my regular note from this passage</button>
+      </div>
+      <div class="qt-blessing-actions">
+        <button class="qt-share-btn" id="btn-share-qt-blessing" type="button">↗ Share Q.T.</button>
+        <button class="v31-submit-btn" id="btn-close-qt-blessing" type="button">Amen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v7 Weekly Install Reminder Modal (1x/Week Only for Non-Installed Devices) -->
+  <div class="v31-modal-backdrop hidden" id="weekly-install-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-wk-inst-title">
+    <div class="v31-modal-card" style="max-width:430px;padding:22px 20px;">
+      <div class="v31-modal-head v31-modal-head--with-lang" style="margin-bottom:8px;">
+        <h3 class="v31-modal-title" id="lbl-wk-inst-title" style="margin:0;">📲 Save App to Your Screen</h3>
+        <div class="modal-head-actions">
+          <div class="modal-head-lang" role="group" aria-label="Language Switcher">
+            <button type="button" class="seg-btn" data-lang-btn="km">한국어</button>
+            <button type="button" class="seg-btn" data-lang-btn="em">English</button>
+          </div>
+          <button class="v31-close-btn" id="btn-close-wk-inst" type="button" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <p id="lbl-wk-inst-desc" style="font-size:13.8px;line-height:1.55;color:var(--text-muted);margin:0 0 12px;">Install Bible Study For All on your home screen for one-tap access and offline reading.</p>
+
+      <div class="install-shot-frame" aria-hidden="true">
+        <div class="install-shot-bar">
+          <div class="install-shot-brand">
+            <img src="./icons/icon-192.png" alt="" />
+            <span>Bible Study For All</span>
+          </div>
+          <div class="install-shot-target">
+            <span>↓</span><span id="lbl-wk-shot-btn">Install App</span>
+          </div>
+        </div>
+        <div class="install-shot-pointer">
+          <span id="lbl-wk-shot-arrow">⬆ Tap here at the top right!</span>
+        </div>
+        <div class="install-shot-body">
+          <div class="install-shot-skel"></div>
+          <div class="install-shot-skel"></div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;">
+        <button class="v31-submit-btn" id="btn-wk-inst-now" type="button" style="flex:1.3;padding:11px 12px;font-size:14px;">Install / Show Steps</button>
+        <button class="bible-close-btn" id="btn-wk-inst-later" type="button" style="flex:0.8;padding:11px 10px;font-size:13.5px;border-radius:10px;">Later</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v6.1 About & Conservative Sources Modal (ⓘ) -->
+  <div class="v31-modal-backdrop hidden" id="about-info-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-about-title">
+    <div class="v31-modal-card" style="max-width:440px;padding:24px 22px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <h3 class="v31-modal-title" id="lbl-about-title" style="margin:0;">ⓘ About &amp; Sources</h3>
+        <button class="v31-close-btn" id="btn-close-about-modal" type="button" aria-label="Close">✕</button>
+      </div>
+      <p id="lbl-about-intro" style="font-size:14px;line-height:1.6;color:var(--text);margin:0 0 12px;"></p>
+      <ul id="about-sources-list" style="margin:0 0 12px;padding:12px 14px 12px 28px;background:var(--bg);border:1px solid var(--border);border-radius:12px;font-size:13.8px;line-height:1.65;color:var(--text);"></ul>
+      <p id="lbl-about-strict" style="font-size:13.4px;line-height:1.6;color:var(--text-muted);margin:0 0 12px;"></p>
+      <div id="lbl-about-credit" style="font-size:13.8px;line-height:1.6;color:var(--text);background:var(--accent-soft);border-left:3px solid #C59B43;padding:10px 12px;border-radius:8px;margin-bottom:12px;"></div>
+    </div>
+  </div>
+
+  <!-- v5.2 Update Notification Opt-In / Opt-Out Modal -->
+  <div class="v31-modal-backdrop hidden" id="noti-opt-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-noti-title">
+    <div class="v31-modal-card" style="max-width:410px;padding:24px 22px;">
+      <div class="modal-lang-bar" role="group" aria-label="Language Switcher">
+        <span class="modal-lang-ico" aria-hidden="true">🌐</span>
+        <div class="seg-control">
+          <button type="button" class="seg-btn" data-lang-btn="km">한국어</button>
+          <button type="button" class="seg-btn" data-lang-btn="em">English</button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <h3 class="v31-modal-title" id="lbl-noti-title" style="margin:0;">Update Notifications</h3>
+        <button class="bible-close-btn" id="btn-close-noti-modal" type="button" aria-label="Close">✕</button>
+      </div>
+      <p id="lbl-noti-desc" style="font-size:14px;line-height:1.6;color:var(--text-muted);margin:0 0 14px;">Get notified when new Bible study guides or app updates are published.</p>
+      <div id="lbl-noti-status" style="font-size:12.5px;font-weight:600;padding:8px 12px;border-radius:10px;background:var(--accent-soft);color:var(--text);margin-bottom:16px;">Status: Not set</div>
+      <div style="display:flex;gap:8px;">
+        <button class="v31-submit-btn" id="btn-noti-opt-in" type="button" style="flex:1;padding:11px 12px;font-size:14px;">Opt In (Turn On)</button>
+        <button class="bible-close-btn" id="btn-noti-opt-out" type="button" style="flex:1;padding:11px 12px;font-size:14px;border-radius:10px;">Opt Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v4/v6.1 End-User Release Update Popup (CI/CD data/release.json Contract) -->
+  <div class="v31-modal-backdrop hidden" id="release-update-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-release-title">
+    <div class="v31-modal-card" style="max-width:430px;text-align:center;padding:24px 22px;">
+      <div class="modal-lang-bar" role="group" aria-label="Language Switcher">
+        <span class="modal-lang-ico" aria-hidden="true">🌐</span>
+        <div class="seg-control">
+          <button type="button" class="seg-btn" data-lang-btn="km">한국어</button>
+          <button type="button" class="seg-btn" data-lang-btn="em">English</button>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin:-6px -4px 0 0;"><button class="v31-close-btn" id="btn-close-release-modal" type="button" aria-label="Close">✕</button></div>
+      <img src="./icons/icon-192.png" alt="Bible Study For All" style="width:52px;height:52px;border-radius:13px;margin:0 auto 10px;display:block;box-shadow:0 4px 14px rgba(44,34,30,0.22);" />
+      <div id="lbl-release-ver" style="display:inline-block;font-size:11.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:2px 10px;border-radius:999px;margin-bottom:6px;"></div>
+      <h3 class="v31-modal-title" id="lbl-release-title" style="margin-bottom:8px;">Update Available</h3>
+      <p id="lbl-release-msg" style="font-size:14.5px;line-height:1.6;color:var(--text-muted);margin:0 0 12px;"></p>
+      <ul id="release-changelog-list" style="display:none;text-align:left;margin:0 0 18px;padding:10px 14px 10px 28px;background:var(--bg);border:1px solid var(--border);border-radius:12px;font-size:13.5px;line-height:1.55;color:var(--text);"></ul>
+      <button class="v31-submit-btn" id="btn-release-okay" type="button" style="width:100%;padding:12px 16px;font-size:14.5px;">OKAY</button>
+    </div>
+  </div>
+
+  <!-- v1.5.0 Behavioral-UX Floating Q.T. Bubble (Thumb-Zone Anchor) + Expandable Q.T. Sheet -->
+  <button type="button" class="qt-float-fab" id="qt-float-fab" aria-haspopup="dialog" aria-expanded="false">
+    <span class="qt-float-ico" aria-hidden="true">📖<span class="qt-float-dot"></span></span>
+    <span class="qt-float-text">
+      <span class="qt-float-title" id="lbl-qt-float-title">오늘의 Q.T.</span>
+      <span class="qt-float-sub" id="lbl-qt-float-sub">생명의 삶 · 매일성경 ▾</span>
+    </span>
+  </button>
+  <div class="qt-float-backdrop hidden" id="qt-float-backdrop" role="dialog" aria-modal="true" aria-label="Today's Q.T.">
+    <div class="qt-float-sheet" id="qt-float-sheet">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+        <span style="font-size:0.84rem;font-weight:900;color:#B55239;white-space:nowrap;" id="lbl-qt-sheet-heading">✨ 오늘의 10분 Q.T.</span>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button type="button" class="qt-progress-pill qt-header-streak-pill" id="btn-home-qt-progress">✨ Q.T. ›</button>
+          <button type="button" class="v31-close-btn" id="btn-close-qt-float" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <div id="daily-qt-slot"></div>
+    </div>
+  </div>
+
+  <!-- v6 Floating Anywhere-on-Screen Study Notes Quick Icon -->
+  <button class="notes-fab" id="btn-fab-notes" type="button" title="Study Notes (묵상 노트)" aria-label="Open Study Notes"><span>📝</span><span class="fab-pill-label" id="lbl-fab-notes">노트</span></button>
+
+  <!-- v6 Slide-Over Tabbed Study Notes Drawer -->
+  <div class="bible-drawer-backdrop hidden" id="notes-drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="lbl-notes-heading">
+    <div class="bible-drawer">
+      <div class="bible-drawer-head">
+        <div class="bible-drawer-top">
+          <h3 class="bible-drawer-title">
+            <span>📝</span>
+            <span id="lbl-notes-heading">Study Notes</span>
+            <span id="lbl-notes-saved" style="font-size:0.72rem;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:999px;">Saved</span>
+          </h3>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button type="button" class="notes-cloud-btn" id="btn-notes-cloud-sync" title="Cloud Note Sync">☁️ <span id="lbl-notes-cloud-btn">동기화</span></button>
+            <button class="v31-close-btn" id="btn-close-notes-drawer" type="button" aria-label="Close">✕</button>
+          </div>
+        </div>
+        <div class="notes-tabs" role="tablist">
+          <button class="notes-tab-btn active" data-notes-tab="passage" type="button" id="tab-notes-passage">✏️ Write</button>
+          <button class="notes-tab-btn hidden" data-notes-tab="qt" type="button" id="tab-notes-qt" aria-hidden="true" tabindex="-1">Q.T. Log</button>
+          <button class="notes-tab-btn" data-notes-tab="all" type="button" id="tab-notes-all">🗂️ Archive</button>
+        </div>
+      </div>
+      <div class="bible-drawer-body" id="notes-drawer-body" style="display:flex;flex-direction:column;gap:10px;"></div>
+      <div class="bible-drawer-foot">
+        <span id="lbl-notes-foot-hint">Auto-saved on this device across all studies</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+          <button class="bible-select" id="btn-notes-copy-all" type="button" style="cursor:pointer;">Copy All</button>
+          <button class="bible-select" id="btn-notes-export" type="button" style="cursor:pointer;">Download</button>
+          <button class="bible-select notes-qt-share-btn hidden" id="btn-notes-qt-share" type="button" style="cursor:pointer;">↗ Share</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- v5 Floating Anywhere-on-Screen Bible Quick Icon -->
+  <button class="bible-fab" id="btn-fab-bible" type="button" title="Open Holy Bible (성경 본문)" aria-label="Open Holy Bible"><span>📖</span><span class="fab-pill-label" id="lbl-fab-bible">성경</span></button>
+
+  <!-- v5 Slide-Over Holy Bible Drawer (개역한글 + KJV + Parallel) -->
+  <div class="bible-drawer-backdrop hidden" id="bible-drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="lbl-bible-drawer-title">
+    <div class="bible-drawer">
+      <div class="bible-drawer-head">
+        <div class="bible-drawer-top">
+          <h3 class="bible-drawer-title" id="lbl-bible-drawer-title">
+            <span>📖</span>
+            <span id="lbl-bible-heading">Holy Bible</span>
+            <span id="lbl-bible-trans-badge" style="font-size:0.72rem;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:999px;">KJV · Public Domain</span>
+          </h3>
+          <button class="v31-close-btn" id="btn-close-bible-drawer" type="button" aria-label="Close">✕</button>
+        </div>
+        <div class="bible-drawer-controls">
+          <div class="bible-selects">
+            <select class="bible-select" id="bible-sec-select" aria-label="Section"></select>
+            <select class="bible-select" id="bible-book-select" aria-label="Book"></select>
+            <select class="bible-select" id="bible-ch-select" aria-label="Chapter"></select>
+            <input class="bible-select" id="bible-verse-jump" type="number" min="1" placeholder="v." style="width:58px;" title="Jump to verse" />
+          </div>
+          <div class="seg-control" role="group" aria-label="Bible Translation">
+            <button class="seg-btn" data-bible-view="km" type="button">개역한글</button>
+            <button class="seg-btn active" data-bible-view="em" type="button">KJV</button>
+            <button class="seg-btn" data-bible-view="parallel" type="button">한/영</button>
+          </div>
+        </div>
+        <div class="bible-ext-bar" id="bible-ext-bar">
+          <span class="bible-ext-hint" id="lbl-bible-ext-hint">저작권 번역본 바로 보기:</span>
+          <a class="bible-ext-chip" id="link-bible-nkrv" href="https://www.bskorea.or.kr/bible/korbibReadpage.php" target="_blank" rel="noopener">개역개정 ↗</a>
+          <a class="bible-ext-chip" id="link-bible-esv" href="https://www.esv.org/" target="_blank" rel="noopener">ESV ↗</a>
+          <a class="bible-ext-chip" id="link-bible-nkrv-esv" href="https://www.bible.com/" target="_blank" rel="noopener">한/영 (개역개정·ESV) ↗</a>
+        </div>
+      </div>
+      <div class="bible-drawer-body" id="bible-drawer-body"></div>
+      <div class="bible-drawer-foot">
+        <span id="lbl-bible-hint">Tap any verse to copy</span>
+        <span id="lbl-bible-sync" style="font-weight:600;color:var(--accent);"></span>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script defer src="./assets/js/core.js"></script>
+  <script defer src="./assets/js/pwa-release.js"></script>
+  <script defer src="./assets/js/qt.js"></script>
+  <script defer src="./assets/js/bible.js"></script>
+  <script defer src="./assets/js/notes.js"></script>
+  <script defer src="./assets/js/shell-sync.js"></script>
+  <script defer src="./assets/js/audio.js"></script>
+  <script defer src="./assets/js/boot.js"></script>
+<!-- Cloudflare Web Analytics (Production Only) --><script>(function(){if(location.hostname==='westhamva.github.io'){var s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "32e1d4627f8b41409ece809b0e4626b2"}');document.body.appendChild(s);}})();</script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
