@@ -1,37 +1,44 @@
 {
-  "version": "0.0.1",
+  "version": "0.0.2",
   "userFacing": true,
+  "releaseDate": "2026-12-13",
   "releasedAt": "2026-12-13",
-  "titleKo": "v0.0.1 정식 출시 — Bible Study For All Official Production 1",
-  "titleEn": "v0.0.1 Official Launch — Bible Study For All Production 1",
-  "messageKo": "베타를 마치고 Bible Study For All 정식 버전(v0.0.1)을 출시했습니다. Q.T. 묵상 노트 공유와 앱 안정성을 개선했습니다.",
-  "messageEn": "Beta is complete—welcome to Bible Study For All Official Production 1 (v0.0.1), featuring fixed Q.T. inline note sharing and anonymous reliability telemetry.",
+  "titleKo": "v0.0.2 업데이트 — ESV 영어 성경(KJV 자동 전환), 스프링 모션 UI & 본문 서식 개선",
+  "titleEn": "v0.0.2 Update — Official ESV Bible (Auto KJV Fallback), Spring Motion UI & Study Guide Fixes",
+  "messageKo": "공식 ESV 영어 성경(오프라인/제한 시 KJV 자동 전환)과 개역한글·한/영 병행 보기, 스프링 물리 모션 UI, 1,061+개 성경공부 본문 서식 교정, 업데이트 안내 및 아이폰 설치 가이드를 개선했습니다.",
+  "messageEn": "Introducing official ESV as the primary English Bible with seamless KJV fallback alongside 개역한글 and 한/영 parallel view, spring-physics graphical motion UI, formatting fixes across 1,061+ study guides, and improved Update modal & iPhone install guidance.",
   "highlightsKo": [
-    "🎉 정식 버전(v0.0.1) 출시: 성경 66권 가정예배 가이드, 성경 본문 듣기(Neural TTS), 여러 절 복사, 클라우드 노트 동기화까지 베타 검증을 마친 정식 출시입니다.",
-    "📝 Q.T. 묵상 노트 공유 수정: Q.T. 화면에서 바로 작성한 묵상 메모(#qt-inline-textarea)가 저장 대기 없이 공유 내용에 즉시 포함됩니다.",
-    "📊 익명 안정성 진단(Zero-PII): 개인정보를 수집하지 않는 경량 익명 접속 통계를 적용해 앱 안정성을 지속적으로 모니터링합니다."
+    "📖 공식 ESV 영어 성경 + KJV 자동 전환 & 한/영 병행 보기: 영어 성경 기본 번역본을 공식 Crossway ESV로 업그레이드하고, 오프라인이나 일시 연결 불가 시 KJV로 끊김 없이 자동 전환됩니다. 개역한글 기본 보기와 한/영 병행 보기도 그대로 지원합니다.",
+    "✨ 스프링 물리 그래픽 모션 UI: 플로팅 글래스 상단바 필, 슬라이딩 탭, 스프링 드로어 등 부드러운 스프링 물리 기반 인터랙션을 적용했습니다.",
+    "📝 1,061+개 성경공부 본문 서식 교정: 레위기 7장 등 번호 질문이 한 줄로 합쳐지거나 원시 불릿 기호가 노출되던 서식 오류를 전반적으로 수정했습니다.",
+    "📲 업데이트 안내창 & 아이폰 홈 화면 설치 가이드 개선: 업데이트 모달 표시 오류를 수정하고 아이폰 홈 화면 추가 단계를 더 명확하게 안내합니다."
   ],
   "highlightsEn": [
-    "🎉 Official Production 1 (v0.0.1): Graduates out of beta with all 66 books, Holy Bible Drawer Neural TTS read-aloud, multi-verse copy, and Cloud Vault sync.",
-    "📝 Q.T. Inline Note Share Fix: Reflections typed in the inline Q.T. note box now carry straight into Q.T. Share in both Korean and English without waiting to blur or save.",
-    "📊 Zero-PII Telemetry: Adds lightweight, anonymous route & device-type telemetry with zero personal data to monitor platform health."
+    "📖 Official ESV Primary English Bible with Auto KJV Fallback + 개역한글 & 한/영 Parallel View: Read English passages in the official Crossway ESV with automatic, seamless KJV fallback when offline or unavailable, alongside native 개역한글 and 한/영 parallel reading.",
+    "✨ Modern Spring-Physics Graphical Motion UI: Added a floating glass topbar pill, sliding tabs, and responsive spring-physics drawers across the app.",
+    "📝 Study Guide Formatting Fixes (1,061+ Guides): Fixed merged numbered questions and raw bullet formatting issues across 1,061+ study guides (including Leviticus 7).",
+    "📲 Update Modal & iPhone Install Guidance: Fixed Update modal notes display and refined iPhone Home Screen installation instructions for clearer setup."
   ],
   "changesKo": [
-    "베타를 마치고 Bible Study For All 정식 버전(v0.0.1)을 출시했습니다.",
-    "Q.T. 화면에서 바로 작성한 묵상 메모가 공유 텍스트에 즉시 반영되도록 수정했습니다.",
-    "개인정보 없는 익명 앱 안정성 텔레메트리(Zero-PII)를 적용했습니다."
+    "공식 Crossway ESV API를 영어 기본 성경으로 적용하고 실패 시 로컬 KJV로 자동 전환되도록 구성했습니다.",
+    "개역한글 기본 보기, ESV, 한/영 3단 전환 및 대한성서공회 개역개정·ESV 외부 링크를 유지했습니다.",
+    "플로팅 글래스 상단바 필, 슬라이딩 탭, 스프링 드로어 등 스프링 물리 모션 UI(motion.js)를 적용했습니다.",
+    "1,061+개 성경공부 가이드(레위기 7장 등)의 합쳐진 번호 질문 및 불릿 서식을 교정했습니다.",
+    "업데이트 모달 언어바·노트 표시와 아이폰 홈 화면 설치 가이드를 개선했습니다."
   ],
   "changesEn": [
-    "Graduated out of beta into Official Production 1 (v0.0.1).",
-    "Fixed Q.T. inline reflection notes so text written before opening Share carries over immediately in Korean and English.",
-    "Added lightweight zero-PII telemetry for anonymous platform health monitoring."
+    "Set official Crossway ESV as the primary English translation with automatic graceful KJV fallback.",
+    "Restored native 개역한글 default view and 3-way 개역한글 | ESV | 한/영 parallel toggle with official external links.",
+    "Added spring-physics Graphical Motion UI (floating glass topbar pill, sliding tabs, spring drawers).",
+    "Fixed merged numbered questions and raw bullet formatting across 1,061+ study guides (e.g., Leviticus 7).",
+    "Fixed Update modal notes and clarified iPhone Home Screen install guidance."
   ],
   "notesKo": [
-    "sw.js 캐시 버전을 bsfa-v0-0-1로 갱신하여 이전 베타 캐시를 정리합니다.",
-    "정식 출시 안내를 위해 userFacing: true로 설정했습니다."
+    "sw.js 캐시 버전을 bsfa-v0-0-2로 갱신하고 motion.js를 코어 프리캐시에 추가했습니다.",
+    "/v1/bible/esv API 응답은 Crossway 정책에 따라 최대 4장·14일 로컬 LRU 캐시를 유지합니다."
   ],
   "notesEn": [
-    "Bumped sw.js cache name to bsfa-v0-0-1 to cleanly purge all beta caches.",
-    "Set userFacing: true for the Official Production 1 launch notice."
+    "Bumped sw.js cache name to bsfa-v0-0-2 and added ./assets/js/motion.js to core precache.",
+    "ESV chapters follow Crossway's max-4-chapter / 14-day TTL LRU cache policy with automatic KJV fallback."
   ]
 }

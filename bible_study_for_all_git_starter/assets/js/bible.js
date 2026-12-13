@@ -1,19 +1,131 @@
     // =========================================================================
-    // 13. v5 Always-On Slide-Over Bible Drawer (개역한글 + KJV + Parallel)
+    // 13. v5 Always-On Slide-Over Bible Drawer (개역한글 + ESV w/ KJV Fallback + Parallel)
     // =========================================================================
     const BIBLE_CHAPTER_COUNTS = [
       50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,
       28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22
     ];
+
+    // Verified 66-book mapping (1..66) against official bskorea.or.kr/bible/js/bible.list.js (szHANBook)
+    const BSKOREA_BOOK_CODES = [
+      '',
+      'gen', 'exo', 'lev', 'num', 'deu', 'jos', 'jdg', 'rut', '1sa', '2sa',
+      '1ki', '2ki', '1ch', '2ch', 'ezr', 'neh', 'est', 'job', 'psa', 'pro',
+      'ecc', 'sng', 'isa', 'jer', 'lam', 'ezk', 'dan', 'hos', 'jol', 'amo',
+      'oba', 'jnh', 'mic', 'nam', 'hab', 'zep', 'hag', 'zec', 'mal',
+      'mat', 'mrk', 'luk', 'jhn', 'act', 'rom', '1co', '2co', 'gal', 'eph',
+      'php', 'col', '1th', '2th', '1ti', '2ti', 'tit', 'phm', 'heb', 'jas',
+      '1pe', '2pe', '1jn', '2jn', '3jn', 'jud', 'rev'
+    ];
+
+    const ESV_API_ENDPOINT = 'https://bsfa-vault-api.dntrlwlak2929.workers.dev/v1/bible/esv';
+    const ESV_FETCH_TIMEOUT_MS = 6000;
+    const ESV_CACHE_STORAGE_KEY = 'bsfa_esv_chapter_cache_v1';
+    const ESV_CACHE_MAX_CHAPTERS = 4;
+    const ESV_CACHE_TTL_MS = 14 * 24 * 60 * 60 * 1000; // 14-day Crossway refresh policy
+    const ESV_MANDATORY_COPYRIGHT = 'Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.';
+    const ESV_ATTRIBUTION_URL = 'https://www.esv.org';
+    const BSKOREA_READ_BASE = 'https://www.bskorea.or.kr/bible/korbibReadpage.php';
+    const BSKOREA_PLATFORM_URL = 'https://bible.bskorea.or.kr/';
+
     const bibleBookCache = new Map();
+    const esvMemoryCache = new Map();
+    let bibleRenderSeq = 0;
+
     const bibleState = {
       bookOrder: 1,
       chapter: 1,
       highlightStart: null,
       highlightEnd: null,
       section: 'all',
-      view: state.lang === 'km' ? 'km' : 'em'
+      view: state.lang === 'km' ? 'km' : 'em',
+      activeEnTranslation: 'ESV'
     };
+    window.__bsfaActiveEnTranslation = 'ESV';
+
+    function getBskoreaBookCode(bookOrder) {
+      const idx = Number(bookOrder);
+      if (idx >= 1 && idx <= 66 && BSKOREA_BOOK_CODES[idx]) {
+        return BSKOREA_BOOK_CODES[idx];
+      }
+      return 'gen';
+    }
+
+    function buildBskoreaUrl(bookOrder, chapterNum) {
+      const code = getBskoreaBookCode(bookOrder);
+      const chap = Math.max(1, Number(chapterNum) || 1);
+      return `${BSKOREA_READ_BASE}?version=GAE&book=${encodeURIComponent(code)}&chap=${encodeURIComponent(chap)}`;
+    }
+
+    function pruneEsvCacheEntries(entries) {
+      const now = Date.now();
+      const valid = (Array.isArray(entries) ? entries : []).filter(item =>
+        item &&
+        typeof item.key === 'string' &&
+        Array.isArray(item.verses) &&
+        item.verses.length > 0 &&
+        typeof item.cachedAt === 'number' &&
+        (now - item.cachedAt) <= ESV_CACHE_TTL_MS
+      );
+      if (valid.length > ESV_CACHE_MAX_CHAPTERS) {
+        return valid.slice(valid.length - ESV_CACHE_MAX_CHAPTERS);
+      }
+      return valid;
+    }
+
+    function loadEsvCacheList() {
+      try {
+        const raw = localStorage.getItem(ESV_CACHE_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        const pruned = pruneEsvCacheEntries(parsed);
+        if (pruned.length !== (Array.isArray(parsed) ? parsed.length : 0)) {
+          localStorage.setItem(ESV_CACHE_STORAGE_KEY, JSON.stringify(pruned));
+        }
+        return pruned;
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveEsvCacheList(entries) {
+      const pruned = pruneEsvCacheEntries(entries);
+      esvMemoryCache.clear();
+      pruned.forEach(item => esvMemoryCache.set(item.key, item));
+      try {
+        localStorage.setItem(ESV_CACHE_STORAGE_KEY, JSON.stringify(pruned));
+      } catch (_) {}
+    }
+
+    function getCachedEsvChapter(bookOrder, chapterNum) {
+      const key = `${Number(bookOrder)}:${Number(chapterNum)}`;
+      const now = Date.now();
+
+      if (esvMemoryCache.has(key)) {
+        const hit = esvMemoryCache.get(key);
+        if (hit && (now - hit.cachedAt) <= ESV_CACHE_TTL_MS) {
+          return hit;
+        }
+        esvMemoryCache.delete(key);
+      }
+
+      const list = loadEsvCacheList();
+      const idx = list.findIndex(item => item.key === key);
+      if (idx === -1) return null;
+      const hit = list[idx];
+      // Touch LRU order without extending original cachedAt (strict 14-day TTL)
+      const reordered = list.filter((_, i) => i !== idx);
+      reordered.push(hit);
+      saveEsvCacheList(reordered);
+      return hit;
+    }
+
+    function setCachedEsvChapter(entry) {
+      if (!entry || !entry.key || !Array.isArray(entry.verses) || !entry.verses.length) return;
+      const list = loadEsvCacheList().filter(item => item.key !== entry.key);
+      list.push(entry);
+      saveEsvCacheList(list);
+    }
 
     function extractVersesFromText(text, fallbackCh) {
       const s = String(text || '');
@@ -283,38 +395,55 @@
       });
     }
 
-    async function fetchBibleChapter(langCode, bookOrder, chapterNum) {
-      const cacheKey = `${langCode}:${bookOrder}`;
+    async function fetchLocalBibleChapter(langCode, bookOrder, chapterNum) {
+      const order = Math.max(1, Math.min(66, Number(bookOrder) || 1));
+      const maxCh = BIBLE_CHAPTER_COUNTS[order - 1] || 1;
+      const chap = Math.max(1, Math.min(maxCh, Number(chapterNum) || 1));
+      const cacheKey = `${langCode}:${order}`;
+
       if (!bibleBookCache.has(cacheKey)) {
-        try {
-          const res = await fetch(`./data/bible/${langCode}/${bookOrder}.json`);
-          if (res.ok) {
-            const data = await res.json();
-            bibleBookCache.set(cacheKey, data);
-          } else {
-            bibleBookCache.set(cacheKey, null);
-          }
-        } catch (_) {
-          bibleBookCache.set(cacheKey, null);
+        const prodMirrorBase = (typeof PROD_DATA_BASE === 'string' && PROD_DATA_BASE)
+          ? PROD_DATA_BASE.replace(/\/+$/, '')
+          : 'https://westhamva.github.io/Bible_Study_For_All';
+        const urls = [
+          `./data/bible/${langCode}/${order}.json`,
+          `${prodMirrorBase}/data/bible/${langCode}/${order}.json`,
+        ];
+        let loaded = null;
+        for (const u of urls) {
+          try {
+            const res = await fetch(u);
+            if (res.ok) {
+              const data = await res.json();
+              if (data && data.chapters) { loaded = data; break; }
+            }
+          } catch (_) {}
         }
-      }
-      const bookData = bibleBookCache.get(cacheKey);
-      if (bookData && bookData.chapters && bookData.chapters[String(chapterNum)]) {
-        return bookData.chapters[String(chapterNum)];
+        bibleBookCache.set(cacheKey, loaded);
       }
 
-      // Live KJV public-domain fallback (bible-api.com) if static data/bible/em/ isn't synced yet
+      const bookData = bibleBookCache.get(cacheKey);
+      if (bookData && bookData.chapters && bookData.chapters[String(chap)]) {
+        return bookData.chapters[String(chap)];
+      }
+
+      // Last-resort KJV fallback via bible-api.com only if bundled ./data/bible/em/ JSON is missing
       if (langCode === 'em') {
-        const kjvCacheKey = `kjv-api:${bookOrder}:${chapterNum}`;
+        const kjvCacheKey = `kjv-api:${order}:${chap}`;
         if (bibleBookCache.has(kjvCacheKey)) return bibleBookCache.get(kjvCacheKey);
-        const bookMeta = BIBLE_BOOKS.find(b => b.order === bookOrder);
+        const bookMeta = BIBLE_BOOKS.find(b => b.order === order);
         if (bookMeta) {
           try {
-            const q = encodeURIComponent(`${bookMeta.en} ${chapterNum}`);
+            const q = encodeURIComponent(`${bookMeta.en} ${chap}`);
             const res = await fetch(`https://bible-api.com/${q}?translation=kjv`);
             if (res.ok) {
               const json = await res.json();
-              const verses = (json.verses || []).map(v => ({ v: v.verse, text: String(v.text || '').replace(/\s+/g, ' ').trim() }));
+              const verses = (json.verses || [])
+                .map((v, idx) => ({
+                  v: Number(v.verse != null ? v.verse : idx + 1),
+                  text: String(v.text || '').replace(/\s+/g, ' ').trim()
+                }))
+                .filter(v => v.text.length > 0);
               if (verses.length) {
                 bibleBookCache.set(kjvCacheKey, verses);
                 return verses;
@@ -323,7 +452,232 @@
           } catch (_) {}
         }
       }
+
       return null;
+    }
+
+    async function fetchEsvChapterDetailed(bookOrder, chapterNum, forceRefresh) {
+      const order = Math.max(1, Math.min(66, Number(bookOrder) || 1));
+      const maxCh = BIBLE_CHAPTER_COUNTS[order - 1] || 1;
+      const chap = Math.max(1, Math.min(maxCh, Number(chapterNum) || 1));
+
+      if (!forceRefresh) {
+        const cached = getCachedEsvChapter(order, chap);
+        if (cached) {
+          return {
+            ok: true,
+            fromCache: true,
+            translation: 'ESV',
+            bookOrder: cached.bookOrder,
+            bookName: cached.bookName,
+            chapter: cached.chapter,
+            reference: cached.reference,
+            verses: cached.verses,
+            copyright: cached.copyright || ESV_MANDATORY_COPYRIGHT,
+            attributionUrl: cached.attributionUrl || ESV_ATTRIBUTION_URL
+          };
+        }
+      }
+
+      let controller = null;
+      let timeoutId = null;
+      try {
+        if (typeof AbortController !== 'undefined') {
+          controller = new AbortController();
+          timeoutId = setTimeout(() => controller.abort(), ESV_FETCH_TIMEOUT_MS);
+        }
+        const url = `${ESV_API_ENDPOINT}?book=${encodeURIComponent(order)}&chapter=${encodeURIComponent(chap)}`;
+        const fetchOpts = { headers: { Accept: 'application/json' } };
+        if (controller) fetchOpts.signal = controller.signal;
+        const res = await fetch(url, fetchOpts);
+        if (timeoutId) clearTimeout(timeoutId);
+
+        let json = null;
+        try {
+          json = await res.json();
+        } catch (_) {
+          json = null;
+        }
+
+        if (res.ok && json && json.ok && Array.isArray(json.verses) && json.verses.length) {
+          const verses = json.verses
+            .map((v, idx) => ({
+              v: Number(v.verse != null ? v.verse : (v.v != null ? v.v : idx + 1)),
+              text: String(v.text || '').replace(/\s+/g, ' ').trim()
+            }))
+            .filter(v => v.text.length > 0);
+
+          if (verses.length) {
+            const entry = {
+              key: `${order}:${chap}`,
+              bookOrder: order,
+              bookName: String(json.bookName || ''),
+              chapter: chap,
+              reference: String(json.reference || ''),
+              verses,
+              copyright: String(json.copyright || ESV_MANDATORY_COPYRIGHT),
+              attributionUrl: String(json.attributionUrl || ESV_ATTRIBUTION_URL),
+              cachedAt: Date.now()
+            };
+            setCachedEsvChapter(entry);
+            return {
+              ok: true,
+              fromCache: false,
+              translation: 'ESV',
+              bookOrder: entry.bookOrder,
+              bookName: entry.bookName,
+              chapter: entry.chapter,
+              reference: entry.reference,
+              verses: entry.verses,
+              copyright: entry.copyright,
+              attributionUrl: entry.attributionUrl
+            };
+          }
+        }
+
+        return {
+          ok: false,
+          status: res.status,
+          error: (json && json.error) || (res.status === 503 ? 'ESV_NOT_CONFIGURED' : (res.status === 429 ? 'ESV_RATE_LIMITED' : 'ESV_API_ERROR')),
+          message: (json && json.message) || ''
+        };
+      } catch (err) {
+        if (timeoutId) clearTimeout(timeoutId);
+        return {
+          ok: false,
+          status: 0,
+          error: (err && err.name === 'AbortError') ? 'TIMEOUT' : 'NETWORK_ERROR',
+          message: (err && err.message) ? String(err.message) : ''
+        };
+      }
+    }
+
+    async function fetchEnglishChapterWithFallback(bookOrder, chapterNum, forceRefresh) {
+      const esvResult = await fetchEsvChapterDetailed(bookOrder, chapterNum, !!forceRefresh);
+      if (esvResult.ok && Array.isArray(esvResult.verses) && esvResult.verses.length) {
+        return {
+          ok: true,
+          translation: 'ESV',
+          isFallback: false,
+          fromCache: !!esvResult.fromCache,
+          bookName: esvResult.bookName || '',
+          verses: esvResult.verses,
+          copyright: esvResult.copyright || ESV_MANDATORY_COPYRIGHT,
+          attributionUrl: esvResult.attributionUrl || ESV_ATTRIBUTION_URL
+        };
+      }
+
+      // Automatic graceful fallback to bundled KJV (./data/bible/em/<order>.json, with bible-api.com last-resort)
+      const kjvVerses = await fetchLocalBibleChapter('em', bookOrder, chapterNum);
+      if (Array.isArray(kjvVerses) && kjvVerses.length) {
+        return {
+          ok: true,
+          translation: 'KJV',
+          isFallback: true,
+          fallbackReason: esvResult.error || 'ESV_UNAVAILABLE',
+          fromCache: false,
+          bookName: '',
+          verses: kjvVerses,
+          copyright: '',
+          attributionUrl: ''
+        };
+      }
+
+      return {
+        ok: false,
+        translation: 'KJV',
+        isFallback: true,
+        fallbackReason: esvResult.error || 'ESV_UNAVAILABLE',
+        esvError: esvResult,
+        verses: null
+      };
+    }
+
+    async function fetchBibleChapter(langCode, bookOrder, chapterNum) {
+      if (langCode === 'km') {
+        return fetchLocalBibleChapter('km', bookOrder, chapterNum);
+      }
+      if (langCode === 'em') {
+        const res = await fetchEnglishChapterWithFallback(bookOrder, chapterNum, false);
+        return res.ok ? res.verses : null;
+      }
+      return null;
+    }
+
+    function stepBibleChapter(delta) {
+      const step = delta < 0 ? -1 : 1;
+      let nextBook = Number(bibleState.bookOrder) || 1;
+      let nextCh = Number(bibleState.chapter) || 1;
+      const curMax = BIBLE_CHAPTER_COUNTS[nextBook - 1] || 1;
+
+      if (step < 0) {
+        if (nextCh > 1) {
+          nextCh -= 1;
+        } else if (nextBook > 1) {
+          nextBook -= 1;
+          nextCh = BIBLE_CHAPTER_COUNTS[nextBook - 1] || 1;
+        } else {
+          return;
+        }
+      } else {
+        if (nextCh < curMax) {
+          nextCh += 1;
+        } else if (nextBook < 66) {
+          nextBook += 1;
+          nextCh = 1;
+        } else {
+          return;
+        }
+      }
+
+      bibleState.bookOrder = nextBook;
+      bibleState.chapter = nextCh;
+      bibleState.highlightStart = null;
+      bibleState.highlightEnd = null;
+      bibleState.section = 'all';
+      renderBibleDrawer();
+    }
+
+    function createBibleChapterNav(koUI) {
+      const order = Number(bibleState.bookOrder) || 1;
+      const chap = Number(bibleState.chapter) || 1;
+      const maxCh = BIBLE_CHAPTER_COUNTS[order - 1] || 1;
+      const atStart = order === 1 && chap === 1;
+      const atEnd = order === 66 && chap === maxCh;
+
+      const nav = document.createElement('div');
+      nav.className = 'bsfa-bible-chap-nav';
+      nav.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px;';
+
+      const prevBtn = document.createElement('button');
+      prevBtn.type = 'button';
+      prevBtn.className = 'bible-select bsfa-chap-nav-btn';
+      prevBtn.disabled = atStart;
+      prevBtn.textContent = koUI ? '← 이전 장' : '← Prev Ch';
+      prevBtn.addEventListener('click', () => stepBibleChapter(-1));
+
+      const nextBtn = document.createElement('button');
+      nextBtn.type = 'button';
+      nextBtn.className = 'bible-select bsfa-chap-nav-btn';
+      nextBtn.disabled = atEnd;
+      nextBtn.textContent = koUI ? '다음 장 →' : 'Next Ch →';
+      nextBtn.addEventListener('click', () => stepBibleChapter(1));
+
+      nav.appendChild(prevBtn);
+      nav.appendChild(nextBtn);
+      return nav;
+    }
+
+    function syncBibleDrawerExternalAnchors(bookMeta) {
+      const nkrvEl = document.getElementById('link-bible-nkrv');
+      const esvEl = document.getElementById('link-bible-esv');
+      const parEl = document.getElementById('link-bible-nkrv-esv');
+      const bskUrl = buildBskoreaUrl(bibleState.bookOrder, bibleState.chapter);
+      const enName = bookMeta ? bookMeta.en : 'Genesis';
+      const esvUrl = `${ESV_ATTRIBUTION_URL}/${encodeURIComponent(enName + ' ' + bibleState.chapter)}/`;
+      if (nkrvEl) nkrvEl.href = bskUrl;
+      if (esvEl) esvEl.href = esvUrl;
+      if (parEl) parEl.href = BSKOREA_PLATFORM_URL;
     }
 
     function openBibleDrawer(bookOrder, chapterNum, startV, endV) {
@@ -351,22 +705,42 @@
       renderBibleDrawer();
     }
 
-    async function renderBibleDrawer() {
+    function updateBibleTransBadge(view, activeEn, isFallback) {
+      const badgeEl = document.getElementById('lbl-bible-trans-badge');
+      if (!badgeEl) return;
+      if (view === 'km') {
+        badgeEl.textContent = '개역한글';
+      } else if (view === 'em') {
+        badgeEl.textContent = isFallback || activeEn === 'KJV' ? 'KJV (ESV fallback)' : 'ESV · Crossway';
+      } else {
+        badgeEl.textContent = isFallback || activeEn === 'KJV' ? '개역한글 · KJV' : '개역한글 · ESV';
+      }
+    }
+
+    async function renderBibleDrawer(forceRefresh) {
+      const renderToken = ++bibleRenderSeq;
       const koUI = state.lang === 'km';
       const secSel = document.getElementById('bible-sec-select');
       const bookSel = document.getElementById('bible-book-select');
       const chSel = document.getElementById('bible-ch-select');
       const bodyEl = document.getElementById('bible-drawer-body');
+      const verseJumpEl = document.getElementById('bible-verse-jump');
 
-      document.getElementById('lbl-bible-heading').textContent = koUI ? '성경 말씀' : 'Holy Bible';
-      document.getElementById('lbl-bible-hint').textContent = koUI ? '구절을 누르면 복사됩니다' : 'Tap any verse to copy';
-      document.getElementById('lbl-bible-trans-badge').textContent =
-        bibleState.view === 'km' ? '개역한글 (1961) · Public Domain' :
-        bibleState.view === 'em' ? 'KJV (1769) · Public Domain' :
-        '개역한글 + KJV · Parallel';
+      if (bibleState.view !== 'km' && bibleState.view !== 'em' && bibleState.view !== 'parallel') {
+        bibleState.view = koUI ? 'km' : 'em';
+      }
+      const view = bibleState.view;
+
+      const headingEl = document.getElementById('lbl-bible-heading');
+      const hintEl = document.getElementById('lbl-bible-hint');
+      if (headingEl) headingEl.textContent = koUI ? '성경 말씀' : 'Holy Bible';
+      if (hintEl) hintEl.textContent = koUI ? '구절을 누르면 복사됩니다' : 'Tap any verse to copy';
+      if (verseJumpEl) verseJumpEl.classList.remove('hidden');
+
+      updateBibleTransBadge(view, bibleState.activeEnTranslation || 'ESV', false);
 
       document.querySelectorAll('[data-bible-view]').forEach(b => {
-        b.classList.toggle('active', b.dataset.bibleView === bibleState.view);
+        b.classList.toggle('active', b.dataset.bibleView === view);
       });
 
       // Populate Section selector
@@ -393,56 +767,161 @@
         `<option value="${c}" ${c === bibleState.chapter ? 'selected' : ''}>${koUI ? c + '장' : 'Ch ' + c}</option>`
       ).join('');
 
-      const bookMeta = BIBLE_BOOKS.find(b => b.order === bibleState.bookOrder);
-      document.getElementById('lbl-bible-sync').textContent = bookMeta
-        ? `${koUI ? bookMeta.ko : bookMeta.en} ${bibleState.chapter}${koUI ? '장' : ''}`
-        : '';
+      const bookMeta = BIBLE_BOOKS.find(b => b.order === bibleState.bookOrder) || { order: 1, ko: '창세기', en: 'Genesis' };
+      const syncEl = document.getElementById('lbl-bible-sync');
+      if (syncEl) {
+        syncEl.textContent = `${koUI ? bookMeta.ko : bookMeta.en} ${bibleState.chapter}${koUI ? '장' : ''}`;
+      }
+      syncBibleDrawerExternalAnchors(bookMeta);
 
       bodyEl.innerHTML = `<div class="skeleton" style="height:20px;width:60%;margin-bottom:12px;"></div><div class="skeleton" style="height:120px;width:100%;"></div>`;
 
-      const [kmVerses, emVerses] = await Promise.all([
-        (bibleState.view === 'km' || bibleState.view === 'parallel') ? fetchBibleChapter('km', bibleState.bookOrder, bibleState.chapter) : Promise.resolve(null),
-        (bibleState.view === 'em' || bibleState.view === 'parallel') ? fetchBibleChapter('em', bibleState.bookOrder, bibleState.chapter) : Promise.resolve(null)
+      const needsKm = view === 'km' || view === 'parallel';
+      const needsEm = view === 'em' || view === 'parallel';
+
+      const [kmVerses, enResult] = await Promise.all([
+        needsKm ? fetchLocalBibleChapter('km', bibleState.bookOrder, bibleState.chapter) : Promise.resolve(null),
+        needsEm ? fetchEnglishChapterWithFallback(bibleState.bookOrder, bibleState.chapter, !!forceRefresh) : Promise.resolve(null)
       ]);
+      if (renderToken !== bibleRenderSeq) return;
+
+      const emVerses = (enResult && enResult.ok) ? enResult.verses : null;
+      const isEnFallback = !!(enResult && enResult.ok && enResult.isFallback);
+      if (needsEm && enResult && enResult.ok) {
+        const activeEn = enResult.translation === 'KJV' ? 'KJV' : 'ESV';
+        bibleState.activeEnTranslation = activeEn;
+        window.__bsfaActiveEnTranslation = activeEn;
+        updateBibleTransBadge(view, activeEn, isEnFallback);
+      } else if (view === 'km') {
+        updateBibleTransBadge('km', bibleState.activeEnTranslation || 'ESV', false);
+      }
 
       bodyEl.innerHTML = '';
-      if ((bibleState.view === 'km' && !kmVerses) || (bibleState.view === 'em' && !emVerses) || (bibleState.view === 'parallel' && !kmVerses && !emVerses)) {
-        bodyEl.innerHTML = `<div class="worship-card"><p style="margin:0;font-size:0.92rem;color:var(--text-muted);">${
-          koUI
-            ? '성경 본문 데이터(data/bible/)가 아직 저장소에 동기화되지 않았습니다. English(KJV) 탭을 선택하면 온라인으로 바로 읽을 수 있습니다.'
-            : 'Static Bible data (data/bible/) is not synced yet, or this chapter is offline. Try switching to KJV while online.'
-        }</p></div>`;
+
+      const missingAll = (view === 'km' && !kmVerses) ||
+        (view === 'em' && !emVerses) ||
+        (view === 'parallel' && !kmVerses && !emVerses);
+
+      if (missingAll) {
+        const bskUrl = buildBskoreaUrl(bibleState.bookOrder, bibleState.chapter);
+        const esvDirectUrl = `${ESV_ATTRIBUTION_URL}/${encodeURIComponent(bookMeta.en + ' ' + bibleState.chapter)}/`;
+        const card = document.createElement('div');
+        card.className = 'bsfa-esv-status';
+        card.innerHTML = `
+          <h4 class="bsfa-esv-status-title">${escapeHtml(koUI ? '성경 본문을 불러올 수 없습니다' : 'Unable to Load Bible Passage')}</h4>
+          <p class="bsfa-esv-status-msg">${escapeHtml(koUI
+            ? '인터넷 연결 또는 오프라인 성경 데이터(data/bible/)를 확인한 뒤 다시 시도해 주세요.'
+            : 'Please check your internet connection or bundled Bible data (data/bible/) and try again.')}</p>
+          <div class="bsfa-esv-status-actions">
+            <button type="button" class="bsfa-esv-retry-btn" id="btn-bible-retry">${koUI ? '↻ 다시 시도' : '↻ Retry'}</button>
+            <a class="bsfa-esv-ext-link" href="${escapeHtml(view === 'km' ? bskUrl : esvDirectUrl)}" target="_blank" rel="noopener noreferrer">${view === 'km' ? '개역개정 ↗' : 'ESV.org ↗'}</a>
+          </div>
+        `;
+        card.querySelector('#btn-bible-retry')?.addEventListener('click', () => renderBibleDrawer(true));
+        bodyEl.appendChild(card);
+        bodyEl.appendChild(createBibleChapterNav(koUI));
         return;
       }
 
-      const count = Math.max(kmVerses ? kmVerses.length : 0, emVerses ? emVerses.length : 0);
-      for (let i = 0; i < count; i++) {
-        const kv = kmVerses && kmVerses[i];
-        const ev = emVerses && emVerses[i];
-        const vNum = (kv && kv.v) || (ev && ev.v) || (i + 1);
-        const row = document.createElement('div');
-        const isHl = bibleState.highlightStart && vNum >= bibleState.highlightStart && vNum <= (bibleState.highlightEnd || bibleState.highlightStart);
-        row.className = 'bible-verse-row' + (isHl ? ' highlighted' : '');
-        row.id = `bible-v-${vNum}`;
+      // Subtle, non-intrusive inline pill note when automatically falling back to KJV
+      if (needsEm && isEnFallback) {
+        const pill = document.createElement('div');
+        pill.className = 'bsfa-esv-fallback-pill';
+        pill.setAttribute('role', 'status');
+        pill.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:6px 11px;border-radius:999px;background:var(--accent-soft);border:1px solid var(--border);font-size:12px;color:var(--text-muted);';
+        pill.innerHTML = `
+          <span>${escapeHtml(koUI ? 'KJV로 표시 중 (ESV 일시 연결 불가)' : 'Showing KJV (ESV temporarily unavailable)')}</span>
+          <button type="button" id="btn-esv-fallback-retry" style="border:none;background:transparent;color:var(--accent);font-size:12px;font-weight:700;cursor:pointer;padding:0 2px;">${koUI ? '↻ ESV 다시 시도' : '↻ Retry ESV'}</button>
+        `;
+        pill.querySelector('#btn-esv-fallback-retry')?.addEventListener('click', () => renderBibleDrawer(true));
+        bodyEl.appendChild(pill);
+      }
 
-        if (bibleState.view === 'km') {
-          row.innerHTML = `<span class="bible-vnum">${vNum}</span><span class="bible-vtext-ko">${escapeHtml(kv ? kv.text : '')}</span>`;
-        } else if (bibleState.view === 'em') {
-          row.innerHTML = `<span class="bible-vnum">${vNum}</span><span class="bible-vtext-en">${escapeHtml(ev ? ev.text : '')}</span>`;
-        } else {
+      const activeEnTag = bibleState.activeEnTranslation || 'ESV';
+      const enBookName = (enResult && enResult.ok && enResult.bookName) || bookMeta.en;
+
+      if (view === 'parallel') {
+        const kmMap = new Map();
+        const emMap = new Map();
+        const verseNums = [];
+        const seenNums = new Set();
+
+        (kmVerses || []).forEach((v, idx) => {
+          const n = Number(v && v.v != null ? v.v : idx + 1);
+          kmMap.set(n, v);
+          if (!seenNums.has(n)) { seenNums.add(n); verseNums.push(n); }
+        });
+        (emVerses || []).forEach((v, idx) => {
+          const n = Number(v && v.v != null ? v.v : idx + 1);
+          emMap.set(n, v);
+          if (!seenNums.has(n)) { seenNums.add(n); verseNums.push(n); }
+        });
+        verseNums.sort((a, b) => a - b);
+
+        verseNums.forEach(vNum => {
+          const kv = kmMap.get(vNum) || null;
+          const ev = emMap.get(vNum) || null;
+          const row = document.createElement('div');
+          const isHl = bibleState.highlightStart && vNum >= bibleState.highlightStart && vNum <= (bibleState.highlightEnd || bibleState.highlightStart);
+          row.className = 'bible-verse-row' + (isHl ? ' highlighted' : '');
+          row.id = `bible-v-${vNum}`;
           row.innerHTML = `<div class="bible-parallel-grid">
             <div><span class="bible-vnum">${vNum}</span><span class="bible-vtext-ko">${escapeHtml(kv ? kv.text : '—')}</span></div>
             <div><span class="bible-vnum">${vNum}</span><span class="bible-vtext-en">${escapeHtml(ev ? ev.text : '—')}</span></div>
           </div>`;
-        }
 
-        row.addEventListener('click', () => {
-          const bName = bookMeta ? (bibleState.view === 'km' ? bookMeta.ko : bookMeta.en) : '';
-          const txt = bibleState.view === 'km' && kv ? `${bName} ${bibleState.chapter}:${vNum} — ${kv.text}` : `${bName} ${bibleState.chapter}:${vNum} (KJV) — ${ev ? ev.text : ''}`;
-          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
-          showToast(koUI ? `${vNum}절 말씀이 복사되었습니다` : `Copied verse ${vNum}`);
+          row.addEventListener('click', () => {
+            const bName = koUI ? bookMeta.ko : enBookName;
+            const parts = [`${bName} ${bibleState.chapter}:${vNum} (개역한글 · ${activeEnTag})`];
+            if (kv && kv.text) parts.push(kv.text);
+            if (ev && ev.text) parts.push(ev.text);
+            const txt = parts.join('\n');
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+            showToast(koUI ? `${vNum}절 말씀이 복사되었습니다` : `Copied verse ${vNum}`);
+          });
+          bodyEl.appendChild(row);
         });
-        bodyEl.appendChild(row);
+      } else {
+        const list = view === 'km' ? (kmVerses || []) : (emVerses || []);
+        for (let i = 0; i < list.length; i++) {
+          const item = list[i];
+          const vNum = Number(item && item.v != null ? item.v : i + 1);
+          const row = document.createElement('div');
+          const isHl = bibleState.highlightStart && vNum >= bibleState.highlightStart && vNum <= (bibleState.highlightEnd || bibleState.highlightStart);
+          row.className = 'bible-verse-row' + (isHl ? ' highlighted' : '');
+          row.id = `bible-v-${vNum}`;
+
+          if (view === 'km') {
+            row.innerHTML = `<span class="bible-vnum">${vNum}</span><span class="bible-vtext-ko">${escapeHtml(item ? item.text : '')}</span>`;
+          } else {
+            row.innerHTML = `<span class="bible-vnum">${vNum}</span><span class="bible-vtext-en">${escapeHtml(item ? item.text : '')}</span>`;
+          }
+
+          row.addEventListener('click', () => {
+            const txt = view === 'km'
+              ? `${bookMeta.ko} ${bibleState.chapter}:${vNum} (개역한글) — ${item ? item.text : ''}`
+              : `${enBookName} ${bibleState.chapter}:${vNum} (${activeEnTag}) — ${item ? item.text : ''}`;
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+            showToast(koUI ? `${vNum}절 말씀이 복사되었습니다` : `Copied verse ${vNum}`);
+          });
+          bodyEl.appendChild(row);
+        }
+      }
+
+      bodyEl.appendChild(createBibleChapterNav(koUI));
+
+      // Mandatory Crossway ESV Attribution Footer whenever ESV text is rendered
+      if (needsEm && enResult && enResult.ok && enResult.translation === 'ESV') {
+        const footer = document.createElement('footer');
+        footer.className = 'bsfa-esv-footer';
+        const attrUrl = enResult.attributionUrl || ESV_ATTRIBUTION_URL;
+        footer.innerHTML = `
+          <p class="bsfa-esv-copyright">
+            ${escapeHtml(enResult.copyright || ESV_MANDATORY_COPYRIGHT)}
+            <a href="${escapeHtml(attrUrl)}" target="_blank" rel="noopener noreferrer">esv.org ↗</a>
+          </p>
+        `;
+        bodyEl.appendChild(footer);
       }
 
       if (bibleState.highlightStart) {
@@ -492,14 +971,23 @@
       });
       document.querySelectorAll('[data-bible-view]').forEach(btn => {
         btn.addEventListener('click', () => {
-          bibleState.view = btn.dataset.bibleView;
-          renderBibleDrawer();
+          const nextView = btn.dataset.bibleView;
+          if (nextView === 'km' || nextView === 'em' || nextView === 'parallel') {
+            bibleState.view = nextView;
+            renderBibleDrawer();
+          }
         });
       });
 
       const syncBibleBtnLabel = () => {
         const lbl = document.getElementById('lbl-dock-bible');
         if (lbl) lbl.textContent = state.lang === 'km' ? '성경' : 'Bible';
+        if (backdrop && !backdrop.classList.contains('hidden')) {
+          if (bibleState.view !== 'parallel') {
+            bibleState.view = state.lang === 'km' ? 'km' : 'em';
+          }
+          renderBibleDrawer();
+        }
       };
       document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => setTimeout(syncBibleBtnLabel, 0)));
       syncBibleBtnLabel();
@@ -699,5 +1187,3 @@
       }, 1200);
     }
     wireNotiControls();
-
-

@@ -182,7 +182,7 @@
 
       // Keep 개역개정 & ESV links synced to the currently open book & chapter in Bible Drawer
       const BSKOREA_CODES = [
-        '', 'gen','exo','lev','num','deu','jos','jdg','rut','1sa','2sa','1ki','2ki','1ch','2ch','ezr','neh','est','job','psa','pro','ecc','sng','isa','jer','lam','ezk','dan','hos','jol','amo','oba','jon','mic','nam','hab','zep','hag','zec','mal',
+        '', 'gen','exo','lev','num','deu','jos','jdg','rut','1sa','2sa','1ki','2ki','1ch','2ch','ezr','neh','est','job','psa','pro','ecc','sng','isa','jer','lam','ezk','dan','hos','jol','amo','oba','jnh','mic','nam','hab','zep','hag','zec','mal',
         'mat','mrk','luk','jhn','act','rom','1co','2co','gal','eph','php','col','1th','2th','1ti','2ti','tit','phm','heb','jas','1pe','2pe','1jn','2jn','3jn','jud','rev'
       ];
       function syncBibleExternalLinks() {
@@ -195,7 +195,7 @@
         const parEl = document.getElementById('link-bible-nkrv-esv');
         if (nkrvEl) nkrvEl.href = `https://www.bskorea.or.kr/bible/korbibReadpage.php?version=GAE&book=${bsCode}&chap=${ch}`;
         if (esvEl) esvEl.href = `https://www.esv.org/${encodeURIComponent(bookMeta.en + ' ' + ch)}/`;
-        if (parEl) parEl.href = `https://www.bible.com/bible/88/${bsCode.toUpperCase()}.${ch}.KRV`;
+        if (parEl) parEl.href = 'https://bible.bskorea.or.kr/';
       }
       ['bible-book-select', 'bible-ch-select', 'bible-sec-select'].forEach(id => {
         document.getElementById(id)?.addEventListener('change', () => setTimeout(syncBibleExternalLinks, 30));
@@ -495,7 +495,7 @@
 
         if (stageEl) stageEl.classList.toggle('hidden', useDirectCard);
         if (listEl) listEl.classList.toggle('hidden', useDirectCard);
-        if (compBtn) compBtn.classList.toggle('hidden', useDirectCard);
+        if (compBtn) compBtn.classList.toggle('hidden', useDirectCard || igActiveTab === 'ios' || igActiveTab === 'kakao');
 
         if (!useDirectCard) {
           const data = getInstallGuideData(igActiveTab, isKo);
@@ -520,7 +520,9 @@
               : '';
             const waitNotice = (igActiveTab === 'android')
               ? `<div style="margin-top:8px;background:rgba(181,82,57,0.11);border:2px solid #B55239;border-radius:10px;padding:9px 11px;font-size:0.9rem;line-height:1.42;font-weight:800;color:#8E3621;">⏳ ${isKo ? '앱 아이콘이 바탕화면에 생성되기까지 10초~2분 정도 걸릴 수 있어요!' : 'The app icon can take 10s–2 min to appear on your phone!'}</div>`
-              : '';
+              : (igActiveTab === 'ios'
+                ? `<div style="margin-top:8px;background:rgba(53,80,91,0.10);border:1.5px solid #35505B;border-radius:10px;padding:10px 12px;font-size:0.88rem;line-height:1.48;font-weight:700;color:var(--text);">🍎 ${isKo ? '아이폰(iOS)은 버튼으로 자동 설치되지 않아요. 위 안내대로 <strong>Safari 하단 공유(↑) → 홈 화면에 추가</strong>를 직접 눌러야 아이콘이 생깁니다.' : 'iPhone cannot auto-install from a button. Follow the steps above: tap <strong>Safari Share (↑) → Add to Home Screen</strong> to add the app icon.'}</div>`
+                : '');
             const CHROME_STEP_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin:0 3px;" aria-hidden="true"><path d="M13 4H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M8 21h8"/><path d="M12 18v3"/><path d="M18 3v8"/><path d="M15 8l3 3 3-3"/></svg>';
             listEl.innerHTML = androidBrowserToggle + data.steps.map((txt, idx) => {
               let rendered = escapeHtml(txt);
@@ -696,7 +698,7 @@
       // v1.1.1 Remember Installed State + Post-Install Handoff Screen (stop repeat install prompts!)
       const INSTALLED_FLAG_KEY = 'bsfa_pwa_installed';
       const wasMarkedInstalled = localStorage.getItem(INSTALLED_FLAG_KEY) === '1';
-      if (wasMarkedInstalled && !isStandalonePwa) {
+      if (wasMarkedInstalled && !isStandalonePwa && !isIosDev) {
         if (heroBanner) heroBanner.classList.add('hidden');
         document.getElementById('btn-install-app')?.classList.add('hidden');
       }
@@ -711,22 +713,16 @@
 
         const isKo = state.lang === 'km';
         const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-        setT('lbl-handoff-badge', alreadyMode
-          ? (isKo ? '📱 이미 설치된 앱' : '📱 App Already Installed')
-          : (isKo ? '🎉 앱 설치 완료' : '🎉 App Installed'));
-        setT('lbl-handoff-title', alreadyMode
-          ? (isKo ? '앱이 이미 설치되어 있어요! 앱으로 열어주세요' : 'You Already Have the App — Open It!')
-          : (isKo ? '이제 브라우저를 닫고 앱으로 열어주세요!' : 'Close This Browser & Open the App!'));
-        setT('btn-handoff-reinstall', isKo ? '앱을 지웠어요 · 다시 설치하기' : 'Uninstalled? Install Again');
+        setT('lbl-handoff-badge', isKo ? '📱 앱 아이콘 안내' : '📱 Home Screen Icon Guide');
+        setT('lbl-handoff-title', isKo
+          ? '홈 화면에 추가 또는 설치하셨다면 아이콘을 찾아 열어주세요'
+          : 'Added to Home Screen or Installed? Look for the Icon');
+        setT('btn-handoff-reinstall', isKo ? '아이콘이 없나요? 설치 방법 다시 보기' : 'No icon yet? Follow Install Steps Again');
         const subEl = document.getElementById('lbl-handoff-sub');
         if (subEl) {
-          subEl.innerHTML = alreadyMode
-            ? (isKo
-                ? '휴대폰 바탕화면에서 아래 아이콘을 찾거나,<br/>검색창에 <strong>"Bible Study"</strong>를 검색해서 열어주세요.'
-                : 'Look for this icon on your Home Screen,<br/>or search <strong>"Bible Study"</strong> on your phone.')
-            : (isKo
-                ? '<div style="background:rgba(181,82,57,0.11);border:2px solid #B55239;border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:1.05rem;line-height:1.48;font-weight:800;color:#8E3621;">⏳ 앱 아이콘이 바탕화면에 생성되기까지<br/>10초~2분 정도 걸릴 수 있어요!</div>잠시 후 아래 아이콘을 찾거나 <strong>"Bible Study"</strong>를 검색해 열어주세요.'
-                : '<div style="background:rgba(181,82,57,0.11);border:2px solid #B55239;border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:1.02rem;line-height:1.48;font-weight:800;color:#8E3621;">⏳ It can take 10 seconds to 2 minutes<br/>for the app icon to appear on your phone!</div>Once ready, look for this icon on your Home Screen or search <strong>"Bible Study"</strong>.');
+          subEl.innerHTML = isKo
+            ? '<div style="background:rgba(181,82,57,0.11);border:2px solid #B55239;border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:0.98rem;line-height:1.48;font-weight:700;color:#8E3621;"><strong>"홈 화면에 추가"</strong> 또는 <strong>"설치"</strong>를 완료하셨다면,<br/>바탕화면에서 아래 아이콘을 찾거나 <strong>"Bible Study"</strong>를 검색해 열어주세요.</div>아직 설치되지 않았다면 아래 <strong>"설치 방법 다시 보기"</strong>를 눌러 안내를 다시 따라해 주세요.'
+            : '<div style="background:rgba(181,82,57,0.11);border:2px solid #B55239;border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:0.96rem;line-height:1.48;font-weight:700;color:#8E3621;">If you tapped <strong>"Add to Home Screen"</strong> or <strong>"Install"</strong>,<br/>look for this icon on your Home Screen or search <strong>"Bible Study"</strong>.</div>If it is not there yet, tap <strong>"Follow Install Steps Again"</strong> below.';
         }
         setT('btn-handoff-close-tab', isKo ? '이 브라우저 창 닫기' : 'Close This Browser Tab');
         setT('btn-handoff-stay', isKo ? '그냥 웹에서 계속 보기' : 'Continue in browser anyway');
@@ -741,6 +737,11 @@
       });
 
       document.getElementById('btn-installed-complete')?.addEventListener('click', () => {
+        if (isIosDev || igActiveTab === 'ios') {
+          stopIgLoop();
+          document.getElementById('ios-install-modal')?.classList.add('hidden');
+          return;
+        }
         showPostInstallHandoff();
       });
 
@@ -762,7 +763,7 @@
         const compBtn = document.getElementById('btn-installed-complete');
         const closeBtn = document.getElementById('btn-done-ios-install');
         if (compBtn) compBtn.textContent = isKo ? '✓ 설치 완료했어요!' : "✓ I've Installed It!";
-        if (closeBtn) closeBtn.textContent = isKo ? '닫기' : 'Close';
+        if (closeBtn) closeBtn.textContent = (igActiveTab === 'ios') ? (isKo ? '확인 · Safari 공유 버튼으로 설치할게요' : "Got it — I'll tap Safari's Share button") : (isKo ? '닫기' : 'Close');
       };
 
       // v1.1.1 Wire Q.T. Share button inside Notes Drawer footer (전체 복사 / 다운로드 / 공유)
@@ -833,6 +834,12 @@
         const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
         setT('lbl-left-drawer-sub', isKo ? '가족예배 성경공부' : 'Family Worship Guide');
         setT('lbl-left-home', isKo ? '홈 (메인 화면)' : 'Home');
+        setT('lbl-topbar-home', isKo ? '홈' : 'Home');
+        const topHomeBtnCopy = document.getElementById('btn-topbar-home');
+        if (topHomeBtnCopy) {
+          topHomeBtnCopy.title = isKo ? '홈화면' : 'Home';
+          topHomeBtnCopy.setAttribute('aria-label', isKo ? '홈화면' : 'Home');
+        }
         setT('lbl-left-qt', isKo ? '오늘의 Q.T.' : "Today's Q.T.");
         const activePlan = getActiveQtPlan();
         const btnLiv = document.getElementById('left-nav-qt-living');
@@ -902,8 +909,9 @@
       document.getElementById('btn-close-left-drawer-about')?.addEventListener('click', closeLeftDrawer);
       leftBackdrop?.addEventListener('click', (e) => { if (e.target === leftBackdrop) closeLeftDrawer(); });
 
-      document.getElementById('left-nav-home')?.addEventListener('click', () => {
+      function navigateToHome() {
         closeLeftDrawer();
+        if (typeof closeQtFloatSheet === 'function') closeQtFloatSheet();
         state.selectedBookOrder = null;
         state.showBookmarksOnly = false;
         state.searchQuery = '';
@@ -915,7 +923,9 @@
           history.replaceState({ bsfaView: 'home' }, '', cleanUrl.pathname + cleanUrl.search);
         } catch (_) {}
         renderLibrary();
-      });
+      }
+      document.getElementById('left-nav-home')?.addEventListener('click', navigateToHome);
+      document.getElementById('btn-topbar-home')?.addEventListener('click', navigateToHome);
 
       async function openQtPlanFromDrawer(plan) {
         state.activeQtPlan = plan === 'maeil' ? 'maeil' : 'living_life';
@@ -930,13 +940,8 @@
         }
       }
       document.getElementById('left-nav-qt')?.addEventListener('click', () => {
-        const choices = document.getElementById('left-nav-qt-choices');
-        if (choices) {
-          choices.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-          choices.style.transition = 'transform 0.16s ease';
-          choices.style.transform = 'scale(1.03)';
-          setTimeout(() => { choices.style.transform = ''; }, 180);
-        }
+        closeLeftDrawer();
+        if (typeof openQtFloatSheet === 'function') openQtFloatSheet();
       });
       document.querySelectorAll('[data-left-qt-plan]').forEach(btn => {
         btn.addEventListener('click', () => openQtPlanFromDrawer(btn.dataset.leftQtPlan));
@@ -994,24 +999,35 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        if (verEl) verEl.textContent = 'v' + String(rel.version || '1.7.1');
+        const cleanVer = String(rel.version || '0.0.2').replace(/^v/i, '');
+        if (verEl) verEl.textContent = 'v' + cleanVer;
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
-          : ((isKo ? rel.titleKo : rel.titleEn) || (isKo ? '업데이트 소식 (최신 버전)' : "What's New (Up to Date)"));
+          : ((isKo ? rel.titleKo : rel.titleEn) || (isKo ? `v${cleanVer} 업데이트 소식` : `v${cleanVer} What's New`));
 
+        const extracted = typeof window._extractReleaseDetails === 'function'
+          ? window._extractReleaseDetails(rel, isKo)
+          : { summary: '', items: [] };
         const highlights = isKo ? rel.highlightsKo : rel.highlightsEn;
+        const changes = isKo ? rel.changesKo : rel.changesEn;
         const localizedNotes = isKo ? rel.notesKo : rel.notesEn;
-        const summaryText = (Array.isArray(highlights) && highlights.length)
-          ? highlights.join(' ')
-          : (typeof rel.notes === 'string' && rel.notes)
-            ? rel.notes
-            : (isKo ? '최신 기능이 반영되어 있습니다.' : 'You are running the latest version.');
+        const summaryText = extracted.summary
+          || (isKo ? rel.messageKo : rel.messageEn)
+          || (Array.isArray(highlights) && highlights.length ? highlights[0] : '')
+          || (typeof rel.notes === 'string' && rel.notes ? rel.notes : '')
+          || (isKo ? '최신 기능이 반영되어 있습니다.' : 'You are running the latest version.');
         if (msgEl) msgEl.textContent = summaryText;
 
         if (listEl) {
-          const items = (Array.isArray(localizedNotes) && localizedNotes.length)
-            ? localizedNotes
-            : (Array.isArray(highlights) && highlights.length > 1 ? highlights : (Array.isArray(rel.changelog) ? rel.changelog : []));
+          const items = (Array.isArray(extracted.items) && extracted.items.length)
+            ? extracted.items
+            : (Array.isArray(changes) && changes.length)
+              ? changes
+              : (Array.isArray(highlights) && highlights.length)
+                ? highlights
+                : (Array.isArray(localizedNotes) && localizedNotes.length)
+                  ? localizedNotes
+                  : (Array.isArray(rel.changelog) ? rel.changelog : []);
           if (items.length) {
             listEl.innerHTML = items.map(c => `<li>${escapeHtml(c)}</li>`).join('');
             listEl.style.display = 'block';
@@ -1132,7 +1148,7 @@
         if (forcedInstallPopup || (!isLocalSmoke && !nudgedToday)) {
           setTimeout(async () => {
             markBrowserNudgeShownToday();
-            const alreadyInstalled = await detectInstalledApp();
+            const alreadyInstalled = !isIosDev && (await detectInstalledApp());
             if (alreadyInstalled) {
               showPostInstallHandoff(true);
             } else {
@@ -2003,6 +2019,11 @@
         const body = document.getElementById('progress-modal-body');
         if (!body) return;
         if (titleEl) titleEl.textContent = isKo ? '📊 나의 말씀 기록' : '📊 My Progress';
+        const backBtn = document.getElementById('btn-progress-back');
+        if (backBtn) {
+          backBtn.textContent = isKo ? '← 돌아가기' : '← Back';
+          backBtn.setAttribute('aria-label', isKo ? '돌아가기' : 'Back');
+        }
         if (tCal) {
           tCal.textContent = isKo ? '📅 Q.T. 캘린더' : '📅 Q.T. Calendar';
           tCal.classList.toggle('active', progActiveTab === 'calendar');
@@ -2321,7 +2342,9 @@
         }
       }
 
-      function openProgressModal(tab) {
+      let progressOpenedFromQt = false;
+      function openProgressModal(tab, opts) {
+        progressOpenedFromQt = !!(opts && opts.fromQt);
         if (tab === 'calendar' || tab === 'bible') progActiveTab = tab;
         if (state && state.mode && ['full', 'chapter', 'disect'].includes(String(state.mode).toLowerCase())) {
           progBibleMode = String(state.mode).toLowerCase();
@@ -2335,9 +2358,17 @@
         document.getElementById('progress-modal')?.classList.remove('hidden');
       }
       function closeProgressModal() {
+        progressOpenedFromQt = false;
         document.getElementById('progress-modal')?.classList.add('hidden');
       }
 
+      document.getElementById('btn-progress-back')?.addEventListener('click', () => {
+        const shouldReturnToQt = progressOpenedFromQt;
+        closeProgressModal();
+        if (shouldReturnToQt && typeof openQtFloatSheet === 'function') {
+          openQtFloatSheet();
+        }
+      });
       document.getElementById('btn-close-progress-modal')?.addEventListener('click', closeProgressModal);
       document.getElementById('progress-modal')?.addEventListener('click', (e) => {
         if (e.target === document.getElementById('progress-modal')) closeProgressModal();
@@ -2626,6 +2657,13 @@
             ? (isKo ? '✓ 오늘 Q.T.' : '✓ Q.T. Done')
             : (isKo ? '오늘의 Q.T.' : "Today's Q.T.");
         }
+        const topHomeLbl = document.getElementById('lbl-topbar-home');
+        if (topHomeLbl) topHomeLbl.textContent = isKo ? '홈' : 'Home';
+        const topHomeBtn = document.getElementById('btn-topbar-home');
+        if (topHomeBtn) {
+          topHomeBtn.title = isKo ? '홈화면' : 'Home';
+          topHomeBtn.setAttribute('aria-label', isKo ? '홈화면' : 'Home');
+        }
         if (tEl) {
           tEl.textContent = anyDone
             ? (isKo ? '✓ 오늘 Q.T. 완료' : '✓ Q.T. Done Today')
@@ -2880,6 +2918,12 @@
         new MutationObserver(syncQtFloatBubble).observe(readerViewObsTarget, { attributes: true, attributeFilter: ['class'] });
       }
       document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => setTimeout(syncQtFloatBubble, 80)));
+      document.getElementById('dock-lang')?.addEventListener('click', () => setTimeout(() => {
+        syncQtFloatBubble();
+        syncLeftDrawerCopy();
+        const prm = document.getElementById('progress-modal');
+        if (prm && !prm.classList.contains('hidden')) renderProgressModal();
+      }, 80));
       syncQtFloatBubble();
 
       // =========================================================================

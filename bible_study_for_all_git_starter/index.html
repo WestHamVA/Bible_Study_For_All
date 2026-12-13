@@ -52,6 +52,7 @@
       </div>
       <div class="topbar-qt-center">
         <button type="button" class="v162-topbar-qt-pill" id="topbar-qt-btn" title="Today's Q.T." aria-label="Today's Q.T."><span aria-hidden="true">📖</span><span id="lbl-topbar-qt">오늘의 Q.T.</span><span class="topbar-qt-caret" aria-hidden="true">▾</span></button>
+        <button type="button" class="v162-topbar-home-pill" id="btn-topbar-home" title="Home" aria-label="Home"><span aria-hidden="true">🏠</span><span id="lbl-topbar-home">홈</span></button>
         <div class="topbar-qt-switcher" id="topbar-qt-switcher" role="group" aria-label="Q.T. Plan Switcher">
           <span class="topbar-qt-label-static" id="topbar-qt-label-btn">Q.T.</span>
           <div class="topbar-qt-pill-group" role="tablist" aria-label="Switch Living Life or Daily Bible">
@@ -118,10 +119,6 @@
             <span class="left-nav-ico">📖</span>
             <span id="lbl-left-qt">오늘의 Q.T.</span>
           </button>
-          <div class="left-qt-choices" id="left-nav-qt-choices" role="group" aria-label="Choose Q.T. Plan">
-            <button type="button" class="left-qt-choice-btn" id="left-nav-qt-living" data-left-qt-plan="living_life">📖 생명의 삶</button>
-            <button type="button" class="left-qt-choice-btn" id="left-nav-qt-maeil" data-left-qt-plan="maeil">📅 매일성경</button>
-          </div>
           <button type="button" class="left-nav-item" id="left-nav-favorites">
             <span class="left-nav-ico">☆</span>
             <span id="lbl-left-fav">내 즐겨찾기</span>
@@ -497,14 +494,8 @@
   <!-- v1.5.0 Option C: My Progress Hub (Tab 1: Monthly Q.T. Calendar | Tab 2: 66-Book Bible Progress) -->
   <div class="v31-modal-backdrop hidden" id="progress-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-progress-modal-title">
     <div class="v31-modal-card" style="max-width:470px;max-height:88vh;overflow-y:auto;padding:18px 18px 20px;">
-      <div class="modal-lang-bar" role="group" aria-label="Language Switcher">
-        <span class="modal-lang-ico" aria-hidden="true">🌐</span>
-        <div class="seg-control">
-          <button type="button" class="seg-btn" data-lang-btn="km">한국어</button>
-          <button type="button" class="seg-btn" data-lang-btn="em">English</button>
-        </div>
-      </div>
-      <div class="v31-modal-head" style="margin-bottom:10px;">
+      <div class="v31-modal-head progress-modal-head" style="margin-bottom:10px;">
+        <button type="button" class="progress-back-btn" id="btn-progress-back" aria-label="Back">← 돌아가기</button>
         <h3 class="v31-modal-title" id="lbl-progress-modal-title">📊 나의 말씀 기록</h3>
         <button class="v31-close-btn" id="btn-close-progress-modal" type="button" aria-label="Close">✕</button>
       </div>
@@ -670,13 +661,6 @@
   <!-- v4/v6.1 End-User Release Update Popup (CI/CD data/release.json Contract) -->
   <div class="v31-modal-backdrop hidden" id="release-update-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-release-title">
     <div class="v31-modal-card" style="max-width:430px;text-align:center;padding:24px 22px;">
-      <div class="modal-lang-bar" role="group" aria-label="Language Switcher">
-        <span class="modal-lang-ico" aria-hidden="true">🌐</span>
-        <div class="seg-control">
-          <button type="button" class="seg-btn" data-lang-btn="km">한국어</button>
-          <button type="button" class="seg-btn" data-lang-btn="em">English</button>
-        </div>
-      </div>
       <div style="display:flex;justify-content:flex-end;margin:-6px -4px 0 0;"><button class="v31-close-btn" id="btn-close-release-modal" type="button" aria-label="Close">✕</button></div>
       <img src="./icons/icon-192.png" alt="Bible Study For All" style="width:52px;height:52px;border-radius:13px;margin:0 auto 10px;display:block;box-shadow:0 4px 14px rgba(44,34,30,0.22);" />
       <div id="lbl-release-ver" style="display:inline-block;font-size:11.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:2px 10px;border-radius:999px;margin-bottom:6px;"></div>
@@ -747,7 +731,7 @@
   <!-- v5 Floating Anywhere-on-Screen Bible Quick Icon -->
   <button class="bible-fab" id="btn-fab-bible" type="button" title="Open Holy Bible (성경 본문)" aria-label="Open Holy Bible"><span>📖</span><span class="fab-pill-label" id="lbl-fab-bible">성경</span></button>
 
-  <!-- v5 Slide-Over Holy Bible Drawer (개역한글 + KJV + Parallel) -->
+  <!-- v5 Slide-Over Holy Bible Drawer (개역한글 · ESV · 한/영) -->
   <div class="bible-drawer-backdrop hidden" id="bible-drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="lbl-bible-drawer-title">
     <div class="bible-drawer">
       <div class="bible-drawer-head">
@@ -755,7 +739,7 @@
           <h3 class="bible-drawer-title" id="lbl-bible-drawer-title">
             <span>📖</span>
             <span id="lbl-bible-heading">Holy Bible</span>
-            <span id="lbl-bible-trans-badge" style="font-size:0.72rem;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:999px;">KJV · Public Domain</span>
+            <span id="lbl-bible-trans-badge" style="font-size:0.72rem;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:999px;">ESV · Crossway</span>
           </h3>
           <button class="v31-close-btn" id="btn-close-bible-drawer" type="button" aria-label="Close">✕</button>
         </div>
@@ -767,16 +751,16 @@
             <input class="bible-select" id="bible-verse-jump" type="number" min="1" placeholder="v." style="width:58px;" title="Jump to verse" />
           </div>
           <div class="seg-control" role="group" aria-label="Bible Translation">
-            <button class="seg-btn" data-bible-view="km" type="button">개역한글</button>
-            <button class="seg-btn active" data-bible-view="em" type="button">KJV</button>
+            <button class="seg-btn active" data-bible-view="km" type="button">개역한글</button>
+            <button class="seg-btn" data-bible-view="em" type="button">ESV</button>
             <button class="seg-btn" data-bible-view="parallel" type="button">한/영</button>
           </div>
         </div>
         <div class="bible-ext-bar" id="bible-ext-bar">
-          <span class="bible-ext-hint" id="lbl-bible-ext-hint">저작권 번역본 바로 보기:</span>
-          <a class="bible-ext-chip" id="link-bible-nkrv" href="https://www.bskorea.or.kr/bible/korbibReadpage.php" target="_blank" rel="noopener">개역개정 ↗</a>
-          <a class="bible-ext-chip" id="link-bible-esv" href="https://www.esv.org/" target="_blank" rel="noopener">ESV ↗</a>
-          <a class="bible-ext-chip" id="link-bible-nkrv-esv" href="https://www.bible.com/" target="_blank" rel="noopener">한/영 (개역개정·ESV) ↗</a>
+          <span class="bible-ext-hint" id="lbl-bible-ext-hint">공식 번역본 바로 보기:</span>
+          <a class="bible-ext-chip" id="link-bible-nkrv" href="https://www.bskorea.or.kr/bible/korbibReadpage.php?version=GAE&book=gen&chap=1" target="_blank" rel="noopener noreferrer">개역개정 ↗</a>
+          <a class="bible-ext-chip" id="link-bible-esv" href="https://www.esv.org/" target="_blank" rel="noopener noreferrer">ESV ↗</a>
+          <a class="bible-ext-chip" id="link-bible-nkrv-esv" href="https://bible.bskorea.or.kr/" target="_blank" rel="noopener noreferrer">대한성서공회 ↗</a>
         </div>
       </div>
       <div class="bible-drawer-body" id="bible-drawer-body"></div>
@@ -797,6 +781,7 @@
   <script defer src="./assets/js/shell-sync.js"></script>
   <script defer src="./assets/js/audio.js"></script>
   <script defer src="./assets/js/boot.js"></script>
+  <script src="./assets/js/motion.js" defer></script>
   <script defer src="./assets/js/telemetry.js"></script>
 <!-- Cloudflare Web Analytics (Production Only) --><script>(function(){if(location.hostname==='westhamva.github.io'){var s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "32e1d4627f8b41409ece809b0e4626b2"}');document.body.appendChild(s);}})();</script><!-- End Cloudflare Web Analytics -->
 </body>

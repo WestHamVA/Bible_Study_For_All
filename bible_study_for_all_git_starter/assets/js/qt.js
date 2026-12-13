@@ -260,18 +260,22 @@
 
       const ctaText = isKo ? '오늘의 Q.T. 시작 →' : "Start Today's Q.T. →";
 
+      const qtFullTitleText = (isKo ? session.titleKo : session.titleEn)
+        ? `${session.refLabel} — ${isKo ? session.titleKo : session.titleEn}`
+        : session.refLabel;
+
       slot.innerHTML = `
-        <div class="daily-qt-card" id="daily-qt-card-btn" style="flex-direction:column;align-items:stretch;gap:10px;cursor:default;">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
-            <div style="min-width:0;flex:1 1 240px;">
-              ${planTabsHtml}
-              <div class="daily-qt-eyebrow">${escapeHtml(eyebrow)}</div>
-              <h2 class="daily-qt-title">${escapeHtml(session.refLabel)}${(isKo ? session.titleKo : session.titleEn) ? ` <span style="font-size:0.86rem;font-weight:500;color:var(--text-muted);">— ${escapeHtml(isKo ? session.titleKo : session.titleEn)}</span>` : ''}</h2>
-              <p class="daily-qt-sub">${escapeHtml(sub)}</p>
-            </div>
+        <div class="daily-qt-card" id="daily-qt-card-btn">
+          ${planTabsHtml}
+          <div class="daily-qt-info-block">
+            <div class="daily-qt-eyebrow" title="${escapeHtml(eyebrow)}">${escapeHtml(eyebrow)}</div>
+            <h2 class="daily-qt-title" title="${escapeHtml(qtFullTitleText)}">${escapeHtml(session.refLabel)}${(isKo ? session.titleKo : session.titleEn) ? ` <span class="daily-qt-title-sub">— ${escapeHtml(isKo ? session.titleKo : session.titleEn)}</span>` : ''}</h2>
+            <p class="daily-qt-sub" title="${escapeHtml(sub)}">${escapeHtml(sub)}</p>
+          </div>
+          <div class="daily-qt-action-row">
+            <div class="qt-plan-parts-row">${session.parts.length ? partsHtml : ''}</div>
             <button class="daily-qt-cta" id="btn-start-living-life" type="button" ${session.parts.length ? '' : 'disabled'}>${escapeHtml(ctaText)}</button>
           </div>
-          ${session.parts.length ? `<div class="qt-plan-parts-row">${partsHtml}</div>` : ''}
         </div>
       `;
 
@@ -291,7 +295,7 @@
         headerProgressPill.onclick = (e) => {
           e.stopPropagation();
           document.getElementById('qt-float-backdrop')?.classList.add('hidden');
-          if (typeof openProgressModal === 'function') openProgressModal('calendar');
+          if (typeof openProgressModal === 'function') openProgressModal('calendar', { fromQt: true });
         };
       }
       const startBtn = document.getElementById('btn-start-living-life');
