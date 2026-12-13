@@ -1,37 +1,42 @@
 {
-  "version": "0.0.1",
+  "version": "0.0.2",
   "userFacing": true,
+  "releaseDate": "2026-12-13",
   "releasedAt": "2026-12-13",
-  "titleKo": "v0.0.1 정식 출시 — Bible Study For All Official Production 1",
-  "titleEn": "v0.0.1 Official Launch — Bible Study For All Production 1",
-  "messageKo": "베타를 마치고 Bible Study For All 정식 버전(v0.0.1)을 출시했습니다. Q.T. 묵상 노트 공유와 앱 안정성을 개선했습니다.",
-  "messageEn": "Beta is complete—welcome to Bible Study For All Official Production 1 (v0.0.1), featuring fixed Q.T. inline note sharing and anonymous reliability telemetry.",
+  "titleKo": "v0.0.2 업데이트 — 공식 ESV 성경 리더, 개역개정 공식 런처 & 모션 UI",
+  "titleEn": "v0.0.2 Update — Official ESV API Reader, Korean Revised Version Launcher & Spring Motion UI",
+  "messageKo": "공식 ESV API 성경 본문 읽기, 대한성서공회 개역개정 공식 런처, 스프링 물리 기반 그래픽 모션 UI 및 레거시 코드 정리를 적용했습니다.",
+  "messageEn": "Introducing the official Crossway ESV API Bible reader, Korean Bible Society (대한성서공회) 개역개정 official launcher, modern spring-physics motion UI, and legacy code cleanup.",
   "highlightsKo": [
-    "🎉 정식 버전(v0.0.1) 출시: 성경 66권 가정예배 가이드, 성경 본문 듣기(Neural TTS), 여러 절 복사, 클라우드 노트 동기화까지 베타 검증을 마친 정식 출시입니다.",
-    "📝 Q.T. 묵상 노트 공유 수정: Q.T. 화면에서 바로 작성한 묵상 메모(#qt-inline-textarea)가 저장 대기 없이 공유 내용에 즉시 포함됩니다.",
-    "📊 익명 안정성 진단(Zero-PII): 개인정보를 수집하지 않는 경량 익명 접속 통계를 적용해 앱 안정성을 지속적으로 모니터링합니다."
+    "📖 공식 ESV API 성경 리더: Crossway 공식 API를 통해 영어 표준역(ESV) 66권 전체 장을 빠르고 깔끔하게 읽을 수 있습니다.",
+    "🇰🇷 대한성서공회 개역개정 공식 런처: 한국어 성경 읽기에서 대한성서공회 공식 개역개정 본문으로 바로 연결되는 런처를 추가했습니다.",
+    "✨ 스프링 물리 모션 UI: 화면 전환과 카드·드로어 인터랙션에 부드러운 스프링 물리 기반 그래픽 모션 효과를 적용했습니다.",
+    "🧹 레거시 코드 정리: 사용하지 않는 core.js.old 백업 파일을 제거해 앱 구조를 더욱 가볍고 깨끗하게 유지합니다."
   ],
   "highlightsEn": [
-    "🎉 Official Production 1 (v0.0.1): Graduates out of beta with all 66 books, Holy Bible Drawer Neural TTS read-aloud, multi-verse copy, and Cloud Vault sync.",
-    "📝 Q.T. Inline Note Share Fix: Reflections typed in the inline Q.T. note box now carry straight into Q.T. Share in both Korean and English without waiting to blur or save.",
-    "📊 Zero-PII Telemetry: Adds lightweight, anonymous route & device-type telemetry with zero personal data to monitor platform health."
+    "📖 Official ESV API Reader: Read all 66 books in the English Standard Version (ESV) via our Crossway-compliant edge-cached API.",
+    "🇰🇷 Korean Bible Society (대한성서공회) 개역개정 Official Launcher: Added a direct official launcher to open 개역개정 passages from the Korean Bible reader.",
+    "✨ Modern Spring-Physics Motion UI: Upgraded transitions, cards, and drawer interactions with responsive spring-physics graphical motion.",
+    "🧹 Legacy Cleanup: Removed obsolete core.js.old to keep the production bundle lean and clean."
   ],
   "changesKo": [
-    "베타를 마치고 Bible Study For All 정식 버전(v0.0.1)을 출시했습니다.",
-    "Q.T. 화면에서 바로 작성한 묵상 메모가 공유 텍스트에 즉시 반영되도록 수정했습니다.",
-    "개인정보 없는 익명 앱 안정성 텔레메트리(Zero-PII)를 적용했습니다."
+    "Crossway 공식 ESV API 기반 영어 성경 리더를 추가했습니다.",
+    "대한성서공회 개역개정 공식 본문 런처를 연동했습니다.",
+    "스프링 물리 기반 그래픽 모션 UI(motion.js)를 적용했습니다.",
+    "불필요한 레거시 파일(core.js.old)을 정리했습니다."
   ],
   "changesEn": [
-    "Graduated out of beta into Official Production 1 (v0.0.1).",
-    "Fixed Q.T. inline reflection notes so text written before opening Share carries over immediately in Korean and English.",
-    "Added lightweight zero-PII telemetry for anonymous platform health monitoring."
+    "Added the official Crossway ESV API reader with 7-day edge caching.",
+    "Added the Korean Bible Society (대한성서공회) 개역개정 official launcher.",
+    "Introduced modern spring-physics graphical motion UI (motion.js).",
+    "Cleaned up legacy core.js.old from the codebase."
   ],
   "notesKo": [
-    "sw.js 캐시 버전을 bsfa-v0-0-1로 갱신하여 이전 베타 캐시를 정리합니다.",
-    "정식 출시 안내를 위해 userFacing: true로 설정했습니다."
+    "sw.js 캐시 버전을 bsfa-v0-0-2로 갱신하고 motion.js를 코어 프리캐시에 추가했습니다.",
+    "/v1/bible/esv API 응답은 서비스 워커 캐시에서 제외되어 항상 최신 상태를 유지합니다."
   ],
   "notesEn": [
-    "Bumped sw.js cache name to bsfa-v0-0-1 to cleanly purge all beta caches.",
-    "Set userFacing: true for the Official Production 1 launch notice."
+    "Bumped sw.js cache name to bsfa-v0-0-2 and added ./assets/js/motion.js to core precache.",
+    "Bypassed Service Worker caching for /v1/bible/esv so ESV responses are never served stale."
   ]
 }
