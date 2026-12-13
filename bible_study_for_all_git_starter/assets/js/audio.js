@@ -1,9 +1,9 @@
 // =========================================================================
 // v1.7.2 Hot Patch: Holy Bible Drawer Read-Aloud (개역한글 / KJV / 한·영)
 // + Zero-Gap Look-Ahead Neural TTS Prefetching & Bounded MP3 Blob Cache
-// (Removed from study guide HTML reader; scoped strictly to #bible-drawer-backdrop)
+// + Multi-Verse Drag Selection & Tap-Range Copy in Holy Bible Drawer
 // =========================================================================
-(function initBsfaBibleAudioModule() {
+(function initBsfaBibleAudioAndCopyModule() {
   'use strict';
 
   const AUDIO_RATE_KEY = 'bsfa_audio_rate';
@@ -155,6 +155,26 @@
     return chunks.length ? chunks : [clean];
   }
 
+  function formatVerseRangeLabel(verseNums) {
+    const sorted = [...new Set((verseNums || []).map(Number).filter((n) => n > 0))].sort((a, b) => a - b);
+    if (!sorted.length) return '';
+    const ranges = [];
+    let start = sorted[0];
+    let prev = sorted[0];
+    for (let i = 1; i < sorted.length; i += 1) {
+      const cur = sorted[i];
+      if (cur === prev + 1) {
+        prev = cur;
+      } else {
+        ranges.push(start === prev ? `${start}` : `${start}-${prev}`);
+        start = cur;
+        prev = cur;
+      }
+    }
+    ranges.push(start === prev ? `${start}` : `${start}-${prev}`);
+    return ranges.join(', ');
+  }
+
   const api = {
     isSpeechSupported,
     detectAppleMobile,
@@ -166,6 +186,7 @@
     hasMatchingVoice,
     cleanSpokenText,
     chunkTextBySentence,
+    formatVerseRangeLabel,
     SUPPORTED_RATES
   };
 
@@ -187,7 +208,6 @@
   function getCachedBlobUrl(key) {
     const entry = ttsBlobCache.get(key);
     if (!entry) return null;
-    // Refresh LRU order
     ttsBlobCache.delete(key);
     ttsBlobCache.set(key, entry);
     return entry.blobUrl;
@@ -234,6 +254,14 @@
     htmlAudio: null,
     styleInjected: false,
     barInjected: false
+  };
+
+  // Multi-verse drag & multi-select copy state
+  const verseSelection = {
+    multiMode: false,
+    selectedVerses: new Set(), // Set<number>
+    anchorVerse: null,
+    barEl: null
   };
 
   function getUiLang() {
@@ -319,7 +347,7 @@
         justify-content: space-between;
         gap: 8px;
         flex-wrap: wrap;
-        margin-top: 8px;
+        margin-top: 6px;
         padding: 7px 10px;
         border-radius: 12px;
         background: var(--surface-alt);
@@ -374,6 +402,7 @@
         align-items: center;
         gap: 4px;
         flex-shrink: 0;
+        flex-wrap: wrap;
       }
       .bible-audio-ctl {
         border: 1px solid var(--border);
@@ -398,6 +427,19 @@
         border-color: var(--accent);
         color: var(--accent);
       }
+      .bible-verse-row {
+        user-select: text !important;
+        -webkit-user-select: text !important;
+      }
+      .bible-verse-row.verse-multi-selected {
+        background: rgba(61, 90, 128, 0.14) !important;
+        border-left: 3px solid #3D5A80 !important;
+        padding-left: 9px !important;
+      }
+      [data-theme="dark"] .bible-verse-row.verse-multi-selected {
+        background: rgba(124, 162, 209, 0.18) !important;
+        border-left-color: #7CA2D1 !important;
+      }
       .bible-verse-play-btn {
         display: inline-flex;
         align-items: center;
@@ -411,8 +453,10 @@
         font-size: 0.72rem;
         line-height: 1.2;
         cursor: pointer;
-        opacity: 0.72;
+        opacity: 0.74;
         vertical-align: middle;
+        user-select: none;
+        -webkit-user-select: none;
         transition: opacity 0.15s ease, background 0.15s ease, color 0.15s ease;
       }
       .bible-verse-play-btn:hover,
@@ -431,6 +475,48 @@
       }
       [data-theme="dark"] .bible-verse-reading {
         background: rgba(212, 163, 115, 0.18) !important;
+      }
+      .bible-multi-copy-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 14px;
+        background: var(--surface-alt);
+        border-top: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+      .bible-multi-copy-bar.hidden {
+        display: none !important;
+      }
+      .bible-multi-copy-label {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--text);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .bible-multi-copy-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+      .bible-multi-copy-cta {
+        border: 1px solid var(--accent);
+        background: var(--accent);
+        color: #fff;
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-family: var(--font-sans);
+        font-size: 0.76rem;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      [data-theme="dark"] .bible-multi-copy-cta {
+        color: #141210;
       }
     `;
     document.head.appendChild(style);
@@ -461,6 +547,7 @@
         <button type="button" class="bible-audio-ctl" id="btn-bible-audio-prev" title="Previous verse">‹</button>
         <button type="button" class="bible-audio-ctl" id="btn-bible-audio-next" title="Next verse">›</button>
         <button type="button" class="bible-audio-ctl" id="btn-bible-audio-speed" title="Playback speed">1.0x</button>
+        <button type="button" class="bible-audio-ctl" id="btn-bible-multi-select" title="Select multiple verses to copy">✓ 여러절</button>
         <button type="button" class="bible-audio-ctl hidden" id="btn-bible-audio-stop" title="Stop audio">■</button>
       </div>
     `;
@@ -474,8 +561,205 @@
     document.getElementById('btn-bible-audio-speed')?.addEventListener('click', cycleBibleAudioRate);
     document.getElementById('btn-bible-audio-stop')?.addEventListener('click', stopBibleAudio);
     document.getElementById('btn-bible-audio-lang')?.addEventListener('click', toggleParallelVoiceLang);
+    document.getElementById('btn-bible-multi-select')?.addEventListener('click', toggleMultiSelectMode);
+
+    ensureMultiCopyBar();
+    return bar;
+  }
+
+  function ensureMultiCopyBar() {
+    if (verseSelection.barEl && document.getElementById('bible-multi-copy-bar')) {
+      return verseSelection.barEl;
+    }
+    const drawer = document.querySelector('#bible-drawer-backdrop .bible-drawer');
+    const foot = document.querySelector('#bible-drawer-backdrop .bible-drawer-foot');
+    if (!drawer || !foot) return null;
+
+    const bar = document.createElement('div');
+    bar.id = 'bible-multi-copy-bar';
+    bar.className = 'bible-multi-copy-bar hidden';
+    bar.innerHTML = `
+      <span class="bible-multi-copy-label" id="lbl-bible-multi-selected"></span>
+      <div class="bible-multi-copy-actions">
+        <button type="button" class="bible-multi-copy-cta" id="btn-bible-copy-selected">📋 복사</button>
+        <button type="button" class="bible-audio-ctl" id="btn-bible-clear-selected" aria-label="Clear selection">✕</button>
+      </div>
+    `;
+    drawer.insertBefore(bar, foot);
+    verseSelection.barEl = bar;
+
+    document.getElementById('btn-bible-copy-selected')?.addEventListener('click', copySelectedVerses);
+    document.getElementById('btn-bible-clear-selected')?.addEventListener('click', () => {
+      clearVerseSelection(true);
+    });
 
     return bar;
+  }
+
+  function getCurrentBibleRefHeader(verseNums) {
+    const isKo = getUiLang() === 'km';
+    const view = getActiveBibleView();
+    const order = (typeof bibleState !== 'undefined' && bibleState && Number(bibleState.bookOrder)) || 1;
+    const ch = (typeof bibleState !== 'undefined' && bibleState && Number(bibleState.chapter)) || 1;
+    const bookMeta = (typeof BIBLE_BOOKS !== 'undefined' && Array.isArray(BIBLE_BOOKS))
+      ? BIBLE_BOOKS.find((b) => b.order === order)
+      : null;
+    const bookName = bookMeta ? (isKo ? bookMeta.ko : bookMeta.en) : (isKo ? '성경' : 'Bible');
+    const rangeStr = formatVerseRangeLabel(verseNums);
+    const transTag = view === 'km' ? '개역한글' : (view === 'em' ? 'KJV' : '개역한글 · KJV');
+    return isKo
+      ? `${bookName} ${ch}:${rangeStr} (${transTag})`
+      : `${bookName} ${ch}:${rangeStr} (${transTag})`;
+  }
+
+  function buildFormattedVersesCopyText(verseNums) {
+    const sorted = [...new Set((verseNums || []).map(Number).filter((n) => n > 0))].sort((a, b) => a - b);
+    if (!sorted.length) return '';
+    const view = getActiveBibleView();
+    const header = getCurrentBibleRefHeader(sorted);
+    const lines = sorted.map((vNum) => {
+      const item = bibleAudio.verses.find((v) => v.verseNum === vNum);
+      if (!item) return '';
+      if (view === 'parallel') {
+        const parts = [];
+        if (item.textKm) parts.push(`${vNum} ${item.textKm}`);
+        if (item.textEm) parts.push(`${vNum} ${item.textEm}`);
+        return parts.join('\n');
+      }
+      const txt = view === 'km' ? (item.textKm || item.textEm) : (item.textEm || item.textKm);
+      return `${vNum} ${txt}`;
+    }).filter(Boolean);
+
+    return `${header}\n${lines.join('\n')}`;
+  }
+
+  function syncVerseSelectionUI() {
+    const isKo = getUiLang() === 'km';
+    const modeBtn = document.getElementById('btn-bible-multi-select');
+    if (modeBtn) {
+      modeBtn.classList.toggle('active', verseSelection.multiMode || verseSelection.selectedVerses.size > 0);
+      modeBtn.textContent = isKo ? '✓ 여러절' : '✓ Multi';
+    }
+
+    bibleAudio.verses.forEach((v) => {
+      if (v.el) {
+        v.el.classList.toggle('verse-multi-selected', verseSelection.selectedVerses.has(v.verseNum));
+      }
+    });
+
+    const bar = ensureMultiCopyBar();
+    if (!bar) return;
+
+    const count = verseSelection.selectedVerses.size;
+    const showBar = verseSelection.multiMode || count > 0;
+    bar.classList.toggle('hidden', !showBar);
+
+    const lbl = document.getElementById('lbl-bible-multi-selected');
+    const copyBtn = document.getElementById('btn-bible-copy-selected');
+    if (lbl) {
+      if (count === 0) {
+        lbl.textContent = isKo
+          ? '시작 절과 끝 절을 누르거나 드래그하세요'
+          : 'Tap start & end verses or drag across verses';
+      } else {
+        const refHeader = getCurrentBibleRefHeader([...verseSelection.selectedVerses]);
+        lbl.textContent = isKo ? `${refHeader} (${count}절 선택)` : `${refHeader} (${count} selected)`;
+      }
+    }
+    if (copyBtn) {
+      copyBtn.disabled = count === 0;
+      copyBtn.textContent = isKo ? `📋 ${count}절 복사` : `📋 Copy (${count})`;
+    }
+  }
+
+  function clearVerseSelection(exitMultiMode) {
+    verseSelection.selectedVerses.clear();
+    verseSelection.anchorVerse = null;
+    if (exitMultiMode) verseSelection.multiMode = false;
+    try {
+      const sel = window.getSelection && window.getSelection();
+      if (sel && sel.rangeCount > 0) sel.removeAllRanges();
+    } catch (_) {}
+    syncVerseSelectionUI();
+  }
+
+  function toggleMultiSelectMode() {
+    verseSelection.multiMode = !verseSelection.multiMode;
+    if (!verseSelection.multiMode) {
+      verseSelection.selectedVerses.clear();
+      verseSelection.anchorVerse = null;
+    }
+    syncVerseSelectionUI();
+  }
+
+  function selectVerseRange(startV, endV) {
+    const lo = Math.min(startV, endV);
+    const hi = Math.max(startV, endV);
+    verseSelection.selectedVerses.clear();
+    bibleAudio.verses.forEach((v) => {
+      if (v.verseNum >= lo && v.verseNum <= hi) {
+        verseSelection.selectedVerses.add(v.verseNum);
+      }
+    });
+    syncVerseSelectionUI();
+  }
+
+  async function copySelectedVerses() {
+    const nums = [...verseSelection.selectedVerses];
+    if (!nums.length) return;
+    const text = buildFormattedVersesCopyText(nums);
+    if (!text) return;
+    const isKo = getUiLang() === 'km';
+    const refLabel = getCurrentBibleRefHeader(nums);
+    try {
+      await navigator.clipboard.writeText(text);
+      if (typeof showToast === 'function') {
+        showToast(isKo ? `✓ ${refLabel} 복사되었습니다!` : `✓ Copied ${refLabel}`);
+      }
+    } catch (_) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        if (typeof showToast === 'function') {
+          showToast(isKo ? `✓ ${refLabel} 복사되었습니다!` : `✓ Copied ${refLabel}`);
+        }
+      } catch (__) {}
+    }
+  }
+
+  function syncSelectionFromBrowserDrag() {
+    const bodyEl = document.getElementById('bible-drawer-body');
+    const backdrop = document.getElementById('bible-drawer-backdrop');
+    if (!bodyEl || !backdrop || backdrop.classList.contains('hidden')) return;
+    const sel = window.getSelection && window.getSelection();
+    if (!sel || sel.isCollapsed || sel.rangeCount === 0) return;
+
+    const selectedText = String(sel.toString() || '').trim();
+    if (!selectedText) return;
+
+    const range = sel.getRangeAt(0);
+    if (!bodyEl.contains(range.commonAncestorContainer) && !range.intersectsNode(bodyEl)) return;
+
+    const matchedVerses = [];
+    bibleAudio.verses.forEach((v) => {
+      try {
+        if (v.el && range.intersectsNode(v.el)) {
+          matchedVerses.push(v.verseNum);
+        }
+      } catch (_) {}
+    });
+
+    if (matchedVerses.length >= 2) {
+      verseSelection.selectedVerses = new Set(matchedVerses);
+      verseSelection.anchorVerse = matchedVerses[0];
+      syncVerseSelectionUI();
+    }
   }
 
   function extractVerseTextFromRow(rowEl, verseNum) {
@@ -484,12 +768,13 @@
     clone.querySelectorAll('.bible-verse-play-btn, button, script, style').forEach((n) => n.remove());
 
     if (view === 'parallel') {
-      const koNode = clone.querySelector('[data-lang="km"], .verse-km, .bible-km');
-      const enNode = clone.querySelector('[data-lang="em"], .verse-em, .bible-em');
+      const koNode = clone.querySelector('.bible-vtext-ko, [data-lang="km"], .verse-km, .bible-km');
+      const enNode = clone.querySelector('.bible-vtext-en, [data-lang="em"], .verse-em, .bible-em');
       let textKm = koNode ? cleanSpokenText(koNode.textContent) : '';
       let textEm = enNode ? cleanSpokenText(enNode.textContent) : '';
       if (!textKm || !textEm) {
         const blocks = Array.from(clone.querySelectorAll('div, p, span'))
+          .filter((n) => !n.classList.contains('bible-vnum'))
           .map((n) => cleanSpokenText(n.textContent))
           .filter((t) => t && t !== String(verseNum));
         if (!textKm && blocks[0]) textKm = blocks[0];
@@ -502,8 +787,7 @@
       };
     }
 
-    // Remove leading verse number badge if present
-    clone.querySelectorAll('.verse-num, .bible-verse-num, sup').forEach((n) => n.remove());
+    clone.querySelectorAll('.bible-vnum, .verse-num, .bible-verse-num, sup').forEach((n) => n.remove());
     const raw = cleanSpokenText(clone.textContent || '');
     const stripped = raw.replace(new RegExp(`^${verseNum}\\s*[.:)]?\\s*`), '').trim();
     return {
@@ -516,21 +800,29 @@
     const bodyEl = document.getElementById('bible-drawer-body');
     if (!bodyEl) {
       bibleAudio.verses = [];
+      syncBibleAudioUI();
       return [];
     }
 
-    const candidates = Array.from(bodyEl.children).filter((el) => {
-      if (!el || el.nodeType !== 1) return false;
-      const cls = String(el.className || '');
-      if (/loading|empty|error|skeleton/i.test(cls)) return false;
-      return Boolean(el.dataset.verse || el.querySelector('.verse-num, .bible-verse-num, sup') || /^\s*\d{1,3}\s+/.test(el.textContent || ''));
-    });
+    const rowEls = Array.from(bodyEl.querySelectorAll('.bible-verse-row'));
+    const candidates = rowEls.length
+      ? rowEls
+      : Array.from(bodyEl.children).filter((el) => {
+          if (!el || el.nodeType !== 1) return false;
+          const cls = String(el.className || '');
+          if (/loading|empty|error|skeleton/i.test(cls)) return false;
+          return Boolean(
+            el.dataset.verse ||
+            el.querySelector('.bible-vnum, .verse-num, .bible-verse-num, sup') ||
+            /^\s*\d{1,3}\s+/.test(el.textContent || '')
+          );
+        });
 
     const parsed = [];
     candidates.forEach((el, idx) => {
       let vNum = Number(el.dataset.verse || el.dataset.v || 0);
       if (!vNum) {
-        const numBadge = el.querySelector('.verse-num, .bible-verse-num, sup');
+        const numBadge = el.querySelector('.bible-vnum, .verse-num, .bible-verse-num, sup');
         if (numBadge) {
           vNum = parseInt(String(numBadge.textContent || '').trim(), 10) || 0;
         }
@@ -557,7 +849,12 @@
           const targetIdx = bibleAudio.verses.findIndex((item) => item.verseNum === vNum);
           startBiblePlaybackAt(targetIdx >= 0 ? targetIdx : 0, 0);
         });
-        el.appendChild(playBtn);
+        const parallelCols = el.querySelector('.bible-parallel-grid');
+        if (parallelCols && parallelCols.lastElementChild) {
+          parallelCols.lastElementChild.appendChild(playBtn);
+        } else {
+          el.appendChild(playBtn);
+        }
       }
 
       parsed.push({
@@ -575,6 +872,7 @@
       bibleAudio.chunkIndex = 0;
     }
     syncBibleAudioUI();
+    syncVerseSelectionUI();
     return parsed;
   }
 
@@ -607,7 +905,7 @@
     const isKo = getUiLang() === 'km';
     const view = getActiveBibleView();
     const hasVerses = bibleAudio.verses.length > 0;
-    bar.classList.toggle('hidden', !hasVerses);
+    bar.classList.remove('hidden');
 
     const playBtn = document.getElementById('btn-bible-audio-play');
     const progEl = document.getElementById('bible-audio-progress');
@@ -617,6 +915,13 @@
     const nextBtn = document.getElementById('btn-bible-audio-next');
     const speedBtn = document.getElementById('btn-bible-audio-speed');
     const stopBtn = document.getElementById('btn-bible-audio-stop');
+    const hintEl = document.getElementById('lbl-bible-hint');
+
+    if (hintEl) {
+      hintEl.textContent = isKo
+        ? '구절 탭: 1절 복사 · 드래그 또는 ✓ 여러절: 다중 복사'
+        : 'Tap verse to copy · Drag or ✓ Multi for range copy';
+    }
 
     if (playBtn) {
       playBtn.disabled = !hasVerses;
@@ -650,7 +955,7 @@
       langBtn.classList.toggle('hidden', !showLangToggle);
       const spokenKey = getSpokenBibleLangKey();
       langBtn.textContent = spokenKey === 'km' ? '한' : 'EN';
-      langBtn.classList.toggle('active', true);
+      langBtn.classList.add('active');
     }
 
     if (restartBtn) restartBtn.disabled = !hasVerses;
@@ -770,7 +1075,6 @@
     } else if (vIdx + 1 < bibleAudio.verses.length) {
       speakBibleVerseChunk(vIdx + 1, 0, token, false);
     } else {
-      // Finished entire chapter cleanly
       bibleAudio.playing = false;
       bibleAudio.paused = false;
       bibleAudio.verseIndex = 0;
@@ -894,7 +1198,6 @@
     syncBibleAudioUI();
 
     const langCode = getSpeechLang(getSpokenBibleLangKey());
-    // Kick off look-ahead prefetch for next verses/chunks immediately
     prefetchUpcomingVerses(clampedV, clampedC);
 
     const isLocal = typeof location !== 'undefined' && /^(127\.0\.0\.1|localhost)$/i.test(location.hostname || '');
@@ -934,7 +1237,6 @@
     if (!bibleAudio.verses.length) scanBibleDrawerVerses();
     if (!bibleAudio.verses.length) return;
 
-    // Prime HTMLAudioElement synchronously inside the user gesture
     ensureHtmlAudio();
     haltEngines();
     const token = ++bibleAudio.runToken;
@@ -1024,7 +1326,7 @@
     }
   }
 
-  function wireBibleDrawerAudio() {
+  function wireBibleDrawerAudioAndCopy() {
     const backdrop = document.getElementById('bible-drawer-backdrop');
     const bodyEl = document.getElementById('bible-drawer-body');
     if (!backdrop || !bodyEl) return;
@@ -1032,16 +1334,68 @@
     ensureBibleAudioBar();
     scanBibleDrawerVerses();
 
-    // Observe verse re-renders when switching book, chapter, or translation
+    // Capture-phase click guard on #bible-drawer-body:
+    // 1) If user just dragged text (window.getSelection() non-empty), DO NOT fire single-verse copy!
+    // 2) If Multi-Select mode is on or Shift is held, select a verse range instead of single-verse copy!
+    bodyEl.addEventListener('click', (e) => {
+      if (e.target && e.target.closest && e.target.closest('.bible-verse-play-btn')) return;
+
+      const sel = window.getSelection && window.getSelection();
+      if (sel && !sel.isCollapsed && String(sel.toString() || '').trim().length > 0) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        syncSelectionFromBrowserDrag();
+        return;
+      }
+
+      const rowEl = e.target && e.target.closest ? e.target.closest('.bible-verse-row') : null;
+      if (!rowEl) return;
+
+      const matched = bibleAudio.verses.find((v) => v.el === rowEl);
+      if (!matched) return;
+
+      if (verseSelection.multiMode || e.shiftKey) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        const vNum = matched.verseNum;
+        if (verseSelection.anchorVerse == null || verseSelection.selectedVerses.size > 1) {
+          verseSelection.anchorVerse = vNum;
+          verseSelection.selectedVerses = new Set([vNum]);
+        } else if (verseSelection.anchorVerse === vNum && verseSelection.selectedVerses.has(vNum)) {
+          verseSelection.selectedVerses.delete(vNum);
+          verseSelection.anchorVerse = null;
+        } else {
+          selectVerseRange(verseSelection.anchorVerse, vNum);
+        }
+        syncVerseSelectionUI();
+      }
+    }, true);
+
+    // Detect multi-verse mouse/touch drag selections
+    document.addEventListener('mouseup', () => setTimeout(syncSelectionFromBrowserDrag, 10));
+    document.addEventListener('touchend', () => setTimeout(syncSelectionFromBrowserDrag, 60));
+
+    // Format native Ctrl+C / Cmd+C when multiple verses are dragged
+    bodyEl.addEventListener('copy', (e) => {
+      if (verseSelection.selectedVerses.size >= 2 && e.clipboardData) {
+        const formatted = buildFormattedVersesCopyText([...verseSelection.selectedVerses]);
+        if (formatted) {
+          e.preventDefault();
+          e.clipboardData.setData('text/plain', formatted);
+        }
+      }
+    });
+
     if (typeof MutationObserver !== 'undefined') {
       new MutationObserver(() => {
+        clearVerseSelection(false);
         scanBibleDrawerVerses();
       }).observe(bodyEl, { childList: true });
 
-      // Stop audio automatically when Bible Drawer closes
       new MutationObserver(() => {
         if (backdrop.classList.contains('hidden')) {
           stopBibleAudio();
+          clearVerseSelection(true);
         } else {
           scanBibleDrawerVerses();
         }
@@ -1051,16 +1405,21 @@
     ['bible-sec-select', 'bible-book-select', 'bible-ch-select'].forEach((id) => {
       document.getElementById(id)?.addEventListener('change', () => {
         stopBibleAudio();
+        clearVerseSelection(false);
       });
     });
 
     document.querySelectorAll('#bible-drawer-backdrop [data-bible-view]').forEach((btn) => {
       btn.addEventListener('click', () => {
         stopBibleAudio();
+        clearVerseSelection(false);
       });
     });
 
-    document.getElementById('btn-close-bible-drawer')?.addEventListener('click', stopBibleAudio);
+    document.getElementById('btn-close-bible-drawer')?.addEventListener('click', () => {
+      stopBibleAudio();
+      clearVerseSelection(true);
+    });
 
     if (isSpeechSupported(window) && typeof window.speechSynthesis.addEventListener === 'function') {
       window.speechSynthesis.addEventListener('voiceschanged', refreshVoices);
@@ -1077,8 +1436,8 @@
   window.stopBibleAudio = stopBibleAudio;
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', wireBibleDrawerAudio);
+    document.addEventListener('DOMContentLoaded', wireBibleDrawerAudioAndCopy);
   } else {
-    wireBibleDrawerAudio();
+    wireBibleDrawerAudioAndCopy();
   }
 })();
