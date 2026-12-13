@@ -740,7 +740,7 @@
   <!-- v5 Floating Anywhere-on-Screen Bible Quick Icon -->
   <button class="bible-fab" id="btn-fab-bible" type="button" title="Open Holy Bible (성경 본문)" aria-label="Open Holy Bible"><span>📖</span><span class="fab-pill-label" id="lbl-fab-bible">성경</span></button>
 
-  <!-- v5 Slide-Over Holy Bible Drawer (개역개정 · ESV) -->
+  <!-- v5 Slide-Over Holy Bible Drawer (개역한글 · ESV · 한/영) -->
   <div class="bible-drawer-backdrop hidden" id="bible-drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="lbl-bible-drawer-title">
     <div class="bible-drawer">
       <div class="bible-drawer-head">
@@ -760,8 +760,9 @@
             <input class="bible-select" id="bible-verse-jump" type="number" min="1" placeholder="v." style="width:58px;" title="Jump to verse" />
           </div>
           <div class="seg-control" role="group" aria-label="Bible Translation">
-            <button class="seg-btn" data-bible-view="km" type="button">개역개정</button>
-            <button class="seg-btn active" data-bible-view="em" type="button">ESV</button>
+            <button class="seg-btn active" data-bible-view="km" type="button">개역한글</button>
+            <button class="seg-btn" data-bible-view="em" type="button">ESV</button>
+            <button class="seg-btn" data-bible-view="parallel" type="button">한/영</button>
           </div>
         </div>
         <div class="bible-ext-bar" id="bible-ext-bar">
