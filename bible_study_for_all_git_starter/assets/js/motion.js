@@ -1,6 +1,6 @@
 /**
  * Bible Study For All — v0.0.2 Graphical Motion & UI Design System
- * 60fps GPU-composited scroll morphing, glass mini-pill, reading progress hairline,
+ * 60fps GPU-composited reading progress hairline, scrolled topbar glass elevation,
  * sliding segmented pill indicators, and spring modal/drawer exit orchestration.
  *
  * Exposes only: window.BSFAMotion
@@ -11,10 +11,6 @@
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   if (global.BSFAMotion && global.BSFAMotion._initialized) return;
 
-  var HIDE_THRESHOLD_PX = 140;
-  var SHOW_NEAR_TOP_PX = 90;
-  var SCROLL_DOWN_DELTA = 14;
-  var SCROLL_UP_DELTA = 18;
   var SCROLLED_GLASS_PX = 16;
   var EXIT_ANIM_MS = 195;
 
@@ -53,11 +49,6 @@
     initialized: false,
     rafScrollId: 0,
     rafSegId: 0,
-    lastScrollY: 0,
-    anchorScrollY: 0,
-    topbarHidden: false,
-    pillEl: null,
-    pillTitleEl: null,
     progressEl: null,
     topbarEl: null,
     observers: [],
@@ -72,7 +63,7 @@
   }
 
   // -------------------------------------------------------------------------
-  // 1. Dynamic Injection: #bsfa-scroll-progress & #bsfa-scroll-pill
+  // 1. Dynamic Injection: #bsfa-scroll-progress (2.5px reading hairline)
   // -------------------------------------------------------------------------
   function ensureProgressBar() {
     var el = document.getElementById('bsfa-scroll-progress');
@@ -86,120 +77,7 @@
     return el;
   }
 
-  function ensureScrollPill() {
-    var pill = document.getElementById('bsfa-scroll-pill');
-    if (!pill) {
-      pill = document.createElement('button');
-      pill.type = 'button';
-      pill.id = 'bsfa-scroll-pill';
-      pill.className = 'bsfa-scroll-pill';
-      pill.setAttribute('aria-label', 'Scroll to top and expand header');
-      pill.setAttribute('aria-hidden', 'true');
-      pill.setAttribute('tabindex', '-1');
-
-      var dot = document.createElement('span');
-      dot.className = 'bsfa-scroll-pill-dot';
-      dot.setAttribute('aria-hidden', 'true');
-
-      var titleSpan = document.createElement('span');
-      titleSpan.className = 'bsfa-scroll-pill-title';
-      titleSpan.textContent = 'Bible Study For All';
-
-      var chev = document.createElement('span');
-      chev.className = 'bsfa-scroll-pill-chev';
-      chev.setAttribute('aria-hidden', 'true');
-      chev.innerHTML =
-        '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
-        '<path d="M3.5 10.25L8 5.75l4.5 4.5"/>' +
-        '</svg>';
-
-      pill.appendChild(dot);
-      pill.appendChild(titleSpan);
-      pill.appendChild(chev);
-      document.body.appendChild(pill);
-    }
-
-    state.pillEl = pill;
-    state.pillTitleEl = pill.querySelector('.bsfa-scroll-pill-title');
-    return pill;
-  }
-
-  function resolveCurrentContextTitle() {
-    var readerView = document.getElementById('view-reader');
-    var inReader = !!(readerView && !readerView.classList.contains('hidden'));
-    var isKo = document.documentElement.lang === 'ko' ||
-      document.documentElement.getAttribute('data-lang') === 'km';
-
-    if (inReader) {
-      // Prefer active sticky section chip if available, else passage title
-      var latestChip = document.querySelector('#reader-sticky-pile .sticky-pile-chip.is-latest');
-      var readerTitle = document.getElementById('reader-title');
-      var stickyTitle = document.getElementById('sticky-passage-title');
-
-      var baseTitle = (readerTitle && readerTitle.textContent ? readerTitle.textContent.trim() : '') ||
-        (stickyTitle && stickyTitle.textContent ? stickyTitle.textContent.trim() : '');
-      var secTitle = latestChip && latestChip.textContent ? latestChip.textContent.trim() : '';
-
-      if (baseTitle && secTitle && baseTitle !== secTitle) {
-        return baseTitle + ' · ' + secTitle;
-      }
-      if (baseTitle) return baseTitle;
-      if (secTitle) return secTitle;
-    }
-
-    // Library view: check if viewing a specific book hub or testament
-    var bookHubTitle = document.querySelector('#library-content .book-hub-title, #library-content h2');
-    if (bookHubTitle && bookHubTitle.textContent && bookHubTitle.textContent.trim()) {
-      return bookHubTitle.textContent.trim();
-    }
-
-    return isKo ? '가족예배 성경공부' : 'Bible Study For All';
-  }
-
-  function syncPillTitle() {
-    if (!state.pillTitleEl) return;
-    var next = resolveCurrentContextTitle();
-    if (state.pillTitleEl.textContent !== next) {
-      state.pillTitleEl.textContent = next;
-    }
-    if (state.pillEl) {
-      var isKo = document.documentElement.lang === 'ko' ||
-        document.documentElement.getAttribute('data-lang') === 'km';
-      state.pillEl.setAttribute(
-        'aria-label',
-        isKo ? next + ' — 맨 위로 이동 및 상단 바 열기' : next + ' — Scroll to top and expand header'
-      );
-    }
-  }
-
-  function isAnyModalOrDrawerOpen() {
-    var backdrops = document.querySelectorAll(MODAL_BACKDROPS);
-    for (var i = 0; i < backdrops.length; i++) {
-      if (!backdrops[i].classList.contains('hidden')) return true;
-    }
-    return false;
-  }
-
-  function setTopbarHidden(hidden) {
-    if (state.topbarHidden === hidden) return;
-    state.topbarHidden = hidden;
-
-    if (state.topbarEl) {
-      state.topbarEl.classList.toggle('hidden-chrome', hidden);
-    }
-    document.body.classList.toggle('bsfa-topbar-hidden', hidden);
-
-    if (state.pillEl) {
-      if (hidden) syncPillTitle();
-      state.pillEl.classList.toggle('is-visible', hidden);
-      state.pillEl.setAttribute('aria-hidden', hidden ? 'false' : 'true');
-      state.pillEl.setAttribute('tabindex', hidden ? '0' : '-1');
-    }
-  }
-
   function expandTopbar(scrollToTop) {
-    setTopbarHidden(false);
-    state.anchorScrollY = window.scrollY || 0;
     if (scrollToTop) {
       window.scrollTo({
         top: 0,
@@ -214,56 +92,20 @@
   function processScrollFrame() {
     state.rafScrollId = 0;
 
-    // Batch all DOM reads first
+    // Batch DOM reads first
     var scrollY = window.scrollY || window.pageYOffset || 0;
     var docEl = document.documentElement;
     var maxScroll = Math.max(0, (docEl.scrollHeight || 0) - (window.innerHeight || 0));
-    var audioBar = document.getElementById('reader-audio-bar');
-    var audioOffset = (audioBar && !audioBar.classList.contains('hidden'))
-      ? (audioBar.offsetHeight || 0)
-      : 0;
-    var activeTag = document.activeElement ? document.activeElement.tagName : '';
-    var typingInInput = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
-    var modalOpen = isAnyModalOrDrawerOpen();
-
     var progress = maxScroll > 4 ? Math.max(0, Math.min(1, scrollY / maxScroll)) : 0;
-    var delta = scrollY - state.lastScrollY;
     var isScrolled = scrollY > SCROLLED_GLASS_PX;
 
-    // Direction hysteresis so micro-jitter never flickers the header
-    if ((delta > 0 && state.anchorScrollY > scrollY) || (delta < 0 && state.anchorScrollY < scrollY)) {
-      state.anchorScrollY = scrollY;
-    }
-    var travel = scrollY - state.anchorScrollY;
-
-    var shouldHide = state.topbarHidden;
-    if (modalOpen || typingInInput || scrollY <= SHOW_NEAR_TOP_PX) {
-      shouldHide = false;
-      state.anchorScrollY = scrollY;
-    } else if (scrollY > HIDE_THRESHOLD_PX && travel >= SCROLL_DOWN_DELTA) {
-      shouldHide = true;
-      state.anchorScrollY = scrollY;
-    } else if (travel <= -SCROLL_UP_DELTA) {
-      shouldHide = false;
-      state.anchorScrollY = scrollY;
-    }
-
-    state.lastScrollY = scrollY;
-
-    // Batch all DOM writes
+    // Batch DOM writes
     if (state.progressEl) {
       state.progressEl.style.transform = 'scaleX(' + progress.toFixed(4) + ')';
       state.progressEl.classList.toggle('is-active', progress > 0.002);
     }
     if (state.topbarEl) {
       state.topbarEl.classList.toggle('is-scrolled', isScrolled);
-    }
-    if (state.pillEl) {
-      docEl.style.setProperty('--bsfa-pill-offset', audioOffset > 0 ? (audioOffset + 6) + 'px' : '0px');
-    }
-    setTopbarHidden(shouldHide);
-    if (shouldHide) {
-      syncPillTitle();
     }
   }
 
@@ -421,8 +263,7 @@
             // Newly opened modal/drawer may contain segmented controls -> measure them
             scheduleSegmentedSync();
             // Ensure topbar doesn't clash while modal is open
-            setTopbarHidden(false);
-          }
+                  }
         });
         obs.observe(el, { attributes: true, attributeFilter: ['class'] });
         state.observers.push(obs);
@@ -456,8 +297,7 @@
       if (!node) return;
       var obs = new MutationObserver(function () {
         scheduleSegmentedSync();
-        syncPillTitle();
-      });
+        });
       obs.observe(node, {
         childList: true,
         subtree: true,
@@ -469,7 +309,6 @@
 
     // Watch html lang/theme/scale changes
     var htmlObs = new MutationObserver(function () {
-      syncPillTitle();
       scheduleSegmentedSync();
     });
     htmlObs.observe(document.documentElement, {
@@ -488,16 +327,7 @@
 
     document.documentElement.classList.add('bsfa-motion-ready');
     state.topbarEl = document.getElementById('topbar') || document.querySelector('header.topbar');
-    state.lastScrollY = window.scrollY || 0;
-    state.anchorScrollY = state.lastScrollY;
-
     ensureProgressBar();
-    var pill = ensureScrollPill();
-
-    on(pill, 'click', function () {
-      expandTopbar(true);
-    });
-
     on(window, 'scroll', scheduleScrollUpdate, { passive: true });
     on(window, 'resize', function () {
       scheduleScrollUpdate();
@@ -516,7 +346,6 @@
     wireDynamicObservers();
 
     // Initial paint sync
-    syncPillTitle();
     scheduleScrollUpdate();
     scheduleSegmentedSync();
 
@@ -538,7 +367,6 @@
       state.observers[j].disconnect();
     }
     state.observers = [];
-    setTopbarHidden(false);
     document.documentElement.classList.remove('bsfa-motion-ready');
     state.initialized = false;
   }
@@ -548,7 +376,6 @@
     _initialized: true,
     init: init,
     refresh: function () {
-      syncPillTitle();
       scheduleScrollUpdate();
       scheduleSegmentedSync();
     },
