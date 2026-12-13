@@ -6132,115 +6132,6 @@ header.topbar.is-scrolled {
   box-shadow: 0 8px 26px rgba(0, 0, 0, 0.38) !important;
 }
 
-header.topbar.hidden-chrome {
-  transform: translate3d(0, -108%, 0) !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-/* Smooth sticky sub-bar glide when topbar morphs away */
-.nav-bar,
-.reader-audio-bar,
-#view-reader .reader-sticky-pile {
-  transition:
-    top 360ms var(--motion-spring),
-    background-color 260ms ease,
-    box-shadow 260ms ease;
-}
-body.bsfa-topbar-hidden .nav-bar {
-  top: 0 !important;
-}
-body.bsfa-topbar-hidden .reader-audio-bar {
-  top: 0 !important;
-}
-body.bsfa-topbar-hidden #view-reader .reader-sticky-pile {
-  top: var(--audio-bar-h, 0px) !important;
-}
-
-/* Floating Glass Mini-Pill (#bsfa-scroll-pill) */
-.bsfa-scroll-pill {
-  position: fixed;
-  top: calc(10px + env(safe-area-inset-top, 0px) + var(--bsfa-pill-offset, 0px));
-  left: 50%;
-  z-index: 1120;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  max-width: min(calc(100vw - 32px), 340px);
-  min-height: 36px;
-  padding: 6px 13px 6px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--bsfa-glass-border);
-  background: var(--bsfa-glass-bg-strong);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  color: var(--text);
-  font-family: var(--font-sans);
-  font-size: 0.81rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
-  box-shadow: var(--bsfa-glass-shadow);
-  cursor: pointer;
-  user-select: none;
-  opacity: 0;
-  pointer-events: none;
-  transform: translate3d(-50%, -20px, 0) scale(0.88);
-  will-change: transform, opacity;
-  transition:
-    transform 380ms var(--motion-spring),
-    opacity 250ms var(--motion-ease-out),
-    box-shadow 240ms var(--motion-ease-out),
-    background-color 220ms ease,
-    border-color 220ms ease,
-    top 320ms var(--motion-spring);
-}
-.bsfa-scroll-pill.is-visible {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translate3d(-50%, 0, 0) scale(1);
-}
-.bsfa-scroll-pill:active {
-  transform: translate3d(-50%, 0, 0) scale(0.965);
-}
-.bsfa-scroll-pill:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-.bsfa-scroll-pill-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #C86348, var(--accent));
-  flex-shrink: 0;
-  box-shadow: 0 0 0 2.5px var(--accent-soft);
-}
-.bsfa-scroll-pill-title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  min-width: 0;
-}
-.bsfa-scroll-pill-chev {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  flex-shrink: 0;
-  transition: transform 220ms var(--motion-spring), background-color 180ms ease;
-}
-.bsfa-scroll-pill-chev svg {
-  width: 12px;
-  height: 12px;
-  display: block;
-}
 
 /* -------------------------------------------------------------------------
    2. Sliding Segmented Pill Indicator (Tabs, Modes, Plans, Lang Switchers)
@@ -6617,13 +6508,6 @@ body.bsfa-topbar-hidden #view-reader .reader-sticky-pile {
   .v162-topbar-qt-pill:hover {
     transform: translateY(-1.5px);
   }
-  .bsfa-scroll-pill.is-visible:hover {
-    transform: translate3d(-50%, -1.5px, 0) scale(1.015);
-    border-color: var(--accent);
-  }
-  .bsfa-scroll-pill.is-visible:hover .bsfa-scroll-pill-chev {
-    transform: translateY(-1.5px);
-  }
   .bsfa-bsk-cta:hover {
     transform: translateY(-1.5px);
     box-shadow: 0 8px 22px rgba(53, 80, 91, 0.30);
@@ -6808,7 +6692,6 @@ body.bsfa-topbar-hidden #view-reader .reader-sticky-pile {
 
 /* Print Safety */
 @media print {
-  #bsfa-scroll-pill,
   #bsfa-scroll-progress,
   .bsfa-seg-indicator {
     display: none !important;
@@ -6823,8 +6706,6 @@ body.bsfa-topbar-hidden #view-reader .reader-sticky-pile {
   .nav-bar,
   .reader-audio-bar,
   #view-reader .reader-sticky-pile,
-  .bsfa-scroll-pill,
-  .bsfa-scroll-pill-chev,
   #bsfa-scroll-progress,
   .bsfa-seg-indicator,
   .popover.bottom-anchored,
@@ -6870,14 +6751,6 @@ body.bsfa-topbar-hidden #view-reader .reader-sticky-pile {
   .bible-drawer-backdrop.hidden.bsfa-exiting,
   .left-drawer-backdrop.hidden.bsfa-exiting {
     display: none !important;
-  }
-
-  .bsfa-scroll-pill {
-    transform: translateX(-50%) !important;
-  }
-  .bsfa-scroll-pill.is-visible:hover,
-  .bsfa-scroll-pill:active {
-    transform: translateX(-50%) !important;
   }
 
   .book-card:hover,
