@@ -834,6 +834,12 @@
         const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
         setT('lbl-left-drawer-sub', isKo ? '가족예배 성경공부' : 'Family Worship Guide');
         setT('lbl-left-home', isKo ? '홈 (메인 화면)' : 'Home');
+        setT('lbl-topbar-home', isKo ? '홈' : 'Home');
+        const topHomeBtnCopy = document.getElementById('btn-topbar-home');
+        if (topHomeBtnCopy) {
+          topHomeBtnCopy.title = isKo ? '홈화면' : 'Home';
+          topHomeBtnCopy.setAttribute('aria-label', isKo ? '홈화면' : 'Home');
+        }
         setT('lbl-left-qt', isKo ? '오늘의 Q.T.' : "Today's Q.T.");
         const activePlan = getActiveQtPlan();
         const btnLiv = document.getElementById('left-nav-qt-living');
@@ -903,8 +909,9 @@
       document.getElementById('btn-close-left-drawer-about')?.addEventListener('click', closeLeftDrawer);
       leftBackdrop?.addEventListener('click', (e) => { if (e.target === leftBackdrop) closeLeftDrawer(); });
 
-      document.getElementById('left-nav-home')?.addEventListener('click', () => {
+      function navigateToHome() {
         closeLeftDrawer();
+        if (typeof closeQtFloatSheet === 'function') closeQtFloatSheet();
         state.selectedBookOrder = null;
         state.showBookmarksOnly = false;
         state.searchQuery = '';
@@ -916,7 +923,9 @@
           history.replaceState({ bsfaView: 'home' }, '', cleanUrl.pathname + cleanUrl.search);
         } catch (_) {}
         renderLibrary();
-      });
+      }
+      document.getElementById('left-nav-home')?.addEventListener('click', navigateToHome);
+      document.getElementById('btn-topbar-home')?.addEventListener('click', navigateToHome);
 
       async function openQtPlanFromDrawer(plan) {
         state.activeQtPlan = plan === 'maeil' ? 'maeil' : 'living_life';
@@ -931,13 +940,8 @@
         }
       }
       document.getElementById('left-nav-qt')?.addEventListener('click', () => {
-        const choices = document.getElementById('left-nav-qt-choices');
-        if (choices) {
-          choices.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-          choices.style.transition = 'transform 0.16s ease';
-          choices.style.transform = 'scale(1.03)';
-          setTimeout(() => { choices.style.transform = ''; }, 180);
-        }
+        closeLeftDrawer();
+        if (typeof openQtFloatSheet === 'function') openQtFloatSheet();
       });
       document.querySelectorAll('[data-left-qt-plan]').forEach(btn => {
         btn.addEventListener('click', () => openQtPlanFromDrawer(btn.dataset.leftQtPlan));
@@ -2015,6 +2019,11 @@
         const body = document.getElementById('progress-modal-body');
         if (!body) return;
         if (titleEl) titleEl.textContent = isKo ? '📊 나의 말씀 기록' : '📊 My Progress';
+        const backBtn = document.getElementById('btn-progress-back');
+        if (backBtn) {
+          backBtn.textContent = isKo ? '← 돌아가기' : '← Back';
+          backBtn.setAttribute('aria-label', isKo ? '돌아가기' : 'Back');
+        }
         if (tCal) {
           tCal.textContent = isKo ? '📅 Q.T. 캘린더' : '📅 Q.T. Calendar';
           tCal.classList.toggle('active', progActiveTab === 'calendar');
@@ -2333,7 +2342,9 @@
         }
       }
 
-      function openProgressModal(tab) {
+      let progressOpenedFromQt = false;
+      function openProgressModal(tab, opts) {
+        progressOpenedFromQt = !!(opts && opts.fromQt);
         if (tab === 'calendar' || tab === 'bible') progActiveTab = tab;
         if (state && state.mode && ['full', 'chapter', 'disect'].includes(String(state.mode).toLowerCase())) {
           progBibleMode = String(state.mode).toLowerCase();
@@ -2347,9 +2358,17 @@
         document.getElementById('progress-modal')?.classList.remove('hidden');
       }
       function closeProgressModal() {
+        progressOpenedFromQt = false;
         document.getElementById('progress-modal')?.classList.add('hidden');
       }
 
+      document.getElementById('btn-progress-back')?.addEventListener('click', () => {
+        const shouldReturnToQt = progressOpenedFromQt;
+        closeProgressModal();
+        if (shouldReturnToQt && typeof openQtFloatSheet === 'function') {
+          openQtFloatSheet();
+        }
+      });
       document.getElementById('btn-close-progress-modal')?.addEventListener('click', closeProgressModal);
       document.getElementById('progress-modal')?.addEventListener('click', (e) => {
         if (e.target === document.getElementById('progress-modal')) closeProgressModal();
@@ -2638,6 +2657,13 @@
             ? (isKo ? '✓ 오늘 Q.T.' : '✓ Q.T. Done')
             : (isKo ? '오늘의 Q.T.' : "Today's Q.T.");
         }
+        const topHomeLbl = document.getElementById('lbl-topbar-home');
+        if (topHomeLbl) topHomeLbl.textContent = isKo ? '홈' : 'Home';
+        const topHomeBtn = document.getElementById('btn-topbar-home');
+        if (topHomeBtn) {
+          topHomeBtn.title = isKo ? '홈화면' : 'Home';
+          topHomeBtn.setAttribute('aria-label', isKo ? '홈화면' : 'Home');
+        }
         if (tEl) {
           tEl.textContent = anyDone
             ? (isKo ? '✓ 오늘 Q.T. 완료' : '✓ Q.T. Done Today')
@@ -2892,6 +2918,12 @@
         new MutationObserver(syncQtFloatBubble).observe(readerViewObsTarget, { attributes: true, attributeFilter: ['class'] });
       }
       document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => setTimeout(syncQtFloatBubble, 80)));
+      document.getElementById('dock-lang')?.addEventListener('click', () => setTimeout(() => {
+        syncQtFloatBubble();
+        syncLeftDrawerCopy();
+        const prm = document.getElementById('progress-modal');
+        if (prm && !prm.classList.contains('hidden')) renderProgressModal();
+      }, 80));
       syncQtFloatBubble();
 
       // =========================================================================

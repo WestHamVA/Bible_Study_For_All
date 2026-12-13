@@ -402,17 +402,24 @@
       const cacheKey = `${langCode}:${order}`;
 
       if (!bibleBookCache.has(cacheKey)) {
-        try {
-          const res = await fetch(`./data/bible/${langCode}/${order}.json`);
-          if (res.ok) {
-            const data = await res.json();
-            bibleBookCache.set(cacheKey, data);
-          } else {
-            bibleBookCache.set(cacheKey, null);
-          }
-        } catch (_) {
-          bibleBookCache.set(cacheKey, null);
+        const prodMirrorBase = (typeof PROD_DATA_BASE === 'string' && PROD_DATA_BASE)
+          ? PROD_DATA_BASE.replace(/\/+$/, '')
+          : 'https://westhamva.github.io/Bible_Study_For_All';
+        const urls = [
+          `./data/bible/${langCode}/${order}.json`,
+          `${prodMirrorBase}/data/bible/${langCode}/${order}.json`,
+        ];
+        let loaded = null;
+        for (const u of urls) {
+          try {
+            const res = await fetch(u);
+            if (res.ok) {
+              const data = await res.json();
+              if (data && data.chapters) { loaded = data; break; }
+            }
+          } catch (_) {}
         }
+        bibleBookCache.set(cacheKey, loaded);
       }
 
       const bookData = bibleBookCache.get(cacheKey);

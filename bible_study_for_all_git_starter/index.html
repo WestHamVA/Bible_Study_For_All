@@ -52,6 +52,7 @@
       </div>
       <div class="topbar-qt-center">
         <button type="button" class="v162-topbar-qt-pill" id="topbar-qt-btn" title="Today's Q.T." aria-label="Today's Q.T."><span aria-hidden="true">📖</span><span id="lbl-topbar-qt">오늘의 Q.T.</span><span class="topbar-qt-caret" aria-hidden="true">▾</span></button>
+        <button type="button" class="v162-topbar-home-pill" id="btn-topbar-home" title="Home" aria-label="Home"><span aria-hidden="true">🏠</span><span id="lbl-topbar-home">홈</span></button>
         <div class="topbar-qt-switcher" id="topbar-qt-switcher" role="group" aria-label="Q.T. Plan Switcher">
           <span class="topbar-qt-label-static" id="topbar-qt-label-btn">Q.T.</span>
           <div class="topbar-qt-pill-group" role="tablist" aria-label="Switch Living Life or Daily Bible">
@@ -118,10 +119,6 @@
             <span class="left-nav-ico">📖</span>
             <span id="lbl-left-qt">오늘의 Q.T.</span>
           </button>
-          <div class="left-qt-choices" id="left-nav-qt-choices" role="group" aria-label="Choose Q.T. Plan">
-            <button type="button" class="left-qt-choice-btn" id="left-nav-qt-living" data-left-qt-plan="living_life">📖 생명의 삶</button>
-            <button type="button" class="left-qt-choice-btn" id="left-nav-qt-maeil" data-left-qt-plan="maeil">📅 매일성경</button>
-          </div>
           <button type="button" class="left-nav-item" id="left-nav-favorites">
             <span class="left-nav-ico">☆</span>
             <span id="lbl-left-fav">내 즐겨찾기</span>
@@ -497,14 +494,8 @@
   <!-- v1.5.0 Option C: My Progress Hub (Tab 1: Monthly Q.T. Calendar | Tab 2: 66-Book Bible Progress) -->
   <div class="v31-modal-backdrop hidden" id="progress-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-progress-modal-title">
     <div class="v31-modal-card" style="max-width:470px;max-height:88vh;overflow-y:auto;padding:18px 18px 20px;">
-      <div class="modal-lang-bar" role="group" aria-label="Language Switcher">
-        <span class="modal-lang-ico" aria-hidden="true">🌐</span>
-        <div class="seg-control">
-          <button type="button" class="seg-btn" data-lang-btn="km">한국어</button>
-          <button type="button" class="seg-btn" data-lang-btn="em">English</button>
-        </div>
-      </div>
-      <div class="v31-modal-head" style="margin-bottom:10px;">
+      <div class="v31-modal-head progress-modal-head" style="margin-bottom:10px;">
+        <button type="button" class="progress-back-btn" id="btn-progress-back" aria-label="Back">← 돌아가기</button>
         <h3 class="v31-modal-title" id="lbl-progress-modal-title">📊 나의 말씀 기록</h3>
         <button class="v31-close-btn" id="btn-close-progress-modal" type="button" aria-label="Close">✕</button>
       </div>

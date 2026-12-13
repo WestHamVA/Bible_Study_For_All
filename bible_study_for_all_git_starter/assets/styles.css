@@ -6916,3 +6916,320 @@ body.bsfa-topbar-hidden #view-reader .reader-sticky-pile {
     transform: none !important;
   }
 }
+
+/* =========================================================================
+   v0.0.2 Final UX & Layout Polish
+   1) Consistent-size Q.T. Popup + full-width single-line passage/title
+   2) Progress Modal Back button
+   3) Larger, high-contrast Menu pill & Left Drawer rows
+   4) Topbar Home pill next to Q.T. (Light / Sepia / Dark + 360px safe)
+   ========================================================================= */
+
+/* 1. Q.T. Popup (#qt-float-sheet / #daily-qt-slot) consistent width & height + single-line title */
+.qt-float-sheet {
+  width: min(520px, calc(100vw - 24px)) !important;
+  max-width: calc(100vw - 24px) !important;
+  box-sizing: border-box;
+}
+.qt-float-sheet #daily-qt-slot {
+  width: 100%;
+  min-width: 0;
+}
+.qt-float-sheet .daily-qt-card {
+  width: 100% !important;
+  min-height: 214px;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  cursor: default !important;
+  box-sizing: border-box;
+}
+.qt-float-sheet .qt-plan-tabs {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-bottom: 2px !important;
+  box-sizing: border-box;
+}
+.qt-float-sheet .daily-qt-info-block {
+  width: 100%;
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+}
+.qt-float-sheet .daily-qt-eyebrow {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 0;
+}
+.qt-float-sheet .daily-qt-title {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.35;
+  margin: 0;
+}
+.qt-float-sheet .daily-qt-title-sub {
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.qt-float-sheet .daily-qt-sub {
+  width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0;
+  line-height: 1.4;
+}
+.qt-float-sheet .daily-qt-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  margin-top: 2px;
+}
+.qt-float-sheet .daily-qt-action-row .qt-plan-parts-row {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-top: 0 !important;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.qt-float-sheet .daily-qt-action-row .qt-plan-parts-row::-webkit-scrollbar {
+  display: none;
+}
+.qt-float-sheet .daily-qt-cta {
+  flex-shrink: 0;
+}
+
+/* 2. Progress Modal Back Button */
+.progress-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.progress-modal-head .v31-modal-title {
+  margin: 0;
+  flex: 1 1 auto;
+  text-align: center;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.progress-back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+}
+.progress-back-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.progress-back-btn:active {
+  transform: scale(0.96);
+}
+
+/* 3. Upgraded Menu Button (.v16-menu-pill) & Left Drawer Readability (.left-nav-item) */
+header.topbar .topbar-inner {
+  min-height: 56px !important;
+  padding: 6px 12px !important;
+  gap: 8px !important;
+  flex-wrap: nowrap !important;
+}
+header.topbar .v16-menu-pill,
+header.topbar .brand.v16-menu-pill {
+  min-height: 44px !important;
+  height: 44px !important;
+  max-height: none !important;
+  padding: 6px 12px !important;
+  gap: 8px !important;
+  border-radius: 999px !important;
+  background: var(--surface) !important;
+  border: 1.5px solid rgba(53, 80, 91, 0.48) !important;
+  box-shadow: 0 2px 10px rgba(44, 34, 30, 0.12) !important;
+  flex-shrink: 0 !important;
+}
+[data-theme="sepia"] header.topbar .v16-menu-pill,
+[data-theme="sepia"] header.topbar .brand.v16-menu-pill {
+  background: #F7EFE1 !important;
+  border-color: rgba(122, 92, 58, 0.48) !important;
+  box-shadow: 0 2px 10px rgba(74, 53, 32, 0.12) !important;
+}
+[data-theme="dark"] header.topbar .v16-menu-pill,
+[data-theme="dark"] header.topbar .brand.v16-menu-pill {
+  background: #232528 !important;
+  border-color: rgba(230, 199, 156, 0.42) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.34) !important;
+}
+header.topbar .v16-burger-ico {
+  font-size: 1.45rem !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  color: #2B4550 !important;
+}
+[data-theme="sepia"] header.topbar .v16-burger-ico {
+  color: #4A3520 !important;
+}
+[data-theme="dark"] header.topbar .v16-burger-ico {
+  color: #F2D7B0 !important;
+}
+header.topbar .v16-menu-pill .brand-icon,
+header.topbar .brand-icon {
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 6px !important;
+}
+
+#left-nav-drawer .left-nav-item {
+  font-size: 1.05rem !important;
+  font-weight: 600 !important;
+  min-height: 48px !important;
+  padding: 12px 16px !important;
+  gap: 12px !important;
+}
+#left-nav-drawer .left-nav-ico {
+  font-size: 1.25rem !important;
+  width: 26px !important;
+}
+
+/* 4. Topbar Home Pill right next to Q.T. inside .topbar-qt-center */
+.topbar-qt-center {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  flex-wrap: nowrap !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+.v162-topbar-qt-pill {
+  height: 36px;
+  padding: 0 13px;
+  flex-shrink: 1;
+  min-width: 0;
+}
+.v162-topbar-home-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(53, 80, 91, 0.34);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(44, 34, 30, 0.08);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+}
+.v162-topbar-home-pill:hover {
+  border-color: var(--accent);
+  box-shadow: 0 3px 10px rgba(44, 34, 30, 0.13);
+}
+.v162-topbar-home-pill:active {
+  transform: scale(0.96);
+}
+[data-theme="sepia"] .v162-topbar-home-pill {
+  background: #F7EFE1;
+  border-color: rgba(122, 92, 58, 0.38);
+  color: #3B2E22;
+  box-shadow: 0 2px 8px rgba(74, 53, 32, 0.09);
+}
+[data-theme="dark"] .v162-topbar-home-pill {
+  background: #232528;
+  border-color: rgba(230, 199, 156, 0.30);
+  color: #F3EFEA;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.30);
+}
+[data-theme="dark"] .v162-topbar-home-pill:hover {
+  border-color: #E6C79C;
+}
+
+/* Mobile 360px & large text-scale single-row topbar protection */
+html[data-app-scale="125"] .v162-topbar-home-pill,
+html[data-app-scale="150"] .v162-topbar-home-pill {
+  font-size: 13px !important;
+  padding: 0 10px !important;
+}
+@media (max-width: 420px) {
+  header.topbar .topbar-inner {
+    padding: 6px 8px !important;
+    gap: 5px !important;
+  }
+  header.topbar .v16-menu-pill,
+  header.topbar .brand.v16-menu-pill {
+    padding: 6px 10px !important;
+    gap: 6px !important;
+  }
+  header.topbar .v16-menu-pill .brand-icon,
+  header.topbar .brand-icon {
+    width: 21px !important;
+    height: 21px !important;
+  }
+  .topbar-qt-center {
+    gap: 4px !important;
+  }
+  .v162-topbar-qt-pill {
+    height: 34px !important;
+    padding: 0 9px !important;
+    gap: 4px !important;
+    font-size: 12.5px !important;
+  }
+  .v162-topbar-home-pill {
+    height: 34px !important;
+    padding: 0 9px !important;
+    gap: 4px !important;
+    font-size: 12.5px !important;
+  }
+  html[data-app-scale="125"] .v162-topbar-qt-pill,
+  html[data-app-scale="150"] .v162-topbar-qt-pill,
+  html[data-app-scale="125"] .v162-topbar-home-pill,
+  html[data-app-scale="150"] .v162-topbar-home-pill {
+    font-size: 12px !important;
+    padding: 0 8px !important;
+  }
+}
