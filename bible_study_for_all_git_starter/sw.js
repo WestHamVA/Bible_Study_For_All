@@ -1,9 +1,9 @@
-const CACHE_NAME = 'bsfa-v1-7-5';
+const CACHE_NAME = 'bsfa-v0-0-1';
 const CORE_ASSETS = [
   './', './index.html', './assets/styles.css', './assets/js/core.js',
   './assets/js/pwa-release.js', './assets/js/qt.js', './assets/js/bible.js',
   './assets/js/notes.js', './assets/js/shell-sync.js', './assets/js/audio.js',
-  './assets/js/boot.js', './manifest.webmanifest',
+  './assets/js/boot.js', './assets/js/telemetry.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'
 ];
 
