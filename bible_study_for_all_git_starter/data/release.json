@@ -1,25 +1,23 @@
 {
-  "version": "1.7.2",
+  "version": "1.7.5",
   "userFacing": false,
   "releasedAt": "2026-12-13",
-  "titleKo": "v1.7.2 핫패치 — 성경 말씀 본문(개역한글·KJV) 전용 음성 읽어주기",
-  "titleEn": "v1.7.2 Hot Patch — Holy Bible Drawer Audio Read-Aloud",
+  "titleKo": "v1.7.5 핫패치 — iOS/iPadOS 홈 화면 앱 캐시 및 버전 동기화 개선",
+  "titleEn": "v1.7.5 Hotfix — iOS/iPadOS Home Screen PWA Refresh & Cache Sync",
   "highlightsKo": [
-    "📖 성경 말씀 전용 오디오: 이제 성경공부 해설 HTML이 아닌 성경 말씀 창(개역한글 · KJV · 한/영)에서 절 단위로 바로 들을 수 있습니다.",
-    "⚡ 다음 절 미리 불러오기(Prefetch): 재생 중 다음 절 음성을 백그라운드에서 미리 준비해 절 사이 끊김을 최소화했습니다."
+    "📲 iOS/iPadOS 홈 화면 앱 최신화: 앱을 다시 열거나 화면으로 돌아올 때 서비스 워커 업데이트를 자동 확인하고 새 버전(bsfa-v1-7-5)으로 전환합니다.",
+    "🔄 안전한 새로고침 지원: iOS/iPadOS 홈 화면 앱에서도 최신 화면을 불러올 수 있도록 캐시 갱신 로직을 보강했습니다."
   ],
   "highlightsEn": [
-    "📖 Holy Bible Read-Aloud: Moved audio playback out of study guide HTML and directly into the Holy Bible drawer (개역한글, KJV, and Parallel) with per-verse jump and highlight.",
-    "⚡ Look-Ahead TTS Prefetching: Pre-buffers upcoming verses in the background for seamless verse-to-verse playback."
+    "📲 iOS/iPadOS PWA Auto-Refresh: Proactively checks for Service Worker updates on launch and visibility resume so home screen apps pick up bsfa-v1-7-5.",
+    "🔄 Reliable Reload Behavior: Keeps release.json network-only and app shell assets network-first with cache-busting fallback for iOS standalone mode."
   ],
   "notesKo": [
-    "성경공부 HTML 본문 헤더의 듣기 버튼을 제거하고, 우측 하단 📖 성경 창 상단에 전용 오디오 컨트롤 바(듣기/일시정지, 처음부터, 이전·다음 절, 1.0x/1.25x 배속, 정지)를 배치했습니다.",
-    "성경 본문의 각 절 옆 🔊 버튼으로 원하는 절부터 바로 재생할 수 있으며, 현재 읽는 절이 자동으로 강조 표시됩니다.",
-    "한/영 병행 보기에서는 한/EN 음성 전환 버튼으로 개역한글 또는 KJV 음성을 선택할 수 있습니다."
+    "sw.js 캐시 버전을 bsfa-v1-7-5로 갱신하고 이전 캐시(bsfa-v1-7-0 ~ bsfa-v1-7-4)를 즉시 정리합니다.",
+    "iOS/iPadOS PWA 독립 실행 창에서 업데이트 확인 및 새로고침이 막히는 현상을 줄이기 위한 버전 갱신 패치입니다."
   ],
   "notesEn": [
-    "Removed read-aloud buttons from study guide HTML sections and placed a dedicated audio control bar inside the Holy Bible drawer (Listen/Pause, Restart, Prev/Next verse, 1.0x/1.25x speed, Stop).",
-    "Added per-verse 🔊 jump buttons and active verse highlighting inside the Holy Bible drawer.",
-    "Added look-ahead Neural TTS prefetching with bounded MP3 Blob caching and a 한/EN voice toggle in Parallel view."
+    "Bumped sw.js cache name to bsfa-v1-7-5 to purge prior caches and force fresh shell/asset retrieval.",
+    "Paired with data/release.json version 1.7.5 (userFacing: false) for silent zero-popup rollout."
   ]
 }
