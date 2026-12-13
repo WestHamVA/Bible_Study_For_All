@@ -1,7 +1,8 @@
 // =========================================================================
-// v1.7.2 Hot Patch: Holy Bible Drawer Read-Aloud (개역한글 / KJV / 한·영)
+// v1.7.4 Hotfix: Holy Bible Drawer Read-Aloud (개역한글 / KJV / 한·영)
 // + Zero-Gap Look-Ahead Neural TTS Prefetching & Bounded MP3 Blob Cache
 // + Multi-Verse Drag Selection & Tap-Range Copy in Holy Bible Drawer
+// (Clear separation: Audio controls vs. Copy/Multi-Verse controls)
 // =========================================================================
 (function initBsfaBibleAudioAndCopyModule() {
   'use strict';
@@ -256,7 +257,7 @@
     barInjected: false
   };
 
-  // Multi-verse drag & multi-select copy state
+  // Multi-verse drag & multi-select copy state (isolated from audio controls)
   const verseSelection = {
     multiMode: false,
     selectedVerses: new Set(), // Set<number>
@@ -427,6 +428,38 @@
         border-color: var(--accent);
         color: var(--accent);
       }
+      .bible-copy-mode-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-family: var(--font-sans);
+        font-size: 0.74rem;
+        font-weight: 700;
+        line-height: 1.2;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      }
+      .bible-copy-mode-btn:hover {
+        border-color: #3D5A80;
+        color: #3D5A80;
+      }
+      .bible-copy-mode-btn.active {
+        background: rgba(61, 90, 128, 0.14);
+        border-color: #3D5A80;
+        color: #3D5A80;
+      }
+      [data-theme="dark"] .bible-copy-mode-btn:hover,
+      [data-theme="dark"] .bible-copy-mode-btn.active {
+        background: rgba(124, 162, 209, 0.18);
+        border-color: #7CA2D1;
+        color: #7CA2D1;
+      }
       .bible-verse-row {
         user-select: text !important;
         -webkit-user-select: text !important;
@@ -531,6 +564,7 @@
 
     injectBibleAudioStyles();
 
+    // 1. Dedicated Audio Read-Aloud Bar (Strictly Audio Controls Only — no copy buttons mixed in)
     const bar = document.createElement('div');
     bar.id = 'bible-audio-bar';
     bar.className = 'bible-audio-bar';
@@ -547,12 +581,30 @@
         <button type="button" class="bible-audio-ctl" id="btn-bible-audio-prev" title="Previous verse">‹</button>
         <button type="button" class="bible-audio-ctl" id="btn-bible-audio-next" title="Next verse">›</button>
         <button type="button" class="bible-audio-ctl" id="btn-bible-audio-speed" title="Playback speed">1.0x</button>
-        <button type="button" class="bible-audio-ctl" id="btn-bible-multi-select" title="Select multiple verses to copy">✓ 여러절</button>
         <button type="button" class="bible-audio-ctl hidden" id="btn-bible-audio-stop" title="Stop audio">■</button>
       </div>
     `;
     drawerHead.appendChild(bar);
     bibleAudio.barInjected = true;
+
+    // 2. Place Multi-Verse Copy trigger inside the bottom footer (next to "Tap any verse to copy")
+    // so users never confuse multi-verse copying with reading/audio playback!
+    const drawerFoot = document.querySelector('#bible-drawer-backdrop .bible-drawer-foot');
+    if (drawerFoot && !document.getElementById('btn-bible-multi-select')) {
+      const multiBtn = document.createElement('button');
+      multiBtn.type = 'button';
+      multiBtn.id = 'btn-bible-multi-select';
+      multiBtn.className = 'bible-copy-mode-btn';
+      multiBtn.title = 'Select multiple verses to copy';
+      multiBtn.textContent = '📋 여러절 복사';
+      const syncEl = document.getElementById('lbl-bible-sync');
+      if (syncEl) {
+        drawerFoot.insertBefore(multiBtn, syncEl);
+      } else {
+        drawerFoot.appendChild(multiBtn);
+      }
+      multiBtn.addEventListener('click', toggleMultiSelectMode);
+    }
 
     document.getElementById('btn-bible-audio-play')?.addEventListener('click', toggleBibleAudio);
     document.getElementById('btn-bible-audio-restart')?.addEventListener('click', restartBibleChapter);
@@ -561,7 +613,6 @@
     document.getElementById('btn-bible-audio-speed')?.addEventListener('click', cycleBibleAudioRate);
     document.getElementById('btn-bible-audio-stop')?.addEventListener('click', stopBibleAudio);
     document.getElementById('btn-bible-audio-lang')?.addEventListener('click', toggleParallelVoiceLang);
-    document.getElementById('btn-bible-multi-select')?.addEventListener('click', toggleMultiSelectMode);
 
     ensureMultiCopyBar();
     return bar;
@@ -607,9 +658,7 @@
     const bookName = bookMeta ? (isKo ? bookMeta.ko : bookMeta.en) : (isKo ? '성경' : 'Bible');
     const rangeStr = formatVerseRangeLabel(verseNums);
     const transTag = view === 'km' ? '개역한글' : (view === 'em' ? 'KJV' : '개역한글 · KJV');
-    return isKo
-      ? `${bookName} ${ch}:${rangeStr} (${transTag})`
-      : `${bookName} ${ch}:${rangeStr} (${transTag})`;
+    return `${bookName} ${ch}:${rangeStr} (${transTag})`;
   }
 
   function buildFormattedVersesCopyText(verseNums) {
@@ -638,7 +687,7 @@
     const modeBtn = document.getElementById('btn-bible-multi-select');
     if (modeBtn) {
       modeBtn.classList.toggle('active', verseSelection.multiMode || verseSelection.selectedVerses.size > 0);
-      modeBtn.textContent = isKo ? '✓ 여러절' : '✓ Multi';
+      modeBtn.textContent = isKo ? '📋 여러절 복사' : '📋 Copy Range';
     }
 
     bibleAudio.verses.forEach((v) => {
@@ -919,8 +968,8 @@
 
     if (hintEl) {
       hintEl.textContent = isKo
-        ? '구절 탭: 1절 복사 · 드래그 또는 ✓ 여러절: 다중 복사'
-        : 'Tap verse to copy · Drag or ✓ Multi for range copy';
+        ? '구절 탭: 1절 복사 · 드래그 또는 여러절 복사'
+        : 'Tap verse to copy · Drag or Copy Range';
     }
 
     if (playBtn) {
@@ -1336,7 +1385,7 @@
 
     // Capture-phase click guard on #bible-drawer-body:
     // 1) If user just dragged text (window.getSelection() non-empty), DO NOT fire single-verse copy!
-    // 2) If Multi-Select mode is on or Shift is held, select a verse range instead of single-verse copy!
+    // 2) If Multi-Select copy mode is on or Shift is held, select a verse range instead of single-verse copy!
     bodyEl.addEventListener('click', (e) => {
       if (e.target && e.target.closest && e.target.closest('.bible-verse-play-btn')) return;
 
