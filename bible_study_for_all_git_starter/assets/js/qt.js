@@ -404,7 +404,13 @@
       if (inSaveBtn) inSaveBtn.textContent = isKoInline ? '✓ 노트 저장' : '✓ Save Note';
       if (inTa) {
         inTa.placeholder = isKoInline ? '말씀을 읽으며 받은 은혜, 적용, 기도를 바로 적어보세요...' : "Write your reflections and prayer as you read today's Q.T....";
-        if (savedText && inTa.value !== savedText) inTa.value = savedText;
+        const ctxKey = `${qtPlan}_${qtDateKey}`;
+        if (inTa.dataset.qtContext !== ctxKey) {
+          inTa.dataset.qtContext = ctxKey;
+          inTa.value = savedText || '';
+        } else if (savedText && !inTa.value.trim()) {
+          inTa.value = savedText;
+        }
       }
 
       const isKo = state.lang === 'km';
@@ -528,11 +534,34 @@
       const cacheKey = `${plan}_${dateKey}`;
       if (typeof loadNotesV2 === 'function') {
         const v2 = loadNotesV2();
-        const rec = v2.notes.find(n => n.id === getQtNoteRecordId(plan, dateKey))
-          || v2.notes.find(n => n.type === 'qt' && n.date === dateKey && (!n.plan || n.plan === plan));
-        if (rec && rec.text) return rec.text;
+        const exact = v2.notes.find(n => n.id === getQtNoteRecordId(plan, dateKey));
+        if (exact && String(exact.text || '').trim()) return exact.text;
+        const fallback = v2.notes
+          .filter(n => n.type === 'qt' && n.date === dateKey && (!n.plan || n.plan === plan) && String(n.text || '').trim())
+          .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')))[0];
+        if (fallback && fallback.text) return fallback.text;
       }
       return liveQtDraftCache[cacheKey] || '';
+    }
+
+    function collectBestCurrentQtText(dateKeyOverride, planOverride) {
+      const sess = state.qtSession;
+      const activePlan = (sess && sess.plan) || getActiveQtPlan();
+      const activeDateKey = (sess && sess.date) || getDailyQtDateKey();
+      const plan = planOverride || activePlan;
+      const dateKey = dateKeyOverride || activeDateKey;
+      const stored = getSavedTodayQtText(dateKey, plan);
+      const isActiveContext = (plan === activePlan && dateKey === activeDateKey);
+      if (!isActiveContext) return stored || '';
+
+      const inEl = document.getElementById('qt-inline-textarea');
+      const drEl = document.getElementById('qt-today-textarea');
+      const mdEl = document.getElementById('qt-blessing-textarea');
+      const mdVisible = !!(mdEl && !mdEl.classList.contains('hidden'));
+      const candidates = mdVisible
+        ? [mdEl.value, inEl ? inEl.value : '', drEl ? drEl.value : '', stored]
+        : [inEl ? inEl.value : '', drEl ? drEl.value : '', mdEl ? mdEl.value : '', stored];
+      return candidates.find(v => String(v || '').trim().length > 0) || stored || '';
     }
 
     async function buildTodayQtShareText(dateKeyOverride, planOverride) {
@@ -540,6 +569,11 @@
       const plan = planOverride || (sess && sess.plan) || getActiveQtPlan();
       const dateKey = dateKeyOverride || (sess && sess.date) || getDailyQtDateKey();
       const isKo = state.lang === 'km';
+
+      const liveText = collectBestCurrentQtText(dateKey, plan);
+      if (liveText && liveText !== getSavedTodayQtText(dateKey, plan)) {
+        saveTodayQtTextImmediate(liveText, dateKey, null, plan);
+      }
 
       const v2 = typeof loadNotesV2 === 'function' ? loadNotesV2() : { notes: [] };
       const entry = v2.notes.find(n => n.id === getQtNoteRecordId(plan, dateKey))
@@ -549,7 +583,7 @@
       const primaryStudy = (sess && sess.parts && sess.parts[0]) || state.currentStudy;
       const studyId = entry.studyId || (primaryStudy && primaryStudy.id) || '';
       const title = (sess && sess.refLabel) || entry.title || (primaryStudy && primaryStudy.label) || '';
-      const qtNote = (getSavedTodayQtText(dateKey, plan) || entry.text || '').trim();
+      const qtNote = (liveText || getSavedTodayQtText(dateKey, plan) || entry.text || '').trim();
       const baseUrl = window.location.origin + window.location.pathname;
       const shareUrl = studyId
         ? `${baseUrl}?id=${encodeURIComponent(studyId)}&qt=${encodeURIComponent(plan)}&qdate=${encodeURIComponent(dateKey)}`
@@ -609,20 +643,6 @@
       const shareBtn = document.getElementById('btn-share-qt-blessing');
       const closeBtn = document.getElementById('btn-close-qt-blessing');
       const finishBtn = document.getElementById('btn-finish-qt');
-
-      function collectBestCurrentQtText(dateKey, plan) {
-        const inEl = document.getElementById('qt-inline-textarea');
-        const drEl = document.getElementById('qt-today-textarea');
-        const mdEl = document.getElementById('qt-blessing-textarea');
-        const stored = getSavedTodayQtText(dateKey, plan);
-        const candidates = [
-          inEl ? inEl.value : '',
-          drEl ? drEl.value : '',
-          mdEl ? mdEl.value : '',
-          stored
-        ];
-        return candidates.find(v => String(v || '').trim().length > 0) || stored || '';
-      }
 
       function showBlessing() {
         const isKo = state.lang === 'km';
@@ -746,6 +766,9 @@
           const plan = (sess && sess.plan) || getActiveQtPlan();
           const todayKey = (sess && sess.date) || getDailyQtDateKey();
           const preservedText = collectBestCurrentQtText(todayKey, plan);
+          if (preservedText) {
+            saveTodayQtTextImmediate(preservedText, todayKey, null, plan);
+          }
           try { localStorage.setItem(getQtDoneStorageKey(plan), todayKey); } catch (_) {}
           if (typeof recordQtDateDone === 'function') recordQtDateDone(plan, todayKey);
           if (typeof upsertNoteV2 === 'function') {
@@ -777,7 +800,13 @@
 
       if (shareBtn) {
         shareBtn.addEventListener('click', () => {
-          if (modalTa && !modalTa.classList.contains('hidden')) saveTodayQtTextImmediate(modalTa.value, null, modalTa);
+          const sess = state.qtSession;
+          const plan = (sess && sess.plan) || getActiveQtPlan();
+          const todayKey = (sess && sess.date) || getDailyQtDateKey();
+          const latestText = collectBestCurrentQtText(todayKey, plan);
+          if (latestText) {
+            saveTodayQtTextImmediate(latestText, todayKey, null, plan);
+          }
           shareTodayQt();
         });
       }
@@ -785,5 +814,6 @@
       const closeModal = () => modal && modal.classList.add('hidden');
       if (closeBtn) closeBtn.addEventListener('click', closeModal);
       if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+      window.openQtBlessingModal = showBlessing;
     })();
 
