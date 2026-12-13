@@ -157,6 +157,152 @@ def drive_list(parent_id: str):
     return items
 
 
+_VOID_HTML_TAGS = frozenset({
+    "area", "base", "br", "col", "embed", "hr", "img", "input",
+    "link", "meta", "param", "source", "track", "wbr",
+})
+_HTML_TAG_RE = re.compile(r"</?([a-z][a-z0-9]*)\b[^>]*?/?>", re.IGNORECASE)
+_NUMBERED_LINE_RE = re.compile(r"^\s*(?:<(?:strong|b)\b[^>]*>)?\s*(?:Q\s*)?(\d{1,2})\.\s+", re.IGNORECASE)
+_MD_BULLET_RE = re.compile(r"^\s*[\*\-]\s{1,}(.+)$")
+
+
+def _balance_html_chunks(chunks):
+    open_stack = []
+    balanced = []
+    for chunk in chunks:
+        prefix = "".join(item[1] for item in open_stack)
+        for m in _HTML_TAG_RE.finditer(chunk):
+            full = m.group(0)
+            tag = m.group(1).lower()
+            if tag in _VOID_HTML_TAGS or full.endswith("/>"):
+                continue
+            if full.startswith("</"):
+                for i in range(len(open_stack) - 1, -1, -1):
+                    if open_stack[i][0] == tag:
+                        del open_stack[i:]
+                        break
+            else:
+                open_stack.append((tag, full))
+        suffix = "".join(f"</{item[0]}>" for item in reversed(open_stack))
+        balanced.append(prefix + chunk + suffix)
+    return balanced
+
+
+def _append_fragment_html(parent_tag, html_fragment):
+    frag = BeautifulSoup(html_fragment, "html.parser")
+    for node in list(frag.contents):
+        parent_tag.append(node)
+
+
+def normalize_glued_paragraphs(soup, body):
+    def copy_p_attrs(src, dst):
+        for k, v in src.attrs.items():
+            if k.lower() != "id":
+                dst.attrs[k] = list(v) if isinstance(v, list) else v
+
+    # Pass 1 (Rule A): Split glued numbered lines inside <p> that do not already contain <br>
+    for p in list(body.find_all("p")):
+        if p.parent is None or p.find("br") is not None:
+            continue
+        inner = p.decode_contents()
+        if "\n" not in inner:
+            continue
+        lines = [line.strip() for line in re.split(r"\r?\n", inner) if line.strip()]
+        if len(lines) < 2:
+            continue
+
+        matched = []
+        for idx, line in enumerate(lines):
+            m = _NUMBERED_LINE_RE.match(line)
+            if m:
+                matched.append((idx, int(m.group(1))))
+        if len(matched) < 2:
+            continue
+
+        has_sequential_pair = any(
+            matched[i + 1][1] == matched[i][1] + 1
+            for i in range(len(matched) - 1)
+        )
+        if not has_sequential_pair:
+            continue
+
+        raw_chunks = []
+        first_idx = matched[0][0]
+        if first_idx > 0:
+            raw_chunks.append("\n".join(lines[:first_idx]))
+        for i, (start, _) in enumerate(matched):
+            end = matched[i + 1][0] if i + 1 < len(matched) else len(lines)
+            raw_chunks.append("\n".join(lines[start:end]))
+
+        balanced_chunks = _balance_html_chunks(raw_chunks)
+        for chunk_html in balanced_chunks:
+            new_p = soup.new_tag("p")
+            copy_p_attrs(p, new_p)
+            _append_fragment_html(new_p, chunk_html)
+            p.insert_before(new_p)
+        p.decompose()
+
+    # Pass 2 (Rule B): Convert raw Markdown bullets (\n* ... or \n- ...) inside <p> into <ul><li>
+    for p in list(body.find_all("p")):
+        if p.parent is None:
+            continue
+        inner = p.decode_contents()
+        if "\n" not in inner:
+            continue
+        lines = [line.strip() for line in re.split(r"\r?\n", inner) if line.strip()]
+        if not lines:
+            continue
+
+        parsed = []
+        has_bullet = False
+        for line in lines:
+            m = _MD_BULLET_RE.match(line)
+            if m and m.group(1).strip():
+                parsed.append(("bullet", m.group(1).strip()))
+                has_bullet = True
+            else:
+                parsed.append(("text", line))
+        if not has_bullet:
+            continue
+
+        groups = []
+        for kind, content in parsed:
+            if kind == "bullet":
+                if not groups or groups[-1][0] != "list":
+                    groups.append(("list", []))
+                groups[-1][1].append(content)
+            else:
+                if not groups or groups[-1][0] != "text":
+                    groups.append(("text", []))
+                groups[-1][1].append(content)
+
+        flat_chunks = []
+        for kind, items in groups:
+            if kind == "text":
+                flat_chunks.append("\n".join(items))
+            else:
+                flat_chunks.extend(items)
+        balanced = _balance_html_chunks(flat_chunks)
+
+        cursor = 0
+        for kind, items in groups:
+            if kind == "text":
+                new_p = soup.new_tag("p")
+                copy_p_attrs(p, new_p)
+                _append_fragment_html(new_p, balanced[cursor])
+                cursor += 1
+                p.insert_before(new_p)
+            else:
+                ul = soup.new_tag("ul")
+                for _ in items:
+                    li = soup.new_tag("li")
+                    _append_fragment_html(li, balanced[cursor])
+                    cursor += 1
+                    ul.append(li)
+                p.insert_before(ul)
+        p.decompose()
+
+
 def repair_and_split(raw_html: str):
     raw_html = raw_html.replace("\u00f0\u009f\u0092\u00a1", "\U0001f4a1")
     soup = BeautifulSoup(raw_html, "html.parser")
@@ -167,6 +313,7 @@ def repair_and_split(raw_html: str):
         for attr in list(el.attrs.keys()):
             if attr.lower().startswith("on") or attr.lower() == "style":
                 del el.attrs[attr]
+    normalize_glued_paragraphs(soup, body)
     h1s = body.find_all("h1")
     title = h1s[-1].get_text(" ", strip=True) if h1s else ""
     main_nodes, leader_nodes, in_leader = [], [], False
@@ -189,6 +336,17 @@ def repair_and_split(raw_html: str):
             main_nodes.append(child)
     return title, "".join(str(n) for n in main_nodes).strip(), "".join(str(n) for n in leader_nodes).strip()
 
+# Chair-approved intentional multi-range Disect guides (do NOT flag as verse gaps):
+# Discontinuous same-chapter (5 pairs):
+#   - Isaiah 38:1-8, 21-22     (이사야_38_1_8_21_22.html / Isaiah_38_1_8_21_22.html)
+#   - Daniel 8:1-8, 20-22      (다니엘_8_1_8_20_22.html / Daniel_8_1_8_20_22.html)
+#   - Daniel 8:9-14, 23-25     (다니엘_8_9_14_23_25.html / Daniel_8_9_14_23_25.html)
+#   - Daniel 8:15-19, 26-27    (다니엘_8_15_19_26_27.html / Daniel_8_15_19_26_27.html)
+#   - Matthew 26:1-5, 14-16    (마태복음_26_1_5_14_16.html / Matthew_26_1_5_14_16.html)
+# Cross-chapter (2 pairs):
+#   - Isaiah 3:16-4:1          (이사야_3_16_4_1.html / Isaiah_3_16_4_1.html)
+#   - 2 Corinthians 6:14-7:1   (고린도후서_6_14_7_1.html / 2_Corinthians_6_14_7_1.html)
+
 
 def parse_filename(mode: str, book_name: str, filename: str, lang: str):
     stem = re.sub(r"\.html?$", "", filename, flags=re.IGNORECASE).rstrip("_")
@@ -201,9 +359,17 @@ def parse_filename(mode: str, book_name: str, filename: str, lang: str):
         ch = int(nums[-1]) if nums else 0
         label = f"{book_name} {ch}장" if lang == "km" else f"{book_name} Chapter {ch}"
         return ch, "", label
-    if len(nums) >= 3:
-        ch, v1, v2 = int(nums[-3]), int(nums[-2]), int(nums[-1])
+    if len(nums) == 3:
+        ch, v1, v2 = int(nums[0]), int(nums[1]), int(nums[2])
         vr = f"{ch}:{v1}-{v2}"
+        return ch, vr, f"{book_name} {vr}"
+    if len(nums) == 4:
+        ch1, v1, ch2, v2 = int(nums[0]), int(nums[1]), int(nums[2]), int(nums[3])
+        vr = f"{ch1}:{v1}-{ch2}:{v2}"
+        return ch1, vr, f"{book_name} {vr}"
+    if len(nums) >= 5:
+        ch, v1, v2, v3, v4 = int(nums[0]), int(nums[1]), int(nums[2]), int(nums[3]), int(nums[4])
+        vr = f"{ch}:{v1}-{v2}, {v3}-{v4}"
         return ch, vr, f"{book_name} {vr}"
     if len(nums) == 2:
         ch, v = int(nums[0]), int(nums[1])
@@ -412,6 +578,16 @@ def main():
         json.dumps({"rootFolderId": ROOT_FOLDER_ID, "studies": manifest}, ensure_ascii=False),
         encoding="utf-8",
     )
+
+    valid_ids = {m["id"] for m in manifest}
+    if len(valid_ids) >= 100:
+        pruned = 0
+        for old_file in STUDIES_DIR.glob("*.json"):
+            if old_file.stem not in valid_ids:
+                old_file.unlink()
+                pruned += 1
+        if pruned:
+            print(f"Pruned {pruned} stale study file(s) from {STUDIES_DIR}", flush=True)
 
     by_bucket = Counter((m["lang"], m["mode"]) for m in manifest)
     print("Breakdown by (lang, mode):", dict(sorted(by_bucket.items())), flush=True)
