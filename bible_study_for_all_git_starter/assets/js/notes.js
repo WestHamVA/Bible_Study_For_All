@@ -543,7 +543,8 @@
       const qtTa = document.getElementById('qt-today-textarea');
       if (qtTa) saveTodayQtTextImmediate(qtTa.value, null, qtTa);
       const inTa = document.getElementById('qt-inline-textarea');
-      if (inTa && !document.getElementById('qt-inline-note-card')?.classList.contains('hidden')) {
+      const inlineHidden = !!document.getElementById('qt-inline-note-card')?.classList.contains('hidden');
+      if (inTa && (!inlineHidden || inTa.value.trim().length > 0)) {
         saveTodayQtTextImmediate(inTa.value, null, inTa);
       }
     }
