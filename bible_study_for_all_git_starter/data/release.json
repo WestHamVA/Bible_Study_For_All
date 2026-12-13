@@ -1,23 +1,23 @@
 {
-  "version": "1.7.4",
+  "version": "1.7.5",
   "userFacing": false,
   "releasedAt": "2026-12-13",
-  "titleKo": "v1.7.4 핫패치 — 성경 말씀 음성 듣기 및 여러절 복사 UI 분리 개선",
-  "titleEn": "v1.7.4 Hotfix — Cleaner Bible Audio & Multi-Verse Copy Controls",
+  "titleKo": "v1.7.5 핫패치 — iOS/iPadOS 홈 화면 앱 캐시 및 버전 동기화 개선",
+  "titleEn": "v1.7.5 Hotfix — iOS/iPadOS Home Screen PWA Refresh & Cache Sync",
   "highlightsKo": [
-    "🔊 성경 음성 컨트롤 정돈: 오디오 재생 바에는 듣기·일시정지·절 이동·배속 컨트롤만 배치해 음성 기능과 복사 기능을 명확히 분리했습니다.",
-    "📋 여러절 범위 복사: 하단 안내 바의 '📋 여러절 복사' 버튼이나 드래그로 여러 구절을 선택해 한 번에 복사할 수 있습니다."
+    "📲 iOS/iPadOS 홈 화면 앱 최신화: 앱을 다시 열거나 화면으로 돌아올 때 서비스 워커 업데이트를 자동 확인하고 새 버전(bsfa-v1-7-5)으로 전환합니다.",
+    "🔄 안전한 새로고침 지원: iOS/iPadOS 홈 화면 앱에서도 최신 화면을 불러올 수 있도록 캐시 갱신 로직을 보강했습니다."
   ],
   "highlightsEn": [
-    "🔊 Cleaner Bible Audio Bar: Separated audio playback controls from verse copy controls so the audio bar only contains Read-Aloud actions.",
-    "📋 Multi-Verse Range Copy: Moved '📋 Copy Range' to the bottom copy bar alongside drag-to-select for multi-verse copying."
+    "📲 iOS/iPadOS PWA Auto-Refresh: Proactively checks for Service Worker updates on launch and visibility resume so home screen apps pick up bsfa-v1-7-5.",
+    "🔄 Reliable Reload Behavior: Keeps release.json network-only and app shell assets network-first with cache-busting fallback for iOS standalone mode."
   ],
   "notesKo": [
-    "성경 창 상단 오디오 바에서 복사 버튼을 분리하여 음성 재생 전용 컨트롤(듣기, 처음부터, 이전·다음 절, 1.0x/1.25x 배속)만 유지했습니다.",
-    "하단 복사 안내 영역에 '📋 여러절 복사' 버튼을 배치해 단일 구절 탭 복사 및 드래그 범위 복사와 자연스럽게 연결했습니다."
+    "sw.js 캐시 버전을 bsfa-v1-7-5로 갱신하고 이전 캐시(bsfa-v1-7-0 ~ bsfa-v1-7-4)를 즉시 정리합니다.",
+    "iOS/iPadOS PWA 독립 실행 창에서 업데이트 확인 및 새로고침이 막히는 현상을 줄이기 위한 버전 갱신 패치입니다."
   ],
   "notesEn": [
-    "Separated the multi-verse copy trigger from the top audio bar into the bottom copy footer so Read-Aloud controls are unambiguous.",
-    "Maintained 2-verse look-ahead Neural TTS prefetching and multi-verse drag/tap range copy inside the Holy Bible drawer."
+    "Bumped sw.js cache name to bsfa-v1-7-5 to purge prior caches and force fresh shell/asset retrieval.",
+    "Paired with data/release.json version 1.7.5 (userFacing: false) for silent zero-popup rollout."
   ]
 }
