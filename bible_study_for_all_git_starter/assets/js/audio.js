@@ -1,963 +1,1084 @@
-    // =========================================================================
-    // v1.7.1: Per-Section 🔊 Audio + Sticky 2nd-Line Now Playing + Resume/Restart + Neural TTS Ready
-    // =========================================================================
-    (function initBsfaAudioModule() {
-      const AUDIO_RATE_KEY = 'bsfa_audio_rate';
-      const SUPPORTED_RATES = [1.0, 1.25];
-      const MAX_CHUNK_CHARS = 110;
-      const DEFAULT_TTS_ENDPOINT = 'https://bsfa-vault-api.dntrlwlak2929.workers.dev/api/tts';
+// =========================================================================
+// v1.7.2 Hot Patch: Holy Bible Drawer Read-Aloud (개역한글 / KJV / 한·영)
+// + Zero-Gap Look-Ahead Neural TTS Prefetching & Bounded MP3 Blob Cache
+// (Removed from study guide HTML reader; scoped strictly to #bible-drawer-backdrop)
+// =========================================================================
+(function initBsfaBibleAudioModule() {
+  'use strict';
 
-      function isSpeechSupported(win) {
-        try {
-          return Boolean(
-            win &&
-            'speechSynthesis' in win &&
-            win.speechSynthesis &&
-            typeof win.SpeechSynthesisUtterance === 'function'
-          );
-        } catch (_) {
-          return false;
-        }
+  const AUDIO_RATE_KEY = 'bsfa_audio_rate';
+  const SUPPORTED_RATES = [1.0, 1.25];
+  const MAX_CHUNK_CHARS = 180;
+  const MAX_BLOB_CACHE_ENTRIES = 32;
+  const PREFETCH_AHEAD_COUNT = 2;
+  const TTS_TIMEOUT_MS = 6500;
+  const DEFAULT_TTS_ENDPOINT = 'https://bsfa-vault-api.dntrlwlak2929.workers.dev/api/tts';
+
+  function isSpeechSupported(win) {
+    try {
+      return Boolean(
+        win &&
+        'speechSynthesis' in win &&
+        win.speechSynthesis &&
+        typeof win.SpeechSynthesisUtterance === 'function'
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function detectAppleMobile(nav) {
+    try {
+      const n = nav || (typeof navigator !== 'undefined' ? navigator : null);
+      if (!n) return false;
+      const ua = String(n.userAgent || '');
+      if (/iPad|iPhone|iPod/i.test(ua)) return true;
+      return n.platform === 'MacIntel' && Number(n.maxTouchPoints || 0) > 1;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function getSpeechLang(langKey) {
+    return langKey === 'km' ? 'ko-KR' : 'en-US';
+  }
+
+  function normalizeAudioRate(val) {
+    const n = Number(val);
+    return n === 1.25 ? 1.25 : 1.0;
+  }
+
+  function nextAudioRate(currentRate) {
+    return normalizeAudioRate(currentRate) === 1.0 ? 1.25 : 1.0;
+  }
+
+  function isNaturalVoiceName(name) {
+    return /(premium|enhanced|siri|natural|neural|wavenet|studio|google)/i.test(String(name || ''));
+  }
+
+  function selectBestVoice(voices, langCode, opts) {
+    if (!Array.isArray(voices) || !voices.length) return null;
+    const target = String(langCode || 'en-US').toLowerCase();
+    const prefix = target.split('-')[0];
+    const norm = (v) => String((v && v.lang) || '').toLowerCase().replace('_', '-');
+    const online = opts && typeof opts.online === 'boolean'
+      ? opts.online
+      : (typeof navigator === 'undefined' || navigator.onLine !== false);
+    const isAppleMob = Boolean(opts && opts.isAppleMobile);
+
+    const matching = voices.filter((v) => {
+      const nl = norm(v);
+      return nl === target || nl.startsWith(prefix);
+    });
+    if (!matching.length) return null;
+
+    const pool = (!online && matching.some((v) => v && v.localService === true))
+      ? matching.filter((v) => v && v.localService === true)
+      : matching;
+
+    const score = (v) => {
+      let s = 0;
+      const nl = norm(v);
+      const name = String((v && v.name) || '');
+      const natural = isNaturalVoiceName(name);
+      if (nl === target) s += 30;
+      else s += 15;
+      if (natural && (online || v.localService === true)) s += 100;
+      if (/premium|enhanced|siri/i.test(name)) s += 25;
+      if (/neural|natural|wavenet/i.test(name)) s += 20;
+      if (v && v.default === true) s += 40;
+      if (!online && v && v.localService === true) s += 50;
+      if (online && !natural && v && v.localService === true) s += 5;
+      return s;
+    };
+
+    const ranked = [...pool].sort((a, b) => score(b) - score(a));
+    const best = ranked[0] || null;
+    if (!best) return null;
+    if (isAppleMob && !isNaturalVoiceName(best.name) && best.default !== true) return null;
+    return best;
+  }
+
+  function hasMatchingVoice(voices, langCode) {
+    if (!Array.isArray(voices) || voices.length === 0) return true;
+    const target = String(langCode || 'en-US').toLowerCase();
+    const prefix = target.split('-')[0];
+    return voices.some((v) => {
+      const nl = String((v && v.lang) || '').toLowerCase().replace('_', '-');
+      return nl === target || nl.startsWith(prefix);
+    });
+  }
+
+  function cleanSpokenText(raw) {
+    return String(raw || '')
+      .replace(/[✦📖💡🙏🔥✨›▾▸◀▶■🔊⏸⏮•·]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function chunkTextBySentence(text, maxLen = MAX_CHUNK_CHARS) {
+    const clean = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!clean) return [];
+    if (clean.length <= maxLen) return [clean];
+
+    const sentences = clean.split(/(?<=[.!?。？！])\s+/).filter(Boolean);
+    const chunks = [];
+    let buf = '';
+
+    const flushLongPiece = (piece) => {
+      let rem = piece.trim();
+      while (rem.length > maxLen) {
+        let cut = rem.lastIndexOf(' ', maxLen);
+        if (cut < Math.floor(maxLen * 0.4)) cut = maxLen;
+        chunks.push(rem.slice(0, cut).trim());
+        rem = rem.slice(cut).trim();
       }
+      if (rem) chunks.push(rem);
+    };
 
-      function detectAppleMobile(nav) {
-        try {
-          const n = nav || (typeof navigator !== 'undefined' ? navigator : null);
-          if (!n) return false;
-          const ua = String(n.userAgent || '');
-          if (/iPad|iPhone|iPod/i.test(ua)) return true;
-          return n.platform === 'MacIntel' && Number(n.maxTouchPoints || 0) > 1;
-        } catch (_) {
-          return false;
-        }
+    for (const s of sentences) {
+      const sent = s.trim();
+      if (!sent) continue;
+      if (!buf) {
+        if (sent.length > maxLen) flushLongPiece(sent);
+        else buf = sent;
+      } else if (buf.length + 1 + sent.length <= maxLen) {
+        buf = `${buf} ${sent}`;
+      } else {
+        chunks.push(buf);
+        buf = '';
+        if (sent.length > maxLen) flushLongPiece(sent);
+        else buf = sent;
       }
+    }
+    if (buf) chunks.push(buf);
+    return chunks.length ? chunks : [clean];
+  }
 
-      function getSpeechLang(appLang) {
-        return appLang === 'km' ? 'ko-KR' : 'en-US';
+  const api = {
+    isSpeechSupported,
+    detectAppleMobile,
+    getSpeechLang,
+    normalizeAudioRate,
+    nextAudioRate,
+    isNaturalVoiceName,
+    selectBestVoice,
+    hasMatchingVoice,
+    cleanSpokenText,
+    chunkTextBySentence,
+    SUPPORTED_RATES
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+    return;
+  }
+
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+  // Bounded LRU MP3 Blob URL cache so look-ahead prefetching eliminates inter-verse gaps
+  const ttsBlobCache = new Map(); // key: `${langCode}|${rate}|${text}` -> { blobUrl, blob }
+  const ttsInflight = new Map();  // key -> Promise<string|null>
+
+  function makeTtsCacheKey(langCode, rate, text) {
+    return `${langCode}|${normalizeAudioRate(rate)}|${text}`;
+  }
+
+  function getCachedBlobUrl(key) {
+    const entry = ttsBlobCache.get(key);
+    if (!entry) return null;
+    // Refresh LRU order
+    ttsBlobCache.delete(key);
+    ttsBlobCache.set(key, entry);
+    return entry.blobUrl;
+  }
+
+  function putCachedBlob(key, blob) {
+    if (ttsBlobCache.has(key)) {
+      const old = ttsBlobCache.get(key);
+      if (old && old.blobUrl) {
+        try { URL.revokeObjectURL(old.blobUrl); } catch (_) {}
       }
-
-      function normalizeAudioRate(val) {
-        const n = Number(val);
-        return n === 1.25 ? 1.25 : 1.0;
+      ttsBlobCache.delete(key);
+    }
+    while (ttsBlobCache.size >= MAX_BLOB_CACHE_ENTRIES) {
+      const oldestKey = ttsBlobCache.keys().next().value;
+      const oldest = ttsBlobCache.get(oldestKey);
+      if (oldest && oldest.blobUrl) {
+        try { URL.revokeObjectURL(oldest.blobUrl); } catch (_) {}
       }
+      ttsBlobCache.delete(oldestKey);
+    }
+    const blobUrl = URL.createObjectURL(blob);
+    ttsBlobCache.set(key, { blobUrl, blob });
+    return blobUrl;
+  }
 
-      function nextAudioRate(currentRate) {
-        return normalizeAudioRate(currentRate) === 1.0 ? 1.25 : 1.0;
+  const bibleAudio = {
+    playing: false,
+    paused: false,
+    rate: (() => {
+      try { return normalizeAudioRate(localStorage.getItem(AUDIO_RATE_KEY)); } catch (_) { return 1.0; }
+    })(),
+    parallelVoiceLang: null, // null -> follows state.lang ('km' or 'em')
+    verses: [],              // [{ verseNum, el, textKm, textEm, playBtn }]
+    verseIndex: 0,
+    chunkIndex: 0,
+    runToken: 0,
+    activeEl: null,
+    currentUtterance: null,
+    pendingSpeakTimer: null,
+    watchdogTimer: null,
+    voices: [],
+    neuralAvailable: null,
+    htmlAudio: null,
+    styleInjected: false,
+    barInjected: false
+  };
+
+  function getUiLang() {
+    return (typeof state !== 'undefined' && state && state.lang === 'km') ? 'km' : 'em';
+  }
+
+  function getActiveBibleView() {
+    if (typeof bibleState !== 'undefined' && bibleState && bibleState.view) {
+      return bibleState.view; // 'km' | 'em' | 'parallel'
+    }
+    const activeTab = document.querySelector('#bible-drawer-backdrop [data-bible-view].active');
+    return activeTab ? activeTab.dataset.bibleView : getUiLang();
+  }
+
+  function getSpokenBibleLangKey() {
+    const view = getActiveBibleView();
+    if (view === 'km') return 'km';
+    if (view === 'em') return 'em';
+    return bibleAudio.parallelVoiceLang || getUiLang();
+  }
+
+  function getTtsEndpoint() {
+    return (typeof window.BSFA_TTS_ENDPOINT === 'string' && window.BSFA_TTS_ENDPOINT)
+      ? window.BSFA_TTS_ENDPOINT
+      : DEFAULT_TTS_ENDPOINT;
+  }
+
+  function ensureHtmlAudio() {
+    if (!bibleAudio.htmlAudio && typeof Audio === 'function') {
+      const a = new Audio();
+      a.preload = 'auto';
+      a.playsInline = true;
+      bibleAudio.htmlAudio = a;
+    }
+    return bibleAudio.htmlAudio;
+  }
+
+  function clearTimers() {
+    if (bibleAudio.pendingSpeakTimer !== null) {
+      clearTimeout(bibleAudio.pendingSpeakTimer);
+      bibleAudio.pendingSpeakTimer = null;
+    }
+    if (bibleAudio.watchdogTimer !== null) {
+      clearTimeout(bibleAudio.watchdogTimer);
+      bibleAudio.watchdogTimer = null;
+    }
+  }
+
+  function clearActiveHighlight() {
+    if (bibleAudio.activeEl) {
+      bibleAudio.activeEl.classList.remove('bible-verse-reading');
+      bibleAudio.activeEl = null;
+    }
+  }
+
+  function setActiveHighlight(el) {
+    clearActiveHighlight();
+    if (!el) return;
+    bibleAudio.activeEl = el;
+    el.classList.add('bible-verse-reading');
+    try {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } catch (_) {}
+  }
+
+  function refreshVoices() {
+    if (!isSpeechSupported(window)) return;
+    try {
+      const list = window.speechSynthesis.getVoices();
+      if (Array.isArray(list)) bibleAudio.voices = list;
+    } catch (_) {}
+  }
+
+  function injectBibleAudioStyles() {
+    if (bibleAudio.styleInjected || document.getElementById('bsfa-bible-audio-styles')) return;
+    bibleAudio.styleInjected = true;
+    const style = document.createElement('style');
+    style.id = 'bsfa-bible-audio-styles';
+    style.textContent = `
+      .bible-audio-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+        padding: 7px 10px;
+        border-radius: 12px;
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
       }
-
-      function isNaturalVoiceName(name) {
-        return /(premium|enhanced|siri|natural|neural|wavenet|studio|google)/i.test(String(name || ''));
+      .bible-audio-bar.hidden {
+        display: none !important;
       }
-
-      function selectBestVoice(voices, langCode, opts) {
-        if (!Array.isArray(voices) || !voices.length) return null;
-        const target = String(langCode || 'en-US').toLowerCase();
-        const prefix = target.split('-')[0];
-        const norm = v => String(v && v.lang || '').toLowerCase().replace('_', '-');
-        const online = opts && typeof opts.online === 'boolean'
-          ? opts.online
-          : (typeof navigator === 'undefined' || navigator.onLine !== false);
-        const isAppleMob = Boolean(opts && opts.isAppleMobile);
-
-        const matching = voices.filter(v => {
-          const nl = norm(v);
-          return nl === target || nl.startsWith(prefix);
-        });
-        if (!matching.length) return null;
-
-        const pool = (!online && matching.some(v => v && v.localService === true))
-          ? matching.filter(v => v && v.localService === true)
-          : matching;
-
-        const score = (v) => {
-          let s = 0;
-          const nl = norm(v);
-          const name = String(v && v.name || '');
-          const natural = isNaturalVoiceName(name);
-          if (nl === target) s += 30;
-          else s += 15;
-          if (natural && (online || v.localService === true)) s += 100;
-          if (/premium|enhanced|siri/i.test(name)) s += 25;
-          if (/neural|natural|wavenet/i.test(name)) s += 20;
-          if (v && v.default === true) s += 40;
-          if (!online && v && v.localService === true) s += 50;
-          if (online && !natural && v && v.localService === true) s += 5;
-          return s;
-        };
-
-        const ranked = [...pool].sort((a, b) => score(b) - score(a));
-        const best = ranked[0] || null;
-        if (!best) return null;
-        if (isAppleMob && !isNaturalVoiceName(best.name) && best.default !== true) return null;
-        return best;
+      .bible-audio-left {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
       }
-
-      function hasMatchingVoice(voices, langCode) {
-        if (!Array.isArray(voices) || voices.length === 0) return true;
-        const target = String(langCode || 'en-US').toLowerCase();
-        const prefix = target.split('-')[0];
-        return voices.some(v => {
-          const nl = String(v && v.lang || '').toLowerCase().replace('_', '-');
-          return nl === target || nl.startsWith(prefix);
-        });
+      .bible-audio-main-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border: 1px solid var(--accent);
+        background: var(--accent);
+        color: #fff;
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-family: var(--font-sans);
+        font-size: 0.78rem;
+        font-weight: 700;
+        line-height: 1.2;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: opacity 0.15s ease, transform 0.1s ease;
       }
-
-      function cleanSpokenText(raw) {
-        return String(raw || '')
-          .replace(/[✦📖💡🙏🔥✨›▾▸◀▶■🔊⏸⏮•·]+/g, ' ')
-          .replace(/\s+/g, ' ')
-          .trim();
+      [data-theme="dark"] .bible-audio-main-btn {
+        color: #141210;
       }
-
-      function chunkTextBySentence(text, maxLen = MAX_CHUNK_CHARS) {
-        const clean = String(text || '').replace(/\s+/g, ' ').trim();
-        if (!clean) return [];
-
-        const sentences = clean.split(/(?<=[.!?。？！])\s+/).filter(Boolean);
-        const chunks = [];
-
-        const flushLongPiece = (piece) => {
-          let rem = piece.trim();
-          while (rem.length > maxLen) {
-            let cut = rem.lastIndexOf(' ', maxLen);
-            if (cut < Math.floor(maxLen * 0.4)) cut = maxLen;
-            chunks.push(rem.slice(0, cut).trim());
-            rem = rem.slice(cut).trim();
-          }
-          if (rem) chunks.push(rem);
-        };
-
-        for (const s of sentences) {
-          const sent = s.trim();
-          if (!sent) continue;
-          if (sent.length > maxLen) flushLongPiece(sent);
-          else chunks.push(sent);
-        }
-        return chunks.length ? chunks : [clean];
+      .bible-audio-main-btn:active {
+        transform: scale(0.97);
       }
-
-      function sliceFromWordBoundary(text, charOffset) {
-        const str = String(text || '');
-        const off = Math.max(0, Math.floor(Number(charOffset) || 0));
-        if (off <= 0 || off >= str.length - 4) return { text: str, baseOffset: 0 };
-        let start = off;
-        // If mid-word, step back to start of that word so it doesn't clip a syllable
-        while (start > 0 && !/\s/.test(str[start - 1])) start -= 1;
-        while (start < str.length && /\s/.test(str[start])) start += 1;
-        if (start >= str.length - 4) return { text: str, baseOffset: 0 };
-        return { text: str.slice(start), baseOffset: start };
+      .bible-audio-main-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
       }
-
-      function extractReadableSegments(rootEl, opts) {
-        if (!rootEl || typeof rootEl.querySelectorAll !== 'function') return [];
-        const includeLeader = Boolean(opts && opts.includeLeader);
-        const candidates = rootEl.querySelectorAll('h2, h3, p, li, blockquote, .closing-prayer-title, .closing-prayer-text');
-        const segments = [];
-        const seen = new Set();
-
-        candidates.forEach(el => {
-          if (!el || seen.has(el)) return;
-          if (!includeLeader && el.closest && el.closest('.leader-section')) return;
-          if (el.closest && (
-            el.closest('.prayer-collapsed .prayer-body') ||
-            el.closest('.inline-ans-popover') ||
-            el.closest('.hidden') ||
-            el.closest('[aria-hidden="true"]') ||
-            el.closest('button')
-          )) return;
-          if (el.tagName === 'P' && el.closest && el.closest('li')) return;
-
-          const clone = el.cloneNode(true);
-          if (clone.querySelectorAll) {
-            clone.querySelectorAll('button, .btn-section-audio, .q-bible-btn, .inline-ans-btn, .inline-ans-popover, script, style, [aria-hidden="true"]').forEach(n => n.remove());
-          }
-          const text = cleanSpokenText(clone.textContent || '');
-          if (!text || text.length < 2) return;
-          seen.add(el);
-          segments.push({
-            el,
-            text,
-            chunks: chunkTextBySentence(text, MAX_CHUNK_CHARS),
-            tag: (el.tagName || '').toLowerCase()
-          });
-        });
-
-        return segments;
+      .bible-audio-status {
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
+      .bible-audio-controls {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex-shrink: 0;
+      }
+      .bible-audio-ctl {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        border-radius: 999px;
+        padding: 4px 8px;
+        min-width: 28px;
+        font-family: var(--font-sans);
+        font-size: 0.74rem;
+        font-weight: 700;
+        line-height: 1.2;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .bible-audio-ctl:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+      .bible-audio-ctl.active {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .bible-verse-play-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-muted);
+        border-radius: 999px;
+        padding: 1px 6px;
+        margin-left: 6px;
+        font-size: 0.72rem;
+        line-height: 1.2;
+        cursor: pointer;
+        opacity: 0.72;
+        vertical-align: middle;
+        transition: opacity 0.15s ease, background 0.15s ease, color 0.15s ease;
+      }
+      .bible-verse-play-btn:hover,
+      .bible-verse-reading .bible-verse-play-btn {
+        opacity: 1;
+        background: var(--accent-soft);
+        border-color: var(--border);
+        color: var(--accent);
+      }
+      .bible-verse-reading {
+        background: rgba(180, 134, 42, 0.14) !important;
+        border-left: 3px solid var(--accent) !important;
+        padding-left: 8px !important;
+        border-radius: 6px;
+        transition: background 0.18s ease;
+      }
+      [data-theme="dark"] .bible-verse-reading {
+        background: rgba(212, 163, 115, 0.18) !important;
+      }
+    `;
+    document.head.appendChild(style);
+  }
 
-      const api = {
-        isSpeechSupported,
-        detectAppleMobile,
-        getSpeechLang,
-        normalizeAudioRate,
-        nextAudioRate,
-        isNaturalVoiceName,
-        selectBestVoice,
-        hasMatchingVoice,
-        cleanSpokenText,
-        chunkTextBySentence,
-        sliceFromWordBoundary,
-        extractReadableSegments,
-        SUPPORTED_RATES
+  function ensureBibleAudioBar() {
+    if (bibleAudio.barInjected && document.getElementById('bible-audio-bar')) {
+      return document.getElementById('bible-audio-bar');
+    }
+    const drawerHead = document.querySelector('#bible-drawer-backdrop .bible-drawer-head');
+    if (!drawerHead) return null;
+
+    injectBibleAudioStyles();
+
+    const bar = document.createElement('div');
+    bar.id = 'bible-audio-bar';
+    bar.className = 'bible-audio-bar';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'Bible Audio Read-Aloud');
+    bar.innerHTML = `
+      <div class="bible-audio-left">
+        <button type="button" class="bible-audio-main-btn" id="btn-bible-audio-play">🔊 듣기</button>
+        <span class="bible-audio-status" id="bible-audio-progress"></span>
+      </div>
+      <div class="bible-audio-controls">
+        <button type="button" class="bible-audio-ctl hidden" id="btn-bible-audio-lang" title="Switch Read-Aloud Language">한</button>
+        <button type="button" class="bible-audio-ctl" id="btn-bible-audio-restart" title="Restart chapter">⏮</button>
+        <button type="button" class="bible-audio-ctl" id="btn-bible-audio-prev" title="Previous verse">‹</button>
+        <button type="button" class="bible-audio-ctl" id="btn-bible-audio-next" title="Next verse">›</button>
+        <button type="button" class="bible-audio-ctl" id="btn-bible-audio-speed" title="Playback speed">1.0x</button>
+        <button type="button" class="bible-audio-ctl hidden" id="btn-bible-audio-stop" title="Stop audio">■</button>
+      </div>
+    `;
+    drawerHead.appendChild(bar);
+    bibleAudio.barInjected = true;
+
+    document.getElementById('btn-bible-audio-play')?.addEventListener('click', toggleBibleAudio);
+    document.getElementById('btn-bible-audio-restart')?.addEventListener('click', restartBibleChapter);
+    document.getElementById('btn-bible-audio-prev')?.addEventListener('click', () => skipBibleVerse(-1));
+    document.getElementById('btn-bible-audio-next')?.addEventListener('click', () => skipBibleVerse(1));
+    document.getElementById('btn-bible-audio-speed')?.addEventListener('click', cycleBibleAudioRate);
+    document.getElementById('btn-bible-audio-stop')?.addEventListener('click', stopBibleAudio);
+    document.getElementById('btn-bible-audio-lang')?.addEventListener('click', toggleParallelVoiceLang);
+
+    return bar;
+  }
+
+  function extractVerseTextFromRow(rowEl, verseNum) {
+    const view = getActiveBibleView();
+    const clone = rowEl.cloneNode(true);
+    clone.querySelectorAll('.bible-verse-play-btn, button, script, style').forEach((n) => n.remove());
+
+    if (view === 'parallel') {
+      const koNode = clone.querySelector('[data-lang="km"], .verse-km, .bible-km');
+      const enNode = clone.querySelector('[data-lang="em"], .verse-em, .bible-em');
+      let textKm = koNode ? cleanSpokenText(koNode.textContent) : '';
+      let textEm = enNode ? cleanSpokenText(enNode.textContent) : '';
+      if (!textKm || !textEm) {
+        const blocks = Array.from(clone.querySelectorAll('div, p, span'))
+          .map((n) => cleanSpokenText(n.textContent))
+          .filter((t) => t && t !== String(verseNum));
+        if (!textKm && blocks[0]) textKm = blocks[0];
+        if (!textEm && blocks[1]) textEm = blocks[1];
+      }
+      const stripLeadNum = (t) => t.replace(new RegExp(`^${verseNum}\\s*[.:)]?\\s*`), '').trim();
+      return {
+        textKm: stripLeadNum(textKm),
+        textEm: stripLeadNum(textEm)
       };
+    }
 
-      if (typeof module !== 'undefined' && module.exports) {
-        module.exports = api;
-        return;
-      }
+    // Remove leading verse number badge if present
+    clone.querySelectorAll('.verse-num, .bible-verse-num, sup').forEach((n) => n.remove());
+    const raw = cleanSpokenText(clone.textContent || '');
+    const stripped = raw.replace(new RegExp(`^${verseNum}\\s*[.:)]?\\s*`), '').trim();
+    return {
+      textKm: view === 'km' ? stripped : '',
+      textEm: view === 'em' ? stripped : ''
+    };
+  }
 
-      if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  function scanBibleDrawerVerses() {
+    const bodyEl = document.getElementById('bible-drawer-body');
+    if (!bodyEl) {
+      bibleAudio.verses = [];
+      return [];
+    }
 
-      const audioState = {
-        playing: false,
-        paused: false,
-        barVisible: false,
-        rate: (() => {
-          try { return normalizeAudioRate(localStorage.getItem(AUDIO_RATE_KEY)); } catch (_) { return 1.0; }
-        })(),
-        sections: [],          // [{ id, title, containerEl, headingEl, btnEl, segments }]
-        activeSectionId: null, // currently selected section id
-        savedPos: {},          // { [sectionId]: { segIdx, chunkIdx, charOffset, audioTime } }
-        index: 0,
-        chunkIndex: 0,
-        charOffset: 0,
-        audioTime: 0,
-        runToken: 0,
-        activeEl: null,
-        currentUtterance: null,
-        pendingSpeakTimer: null,
-        watchdogTimer: null,
-        voices: [],
-        voiceUnavailable: false,
-        engine: 'speech',
-        neuralAvailable: null,
-        htmlAudio: null,
-        currentBlobUrl: null
-      };
+    const candidates = Array.from(bodyEl.children).filter((el) => {
+      if (!el || el.nodeType !== 1) return false;
+      const cls = String(el.className || '');
+      if (/loading|empty|error|skeleton/i.test(cls)) return false;
+      return Boolean(el.dataset.verse || el.querySelector('.verse-num, .bible-verse-num, sup') || /^\s*\d{1,3}\s+/.test(el.textContent || ''));
+    });
 
-      function getCurrentLang() {
-        return (typeof state !== 'undefined' && state && state.lang === 'km') ? 'km' : 'em';
-      }
-
-      function getTtsEndpoint() {
-        return (typeof window.BSFA_TTS_ENDPOINT === 'string' && window.BSFA_TTS_ENDPOINT)
-          ? window.BSFA_TTS_ENDPOINT
-          : DEFAULT_TTS_ENDPOINT;
-      }
-
-      function ensureHtmlAudio() {
-        if (!audioState.htmlAudio && typeof Audio === 'function') {
-          const a = new Audio();
-          a.preload = 'auto';
-          a.playsInline = true;
-          audioState.htmlAudio = a;
-        }
-        return audioState.htmlAudio;
-      }
-
-      function revokeBlobUrl() {
-        if (audioState.currentBlobUrl) {
-          try { URL.revokeObjectURL(audioState.currentBlobUrl); } catch (_) {}
-          audioState.currentBlobUrl = null;
+    const parsed = [];
+    candidates.forEach((el, idx) => {
+      let vNum = Number(el.dataset.verse || el.dataset.v || 0);
+      if (!vNum) {
+        const numBadge = el.querySelector('.verse-num, .bible-verse-num, sup');
+        if (numBadge) {
+          vNum = parseInt(String(numBadge.textContent || '').trim(), 10) || 0;
         }
       }
-
-      function clearTimers() {
-        if (audioState.pendingSpeakTimer !== null) {
-          clearTimeout(audioState.pendingSpeakTimer);
-          audioState.pendingSpeakTimer = null;
-        }
-        if (audioState.watchdogTimer !== null) {
-          clearTimeout(audioState.watchdogTimer);
-          audioState.watchdogTimer = null;
-        }
+      if (!vNum) {
+        const m = String(el.textContent || '').trim().match(/^(\d{1,3})\b/);
+        if (m) vNum = parseInt(m[1], 10) || 0;
       }
+      if (!vNum) vNum = idx + 1;
 
-      function clearActiveHighlight() {
-        if (audioState.activeEl) {
-          audioState.activeEl.classList.remove('audio-reading-active');
-          audioState.activeEl = null;
-        }
-      }
+      const { textKm, textEm } = extractVerseTextFromRow(el, vNum);
+      if (!textKm && !textEm) return;
 
-      function setActiveHighlight(el) {
-        clearActiveHighlight();
-        if (!el) return;
-        audioState.activeEl = el;
-        el.classList.add('audio-reading-active');
-        try {
-          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        } catch (_) {}
-      }
-
-      function refreshVoices() {
-        if (!isSpeechSupported(window)) return;
-        try {
-          const list = window.speechSynthesis.getVoices();
-          if (Array.isArray(list)) audioState.voices = list;
-        } catch (_) {}
-      }
-
-      function getActiveSection() {
-        if (!audioState.activeSectionId) return null;
-        return audioState.sections.find(s => s.id === audioState.activeSectionId) || null;
-      }
-
-      function syncStickyAudioOffset() {
-        const reader = document.getElementById('view-reader');
-        const bar = document.getElementById('reader-audio-bar');
-        if (!reader) return;
-        const h = (bar && !bar.classList.contains('hidden')) ? (bar.offsetHeight || 42) : 0;
-        reader.style.setProperty('--audio-bar-h', `${h}px`);
-      }
-
-      function syncSectionButtonsUI() {
-        const isKo = getCurrentLang() === 'km';
-        audioState.sections.forEach(sec => {
-          if (!sec.btnEl) return;
-          const isCurrent = sec.id === audioState.activeSectionId;
-          const isPlayingThis = isCurrent && audioState.playing && !audioState.paused;
-          const isPausedThis = isCurrent && audioState.paused;
-          const hasSavedSpot = Boolean(audioState.savedPos[sec.id] && (audioState.savedPos[sec.id].segIdx > 0 || audioState.savedPos[sec.id].chunkIdx > 0 || audioState.savedPos[sec.id].charOffset > 0 || audioState.savedPos[sec.id].audioTime > 0.25));
-
-          sec.btnEl.classList.toggle('playing', isPlayingThis);
-          sec.btnEl.classList.toggle('paused', isPausedThis);
-          sec.btnEl.disabled = audioState.voiceUnavailable;
-
-          if (isPlayingThis) {
-            sec.btnEl.textContent = isKo ? '⏸ 읽는 중' : '⏸ Playing';
-          } else if (isPausedThis || hasSavedSpot) {
-            sec.btnEl.textContent = isKo ? '▶ 이어 듣기' : '▶ Resume';
-          } else {
-            sec.btnEl.textContent = isKo ? '🔊 듣기' : '🔊 Listen';
-          }
+      let playBtn = el.querySelector('.bible-verse-play-btn');
+      if (!playBtn) {
+        playBtn = document.createElement('button');
+        playBtn.type = 'button';
+        playBtn.className = 'bible-verse-play-btn';
+        playBtn.textContent = '🔊';
+        playBtn.setAttribute('aria-label', `Listen from verse ${vNum}`);
+        playBtn.title = getUiLang() === 'km' ? `${vNum}절부터 듣기` : `Listen from v.${vNum}`;
+        playBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const targetIdx = bibleAudio.verses.findIndex((item) => item.verseNum === vNum);
+          startBiblePlaybackAt(targetIdx >= 0 ? targetIdx : 0, 0);
         });
+        el.appendChild(playBtn);
       }
 
-      function syncAudioBarUI() {
-        const bar = document.getElementById('reader-audio-bar');
-        if (!bar) return;
-
-        const speechOk = isSpeechSupported(window);
-        const neuralPossible = audioState.neuralAvailable === true;
-        const isKo = getCurrentLang() === 'km';
-        const langCode = getSpeechLang(getCurrentLang());
-        refreshVoices();
-        const voiceOk = neuralPossible || (speechOk && hasMatchingVoice(audioState.voices, langCode));
-        audioState.voiceUnavailable = !voiceOk;
-
-        const activeSec = getActiveSection();
-        const shouldShowBar = Boolean(audioState.barVisible && activeSec && (speechOk || neuralPossible));
-        bar.classList.toggle('hidden', !shouldShowBar);
-
-        const titleEl = document.getElementById('audio-section-title');
-        const progPill = document.getElementById('audio-progress-pill');
-        const playBtn = document.getElementById('btn-audio-play');
-        const restartBtn = document.getElementById('btn-audio-restart');
-        const prevBtn = document.getElementById('btn-audio-prev');
-        const nextBtn = document.getElementById('btn-audio-next');
-        const speedBtn = document.getElementById('btn-audio-speed');
-        const stopBtn = document.getElementById('btn-audio-stop');
-
-        const segs = activeSec ? activeSec.segments : [];
-
-        if (titleEl && activeSec) {
-          titleEl.textContent = activeSec.title;
-        }
-        if (progPill) {
-          progPill.textContent = segs.length ? `${Math.min(audioState.index + 1, segs.length)}/${segs.length}` : '';
-        }
-        if (playBtn) {
-          playBtn.disabled = audioState.voiceUnavailable;
-          playBtn.classList.toggle('active', audioState.playing && !audioState.paused);
-          if (audioState.playing && !audioState.paused) {
-            playBtn.textContent = '⏸';
-            playBtn.setAttribute('aria-label', isKo ? '일시정지' : 'Pause');
-            playBtn.title = isKo ? '일시정지' : 'Pause';
-          } else {
-            playBtn.textContent = '▶';
-            playBtn.setAttribute('aria-label', isKo ? '이어 듣기' : 'Resume');
-            playBtn.title = isKo ? '이어 듣기' : 'Resume';
-          }
-        }
-        if (restartBtn) {
-          restartBtn.setAttribute('aria-label', isKo ? '이 섹션 처음부터 다시 듣기' : 'Restart section from beginning');
-          restartBtn.title = isKo ? '처음부터' : 'Restart';
-        }
-        if (prevBtn) {
-          prevBtn.disabled = audioState.index <= 0;
-          prevBtn.setAttribute('aria-label', isKo ? '이전 단락' : 'Previous paragraph');
-        }
-        if (nextBtn) {
-          nextBtn.disabled = segs.length === 0 || audioState.index >= segs.length - 1;
-          nextBtn.setAttribute('aria-label', isKo ? '다음 단락' : 'Next paragraph');
-        }
-        if (speedBtn) {
-          speedBtn.textContent = `${audioState.rate === 1.25 ? '1.25x' : '1.0x'}`;
-          speedBtn.classList.toggle('active', audioState.rate === 1.25);
-          speedBtn.disabled = audioState.voiceUnavailable;
-        }
-        if (stopBtn) {
-          stopBtn.setAttribute('aria-label', isKo ? '오디오 바 닫기' : 'Close audio bar');
-          stopBtn.title = isKo ? '닫기' : 'Close';
-        }
-
-        syncSectionButtonsUI();
-        syncStickyAudioOffset();
-      }
-
-      function haltPlaybackEngines() {
-        audioState.runToken += 1;
-        clearTimers();
-        audioState.currentUtterance = null;
-        if (audioState.htmlAudio) {
-          try {
-            audioState.htmlAudio.onended = null;
-            audioState.htmlAudio.onerror = null;
-            audioState.htmlAudio.pause();
-            audioState.htmlAudio.removeAttribute('src');
-          } catch (_) {}
-        }
-        revokeBlobUrl();
-        if (isSpeechSupported(window)) {
-          try {
-            const synth = window.speechSynthesis;
-            if (synth.speaking || synth.pending || synth.paused) {
-              synth.cancel();
-            }
-          } catch (_) {}
-        }
-      }
-
-      function saveCurrentSectionPosition() {
-        if (audioState.activeSectionId) {
-          const curTime = (audioState.engine === 'neural' && audioState.htmlAudio && Number.isFinite(audioState.htmlAudio.currentTime))
-            ? audioState.htmlAudio.currentTime
-            : audioState.audioTime;
-          audioState.audioTime = curTime || 0;
-          audioState.savedPos[audioState.activeSectionId] = {
-            segIdx: audioState.index,
-            chunkIdx: audioState.chunkIndex,
-            charOffset: audioState.charOffset || 0,
-            audioTime: audioState.audioTime || 0
-          };
-        }
-      }
-
-      // Close / dismiss sticky bar (remembers exact resume spot for current section!)
-      function dismissAudioBar() {
-        saveCurrentSectionPosition();
-        haltPlaybackEngines();
-        audioState.playing = false;
-        audioState.paused = false;
-        audioState.barVisible = false;
-        clearActiveHighlight();
-        syncAudioBarUI();
-      }
-
-      // Full stop (used when leaving study, going Home, or switching language)
-      function stopReaderAudio() {
-        haltPlaybackEngines();
-        audioState.playing = false;
-        audioState.paused = false;
-        audioState.barVisible = false;
-        audioState.activeSectionId = null;
-        audioState.savedPos = {};
-        audioState.index = 0;
-        audioState.chunkIndex = 0;
-        audioState.charOffset = 0;
-        audioState.audioTime = 0;
-        clearActiveHighlight();
-        syncAudioBarUI();
-      }
-
-      function notifyAudioError() {
-        const isKo = getCurrentLang() === 'km';
-        const isAppleMob = detectAppleMobile();
-        const msg = isKo
-          ? (isAppleMob
-              ? '음성이 시작되지 않았습니다. iPad/iPhone 제어 센터의 무음(벨) 해제와 음량을 확인해 주세요.'
-              : '음성 재생을 시작할 수 없습니다. 기기 음량과 음성 설정을 확인해 주세요.')
-          : (isAppleMob
-              ? 'Audio did not start. Please check that iPad/iPhone Silent mode (Bell) is off and volume is up.'
-              : 'Unable to play audio. Please check your device volume or voice settings.');
-        if (typeof showToast === 'function') {
-          try { showToast(msg); } catch (_) {}
-        }
-      }
-
-      function advanceAfterChunk(sec, segIdx, chunkIdx, chunksLen, token) {
-        if (token !== audioState.runToken) return;
-        audioState.charOffset = 0;
-        audioState.audioTime = 0;
-        if (chunkIdx + 1 < chunksLen) {
-          speakSectionChunk(sec, segIdx, chunkIdx + 1, token, false, 0, 0);
-        } else if (segIdx + 1 < sec.segments.length) {
-          speakSectionChunk(sec, segIdx + 1, 0, token, false, 0, 0);
-        } else {
-          // Section finished cleanly -> clear saved spot for this section so next tap starts from 0
-          delete audioState.savedPos[sec.id];
-          audioState.playing = false;
-          audioState.paused = false;
-          audioState.index = 0;
-          audioState.chunkIndex = 0;
-          clearActiveHighlight();
-          syncAudioBarUI();
-        }
-      }
-
-      async function tryNeuralTtsChunk(sec, text, langCode, segIdx, chunkIdx, chunksLen, token, resumeTime) {
-        if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
-        if (typeof location !== 'undefined' && /^(127\.0\.0\.1|localhost)$/i.test(location.hostname || '')) return false;
-        if (audioState.neuralAvailable === false) return false;
-        const endpoint = getTtsEndpoint();
-        if (!endpoint || typeof fetch !== 'function') return false;
-
-        const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
-        const timeoutId = ctrl ? setTimeout(() => ctrl.abort(), 2600) : null;
-        try {
-          const res = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text, lang: langCode, rate: audioState.rate }),
-            signal: ctrl ? ctrl.signal : undefined
-          });
-          if (timeoutId) clearTimeout(timeoutId);
-          const ct = String(res.headers.get('Content-Type') || '').toLowerCase();
-          if (!res.ok || !ct.startsWith('audio/')) {
-            if (res.status === 400 || res.status === 404 || res.status === 405 || res.status === 501) {
-              audioState.neuralAvailable = false;
-            }
-            return false;
-          }
-          const blob = await res.blob();
-          if (token !== audioState.runToken) return true;
-          audioState.neuralAvailable = true;
-          audioState.engine = 'neural';
-          const a = ensureHtmlAudio();
-          if (!a) return false;
-          revokeBlobUrl();
-          const url = URL.createObjectURL(blob);
-          audioState.currentBlobUrl = url;
-          a.src = url;
-          a.playbackRate = audioState.rate;
-          if (resumeTime && resumeTime > 0.2) {
-            try { a.currentTime = resumeTime; } catch (_) {}
-          }
-          a.onended = () => {
-            revokeBlobUrl();
-            advanceAfterChunk(sec, segIdx, chunkIdx, chunksLen, token);
-          };
-          a.onerror = () => {
-            revokeBlobUrl();
-            if (token !== audioState.runToken) return;
-            audioState.neuralAvailable = false;
-            speakWithWebSpeech(sec, text, langCode, segIdx, chunkIdx, chunksLen, token, false, false);
-          };
-          await a.play();
-          return true;
-        } catch (_) {
-          if (timeoutId) clearTimeout(timeoutId);
-          if (audioState.neuralAvailable === null) audioState.neuralAvailable = false;
-          return false;
-        }
-      }
-
-      function speakWithWebSpeech(sec, text, langCode, segIdx, chunkIdx, chunksLen, token, needsCancelFirst, omitVoiceRetry, startOffset) {
-        if (token !== audioState.runToken) return;
-        if (!isSpeechSupported(window)) {
-          dismissAudioBar();
-          return;
-        }
-        audioState.engine = 'speech';
-        const synth = window.speechSynthesis;
-        const isAppleMob = detectAppleMobile();
-        refreshVoices();
-        const voice = omitVoiceRetry
-          ? null
-          : selectBestVoice(audioState.voices, langCode, {
-              online: typeof navigator === 'undefined' || navigator.onLine !== false,
-              isAppleMobile: isAppleMob
-            });
-
-        const queueUtterance = () => {
-          if (token !== audioState.runToken) return;
-          clearTimers();
-          try {
-            if (synth.paused && typeof synth.resume === 'function') {
-              try { synth.resume(); } catch (_) {}
-            }
-            const sliced = sliceFromWordBoundary(text, startOffset || 0);
-            const utt = new window.SpeechSynthesisUtterance(sliced.text);
-            utt.lang = langCode;
-            utt.rate = audioState.rate;
-            if (voice) utt.voice = voice;
-
-            audioState.currentUtterance = utt;
-            audioState.charOffset = sliced.baseOffset;
-            let started = false;
-
-            utt.onboundary = (ev) => {
-              if (token !== audioState.runToken) return;
-              if (ev && typeof ev.charIndex === 'number' && ev.charIndex >= 0) {
-                audioState.charOffset = sliced.baseOffset + ev.charIndex;
-                saveCurrentSectionPosition();
-              }
-            };
-
-            utt.onstart = () => {
-              started = true;
-              if (audioState.watchdogTimer !== null) {
-                clearTimeout(audioState.watchdogTimer);
-                audioState.watchdogTimer = null;
-              }
-            };
-
-            utt.onend = () => {
-              started = true;
-              clearTimers();
-              advanceAfterChunk(sec, segIdx, chunkIdx, chunksLen, token);
-            };
-
-            utt.onerror = (ev) => {
-              clearTimers();
-              if (token !== audioState.runToken) return;
-              const errCode = ev && ev.error;
-              if (errCode === 'canceled' || errCode === 'interrupted') return;
-              if (!omitVoiceRetry && voice) {
-                speakWithWebSpeech(sec, text, langCode, segIdx, chunkIdx, chunksLen, token, true, true);
-                return;
-              }
-              notifyAudioError();
-              dismissAudioBar();
-            };
-
-            synth.speak(utt);
-
-            audioState.watchdogTimer = setTimeout(() => {
-              audioState.watchdogTimer = null;
-              if (token !== audioState.runToken || started || synth.speaking) return;
-              if (!omitVoiceRetry && voice) {
-                speakWithWebSpeech(sec, text, langCode, segIdx, chunkIdx, chunksLen, token, true, true);
-              }
-            }, 1600);
-          } catch (_) {
-            notifyAudioError();
-            dismissAudioBar();
-          }
-        };
-
-        const isBusy = Boolean(synth.speaking || synth.pending || synth.paused);
-        if (needsCancelFirst && isBusy) {
-          clearTimers();
-          try { synth.cancel(); } catch (_) {}
-          audioState.pendingSpeakTimer = setTimeout(() => {
-            audioState.pendingSpeakTimer = null;
-            queueUtterance();
-          }, 60);
-        } else {
-          queueUtterance();
-        }
-      }
-
-      function speakSectionChunk(sec, segIdx, chunkIdx, token, needsCancelFirst, startOffset, resumeTime) {
-        if (token !== audioState.runToken || !sec || !sec.segments.length) return;
-        const clampedSeg = Math.max(0, Math.min(sec.segments.length - 1, segIdx));
-        const seg = sec.segments[clampedSeg];
-        const chunks = Array.isArray(seg.chunks) && seg.chunks.length ? seg.chunks : [seg.text];
-        const clampedChunk = Math.max(0, Math.min(chunks.length - 1, chunkIdx));
-
-        audioState.activeSectionId = sec.id;
-        audioState.barVisible = true;
-        audioState.index = clampedSeg;
-        audioState.chunkIndex = clampedChunk;
-        audioState.charOffset = Math.max(0, Math.floor(Number(startOffset) || 0));
-        audioState.audioTime = Math.max(0, Number(resumeTime) || 0);
-        audioState.playing = true;
-        audioState.paused = false;
-        saveCurrentSectionPosition();
-
-        if (clampedChunk === 0 || audioState.activeEl !== seg.el) {
-          setActiveHighlight(seg.el);
-        }
-        syncAudioBarUI();
-
-        const langCode = getSpeechLang(getCurrentLang());
-        const chunkText = chunks[clampedChunk];
-
-        // Auto-try Neural TTS MP3 on deployed hosts (never on 127.0.0.1/localhost)
-        const isLocal = typeof location !== 'undefined' && /^(127\.0\.0\.1|localhost)$/i.test(location.hostname || '');
-        if (!isLocal && audioState.neuralAvailable !== false) {
-          tryNeuralTtsChunk(sec, chunkText, langCode, clampedSeg, clampedChunk, chunks.length, token, audioState.audioTime).then((ok) => {
-            if (!ok && token === audioState.runToken) {
-              speakWithWebSpeech(sec, chunkText, langCode, clampedSeg, clampedChunk, chunks.length, token, false, false, audioState.charOffset);
-            }
-          });
-          return;
-        }
-
-        speakWithWebSpeech(sec, chunkText, langCode, clampedSeg, clampedChunk, chunks.length, token, needsCancelFirst, false, audioState.charOffset);
-      }
-
-      function playOrToggleSection(sectionId) {
-        const sec = audioState.sections.find(s => s.id === sectionId);
-        if (!sec || !sec.segments.length || audioState.voiceUnavailable) return;
-
-        // If user taps the CURRENTLY PLAYING section -> Pause right where they are!
-        if (audioState.activeSectionId === sectionId && audioState.playing && !audioState.paused) {
-          pauseActiveAudio();
-          return;
-        }
-
-        // If user taps the CURRENTLY PAUSED section -> Resume right where they left off!
-        if (audioState.activeSectionId === sectionId && audioState.paused) {
-          resumeActiveAudio();
-          return;
-        }
-
-        // Switching from another section -> save old section's spot, halt it, and start/resume new section!
-        if (audioState.activeSectionId && audioState.activeSectionId !== sectionId) {
-          saveCurrentSectionPosition();
-        }
-        const wasActive = audioState.playing || audioState.paused;
-        if (wasActive) haltPlaybackEngines();
-
-        const saved = audioState.savedPos[sectionId] || { segIdx: 0, chunkIdx: 0, charOffset: 0, audioTime: 0 };
-        const token = ++audioState.runToken;
-        ensureHtmlAudio();
-        speakSectionChunk(sec, saved.segIdx || 0, saved.chunkIdx || 0, token, wasActive, saved.charOffset || 0, saved.audioTime || 0);
-      }
-
-      function pauseActiveAudio() {
-        if (!audioState.playing || audioState.paused) return;
-        saveCurrentSectionPosition();
-        audioState.paused = true;
-        audioState.playing = false;
-        if (audioState.engine === 'neural' && audioState.htmlAudio) {
-          try { audioState.htmlAudio.pause(); } catch (_) {}
-        } else if (isSpeechSupported(window)) {
-          // Mobile WebKit & Android Chrome speechSynthesis.pause() is unreliable/no-op;
-          // invalidate runToken first and cancel cleanly while keeping exact {index, chunkIndex, charOffset}.
-          audioState.runToken += 1;
-          clearTimers();
-          audioState.currentUtterance = null;
-          const synth = window.speechSynthesis;
-          try {
-            if (synth.speaking || synth.pending || synth.paused) synth.cancel();
-          } catch (_) {}
-        }
-        syncAudioBarUI();
-      }
-
-      function resumeActiveAudio() {
-        const sec = getActiveSection();
-        if (!sec || audioState.voiceUnavailable) return;
-
-        const saved = audioState.savedPos[sec.id] || {
-          segIdx: audioState.index || 0,
-          chunkIdx: audioState.chunkIndex || 0,
-          charOffset: audioState.charOffset || 0,
-          audioTime: audioState.audioTime || 0
-        };
-
-        if (audioState.paused) {
-          audioState.paused = false;
-          audioState.playing = true;
-          if (audioState.engine === 'neural' && audioState.htmlAudio && audioState.htmlAudio.src) {
-            try {
-              audioState.htmlAudio.playbackRate = audioState.rate;
-              audioState.htmlAudio.play().catch(() => {});
-              syncAudioBarUI();
-              return;
-            } catch (_) {}
-          }
-          const token = ++audioState.runToken;
-          speakSectionChunk(sec, saved.segIdx || 0, saved.chunkIdx || 0, token, true, saved.charOffset || 0, saved.audioTime || 0);
-          return;
-        }
-
-        const token = ++audioState.runToken;
-        speakSectionChunk(sec, saved.segIdx || 0, saved.chunkIdx || 0, token, false, saved.charOffset || 0, saved.audioTime || 0);
-      }
-
-      function togglePlayPauseBar() {
-        if (audioState.playing && !audioState.paused) pauseActiveAudio();
-        else resumeActiveAudio();
-      }
-
-      function restartActiveSection() {
-        const sec = getActiveSection();
-        if (!sec || !sec.segments.length) return;
-        const wasActive = audioState.playing || audioState.paused;
-        if (wasActive) haltPlaybackEngines();
-        audioState.charOffset = 0;
-        audioState.audioTime = 0;
-        audioState.savedPos[sec.id] = { segIdx: 0, chunkIdx: 0, charOffset: 0, audioTime: 0 };
-        const token = ++audioState.runToken;
-        speakSectionChunk(sec, 0, 0, token, wasActive, 0, 0);
-      }
-
-      function stepAudio(delta) {
-        const sec = getActiveSection();
-        if (!sec || !sec.segments.length) return;
-        const nextIdx = Math.max(0, Math.min(sec.segments.length - 1, audioState.index + delta));
-        const wasActive = audioState.playing || audioState.paused;
-        if (wasActive) haltPlaybackEngines();
-        audioState.charOffset = 0;
-        audioState.audioTime = 0;
-        const token = ++audioState.runToken;
-        speakSectionChunk(sec, nextIdx, 0, token, wasActive, 0, 0);
-      }
-
-      function toggleAudioSpeed() {
-        audioState.rate = nextAudioRate(audioState.rate);
-        try { localStorage.setItem(AUDIO_RATE_KEY, String(audioState.rate)); } catch (_) {}
-        const sec = getActiveSection();
-        if (sec && audioState.playing && !audioState.paused) {
-          if (audioState.engine === 'neural' && audioState.htmlAudio) {
-            try { audioState.htmlAudio.playbackRate = audioState.rate; } catch (_) {}
-            syncAudioBarUI();
-          } else {
-            const curOff = audioState.charOffset || 0;
-            haltPlaybackEngines();
-            const token = ++audioState.runToken;
-            speakSectionChunk(sec, audioState.index, audioState.chunkIndex, token, true, curOff, 0);
-          }
-        } else {
-          syncAudioBarUI();
-        }
-      }
-
-      // Inject compact 🔊 button right next to every readable section heading inside #reader-body
-      function injectPerSectionAudioButtons() {
-        audioState.sections = [];
-        const bodyEl = document.getElementById('reader-body');
-        if (!bodyEl) return;
-
-        // Clean any old injected buttons
-        bodyEl.querySelectorAll('.btn-section-audio').forEach(b => b.remove());
-        if (!isSpeechSupported(window) && audioState.neuralAvailable !== true) return;
-
-        const includeLeader = Boolean(typeof state !== 'undefined' && state && state.leaderRevealed);
-        const cards = [...bodyEl.querySelectorAll('.worship-card, .closing-prayer-card')];
-        let secNum = 0;
-
-        cards.forEach(card => {
-          if (!card) return;
-          if (!includeLeader && card.closest('.leader-section')) return;
-          if (card.classList.contains('prayer-collapsible') && card.classList.contains('prayer-collapsed')) return;
-
-          const headingEl = card.querySelector('h2, h3, .closing-prayer-title');
-          if (!headingEl) return;
-
-          const segs = extractReadableSegments(card, { includeLeader });
-          if (!segs.length) return;
-
-          secNum += 1;
-          const secId = `sec-audio-${secNum}`;
-          const rawTitle = cleanSpokenText(headingEl.textContent || '');
-          const shortTitle = rawTitle.length > 26 ? `${rawTitle.slice(0, 25)}…` : rawTitle;
-
-          headingEl.classList.add('section-audio-heading');
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'btn-section-audio';
-          btn.dataset.audioSection = secId;
-          btn.setAttribute('aria-label', `${rawTitle} audio`);
-          btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            playOrToggleSection(secId);
-          });
-          headingEl.appendChild(btn);
-
-          audioState.sections.push({
-            id: secId,
-            title: shortTitle || `Section ${secNum}`,
-            containerEl: card,
-            headingEl,
-            btnEl: btn,
-            segments: segs
-          });
-        });
-
-        syncAudioBarUI();
-      }
-
-      function resetReaderAudio() {
-        stopReaderAudio();
-        injectPerSectionAudioButtons();
-      }
-
-      function wireAudioControls() {
-        document.getElementById('btn-audio-play')?.addEventListener('click', togglePlayPauseBar);
-        document.getElementById('btn-audio-restart')?.addEventListener('click', restartActiveSection);
-        document.getElementById('btn-audio-stop')?.addEventListener('click', dismissAudioBar);
-        document.getElementById('btn-audio-prev')?.addEventListener('click', () => stepAudio(-1));
-        document.getElementById('btn-audio-next')?.addEventListener('click', () => stepAudio(1));
-        document.getElementById('btn-audio-speed')?.addEventListener('click', toggleAudioSpeed);
-
-        document.querySelectorAll('[data-lang-btn]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            stopReaderAudio();
-            setTimeout(syncAudioBarUI, 20);
-          });
-        });
-
-        window.addEventListener('resize', syncStickyAudioOffset);
-        window.addEventListener('pagehide', stopReaderAudio);
-        window.addEventListener('beforeunload', stopReaderAudio);
-        window.addEventListener('popstate', () => {
-          const readerEl = document.getElementById('view-reader');
-          if (!readerEl || readerEl.classList.contains('hidden')) stopReaderAudio();
-        });
-
-        if (isSpeechSupported(window) && 'onvoiceschanged' in window.speechSynthesis) {
-          try {
-            window.speechSynthesis.addEventListener('voiceschanged', () => {
-              refreshVoices();
-              syncAudioBarUI();
-            });
-          } catch (_) {
-            window.speechSynthesis.onvoiceschanged = () => {
-              refreshVoices();
-              syncAudioBarUI();
-            };
-          }
-        }
-
-        refreshVoices();
-        syncAudioBarUI();
-      }
-
-      window.BSFAAudio = Object.assign({}, api, {
-        getState: () => ({
-          playing: audioState.playing,
-          paused: audioState.paused,
-          barVisible: audioState.barVisible,
-          activeSectionId: audioState.activeSectionId,
-          activeSectionTitle: getActiveSection() ? getActiveSection().title : null,
-          sectionCount: audioState.sections.length,
-          rate: audioState.rate,
-          index: audioState.index,
-          chunkIndex: audioState.chunkIndex,
-          charOffset: audioState.charOffset,
-          savedPos: Object.assign({}, audioState.savedPos),
-          engine: audioState.engine,
-          hasCurrentUtterance: Boolean(audioState.currentUtterance),
-          voiceUnavailable: audioState.voiceUnavailable
-        }),
-        playOrToggleSection,
-        togglePlayPauseBar,
-        restartActiveSection,
-        dismissAudioBar,
-        stopReaderAudio,
-        stepAudio,
-        toggleAudioSpeed,
-        injectPerSectionAudioButtons,
-        syncAudioBarUI
+      parsed.push({
+        verseNum: vNum,
+        el,
+        textKm,
+        textEm,
+        playBtn
       });
-      window.stopReaderAudio = stopReaderAudio;
-      window.resetReaderAudio = resetReaderAudio;
+    });
 
-      wireAudioControls();
-    })();
+    bibleAudio.verses = parsed;
+    if (bibleAudio.verseIndex >= parsed.length) {
+      bibleAudio.verseIndex = 0;
+      bibleAudio.chunkIndex = 0;
+    }
+    syncBibleAudioUI();
+    return parsed;
+  }
+
+  function getVerseSpokenText(verseItem) {
+    if (!verseItem) return '';
+    const langKey = getSpokenBibleLangKey();
+    if (langKey === 'km') return verseItem.textKm || verseItem.textEm || '';
+    return verseItem.textEm || verseItem.textKm || '';
+  }
+
+  function getDefaultStartVerseIndex() {
+    if (!bibleAudio.verses.length) return 0;
+    if (typeof bibleState !== 'undefined' && bibleState && bibleState.highlightStart) {
+      const targetV = Number(bibleState.highlightStart);
+      const found = bibleAudio.verses.findIndex((v) => v.verseNum === targetV);
+      if (found >= 0) return found;
+    }
+    const hlEl = document.querySelector('#bible-drawer-body .highlight, #bible-drawer-body .highlighted');
+    if (hlEl) {
+      const foundEl = bibleAudio.verses.findIndex((v) => v.el === hlEl || v.el.contains(hlEl));
+      if (foundEl >= 0) return foundEl;
+    }
+    return 0;
+  }
+
+  function syncBibleAudioUI() {
+    const bar = ensureBibleAudioBar();
+    if (!bar) return;
+
+    const isKo = getUiLang() === 'km';
+    const view = getActiveBibleView();
+    const hasVerses = bibleAudio.verses.length > 0;
+    bar.classList.toggle('hidden', !hasVerses);
+
+    const playBtn = document.getElementById('btn-bible-audio-play');
+    const progEl = document.getElementById('bible-audio-progress');
+    const langBtn = document.getElementById('btn-bible-audio-lang');
+    const restartBtn = document.getElementById('btn-bible-audio-restart');
+    const prevBtn = document.getElementById('btn-bible-audio-prev');
+    const nextBtn = document.getElementById('btn-bible-audio-next');
+    const speedBtn = document.getElementById('btn-bible-audio-speed');
+    const stopBtn = document.getElementById('btn-bible-audio-stop');
+
+    if (playBtn) {
+      playBtn.disabled = !hasVerses;
+      if (bibleAudio.playing && !bibleAudio.paused) {
+        playBtn.textContent = isKo ? '⏸ 일시정지' : '⏸ Pause';
+      } else if (bibleAudio.paused) {
+        playBtn.textContent = isKo ? '▶ 이어 듣기' : '▶ Resume';
+      } else {
+        playBtn.textContent = isKo ? '🔊 듣기' : '🔊 Listen';
+      }
+    }
+
+    if (progEl) {
+      if (!hasVerses) {
+        progEl.textContent = '';
+      } else {
+        const curVerse = bibleAudio.verses[Math.min(bibleAudio.verseIndex, bibleAudio.verses.length - 1)];
+        const totalVerses = bibleAudio.verses[bibleAudio.verses.length - 1].verseNum;
+        if (bibleAudio.playing || bibleAudio.paused) {
+          progEl.textContent = isKo
+            ? `${curVerse.verseNum}절 / ${totalVerses}절`
+            : `v.${curVerse.verseNum} / ${totalVerses}`;
+        } else {
+          progEl.textContent = isKo ? `총 ${totalVerses}절` : `${totalVerses} verses`;
+        }
+      }
+    }
+
+    if (langBtn) {
+      const showLangToggle = view === 'parallel';
+      langBtn.classList.toggle('hidden', !showLangToggle);
+      const spokenKey = getSpokenBibleLangKey();
+      langBtn.textContent = spokenKey === 'km' ? '한' : 'EN';
+      langBtn.classList.toggle('active', true);
+    }
+
+    if (restartBtn) restartBtn.disabled = !hasVerses;
+    if (prevBtn) prevBtn.disabled = !hasVerses || bibleAudio.verseIndex <= 0;
+    if (nextBtn) nextBtn.disabled = !hasVerses || bibleAudio.verseIndex >= bibleAudio.verses.length - 1;
+    if (speedBtn) {
+      speedBtn.textContent = bibleAudio.rate === 1.25 ? '1.25x' : '1.0x';
+      speedBtn.classList.toggle('active', bibleAudio.rate === 1.25);
+    }
+    if (stopBtn) {
+      stopBtn.classList.toggle('hidden', !(bibleAudio.playing || bibleAudio.paused));
+    }
+  }
+
+  function haltEngines() {
+    bibleAudio.runToken += 1;
+    clearTimers();
+    bibleAudio.currentUtterance = null;
+    if (bibleAudio.htmlAudio) {
+      try {
+        bibleAudio.htmlAudio.onended = null;
+        bibleAudio.htmlAudio.onerror = null;
+        bibleAudio.htmlAudio.pause();
+      } catch (_) {}
+    }
+    if (isSpeechSupported(window)) {
+      try {
+        const synth = window.speechSynthesis;
+        if (synth.speaking || synth.pending || synth.paused) {
+          synth.cancel();
+        }
+      } catch (_) {}
+    }
+  }
+
+  function stopBibleAudio() {
+    haltEngines();
+    bibleAudio.playing = false;
+    bibleAudio.paused = false;
+    bibleAudio.verseIndex = 0;
+    bibleAudio.chunkIndex = 0;
+    clearActiveHighlight();
+    syncBibleAudioUI();
+  }
+
+  function fetchNeuralTtsBlobUrl(text, langCode, rate) {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.resolve(null);
+    if (typeof location !== 'undefined' && /^(127\.0\.0\.1|localhost)$/i.test(location.hostname || '')) {
+      return Promise.resolve(null);
+    }
+    if (bibleAudio.neuralAvailable === false) return Promise.resolve(null);
+
+    const endpoint = getTtsEndpoint();
+    if (!endpoint || typeof fetch !== 'function') return Promise.resolve(null);
+
+    const key = makeTtsCacheKey(langCode, rate, text);
+    const cached = getCachedBlobUrl(key);
+    if (cached) return Promise.resolve(cached);
+    if (ttsInflight.has(key)) return ttsInflight.get(key);
+
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timeoutId = ctrl ? setTimeout(() => ctrl.abort(), TTS_TIMEOUT_MS) : null;
+
+    const reqPromise = fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, lang: langCode, rate: normalizeAudioRate(rate) }),
+      signal: ctrl ? ctrl.signal : undefined
+    })
+      .then(async (res) => {
+        if (timeoutId) clearTimeout(timeoutId);
+        const ct = String(res.headers.get('Content-Type') || '').toLowerCase();
+        if (!res.ok || !ct.startsWith('audio/')) {
+          if (res.status === 400 || res.status === 404 || res.status === 405 || res.status === 501) {
+            bibleAudio.neuralAvailable = false;
+          }
+          return null;
+        }
+        const blob = await res.blob();
+        bibleAudio.neuralAvailable = true;
+        return putCachedBlob(key, blob);
+      })
+      .catch(() => {
+        if (timeoutId) clearTimeout(timeoutId);
+        return null;
+      })
+      .finally(() => {
+        ttsInflight.delete(key);
+      });
+
+    ttsInflight.set(key, reqPromise);
+    return reqPromise;
+  }
+
+  function prefetchUpcomingVerses(startVerseIdx, startChunkIdx) {
+    if (bibleAudio.neuralAvailable === false) return;
+    const langCode = getSpeechLang(getSpokenBibleLangKey());
+    const rate = bibleAudio.rate;
+    let queued = 0;
+
+    for (let v = startVerseIdx; v < bibleAudio.verses.length && queued < PREFETCH_AHEAD_COUNT; v += 1) {
+      const txt = getVerseSpokenText(bibleAudio.verses[v]);
+      if (!txt) continue;
+      const chunks = chunkTextBySentence(txt, MAX_CHUNK_CHARS);
+      const cStart = (v === startVerseIdx) ? (startChunkIdx + 1) : 0;
+      for (let c = cStart; c < chunks.length && queued < PREFETCH_AHEAD_COUNT; c += 1) {
+        fetchNeuralTtsBlobUrl(chunks[c], langCode, rate);
+        queued += 1;
+      }
+    }
+  }
+
+  function advanceAfterVerseChunk(vIdx, cIdx, chunksLen, token) {
+    if (token !== bibleAudio.runToken) return;
+    if (cIdx + 1 < chunksLen) {
+      speakBibleVerseChunk(vIdx, cIdx + 1, token, false);
+    } else if (vIdx + 1 < bibleAudio.verses.length) {
+      speakBibleVerseChunk(vIdx + 1, 0, token, false);
+    } else {
+      // Finished entire chapter cleanly
+      bibleAudio.playing = false;
+      bibleAudio.paused = false;
+      bibleAudio.verseIndex = 0;
+      bibleAudio.chunkIndex = 0;
+      clearActiveHighlight();
+      syncBibleAudioUI();
+    }
+  }
+
+  function speakWithWebSpeech(text, langCode, vIdx, cIdx, chunksLen, token, needsCancelFirst, omitVoiceRetry) {
+    if (token !== bibleAudio.runToken) return;
+    if (!isSpeechSupported(window)) {
+      stopBibleAudio();
+      return;
+    }
+
+    const synth = window.speechSynthesis;
+    const isAppleMob = detectAppleMobile();
+    refreshVoices();
+    const voice = omitVoiceRetry
+      ? null
+      : selectBestVoice(bibleAudio.voices, langCode, {
+          online: typeof navigator === 'undefined' || navigator.onLine !== false,
+          isAppleMobile: isAppleMob
+        });
+
+    const queueUtterance = () => {
+      if (token !== bibleAudio.runToken) return;
+      clearTimers();
+      try {
+        if (synth.paused && typeof synth.resume === 'function') {
+          try { synth.resume(); } catch (_) {}
+        }
+        const utt = new window.SpeechSynthesisUtterance(text);
+        utt.lang = langCode;
+        utt.rate = bibleAudio.rate;
+        if (voice) utt.voice = voice;
+        bibleAudio.currentUtterance = utt;
+
+        let started = false;
+        utt.onstart = () => {
+          started = true;
+          if (bibleAudio.watchdogTimer !== null) {
+            clearTimeout(bibleAudio.watchdogTimer);
+            bibleAudio.watchdogTimer = null;
+          }
+        };
+        utt.onend = () => {
+          started = true;
+          clearTimers();
+          advanceAfterVerseChunk(vIdx, cIdx, chunksLen, token);
+        };
+        utt.onerror = (ev) => {
+          clearTimers();
+          if (token !== bibleAudio.runToken) return;
+          const errCode = ev && ev.error;
+          if (errCode === 'canceled' || errCode === 'interrupted') return;
+          if (!omitVoiceRetry && voice) {
+            speakWithWebSpeech(text, langCode, vIdx, cIdx, chunksLen, token, true, true);
+            return;
+          }
+          stopBibleAudio();
+        };
+
+        synth.speak(utt);
+        bibleAudio.watchdogTimer = setTimeout(() => {
+          bibleAudio.watchdogTimer = null;
+          if (token !== bibleAudio.runToken || started) return;
+          if (!omitVoiceRetry && voice) {
+            speakWithWebSpeech(text, langCode, vIdx, cIdx, chunksLen, token, true, true);
+          }
+        }, 2000);
+      } catch (_) {
+        stopBibleAudio();
+      }
+    };
+
+    const isBusy = Boolean(synth.speaking || synth.pending || synth.paused);
+    if (needsCancelFirst && isBusy) {
+      clearTimers();
+      try { synth.cancel(); } catch (_) {}
+      bibleAudio.pendingSpeakTimer = setTimeout(() => {
+        bibleAudio.pendingSpeakTimer = null;
+        queueUtterance();
+      }, 60);
+    } else {
+      queueUtterance();
+    }
+  }
+
+  function speakBibleVerseChunk(vIdx, cIdx, token, needsCancelFirst) {
+    if (token !== bibleAudio.runToken) return;
+    if (!bibleAudio.verses.length) {
+      scanBibleDrawerVerses();
+    }
+    if (!bibleAudio.verses.length) {
+      stopBibleAudio();
+      return;
+    }
+
+    const clampedV = Math.max(0, Math.min(bibleAudio.verses.length - 1, vIdx));
+    const item = bibleAudio.verses[clampedV];
+    const spokenText = getVerseSpokenText(item);
+    if (!spokenText) {
+      advanceAfterVerseChunk(clampedV, 0, 1, token);
+      return;
+    }
+
+    const chunks = chunkTextBySentence(spokenText, MAX_CHUNK_CHARS);
+    const clampedC = Math.max(0, Math.min(chunks.length - 1, cIdx));
+    const chunkText = chunks[clampedC];
+
+    bibleAudio.verseIndex = clampedV;
+    bibleAudio.chunkIndex = clampedC;
+    bibleAudio.playing = true;
+    bibleAudio.paused = false;
+
+    if (clampedC === 0 || bibleAudio.activeEl !== item.el) {
+      setActiveHighlight(item.el);
+    }
+    syncBibleAudioUI();
+
+    const langCode = getSpeechLang(getSpokenBibleLangKey());
+    // Kick off look-ahead prefetch for next verses/chunks immediately
+    prefetchUpcomingVerses(clampedV, clampedC);
+
+    const isLocal = typeof location !== 'undefined' && /^(127\.0\.0\.1|localhost)$/i.test(location.hostname || '');
+    if (!isLocal && bibleAudio.neuralAvailable !== false) {
+      fetchNeuralTtsBlobUrl(chunkText, langCode, bibleAudio.rate).then((blobUrl) => {
+        if (token !== bibleAudio.runToken) return;
+        if (!blobUrl) {
+          speakWithWebSpeech(chunkText, langCode, clampedV, clampedC, chunks.length, token, false, false);
+          return;
+        }
+        const a = ensureHtmlAudio();
+        if (!a) {
+          speakWithWebSpeech(chunkText, langCode, clampedV, clampedC, chunks.length, token, false, false);
+          return;
+        }
+        a.src = blobUrl;
+        a.playbackRate = bibleAudio.rate;
+        a.onended = () => {
+          advanceAfterVerseChunk(clampedV, clampedC, chunks.length, token);
+        };
+        a.onerror = () => {
+          if (token !== bibleAudio.runToken) return;
+          speakWithWebSpeech(chunkText, langCode, clampedV, clampedC, chunks.length, token, false, false);
+        };
+        a.play().catch(() => {
+          if (token !== bibleAudio.runToken) return;
+          speakWithWebSpeech(chunkText, langCode, clampedV, clampedC, chunks.length, token, false, false);
+        });
+      });
+      return;
+    }
+
+    speakWithWebSpeech(chunkText, langCode, clampedV, clampedC, chunks.length, token, needsCancelFirst, false);
+  }
+
+  function startBiblePlaybackAt(vIdx, cIdx) {
+    if (!bibleAudio.verses.length) scanBibleDrawerVerses();
+    if (!bibleAudio.verses.length) return;
+
+    // Prime HTMLAudioElement synchronously inside the user gesture
+    ensureHtmlAudio();
+    haltEngines();
+    const token = ++bibleAudio.runToken;
+    speakBibleVerseChunk(vIdx, cIdx || 0, token, true);
+  }
+
+  function pauseBibleAudio() {
+    if (!bibleAudio.playing || bibleAudio.paused) return;
+    bibleAudio.paused = true;
+    clearTimers();
+    if (bibleAudio.htmlAudio && !bibleAudio.htmlAudio.paused) {
+      try { bibleAudio.htmlAudio.pause(); } catch (_) {}
+    }
+    if (isSpeechSupported(window)) {
+      try {
+        if (window.speechSynthesis.speaking) {
+          window.speechSynthesis.pause();
+        }
+      } catch (_) {}
+    }
+    syncBibleAudioUI();
+  }
+
+  function resumeBibleAudio() {
+    if (!bibleAudio.paused) return;
+    bibleAudio.playing = true;
+    bibleAudio.paused = false;
+
+    if (bibleAudio.htmlAudio && bibleAudio.htmlAudio.src && bibleAudio.htmlAudio.paused && !bibleAudio.htmlAudio.ended) {
+      bibleAudio.htmlAudio.playbackRate = bibleAudio.rate;
+      bibleAudio.htmlAudio.play().catch(() => {
+        startBiblePlaybackAt(bibleAudio.verseIndex, bibleAudio.chunkIndex);
+      });
+      syncBibleAudioUI();
+      return;
+    }
+
+    if (isSpeechSupported(window) && window.speechSynthesis.paused) {
+      try {
+        window.speechSynthesis.resume();
+        syncBibleAudioUI();
+        return;
+      } catch (_) {}
+    }
+
+    startBiblePlaybackAt(bibleAudio.verseIndex, bibleAudio.chunkIndex);
+  }
+
+  function toggleBibleAudio() {
+    if (bibleAudio.playing && !bibleAudio.paused) {
+      pauseBibleAudio();
+    } else if (bibleAudio.paused) {
+      resumeBibleAudio();
+    } else {
+      const startIdx = getDefaultStartVerseIndex();
+      startBiblePlaybackAt(startIdx, 0);
+    }
+  }
+
+  function restartBibleChapter() {
+    startBiblePlaybackAt(0, 0);
+  }
+
+  function skipBibleVerse(delta) {
+    if (!bibleAudio.verses.length) return;
+    const nextIdx = Math.max(0, Math.min(bibleAudio.verses.length - 1, bibleAudio.verseIndex + delta));
+    startBiblePlaybackAt(nextIdx, 0);
+  }
+
+  function cycleBibleAudioRate() {
+    bibleAudio.rate = nextAudioRate(bibleAudio.rate);
+    try { localStorage.setItem(AUDIO_RATE_KEY, String(bibleAudio.rate)); } catch (_) {}
+    if (bibleAudio.playing && !bibleAudio.paused) {
+      startBiblePlaybackAt(bibleAudio.verseIndex, bibleAudio.chunkIndex);
+    } else {
+      syncBibleAudioUI();
+    }
+  }
+
+  function toggleParallelVoiceLang() {
+    const cur = getSpokenBibleLangKey();
+    bibleAudio.parallelVoiceLang = cur === 'km' ? 'em' : 'km';
+    if (bibleAudio.playing && !bibleAudio.paused) {
+      startBiblePlaybackAt(bibleAudio.verseIndex, 0);
+    } else {
+      syncBibleAudioUI();
+    }
+  }
+
+  function wireBibleDrawerAudio() {
+    const backdrop = document.getElementById('bible-drawer-backdrop');
+    const bodyEl = document.getElementById('bible-drawer-body');
+    if (!backdrop || !bodyEl) return;
+
+    ensureBibleAudioBar();
+    scanBibleDrawerVerses();
+
+    // Observe verse re-renders when switching book, chapter, or translation
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(() => {
+        scanBibleDrawerVerses();
+      }).observe(bodyEl, { childList: true });
+
+      // Stop audio automatically when Bible Drawer closes
+      new MutationObserver(() => {
+        if (backdrop.classList.contains('hidden')) {
+          stopBibleAudio();
+        } else {
+          scanBibleDrawerVerses();
+        }
+      }).observe(backdrop, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    ['bible-sec-select', 'bible-book-select', 'bible-ch-select'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('change', () => {
+        stopBibleAudio();
+      });
+    });
+
+    document.querySelectorAll('#bible-drawer-backdrop [data-bible-view]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        stopBibleAudio();
+      });
+    });
+
+    document.getElementById('btn-close-bible-drawer')?.addEventListener('click', stopBibleAudio);
+
+    if (isSpeechSupported(window) && typeof window.speechSynthesis.addEventListener === 'function') {
+      window.speechSynthesis.addEventListener('voiceschanged', refreshVoices);
+    }
+    refreshVoices();
+  }
+
+  // Compatibility hooks for core.js (study guide HTML reader never receives audio buttons)
+  window.initSectionAudioButtons = function () {
+    const readerBar = document.getElementById('reader-audio-bar');
+    if (readerBar) readerBar.classList.add('hidden');
+  };
+  window.stopReaderAudio = stopBibleAudio;
+  window.stopBibleAudio = stopBibleAudio;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', wireBibleDrawerAudio);
+  } else {
+    wireBibleDrawerAudio();
+  }
+})();
