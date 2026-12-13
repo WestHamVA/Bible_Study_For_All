@@ -1,5 +1,5 @@
 // =========================================================================
-// v1.7.4 Hotfix: Holy Bible Drawer Read-Aloud (개역한글 / KJV / 한·영)
+// v1.7.4 Hotfix: Holy Bible Drawer Read-Aloud (개역개정 / ESV)
 // + Zero-Gap Look-Ahead Neural TTS Prefetching & Bounded MP3 Blob Cache
 // + Multi-Verse Drag Selection & Tap-Range Copy in Holy Bible Drawer
 // (Clear separation: Audio controls vs. Copy/Multi-Verse controls)
@@ -657,7 +657,7 @@
       : null;
     const bookName = bookMeta ? (isKo ? bookMeta.ko : bookMeta.en) : (isKo ? '성경' : 'Bible');
     const rangeStr = formatVerseRangeLabel(verseNums);
-    const transTag = view === 'km' ? '개역한글' : (view === 'em' ? 'KJV' : '개역한글 · KJV');
+    const transTag = view === 'km' ? '개역개정' : (view === 'em' ? 'ESV' : '개역개정 · ESV');
     return `${bookName} ${ch}:${rangeStr} (${transTag})`;
   }
 

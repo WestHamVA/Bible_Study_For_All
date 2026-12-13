@@ -182,7 +182,7 @@
 
       // Keep 개역개정 & ESV links synced to the currently open book & chapter in Bible Drawer
       const BSKOREA_CODES = [
-        '', 'gen','exo','lev','num','deu','jos','jdg','rut','1sa','2sa','1ki','2ki','1ch','2ch','ezr','neh','est','job','psa','pro','ecc','sng','isa','jer','lam','ezk','dan','hos','jol','amo','oba','jon','mic','nam','hab','zep','hag','zec','mal',
+        '', 'gen','exo','lev','num','deu','jos','jdg','rut','1sa','2sa','1ki','2ki','1ch','2ch','ezr','neh','est','job','psa','pro','ecc','sng','isa','jer','lam','ezk','dan','hos','jol','amo','oba','jnh','mic','nam','hab','zep','hag','zec','mal',
         'mat','mrk','luk','jhn','act','rom','1co','2co','gal','eph','php','col','1th','2th','1ti','2ti','tit','phm','heb','jas','1pe','2pe','1jn','2jn','3jn','jud','rev'
       ];
       function syncBibleExternalLinks() {
@@ -195,7 +195,7 @@
         const parEl = document.getElementById('link-bible-nkrv-esv');
         if (nkrvEl) nkrvEl.href = `https://www.bskorea.or.kr/bible/korbibReadpage.php?version=GAE&book=${bsCode}&chap=${ch}`;
         if (esvEl) esvEl.href = `https://www.esv.org/${encodeURIComponent(bookMeta.en + ' ' + ch)}/`;
-        if (parEl) parEl.href = `https://www.bible.com/bible/88/${bsCode.toUpperCase()}.${ch}.KRV`;
+        if (parEl) parEl.href = 'https://bible.bskorea.or.kr/';
       }
       ['bible-book-select', 'bible-ch-select', 'bible-sec-select'].forEach(id => {
         document.getElementById(id)?.addEventListener('change', () => setTimeout(syncBibleExternalLinks, 30));
@@ -994,24 +994,35 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        if (verEl) verEl.textContent = 'v' + String(rel.version || '1.7.1');
+        const cleanVer = String(rel.version || '0.0.2').replace(/^v/i, '');
+        if (verEl) verEl.textContent = 'v' + cleanVer;
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
-          : ((isKo ? rel.titleKo : rel.titleEn) || (isKo ? '업데이트 소식 (최신 버전)' : "What's New (Up to Date)"));
+          : ((isKo ? rel.titleKo : rel.titleEn) || (isKo ? `v${cleanVer} 업데이트 소식` : `v${cleanVer} What's New`));
 
+        const extracted = typeof window._extractReleaseDetails === 'function'
+          ? window._extractReleaseDetails(rel, isKo)
+          : { summary: '', items: [] };
         const highlights = isKo ? rel.highlightsKo : rel.highlightsEn;
+        const changes = isKo ? rel.changesKo : rel.changesEn;
         const localizedNotes = isKo ? rel.notesKo : rel.notesEn;
-        const summaryText = (Array.isArray(highlights) && highlights.length)
-          ? highlights.join(' ')
-          : (typeof rel.notes === 'string' && rel.notes)
-            ? rel.notes
-            : (isKo ? '최신 기능이 반영되어 있습니다.' : 'You are running the latest version.');
+        const summaryText = extracted.summary
+          || (isKo ? rel.messageKo : rel.messageEn)
+          || (Array.isArray(highlights) && highlights.length ? highlights[0] : '')
+          || (typeof rel.notes === 'string' && rel.notes ? rel.notes : '')
+          || (isKo ? '최신 기능이 반영되어 있습니다.' : 'You are running the latest version.');
         if (msgEl) msgEl.textContent = summaryText;
 
         if (listEl) {
-          const items = (Array.isArray(localizedNotes) && localizedNotes.length)
-            ? localizedNotes
-            : (Array.isArray(highlights) && highlights.length > 1 ? highlights : (Array.isArray(rel.changelog) ? rel.changelog : []));
+          const items = (Array.isArray(extracted.items) && extracted.items.length)
+            ? extracted.items
+            : (Array.isArray(changes) && changes.length)
+              ? changes
+              : (Array.isArray(highlights) && highlights.length)
+                ? highlights
+                : (Array.isArray(localizedNotes) && localizedNotes.length)
+                  ? localizedNotes
+                  : (Array.isArray(rel.changelog) ? rel.changelog : []);
           if (items.length) {
             listEl.innerHTML = items.map(c => `<li>${escapeHtml(c)}</li>`).join('');
             listEl.style.display = 'block';
