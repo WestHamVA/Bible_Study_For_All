@@ -335,6 +335,149 @@
         .replace(/ðŸ“–/g, '📖');
     }
 
+    function balanceHtmlChunks(chunks) {
+      const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
+      const tagRe = /<\/?([a-z][a-z0-9]*)\b[^>]*\/?>/gi;
+      const openStack = [];
+      return chunks.map(chunk => {
+        const prefix = openStack.map(item => item.open).join('');
+        tagRe.lastIndex = 0;
+        let m;
+        while ((m = tagRe.exec(chunk)) !== null) {
+          const full = m[0];
+          const tag = m[1].toLowerCase();
+          if (VOID_TAGS.has(tag) || full.endsWith('/>')) continue;
+          if (full.startsWith('</')) {
+            for (let i = openStack.length - 1; i >= 0; i--) {
+              if (openStack[i].tag === tag) {
+                openStack.splice(i);
+                break;
+              }
+            }
+          } else {
+            openStack.push({ tag, open: full });
+          }
+        }
+        const suffix = [...openStack].reverse().map(item => `</${item.tag}>`).join('');
+        return prefix + chunk + suffix;
+      });
+    }
+
+    function normalizeGluedParagraphs(doc) {
+      const NUMBERED_LINE_RE = /^\s*(?:<(?:strong|b)\b[^>]*>)?\s*(?:Q\s*)?(\d{1,2})\.\s+/i;
+      const MD_BULLET_RE = /^\s*[\*\-]\s{1,}(.+)$/;
+
+      const copyParagraphAttrs = (src, dst) => {
+        [...src.attributes].forEach(attr => {
+          if (attr.name.toLowerCase() !== 'id') dst.setAttribute(attr.name, attr.value);
+        });
+      };
+
+      // Pass 1 (Rule A): Split glued numbered lines inside <p> that do not already contain <br>
+      Array.from(doc.body.querySelectorAll('p')).forEach(p => {
+        if (!p.parentNode || p.querySelector('br')) return;
+        const inner = p.innerHTML || '';
+        if (!inner.includes('\n')) return;
+        const lines = inner.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (lines.length < 2) return;
+
+        const matched = [];
+        lines.forEach((line, idx) => {
+          const m = line.match(NUMBERED_LINE_RE);
+          if (m) matched.push({ idx, num: parseInt(m[1], 10) });
+        });
+        if (matched.length < 2) return;
+
+        let hasSequentialPair = false;
+        for (let i = 0; i < matched.length - 1; i++) {
+          if (matched[i + 1].num === matched[i].num + 1) {
+            hasSequentialPair = true;
+            break;
+          }
+        }
+        if (!hasSequentialPair) return;
+
+        const rawChunks = [];
+        const firstIdx = matched[0].idx;
+        if (firstIdx > 0) {
+          rawChunks.push(lines.slice(0, firstIdx).join('\n'));
+        }
+        for (let i = 0; i < matched.length; i++) {
+          const start = matched[i].idx;
+          const end = i + 1 < matched.length ? matched[i + 1].idx : lines.length;
+          rawChunks.push(lines.slice(start, end).join('\n'));
+        }
+
+        const balancedChunks = balanceHtmlChunks(rawChunks);
+        const frag = doc.createDocumentFragment();
+        balancedChunks.forEach(chunkHtml => {
+          const newP = doc.createElement('p');
+          copyParagraphAttrs(p, newP);
+          newP.innerHTML = chunkHtml;
+          frag.appendChild(newP);
+        });
+        p.replaceWith(frag);
+      });
+
+      // Pass 2 (Rule B): Convert raw Markdown bullets (\n* ... or \n- ...) inside <p> into <ul><li>
+      Array.from(doc.body.querySelectorAll('p')).forEach(p => {
+        if (!p.parentNode) return;
+        const inner = p.innerHTML || '';
+        if (!inner.includes('\n')) return;
+        const lines = inner.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (!lines.length) return;
+
+        const parsed = lines.map(line => {
+          const m = line.match(MD_BULLET_RE);
+          if (m && m[1].trim()) return { type: 'bullet', content: m[1].trim() };
+          return { type: 'text', content: line };
+        });
+        if (!parsed.some(item => item.type === 'bullet')) return;
+
+        const groups = [];
+        parsed.forEach(item => {
+          if (item.type === 'bullet') {
+            if (!groups.length || groups[groups.length - 1].type !== 'list') {
+              groups.push({ type: 'list', items: [] });
+            }
+            groups[groups.length - 1].items.push(item.content);
+          } else {
+            if (!groups.length || groups[groups.length - 1].type !== 'text') {
+              groups.push({ type: 'text', lines: [] });
+            }
+            groups[groups.length - 1].lines.push(item.content);
+          }
+        });
+
+        const flatChunks = [];
+        groups.forEach(g => {
+          if (g.type === 'text') flatChunks.push(g.lines.join('\n'));
+          else g.items.forEach(it => flatChunks.push(it));
+        });
+        const balanced = balanceHtmlChunks(flatChunks);
+
+        const frag = doc.createDocumentFragment();
+        let cursor = 0;
+        groups.forEach(g => {
+          if (g.type === 'text') {
+            const newP = doc.createElement('p');
+            copyParagraphAttrs(p, newP);
+            newP.innerHTML = balanced[cursor++];
+            frag.appendChild(newP);
+          } else {
+            const ul = doc.createElement('ul');
+            g.items.forEach(() => {
+              const li = doc.createElement('li');
+              li.innerHTML = balanced[cursor++];
+              ul.appendChild(li);
+            });
+            frag.appendChild(ul);
+          }
+        });
+        p.replaceWith(frag);
+      });
+    }
+
     function sanitizeHtml(rawHtml) {
       const parser = new DOMParser();
       const doc = parser.parseFromString(repairMojibake(rawHtml), 'text/html');
@@ -347,6 +490,7 @@
           }
         });
       });
+      normalizeGluedParagraphs(doc);
       return doc.body;
     }
 
