@@ -1,25 +1,23 @@
 {
-  "version": "1.7.2",
+  "version": "1.7.4",
   "userFacing": false,
   "releasedAt": "2026-12-13",
-  "titleKo": "v1.7.2 핫패치 — 성경 말씀 본문(개역한글·KJV) 전용 음성 읽어주기",
-  "titleEn": "v1.7.2 Hot Patch — Holy Bible Drawer Audio Read-Aloud",
+  "titleKo": "v1.7.4 핫패치 — 성경 말씀 음성 듣기 및 여러절 복사 UI 분리 개선",
+  "titleEn": "v1.7.4 Hotfix — Cleaner Bible Audio & Multi-Verse Copy Controls",
   "highlightsKo": [
-    "📖 성경 말씀 전용 오디오: 이제 성경공부 해설 HTML이 아닌 성경 말씀 창(개역한글 · KJV · 한/영)에서 절 단위로 바로 들을 수 있습니다.",
-    "⚡ 다음 절 미리 불러오기(Prefetch): 재생 중 다음 절 음성을 백그라운드에서 미리 준비해 절 사이 끊김을 최소화했습니다."
+    "🔊 성경 음성 컨트롤 정돈: 오디오 재생 바에는 듣기·일시정지·절 이동·배속 컨트롤만 배치해 음성 기능과 복사 기능을 명확히 분리했습니다.",
+    "📋 여러절 범위 복사: 하단 안내 바의 '📋 여러절 복사' 버튼이나 드래그로 여러 구절을 선택해 한 번에 복사할 수 있습니다."
   ],
   "highlightsEn": [
-    "📖 Holy Bible Read-Aloud: Moved audio playback out of study guide HTML and directly into the Holy Bible drawer (개역한글, KJV, and Parallel) with per-verse jump and highlight.",
-    "⚡ Look-Ahead TTS Prefetching: Pre-buffers upcoming verses in the background for seamless verse-to-verse playback."
+    "🔊 Cleaner Bible Audio Bar: Separated audio playback controls from verse copy controls so the audio bar only contains Read-Aloud actions.",
+    "📋 Multi-Verse Range Copy: Moved '📋 Copy Range' to the bottom copy bar alongside drag-to-select for multi-verse copying."
   ],
   "notesKo": [
-    "성경공부 HTML 본문 헤더의 듣기 버튼을 제거하고, 우측 하단 📖 성경 창 상단에 전용 오디오 컨트롤 바(듣기/일시정지, 처음부터, 이전·다음 절, 1.0x/1.25x 배속, 정지)를 배치했습니다.",
-    "성경 본문의 각 절 옆 🔊 버튼으로 원하는 절부터 바로 재생할 수 있으며, 현재 읽는 절이 자동으로 강조 표시됩니다.",
-    "한/영 병행 보기에서는 한/EN 음성 전환 버튼으로 개역한글 또는 KJV 음성을 선택할 수 있습니다."
+    "성경 창 상단 오디오 바에서 복사 버튼을 분리하여 음성 재생 전용 컨트롤(듣기, 처음부터, 이전·다음 절, 1.0x/1.25x 배속)만 유지했습니다.",
+    "하단 복사 안내 영역에 '📋 여러절 복사' 버튼을 배치해 단일 구절 탭 복사 및 드래그 범위 복사와 자연스럽게 연결했습니다."
   ],
   "notesEn": [
-    "Removed read-aloud buttons from study guide HTML sections and placed a dedicated audio control bar inside the Holy Bible drawer (Listen/Pause, Restart, Prev/Next verse, 1.0x/1.25x speed, Stop).",
-    "Added per-verse 🔊 jump buttons and active verse highlighting inside the Holy Bible drawer.",
-    "Added look-ahead Neural TTS prefetching with bounded MP3 Blob caching and a 한/EN voice toggle in Parallel view."
+    "Separated the multi-verse copy trigger from the top audio bar into the bottom copy footer so Read-Aloud controls are unambiguous.",
+    "Maintained 2-verse look-ahead Neural TTS prefetching and multi-verse drag/tap range copy inside the Holy Bible drawer."
   ]
 }
