@@ -47,7 +47,7 @@
           <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For All" />
           <span class="brand-update-dot hidden" id="brand-update-dot" aria-hidden="true"></span>
         </span>
-        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v1.7.1</span>
+        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v0.0.2</span>
         <span class="brand-sub hidden" id="brand-sub" aria-hidden="true">Family Worship Guide</span>
       </div>
       <div class="topbar-qt-center">
@@ -155,9 +155,13 @@
             <span class="left-nav-ico">⚑</span>
             <span id="lbl-left-feedback">피드백 보내기</span>
           </button>
-          <button type="button" class="left-nav-item" id="left-nav-install">
+          <button type="button" class="left-nav-item left-nav-install-row" id="left-nav-install">
             <span class="left-nav-ico">📲</span>
             <span id="lbl-left-install">앱 설치 가이드</span>
+            <span class="install-arrow-hint hidden" id="left-install-arrow-hint" aria-hidden="true">
+              <span class="iah-chevrons"><span>‹</span><span>‹</span><span>‹</span></span>
+              <span class="iah-text" id="lbl-install-arrow-hint">화면에 설치하세요!</span>
+            </span>
           </button>
         </nav>
 
@@ -422,10 +426,9 @@
         </div>
       </div>
 
-      <div class="ig-tabs" role="tablist" aria-label="Device Install Guide">
-        <button type="button" class="ig-tab" data-ig-tab="android" id="tab-ig-android">🤖 안드로이드</button>
+      <div class="ig-tabs ig-tabs--two" role="tablist" aria-label="Device Install Guide">
+        <button type="button" class="ig-tab" data-ig-tab="android" id="tab-ig-android">🌐 Chrome</button>
         <button type="button" class="ig-tab" data-ig-tab="ios" id="tab-ig-ios">🍎 아이폰</button>
-        <button type="button" class="ig-tab" data-ig-tab="kakao" id="tab-ig-kakao">💬 카카오톡</button>
       </div>
       <div id="ig-direct-install-card" class="hidden" style="text-align:center;padding:16px 14px;margin:6px 0 10px;background:var(--surface-alt);border:1.5px solid var(--border);border-radius:16px;"></div>
 
