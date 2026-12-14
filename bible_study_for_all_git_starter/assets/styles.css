@@ -7132,3 +7132,122 @@ html[data-app-scale="150"] .v162-topbar-home-pill {
   padding: 8px 16px !important;
   font-size: 0.92rem !important;
 }
+
+/* =========================================================================
+   v0.0.2c QC & UX Polish: Segmented Indicator Contrast, Z-Index Layering,
+   2-Tab Install Guide, & Dynamic "< < < 화면에 설치하세요!" Arrow Hint
+   ========================================================================= */
+
+/* P0 #1: Fix invisible active tab text in .ig-tabs, .prog-tabs, .modal-lang-bar */
+.bsfa-seg-indicator[data-seg-tone="slate"],
+.bsfa-seg-indicator[data-seg-tone="prog"] {
+  background: #35505B;
+  box-shadow: 0 2px 8px rgba(53, 80, 91, 0.28);
+}
+[data-theme="dark"] .bsfa-seg-indicator[data-seg-tone="slate"] {
+  background: #4E7282;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.42);
+}
+[data-theme="dark"] .bsfa-seg-indicator[data-seg-tone="prog"] {
+  background: #C96A50;
+  box-shadow: 0 2px 8px rgba(201, 106, 80, 0.38);
+}
+
+/* P2 #7: Ensure #testament-switcher sliding pill shows cleanly */
+#testament-switcher.bsfa-seg-enhanced.bsfa-seg-ready > .seg-btn.active {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* 2-Tab Install Guide (Chrome | iPhone) */
+.ig-tabs.ig-tabs--two {
+  grid-template-columns: repeat(2, 1fr);
+}
+.ig-tabs.ig-tabs--two .ig-tab {
+  font-size: 0.92rem;
+  padding: 10px 8px;
+}
+
+/* P0 #3 & P1 #5: Proper z-index layering so modals/drawers never sit behind tabs or drawers */
+.left-drawer-backdrop {
+  z-index: 960 !important;
+}
+.bible-drawer-backdrop {
+  z-index: 970 !important;
+}
+.v31-modal-backdrop {
+  z-index: 985 !important;
+}
+body.has-modal-lang-spot .v16-float-menu-tab,
+body.has-modal-lang-spot .v16-float-qt-tab {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Dynamic "< < < 화면에 설치하세요!" Arrow Hint on Left Panel Install Row */
+.left-nav-install-row {
+  position: relative;
+  overflow: visible !important;
+}
+.left-nav-install-row.has-install-hint {
+  background: rgba(181, 82, 57, 0.08);
+  border-color: rgba(181, 82, 57, 0.32);
+}
+[data-theme="dark"] .left-nav-install-row.has-install-hint {
+  background: rgba(201, 106, 80, 0.14);
+  border-color: rgba(201, 106, 80, 0.40);
+}
+.install-arrow-hint {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #B55239, #9B3F28);
+  color: #FAF9F6;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(181, 82, 57, 0.32);
+  animation: bsfaHintBounceLeft 1.45s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+[data-theme="dark"] .install-arrow-hint {
+  background: linear-gradient(135deg, #D1745A, #B55239);
+  color: #FFFFFF;
+}
+.install-arrow-hint.hidden {
+  display: none !important;
+}
+.iah-chevrons {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  font-size: 0.95rem;
+  font-weight: 900;
+  line-height: 1;
+}
+.iah-chevrons span {
+  display: inline-block;
+  animation: bsfaChevronWave 1.1s ease-in-out infinite;
+}
+.iah-chevrons span:nth-child(3) { animation-delay: 0s; }
+.iah-chevrons span:nth-child(2) { animation-delay: 0.15s; }
+.iah-chevrons span:nth-child(1) { animation-delay: 0.30s; }
+
+@keyframes bsfaHintBounceLeft {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(-5px, 0, 0); }
+}
+@keyframes bsfaChevronWave {
+  0%, 100% { opacity: 0.35; transform: translate3d(2px, 0, 0); }
+  50% { opacity: 1; transform: translate3d(-2px, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .install-arrow-hint,
+  .iah-chevrons span {
+    animation: none !important;
+  }
+}
