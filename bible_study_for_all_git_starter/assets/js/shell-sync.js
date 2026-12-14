@@ -390,7 +390,7 @@
         const tA = document.getElementById('tab-ig-android');
         const tI = document.getElementById('tab-ig-ios');
         if (tK) tK.textContent = isKo ? '💬 카카오톡' : '💬 KakaoTalk';
-        if (tA) tA.textContent = isKo ? '🤖 안드로이드' : '🤖 Android';
+        if (tA) tA.textContent = '🌐 Chrome';
         if (tI) tI.textContent = isKo ? '🍎 아이폰' : '🍎 iPhone';
         const pBtn = document.getElementById('btn-ig-prev-step');
         const nBtn = document.getElementById('btn-ig-next-step');
@@ -598,8 +598,8 @@
       }
 
       function openSmartInstallGuide(preferredTab) {
-        if (preferredTab) igActiveTab = preferredTab;
-        else igActiveTab = isKakaoInApp ? 'kakao' : (isAndroidDev ? 'android' : 'ios');
+        if (preferredTab && preferredTab !== 'kakao') igActiveTab = preferredTab;
+        else igActiveTab = isAndroidDev ? 'android' : 'ios';
         igShowManualAndroid = false;
         igActiveStep = 0;
         const modal = document.getElementById('ios-install-modal');
@@ -971,7 +971,7 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '1.7.1',
+          version: '0.0.2',
           titleKo: 'v1.7.1 업데이트 — 원터치 말씀·Q.T. 음성 읽어주기 (오디오 듣기)',
           titleEn: 'v1.7.1 Update — 1-Tap Study & Q.T. Audio Read-Aloud',
           highlightsKo: [
@@ -1038,6 +1038,9 @@
       document.getElementById('left-nav-updates')?.addEventListener('click', () => { closeLeftDrawer(); openWhatsNewSheet(); });
       document.getElementById('btn-close-release-modal')?.addEventListener('click', () => {
         document.getElementById('release-update-modal')?.classList.add('hidden');
+      });
+      document.getElementById('release-update-modal')?.addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) e.currentTarget.classList.add('hidden');
       });
 
       // Override "No, keep using browser" link inside Install Guide to remember choice for 7 days
@@ -1119,6 +1122,90 @@
       document.getElementById('btn-close-ios-install')?.addEventListener('click', markBrowserNudgeShownToday);
       document.getElementById('btn-done-ios-install')?.addEventListener('click', markBrowserNudgeShownToday);
       document.getElementById('btn-handoff-stay')?.addEventListener('click', markBrowserNudgeShownToday);
+
+      // =========================================================================
+      // v0.0.2c Dynamic "< < < 화면에 설치하세요!" Left-Panel Install Arrow Hint
+      // Disappears immediately on entering 성경공부 (#view-reader) OR after 10 min
+      // =========================================================================
+      (function initLeftInstallArrowHint() {
+        const HINT_DISMISSED_KEY = 'bsfa_install_arrow_dismissed';
+        const HINT_FIRST_SEEN_KEY = 'bsfa_install_arrow_first_seen_at';
+        const TEN_MIN_MS = 10 * 60 * 1000;
+        const hintEl = document.getElementById('left-install-arrow-hint');
+        const hintTxt = document.getElementById('lbl-install-arrow-hint');
+        const installRow = document.getElementById('left-nav-install');
+        if (!hintEl) return;
+
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        if (isStandalone) {
+          hintEl.classList.add('hidden');
+          return;
+        }
+
+        let firstSeen = 0;
+        try {
+          firstSeen = Number(localStorage.getItem(HINT_FIRST_SEEN_KEY) || 0);
+          if (!firstSeen) {
+            firstSeen = Date.now();
+            localStorage.setItem(HINT_FIRST_SEEN_KEY, String(firstSeen));
+          }
+        } catch (_) {
+          firstSeen = Date.now();
+        }
+
+        function dismissHint() {
+          try { sessionStorage.setItem(HINT_DISMISSED_KEY, '1'); } catch (_) {}
+          hintEl.classList.add('hidden');
+          if (installRow) installRow.classList.remove('has-install-hint');
+        }
+
+        function syncHintState() {
+          const isKo = state.lang === 'km';
+          if (hintTxt) hintTxt.textContent = isKo ? '화면에 설치하세요!' : 'Install to Screen!';
+
+          let dismissed = false;
+          try { dismissed = sessionStorage.getItem(HINT_DISMISSED_KEY) === '1'; } catch (_) {}
+          const expired = (Date.now() - firstSeen) >= TEN_MIN_MS;
+          const readerEl = document.getElementById('view-reader');
+          const inStudy = !!(readerEl && !readerEl.classList.contains('hidden'));
+
+          if (inStudy || expired || dismissed) {
+            dismissHint();
+            return;
+          }
+          hintEl.classList.remove('hidden');
+          if (installRow) installRow.classList.add('has-install-hint');
+        }
+
+        // Hide immediately if user enters 성경공부 (#view-reader becomes visible)
+        const readerTarget = document.getElementById('view-reader');
+        if (readerTarget && typeof MutationObserver !== 'undefined') {
+          new MutationObserver(() => {
+            if (!readerTarget.classList.contains('hidden')) dismissHint();
+          }).observe(readerTarget, { attributes: true, attributeFilter: ['class'] });
+        }
+
+        // Hide when user clicks Install Guide
+        installRow?.addEventListener('click', dismissHint);
+
+        // Re-sync whenever Left Drawer opens or language toggles
+        const leftBackdrop = document.getElementById('left-nav-drawer-backdrop');
+        if (leftBackdrop && typeof MutationObserver !== 'undefined') {
+          new MutationObserver(() => {
+            if (!leftBackdrop.classList.contains('hidden')) syncHintState();
+          }).observe(leftBackdrop, { attributes: true, attributeFilter: ['class'] });
+        }
+        document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => setTimeout(syncHintState, 60)));
+        document.getElementById('dock-lang')?.addEventListener('click', () => setTimeout(syncHintState, 60));
+
+        // Auto-expire timer at exact 10-minute mark
+        const remaining = TEN_MIN_MS - (Date.now() - firstSeen);
+        if (remaining > 0) {
+          setTimeout(dismissHint, remaining + 50);
+        }
+        syncHintState();
+      })();
+
 
       const urlParamsV120 = new URLSearchParams(window.location.search);
       const forcedInstallPopup = urlParamsV120.get('install') === '1';
@@ -1590,7 +1677,10 @@
         closeLeftDrawer();
         openCloudSyncModal();
       });
-      document.getElementById('btn-notes-cloud-sync')?.addEventListener('click', openCloudSyncModal);
+      document.getElementById('btn-notes-cloud-sync')?.addEventListener('click', () => {
+        if (typeof closeNotesDrawer === 'function') closeNotesDrawer(false);
+        openCloudSyncModal();
+      });
 
       document.getElementById('cloud-sync-file-input')?.addEventListener('change', async (e) => {
         const file = e.target.files && e.target.files[0];
@@ -2402,6 +2492,14 @@
             desc: isKo
               ? '오른쪽 아래 <strong>📝 노트</strong> 버튼으로 언제든 묵상을 적으세요. 왼쪽 메뉴의 <strong>☁️ 클라우드 동기화 코드</strong> 하나로 로그인 없이 휴대폰·태블릿·PC 어디서나 함께 볼 수 있어요!'
               : 'Tap <strong>📝 Notes</strong> anytime to journal. With one personal <strong>☁️ Cloud Sync Code</strong> in the Left Menu, your notes and progress appear everywhere—no login required!'
+          },
+          {
+            selector: '#btn-home',
+            scrollTop: true,
+            title: isKo ? '📲 홈 화면에 앱으로 설치하기' : '📲 Install onto Your Home Screen',
+            desc: isKo
+              ? '왼쪽 위 <strong>☰ 메뉴 → 📲 앱 설치 가이드</strong>를 눌러 Chrome이나 아이폰 Safari에서 <strong>화면에 설치</strong>해 두면, 바탕화면 아이콘을 한 번만 눌러 1초 만에 바로 열 수 있어요!'
+              : 'Open <strong>☰ Menu → 📲 Install Guide</strong> to <strong>install onto your Home Screen</strong> from Chrome or iPhone Safari for instant one-tap access anytime!'
           }
         ];
       }

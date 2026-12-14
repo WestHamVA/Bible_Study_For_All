@@ -27,7 +27,8 @@
   var SEG_PILL_CONTAINERS = [
     '.topbar-qt-pill-group',
     '.qt-plan-tabs',
-    '.modal-head-lang'
+    '.modal-head-lang',
+    '.modal-lang-bar .seg-control'
   ];
 
   var MODAL_BACKDROPS = [
@@ -134,6 +135,8 @@
     if (qtPlan === 'maeil') return 'maeil';
 
     if (container && container.classList.contains('modal-head-lang')) return 'accent';
+    if (container && container.classList.contains('ig-tabs')) return 'slate';
+    if (container && (container.classList.contains('prog-tabs') || (container.closest && container.closest('.modal-lang-bar')))) return 'prog';
     return 'surface';
   }
 
@@ -289,7 +292,8 @@
       'daily-qt-slot',
       'progress-modal-body',
       'notes-drawer-backdrop',
-      'bible-drawer-backdrop'
+      'bible-drawer-backdrop',
+      'aa-popover'
     ];
 
     watchIds.forEach(function (id) {
