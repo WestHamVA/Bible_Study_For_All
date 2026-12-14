@@ -1,4 +1,4 @@
-    // =========================================================================
+// =========================================================================
     // 16. v7 Floating Bottom Pill Auto-Hide + More Sheet + Weekly Install Popup
     // =========================================================================
     (function wireV7UxAndWeeklyInstall() {
@@ -512,7 +512,7 @@
             const waitNotice = (igActiveTab === 'android')
               ? `<div style="margin-top:8px;background:rgba(181,82,57,0.11);border:2px solid #B55239;border-radius:10px;padding:9px 11px;font-size:0.9rem;line-height:1.42;font-weight:800;color:#8E3621;">⏳ ${isKo ? '앱 아이콘이 바탕화면에 생성되기까지 10초~2분 정도 걸릴 수 있어요!' : 'The app icon can take 10s–2 min to appear on your phone!'}</div>`
               : (igActiveTab === 'ios'
-                ? `<div style="margin-top:8px;background:rgba(53,80,91,0.10);border:1.5px solid #35505B;border-radius:10px;padding:10px 12px;font-size:0.88rem;line-height:1.48;font-weight:700;color:var(--text);">🍎 ${isKo ? '아이폰은 <strong>Safari 하단 공유(${IOS_SHARE_INLINE_SVG}) → 맨 오른쪽 더 보기(⌄) → 살짝 내려서 홈 화면에 추가(＋) → 추가</strong> 순서대로 누르면 바탕화면에 앱이 생깁니다.' : 'On iPhone, tap <strong>Share (${IOS_SHARE_INLINE_SVG}) → far-right View More (⌄) → scroll down slightly &amp; tap Add to Home Screen (＋) → Add</strong> in Safari.'}</div>`
+                ? `<div style="margin-top:8px;background:rgba(53,80,91,0.10);border:1.5px solid #35505B;border-radius:10px;padding:10px 12px;font-size:0.88rem;line-height:1.48;font-weight:700;color:var(--text);">🍎 ${isKo ? `아이폰은 <strong>Safari 하단 공유(${IOS_SHARE_INLINE_SVG}) → 맨 오른쪽 더 보기(⌄) → 살짝 내려서 홈 화면에 추가(＋) → 추가</strong> 순서대로 누르면 바탕화면에 앱이 생깁니다.` : `On iPhone, tap <strong>Share (${IOS_SHARE_INLINE_SVG}) → far-right View More (⌄) → scroll down slightly &amp; tap Add to Home Screen (＋) → Add</strong> in Safari.`}</div>`
                 : '');
             const CHROME_STEP_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin:0 3px;" aria-hidden="true"><path d="M13 4H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M8 21h8"/><path d="M12 18v3"/><path d="M18 3v8"/><path d="M15 8l3 3 3-3"/></svg>';
             listEl.innerHTML = androidBrowserToggle + data.steps.map((txt, idx) => {
