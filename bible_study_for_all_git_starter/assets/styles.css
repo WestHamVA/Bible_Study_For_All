@@ -7251,3 +7251,111 @@ body.has-modal-lang-spot .v16-float-qt-tab {
     animation: none !important;
   }
 }
+
+/* =========================================================================
+   v0.0.2d High-Contrast Light Mode Install Guide + Main-Page Left Arrow Pill
+   ========================================================================= */
+
+/* Crisp, unmistakable contrast in Light Mode for Install Guide */
+#ios-install-modal .ig-tab {
+  color: #2B302C !important;
+  font-weight: 800;
+}
+#ios-install-modal .ig-tab.active {
+  background: #35505B !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 3px 10px rgba(53, 80, 91, 0.30) !important;
+}
+[data-theme="dark"] #ios-install-modal .ig-tab {
+  color: #C7C3BC !important;
+}
+[data-theme="dark"] #ios-install-modal .ig-tab.active {
+  background: #4E7282 !important;
+  color: #FFFFFF !important;
+}
+#ios-install-modal .ig-caption {
+  color: #161A18 !important;
+}
+#ios-install-modal .ig-step-item {
+  color: #262A27 !important;
+  background: #FFFFFF;
+  border-color: #D8D0C4;
+}
+#ios-install-modal .ig-step-item.active {
+  color: #141816 !important;
+  background: #FDF3EF !important;
+  border-color: #B55239 !important;
+  font-weight: 700;
+}
+#ios-install-modal .ig-step-num {
+  background: #E5DDD2;
+  color: #262A27;
+}
+#ios-install-modal .ig-step-item.active .ig-step-num {
+  background: #B55239;
+  color: #FFFFFF;
+}
+[data-theme="dark"] #ios-install-modal .ig-caption {
+  color: #F5F2EC !important;
+}
+[data-theme="dark"] #ios-install-modal .ig-step-item {
+  color: #DDD8D0 !important;
+  background: #232428;
+  border-color: #36383E;
+}
+[data-theme="dark"] #ios-install-modal .ig-step-item.active {
+  color: #FFFFFF !important;
+  background: rgba(201, 106, 80, 0.18) !important;
+  border-color: #D1745A !important;
+}
+[data-theme="dark"] #ios-install-modal .ig-step-num {
+  background: #35373D;
+  color: #EAE6DF;
+}
+#ios-install-modal #btn-done-ios-install {
+  color: #46423D;
+  font-weight: 600;
+}
+[data-theme="dark"] #ios-install-modal #btn-done-ios-install {
+  color: #C4BFB7;
+}
+
+/* Main-Page Floating "< < < 📲 화면에 설치하세요!" Arrow Pill (Left Edge) */
+.main-install-arrow-pill {
+  position: fixed;
+  left: 10px;
+  top: 66%;
+  z-index: 880;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px 9px 11px;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #B55239, #963B24);
+  color: #FFFFFF;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  box-shadow: 0 8px 22px rgba(150, 59, 36, 0.36), 0 2px 6px rgba(0, 0, 0, 0.14);
+  cursor: pointer;
+  animation: bsfaHintBounceLeft 1.45s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.main-install-arrow-pill:active {
+  transform: scale(0.96);
+}
+.main-install-arrow-pill.hidden {
+  display: none !important;
+}
+body.v16-drawer-open .main-install-arrow-pill,
+body.has-modal-lang-spot .main-install-arrow-pill {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .main-install-arrow-pill {
+    animation: none !important;
+  }
+}
