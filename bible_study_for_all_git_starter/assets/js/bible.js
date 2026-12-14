@@ -1164,26 +1164,6 @@
       }
       updateNotiUI(false);
 
-      // Auto-trigger bell if user hasn't opted in/out yet, or Monday reminder for 1st-time opt-out
-      if (!SUPPRESS_STAGING_ALERTS) setTimeout(() => {
-        try {
-          if (sessionStorage.getItem('bsfa_noti_prompted_session') === '1') return;
-        } catch (_) {}
-        const releaseModal = document.getElementById('release-update-modal');
-        if (releaseModal && !releaseModal.classList.contains('hidden')) return;
-
-        const { isMonday, dateKey } = getTodayMondayInfo();
-        let lastMonday = null;
-        try { lastMonday = localStorage.getItem(NOTI_MONDAY_KEY); } catch (_) {}
-        const decision = shouldAutoPromptNoti(getNotiOptIn(), getNotiNoCount(), isMonday, dateKey, lastMonday);
-        if (decision.show && modal) {
-          try { sessionStorage.setItem('bsfa_noti_prompted_session', '1'); } catch (_) {}
-          if (decision.isMondayReminder) {
-            try { localStorage.setItem(NOTI_MONDAY_KEY, dateKey); } catch (_) {}
-          }
-          updateNotiUI(decision.isMondayReminder);
-          modal.classList.remove('hidden');
-        }
-      }, 1200);
+      // Notification auto-popup removed per user request (never interrupts users).
     }
     wireNotiControls();

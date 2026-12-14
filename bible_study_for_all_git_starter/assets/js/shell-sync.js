@@ -116,26 +116,7 @@
         document.getElementById('btn-install-app')?.click();
       });
 
-      if (!isStandaloneApp && wkModal) {
-        setTimeout(() => {
-          try {
-            const lastAt = parseInt(localStorage.getItem(WK_INSTALL_KEY) || '0', 10) || 0;
-            if (Date.now() - lastAt < SEVEN_DAYS_MS) return;
-          } catch (_) {}
-
-          // Never interrupt if Update popup or Notification prompt is already visible
-          const busyIds = ['release-update-modal', 'noti-opt-modal', 'ios-install-modal', 'cloud-sync-prompt-modal', 'cloud-sync-modal'];
-          const anyOpen = busyIds.some(id => {
-            const el = document.getElementById(id);
-            return el && !el.classList.contains('hidden');
-          });
-          if (anyOpen) return;
-
-          try { localStorage.setItem(WK_INSTALL_KEY, String(Date.now())); } catch (_) {}
-          syncV7Labels();
-          wkModal.classList.remove('hidden');
-        }, 2600);
-      }
+      // Weekly install auto-popup removed — Install Guide opens only when clicked in Menu.
     })();
 
     (function wireShellSyncAndTips() {
@@ -165,9 +146,7 @@
       const heroClose = document.getElementById('btn-install-hero-close');
       const isStandalonePwa = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
       const dismissedUntil = Number(localStorage.getItem('bsfa_install_banner_dismissed') || 0);
-      if (heroBanner && !isStandalonePwa && Date.now() > dismissedUntil) {
-        heroBanner.classList.remove('hidden');
-      }
+      // Top install hero banner disabled — Install Guide opens only when clicked in Menu.
       if (heroCta) {
         heroCta.addEventListener('click', () => {
           document.getElementById('btn-install-app')?.click();
@@ -341,48 +320,52 @@
         return {
           steps: isKo
             ? [
-                'Safari 맨 아래 주소창 왼쪽의 메뉴(≡) 버튼을 누르세요. ([ ≡  주소 ])',
-                '"공유 (□↑)"를 누른 뒤, 아이콘 줄 맨 오른쪽의 "⋯ 더 보기 (View More)"를 누르세요.',
-                '펼쳐진 목록에서 "＋ 홈 화면에 추가 (Add to Home Screen)"를 누르세요.',
-                '"추가 (Add)" 버튼을 누르면 아이폰 바탕화면에 앱 아이콘이 완성돼요!'
+                'Safari 맨 아래의 "공유 (□↑)" 버튼을 누르세요. (네모 위로 화살표 모양)',
+                '올라온 메뉴에서 "⋯ 더 보기 (View More)"를 누르세요.',
+                '목록에서 "＋ 홈 화면에 추가 (Add to Home Screen)"를 누르세요.',
+                '오른쪽 위의 "추가 (Add)"를 누르면 아이폰 바탕화면에 앱 아이콘이 완성돼요!'
               ]
             : [
-                'In Safari, tap the menu button (≡) on the LEFT side of the bottom address bar.',
-                'Tap "Share (□↑)", then tap "⋯ View More" on the far right of the icon row.',
-                'From the expanded menu, tap "＋ Add to Home Screen".',
-                'Tap "Add" to save the app icon to your Home Screen!'
+                'Tap the "Share (□↑)" button at the bottom of Safari (square with an arrow pointing up).',
+                'In the menu that pops up, tap "⋯ View More".',
+                'Tap "＋ Add to Home Screen" from the list.',
+                'Tap "Add" in the top-right corner — the app icon is now on your Home Screen!'
               ],
           frames: [
-            `<div class="ig-bar-top"><span>Safari</span><span>iOS</span></div>
-             <div class="ig-mock-body"><div style="font-size:11px;font-weight:700;color:#35505B;">Bible Study For All</div><div style="font-size:9px;color:#78716C;">${isKo ? '주소창 왼쪽 ≡ 버튼 터치' : 'Tap ≡ on left of address bar'}</div></div>
-             <div class="ig-bar-bottom" style="justify-content:center;gap:6px;"><span style="background:rgba(0,0,0,0.07);padding:3px 10px;border-radius:999px;font-size:8.5px;display:inline-flex;align-items:center;gap:6px;"><span class="ig-pulse-target" style="padding:1px 5px;font-size:10px;">≡</span><span>westhamva.github.io</span></span></div>`,
-            `<div class="ig-bar-top"><span>Safari</span><span>${isKo ? '공유 → 맨 오른쪽 더 보기' : 'Share → Far-right View More'}</span></div>
+            `<div class="ig-bar-top"><span>Safari</span><span>1 / 4</span></div>
              <div class="ig-mock-body">
-               <div class="ig-mock-sheet" style="padding:6px;">
-                 <div style="display:flex;align-items:center;justify-content:space-between;gap:3px;width:100%;">
-                   <span style="font-size:8px;padding:4px 4px;background:rgba(0,0,0,0.05);border-radius:6px;">${isKo ? '복사' : 'Copy'}</span>
-                   <span style="font-size:8px;padding:4px 4px;background:rgba(0,0,0,0.05);border-radius:6px;">${isKo ? '읽기' : 'Read'}</span>
-                   <span style="font-size:8px;padding:4px 4px;background:rgba(0,0,0,0.05);border-radius:6px;">${isKo ? '책갈피' : 'Mark'}</span>
-                   <span style="font-size:8px;padding:4px 4px;background:rgba(0,0,0,0.05);border-radius:6px;">${isKo ? '찾기' : 'Find'}</span>
-                   <span class="ig-pulse-target" style="font-size:8px;padding:4px 5px;">${isKo ? '더 보기' : 'More'}</span>
-                 </div>
+               <div style="font-size:12px;font-weight:800;color:#35505B;">Bible Study For All</div>
+               <div style="font-size:10px;color:#57534E;font-weight:700;">${isKo ? '맨 아래 공유(□↑) 버튼 터치!' : 'Tap Share (□↑) at the bottom!'}</div>
+             </div>
+             <div class="ig-bar-bottom" style="justify-content:space-around;">
+               <span style="opacity:0.45;">‹</span>
+               <span style="opacity:0.45;">›</span>
+               <span class="ig-pulse-target" style="padding:3px 9px;font-size:11px;font-weight:800;">□↑ ${isKo ? '공유' : 'Share'}</span>
+               <span style="opacity:0.45;">📖</span>
+               <span style="opacity:0.45;">❐</span>
+             </div>`,
+            `<div class="ig-bar-top"><span>${isKo ? '공유 메뉴' : 'Share Menu'}</span><span>2 / 4</span></div>
+             <div class="ig-mock-body">
+               <div class="ig-mock-sheet" style="padding:8px;">
+                 <div class="ig-mock-row" style="opacity:0.55;font-size:9.5px;">${isKo ? '복사 · 책갈피 · 찾기' : 'Copy · Bookmark · Find'}</div>
+                 <div class="ig-mock-row hot" style="margin-top:4px;"><span class="ig-pulse-target" style="font-size:10.5px;font-weight:800;padding:4px 10px;">⋯ ${isKo ? '더 보기 (View More)' : 'View More'}</span></div>
                </div>
              </div>
-             <div class="ig-bar-bottom" style="justify-content:center;"><span style="font-size:8.5px;">[ ≡  westhamva.github.io ]</span></div>`,
-            `<div class="ig-bar-top"><span>Safari</span><span>${isKo ? '더 보기 메뉴' : 'More Actions'}</span></div>
+             <div class="ig-bar-bottom" style="justify-content:center;"><span style="font-size:9.5px;color:#57534E;">${isKo ? '"더 보기"를 눌러 전체 메뉴 열기' : 'Tap "View More" to see all actions'}</span></div>`,
+            `<div class="ig-bar-top"><span>${isKo ? '더 보기 목록' : 'More Actions'}</span><span>3 / 4</span></div>
              <div class="ig-mock-body">
-               <div class="ig-mock-sheet">
-                 <div class="ig-mock-row">${isKo ? '책갈피 추가' : 'Add Bookmark'}</div>
-                 <div class="ig-mock-row hot"><span class="ig-pulse-target" style="font-size:9px;">＋ ${isKo ? '홈 화면에 추가' : 'Add to Home Screen'}</span></div>
+               <div class="ig-mock-sheet" style="padding:8px;">
+                 <div class="ig-mock-row" style="opacity:0.55;font-size:9.5px;">${isKo ? '책갈피 추가' : 'Add Bookmark'}</div>
+                 <div class="ig-mock-row hot" style="margin-top:4px;"><span class="ig-pulse-target" style="font-size:10.5px;font-weight:800;padding:4px 9px;">＋ ${isKo ? '홈 화면에 추가' : 'Add to Home Screen'}</span></div>
                </div>
              </div>
-             <div class="ig-bar-bottom" style="justify-content:center;"><span style="font-size:8.5px;">[ ≡  westhamva.github.io ]</span></div>`,
-            `<div class="ig-bar-top"><span>${isKo ? '취소' : 'Cancel'}</span><span>${isKo ? '홈 화면에 추가' : 'Add to Home'}</span><span class="ig-pulse-target" style="font-size:9.5px;">${isKo ? '추가' : 'Add'}</span></div>
+             <div class="ig-bar-bottom" style="justify-content:center;"><span style="font-size:9.5px;color:#57534E;">${isKo ? '"홈 화면에 추가" 터치!' : 'Tap "Add to Home Screen"!'}</span></div>`,
+            `<div class="ig-bar-top"><span>${isKo ? '취소' : 'Cancel'}</span><span style="font-weight:800;">${isKo ? '홈 화면에 추가' : 'Add to Home'}</span><span class="ig-pulse-target" style="font-size:10.5px;font-weight:800;padding:2px 8px;">${isKo ? '추가' : 'Add'}</span></div>
              <div class="ig-mock-body">
-               <div style="width:36px;height:36px;border-radius:9px;background:#35505B;color:#FAF7F2;display:grid;place-items:center;font-weight:800;font-size:14px;">✝</div>
-               <div style="font-size:10px;font-weight:700;">Bible Study For All</div>
+               <div style="width:42px;height:42px;border-radius:11px;background:#35505B;color:#FAF7F2;display:grid;place-items:center;font-weight:800;font-size:17px;box-shadow:0 4px 12px rgba(53,80,91,0.28);">✝</div>
+               <div style="font-size:11px;font-weight:800;margin-top:4px;">Bible Study For All</div>
              </div>
-             <div class="ig-bar-bottom"><span style="font-size:9px;color:#57534E;">${isKo ? '"추가" 버튼을 누르면 완성!' : 'Tap "Add" to finish!'}</span></div>`
+             <div class="ig-bar-bottom" style="justify-content:center;"><span style="font-size:9.5px;font-weight:700;color:#35505B;">${isKo ? '오른쪽 위 "추가"를 누르면 끝!' : 'Tap "Add" at top-right — Done!'}</span></div>`
           ]
         };
       }
@@ -521,7 +504,7 @@
             const waitNotice = (igActiveTab === 'android')
               ? `<div style="margin-top:8px;background:rgba(181,82,57,0.11);border:2px solid #B55239;border-radius:10px;padding:9px 11px;font-size:0.9rem;line-height:1.42;font-weight:800;color:#8E3621;">⏳ ${isKo ? '앱 아이콘이 바탕화면에 생성되기까지 10초~2분 정도 걸릴 수 있어요!' : 'The app icon can take 10s–2 min to appear on your phone!'}</div>`
               : (igActiveTab === 'ios'
-                ? `<div style="margin-top:8px;background:rgba(53,80,91,0.10);border:1.5px solid #35505B;border-radius:10px;padding:10px 12px;font-size:0.88rem;line-height:1.48;font-weight:700;color:var(--text);">🍎 ${isKo ? '아이폰(iOS)은 버튼으로 자동 설치되지 않아요. 위 안내대로 <strong>Safari 하단 공유(↑) → 홈 화면에 추가</strong>를 직접 눌러야 아이콘이 생깁니다.' : 'iPhone cannot auto-install from a button. Follow the steps above: tap <strong>Safari Share (↑) → Add to Home Screen</strong> to add the app icon.'}</div>`
+                ? `<div style="margin-top:8px;background:rgba(53,80,91,0.10);border:1.5px solid #35505B;border-radius:10px;padding:10px 12px;font-size:0.88rem;line-height:1.48;font-weight:700;color:var(--text);">🍎 ${isKo ? '아이폰은 <strong>Safari 하단 공유(□↑) → 더 보기(⋯) → 홈 화면에 추가(＋) → 추가</strong> 순서대로 누르면 바탕화면에 앱이 생깁니다.' : 'On iPhone, simply tap <strong>Share (□↑) → View More (⋯) → Add to Home Screen (＋) → Add</strong> in Safari to place the app on your Home Screen.'}</div>`
                 : '');
             const CHROME_STEP_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin:0 3px;" aria-hidden="true"><path d="M13 4H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M8 21h8"/><path d="M12 18v3"/><path d="M18 3v8"/><path d="M15 8l3 3 3-3"/></svg>';
             listEl.innerHTML = androidBrowserToggle + data.steps.map((txt, idx) => {
@@ -603,7 +586,7 @@
           const curSteps = (getInstallGuideData(igActiveTab, state.lang === 'km').frames || []).length || 3;
           igActiveStep = (igActiveStep + 1) % curSteps;
           renderInstallGuideModal();
-        }, 4200);
+        }, 5500);
       }
 
       function openSmartInstallGuide(preferredTab) {
@@ -1137,34 +1120,13 @@
       if (isKakaoInApp) {
         syncLeftDrawerCopy();
         document.getElementById('kakao-escape-modal')?.classList.remove('hidden');
-      } else if (!isStandalonePwa) {
-        if (forcedInstallPopup) {
-          try {
-            const clean = new URL(window.location.href);
-            clean.searchParams.delete('install');
-            history.replaceState(history.state, '', clean.pathname + clean.search);
-          } catch (_) {}
-        }
-        if (forcedInstallPopup || (!isLocalSmoke && !nudgedToday)) {
-          setTimeout(async () => {
-            markBrowserNudgeShownToday();
-            const alreadyInstalled = !isIosDev && (await detectInstalledApp());
-            if (alreadyInstalled) {
-              showPostInstallHandoff(true);
-            } else {
-              if (forcedInstallPopup && isAndroidDev && !window.__bsfaDeferredPrompt) {
-                igWaitingForNativePrompt = true;
-                if (igWaitTimer) clearTimeout(igWaitTimer);
-                igWaitTimer = setTimeout(() => {
-                  igWaitingForNativePrompt = false;
-                  const m = document.getElementById('ios-install-modal');
-                  if (m && !m.classList.contains('hidden') && igActiveTab === 'android') renderInstallGuideModal();
-                }, 1800);
-              }
-              openSmartInstallGuide(isAndroidDev ? 'android' : 'ios');
-            }
-          }, 320);
-        }
+      } else if (!isStandalonePwa && forcedInstallPopup) {
+        try {
+          const clean = new URL(window.location.href);
+          clean.searchParams.delete('install');
+          history.replaceState(history.state, '', clean.pathname + clean.search);
+        } catch (_) {}
+        openSmartInstallGuide(isAndroidDev ? 'android' : 'ios');
       }
 
       document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => {
