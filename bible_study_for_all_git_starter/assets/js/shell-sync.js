@@ -317,49 +317,56 @@
             ]
           };
         }
+        const IOS_SHARE_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;flex-shrink:0;" aria-hidden="true"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M8 10H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-3"/></svg>';
+        const VIEW_MORE_DOWN_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
         return {
           steps: isKo
             ? [
-                'Safari 맨 아래의 "공유 (□↑)" 버튼을 누르세요. (네모 위로 화살표 모양)',
-                '올라온 메뉴에서 "⋯ 더 보기 (View More)"를 누르세요.',
-                '목록에서 "＋ 홈 화면에 추가 (Add to Home Screen)"를 누르세요.',
+                'Safari 맨 아래의 "공유" 버튼([[IOS_SHARE]])을 누르세요. (네모 위로 화살표 모양)',
+                '가로로 4개 아이콘이 뜨면 맨 오른쪽의 "더 보기 (⌄ 아래 화살표)"를 누르세요.',
+                '화면을 아래로 살짝 내리면 보이는 "＋ 홈 화면에 추가 (Add to Home Screen)"를 누르세요.',
                 '오른쪽 위의 "추가 (Add)"를 누르면 아이폰 바탕화면에 앱 아이콘이 완성돼요!'
               ]
             : [
-                'Tap the "Share (□↑)" button at the bottom of Safari (square with an arrow pointing up).',
-                'In the menu that pops up, tap "⋯ View More".',
-                'Tap "＋ Add to Home Screen" from the list.',
+                'Tap the "Share" button ([[IOS_SHARE]]) at the bottom of Safari (square with an arrow pointing up).',
+                'When the row of 4 icons pops up, tap "View More (⌄)" on the far right.',
+                'Scroll down just a little bit and tap "＋ Add to Home Screen".',
                 'Tap "Add" in the top-right corner — the app icon is now on your Home Screen!'
               ],
           frames: [
             `<div class="ig-bar-top"><span>Safari</span><span>1 / 4</span></div>
              <div class="ig-mock-body">
                <div style="font-size:12px;font-weight:800;color:#35505B;">Bible Study For All</div>
-               <div style="font-size:10px;color:#57534E;font-weight:700;">${isKo ? '맨 아래 공유(□↑) 버튼 터치!' : 'Tap Share (□↑) at the bottom!'}</div>
+               <div style="font-size:10px;color:#57534E;font-weight:700;">${isKo ? '맨 아래 공유 버튼 터치!' : 'Tap Share at the bottom!'}</div>
              </div>
              <div class="ig-bar-bottom" style="justify-content:space-around;">
-               <span style="opacity:0.45;">‹</span>
-               <span style="opacity:0.45;">›</span>
-               <span class="ig-pulse-target" style="padding:3px 9px;font-size:11px;font-weight:800;">□↑ ${isKo ? '공유' : 'Share'}</span>
-               <span style="opacity:0.45;">📖</span>
-               <span style="opacity:0.45;">❐</span>
+               <span style="opacity:0.4;">‹</span>
+               <span style="opacity:0.4;">›</span>
+               <span class="ig-pulse-target" style="padding:3px 9px;font-size:10.5px;font-weight:800;display:inline-flex;align-items:center;gap:4px;">${IOS_SHARE_SVG}<span>${isKo ? '공유' : 'Share'}</span></span>
+               <span style="opacity:0.4;">📖</span>
+               <span style="opacity:0.4;">❐</span>
              </div>`,
             `<div class="ig-bar-top"><span>${isKo ? '공유 메뉴' : 'Share Menu'}</span><span>2 / 4</span></div>
              <div class="ig-mock-body">
-               <div class="ig-mock-sheet" style="padding:8px;">
-                 <div class="ig-mock-row" style="opacity:0.55;font-size:9.5px;">${isKo ? '복사 · 책갈피 · 찾기' : 'Copy · Bookmark · Find'}</div>
-                 <div class="ig-mock-row hot" style="margin-top:4px;"><span class="ig-pulse-target" style="font-size:10.5px;font-weight:800;padding:4px 10px;">⋯ ${isKo ? '더 보기 (View More)' : 'View More'}</span></div>
+               <div class="ig-mock-sheet" style="padding:7px 5px;">
+                 <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%;text-align:center;align-items:center;">
+                   <div style="background:rgba(0,0,0,0.05);border-radius:8px;padding:5px 2px;font-size:7.5px;opacity:0.65;">📋<br/>${isKo ? '복사' : 'Copy'}</div>
+                   <div style="background:rgba(0,0,0,0.05);border-radius:8px;padding:5px 2px;font-size:7.5px;opacity:0.65;">🔖<br/>${isKo ? '책갈피' : 'Mark'}</div>
+                   <div style="background:rgba(0,0,0,0.05);border-radius:8px;padding:5px 2px;font-size:7.5px;opacity:0.65;">🔍<br/>${isKo ? '찾기' : 'Find'}</div>
+                   <div class="ig-pulse-target" style="border-radius:8px;padding:5px 2px;font-size:7.5px;font-weight:800;line-height:1.15;">${VIEW_MORE_DOWN_SVG}<br/>${isKo ? '더 보기' : 'View More'}</div>
+                 </div>
                </div>
              </div>
-             <div class="ig-bar-bottom" style="justify-content:center;"><span style="font-size:9.5px;color:#57534E;">${isKo ? '"더 보기"를 눌러 전체 메뉴 열기' : 'Tap "View More" to see all actions'}</span></div>`,
+             <div class="ig-bar-bottom" style="justify-content:center;"><span style="font-size:9px;color:#57534E;">${isKo ? '맨 오른쪽 "더 보기(⌄)" 터치!' : 'Tap far-right "View More (⌄)"!'}</span></div>`,
             `<div class="ig-bar-top"><span>${isKo ? '더 보기 목록' : 'More Actions'}</span><span>3 / 4</span></div>
              <div class="ig-mock-body">
-               <div class="ig-mock-sheet" style="padding:8px;">
-                 <div class="ig-mock-row" style="opacity:0.55;font-size:9.5px;">${isKo ? '책갈피 추가' : 'Add Bookmark'}</div>
-                 <div class="ig-mock-row hot" style="margin-top:4px;"><span class="ig-pulse-target" style="font-size:10.5px;font-weight:800;padding:4px 9px;">＋ ${isKo ? '홈 화면에 추가' : 'Add to Home Screen'}</span></div>
+               <div class="ig-mock-sheet" style="padding:7px 8px;">
+                 <div style="font-size:8.5px;color:#B55239;font-weight:800;margin-bottom:4px;">↓ ${isKo ? '아래로 살짝 내리기' : 'Scroll down a little'}</div>
+                 <div class="ig-mock-row" style="opacity:0.5;font-size:9px;">${isKo ? '책갈피 추가' : 'Add Bookmark'}</div>
+                 <div class="ig-mock-row hot" style="margin-top:4px;"><span class="ig-pulse-target" style="font-size:10px;font-weight:800;padding:4px 8px;">＋ ${isKo ? '홈 화면에 추가' : 'Add to Home Screen'}</span></div>
                </div>
              </div>
-             <div class="ig-bar-bottom" style="justify-content:center;"><span style="font-size:9.5px;color:#57534E;">${isKo ? '"홈 화면에 추가" 터치!' : 'Tap "Add to Home Screen"!'}</span></div>`,
+             <div class="ig-bar-bottom" style="justify-content:center;"><span style="font-size:9px;color:#57534E;">${isKo ? '"홈 화면에 추가" 터치!' : 'Tap "Add to Home Screen"!'}</span></div>`,
             `<div class="ig-bar-top"><span>${isKo ? '취소' : 'Cancel'}</span><span style="font-weight:800;">${isKo ? '홈 화면에 추가' : 'Add to Home'}</span><span class="ig-pulse-target" style="font-size:10.5px;font-weight:800;padding:2px 8px;">${isKo ? '추가' : 'Add'}</span></div>
              <div class="ig-mock-body">
                <div style="width:42px;height:42px;border-radius:11px;background:#35505B;color:#FAF7F2;display:grid;place-items:center;font-weight:800;font-size:17px;box-shadow:0 4px 12px rgba(53,80,91,0.28);">✝</div>
@@ -486,7 +493,8 @@
           if (igActiveStep >= totalIgSteps) igActiveStep = 0;
 
           if (screenEl) screenEl.innerHTML = data.frames[igActiveStep] || data.frames[0];
-          if (capEl) capEl.textContent = `${igActiveStep + 1}. ${data.steps[igActiveStep] || ''}`;
+          const IOS_SHARE_INLINE_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin:0 2px;display:inline-block;" aria-hidden="true"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M8 10H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-3"/></svg>';
+          if (capEl) capEl.innerHTML = `${igActiveStep + 1}. ${escapeHtml(data.steps[igActiveStep] || '').replace(/\[\[IOS_SHARE\]\]/g, IOS_SHARE_INLINE_SVG)}`;
 
           document.querySelectorAll('[data-ig-step]').forEach(d => {
             const stepIdx = Number(d.dataset.igStep);
@@ -504,11 +512,11 @@
             const waitNotice = (igActiveTab === 'android')
               ? `<div style="margin-top:8px;background:rgba(181,82,57,0.11);border:2px solid #B55239;border-radius:10px;padding:9px 11px;font-size:0.9rem;line-height:1.42;font-weight:800;color:#8E3621;">⏳ ${isKo ? '앱 아이콘이 바탕화면에 생성되기까지 10초~2분 정도 걸릴 수 있어요!' : 'The app icon can take 10s–2 min to appear on your phone!'}</div>`
               : (igActiveTab === 'ios'
-                ? `<div style="margin-top:8px;background:rgba(53,80,91,0.10);border:1.5px solid #35505B;border-radius:10px;padding:10px 12px;font-size:0.88rem;line-height:1.48;font-weight:700;color:var(--text);">🍎 ${isKo ? '아이폰은 <strong>Safari 하단 공유(□↑) → 더 보기(⋯) → 홈 화면에 추가(＋) → 추가</strong> 순서대로 누르면 바탕화면에 앱이 생깁니다.' : 'On iPhone, simply tap <strong>Share (□↑) → View More (⋯) → Add to Home Screen (＋) → Add</strong> in Safari to place the app on your Home Screen.'}</div>`
+                ? `<div style="margin-top:8px;background:rgba(53,80,91,0.10);border:1.5px solid #35505B;border-radius:10px;padding:10px 12px;font-size:0.88rem;line-height:1.48;font-weight:700;color:var(--text);">🍎 ${isKo ? '아이폰은 <strong>Safari 하단 공유(${IOS_SHARE_INLINE_SVG}) → 맨 오른쪽 더 보기(⌄) → 살짝 내려서 홈 화면에 추가(＋) → 추가</strong> 순서대로 누르면 바탕화면에 앱이 생깁니다.' : 'On iPhone, tap <strong>Share (${IOS_SHARE_INLINE_SVG}) → far-right View More (⌄) → scroll down slightly &amp; tap Add to Home Screen (＋) → Add</strong> in Safari.'}</div>`
                 : '');
             const CHROME_STEP_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin:0 3px;" aria-hidden="true"><path d="M13 4H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M8 21h8"/><path d="M12 18v3"/><path d="M18 3v8"/><path d="M15 8l3 3 3-3"/></svg>';
             listEl.innerHTML = androidBrowserToggle + data.steps.map((txt, idx) => {
-              let rendered = escapeHtml(txt);
+              let rendered = escapeHtml(txt).replace(/\[\[IOS_SHARE\]\]/g, IOS_SHARE_INLINE_SVG);
               if (igActiveTab === 'android' && igAndroidBrowser === 'chrome' && idx === 0) {
                 rendered = rendered
                   .replace('&quot;설치 및 바로가기 만들기', CHROME_STEP_SVG + '&quot;설치 및 바로가기 만들기')
