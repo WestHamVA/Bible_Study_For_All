@@ -1,4 +1,4 @@
-    // =========================================================================
+ // =========================================================================
     // 1. Canonical 66-Book Metadata & Section Grouping
     // =========================================================================
     const BIBLE_BOOKS = [
@@ -80,7 +80,7 @@
         searchPlaceholder: 'Search book, chapter, or verse (e.g. Genesis 15, Rom 8)...',
         ot: 'Old Testament',
         nt: 'New Testament',
-        modes: { full: 'Full Book', chapter: 'Chapter', disect: 'Disect' },
+        modes: { full: 'Full Book', chapter: 'Chapter', disect: 'Verse-by-Verse' },
         continueReading: 'Continue Reading',
         books: 'Books',
         chapterLabel: 'Chapter',
@@ -832,7 +832,7 @@
       document.getElementById('bottom-dock').classList.remove('dock-hidden');
       document.body.classList.add('in-reader');
       document.getElementById('aa-popover').classList.remove('open');
-      document.getElementById('progress-bar').style.width = '0%';
+      const _pb0 = document.getElementById('progress-bar'); if (_pb0) _pb0.style.width = '0%';
       const backBtn = document.getElementById('btn-back-library');
       if (backBtn) backBtn.classList.add('hidden');
       const stickyTitle = document.getElementById('sticky-passage-title');
@@ -1457,7 +1457,7 @@
           label = isKo ? '❓ 말씀 질문' : '❓ Questions';
         } else if (card.classList.contains('card-thinking') || /critical|thinking|적용|생각/i.test(rawText)) {
           kind = 'thinking';
-          label = isKo ? '💭 Critical Thinking' : '💭 Critical Thinking';
+          label = isKo ? '💭 삶에 적용하기' : '💭 Critical Thinking';
         } else if (card.classList.contains('leader-section') || /리더|leader/i.test(rawText)) {
           kind = 'leader';
           label = isKo ? '🔑 리더 해설' : '🔑 Leader';
@@ -1920,6 +1920,5 @@
       if (document.getElementById('view-reader').classList.contains('hidden')) return;
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
       const pct = docHeight > 0 ? Math.min(100, (window.scrollY / docHeight) * 100) : 0;
-      document.getElementById('progress-bar').style.width = pct + '%';
+      const _pb = document.getElementById('progress-bar'); if (_pb) _pb.style.width = pct + '%';
     }, { passive: true });
-

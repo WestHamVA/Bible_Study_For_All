@@ -1,44 +1,46 @@
 {
-  "version": "0.0.2",
+  "version": "0.0.3",
   "userFacing": true,
-  "releaseDate": "2026-12-13",
-  "releasedAt": "2026-12-13",
-  "titleKo": "v0.0.2 업데이트 — ESV 영어 성경(KJV 자동 전환), 스프링 모션 UI & 본문 서식 개선",
-  "titleEn": "v0.0.2 Update — Official ESV Bible (Auto KJV Fallback), Spring Motion UI & Study Guide Fixes",
-  "messageKo": "공식 ESV 영어 성경(오프라인/제한 시 KJV 자동 전환)과 개역한글·한/영 병행 보기, 스프링 물리 모션 UI, 1,061+개 성경공부 본문 서식 교정, 업데이트 안내 및 아이폰 설치 가이드를 개선했습니다.",
-  "messageEn": "Introducing official ESV as the primary English Bible with seamless KJV fallback alongside 개역한글 and 한/영 parallel view, spring-physics graphical motion UI, formatting fixes across 1,061+ study guides, and improved Update modal & iPhone install guidance.",
+  "releaseDate": "2026-12-14",
+  "releasedAt": "2026-12-14",
+  "titleKo": "v0.0.3 업데이트 — 편안한 글래스 상단바, 시니어 맞춤 터치 & 설치 가이드 개선",
+  "titleEn": "v0.0.3 Update — Scroll-Reactive Glass Topbar, 44px Senior Tap Targets & Install Guide Polish",
+  "messageKo": "스크롤에 반응하는 깔끔한 글래스 상단바와 44px 넉넉한 터치 버튼, 내 속도에 맞춰 천천히 볼 수 있는 아이폰·갤럭시 설치 가이드, 카카오톡 탈출 수동 안내, 그리고 더 쉽고 따뜻한 한국어·영어 문구로 다듬었습니다.",
+  "messageEn": "Refined for effortless everyday reading with a scroll-reactive glass topbar, comfortable 44px senior-friendly tap targets, a manual-pace iPhone & Galaxy install guide, KakaoTalk fallback exit instructions, and clearer Korean and English wording throughout.",
   "highlightsKo": [
-    "📖 공식 ESV 영어 성경 + KJV 자동 전환 & 한/영 병행 보기: 영어 성경 기본 번역본을 공식 Crossway ESV로 업그레이드하고, 오프라인이나 일시 연결 불가 시 KJV로 끊김 없이 자동 전환됩니다. 개역한글 기본 보기와 한/영 병행 보기도 그대로 지원합니다.",
-    "✨ 스프링 물리 그래픽 모션 UI: 플로팅 글래스 상단바 필, 슬라이딩 탭, 스프링 드로어 등 부드러운 스프링 물리 기반 인터랙션을 적용했습니다.",
-    "📝 1,061+개 성경공부 본문 서식 교정: 레위기 7장 등 번호 질문이 한 줄로 합쳐지거나 원시 불릿 기호가 노출되던 서식 오류를 전반적으로 수정했습니다.",
-    "📲 업데이트 안내창 & 아이폰 홈 화면 설치 가이드 개선: 업데이트 모달 표시 오류를 수정하고 아이폰 홈 화면 추가 단계를 더 명확하게 안내합니다."
+    "✨ 스크롤 반응형 글래스 상단바 & 44px 넉넉한 터치 영역: 화면을 내릴 때 자연스럽게 정리되는 상단바와 누르기 편한 버튼 크기로 읽기 편안함을 높였습니다.",
+    "📲 내 속도에 맞추는 아이폰·갤럭시 설치 가이드: 안내 화면이 자동으로 넘어가지 않도록 개선해 천천히 읽고 따라할 수 있으며, 갤럭시(Chrome · 삼성 인터넷) 전환도 바로 보입니다.",
+    "💬 카카오톡 외부 브라우저 수동 탈출 안내: 자동 전환이 지연될 때 바로 '⋮ → 다른 브라우저로 열기' 안내가 표시되고, 원하시면 창을 닫고 지금 바로 읽으실 수도 있습니다.",
+    "🌿 더 쉽고 따뜻한 한/영 문구 정리: '삶에 적용하기', '내 노트 안전 보관', '글자 크기', '알림 받기/끄기', '절' 입력칸 등 어려운 영어 표현과 기술 용어를 친근하게 다듬었습니다."
   ],
   "highlightsEn": [
-    "📖 Official ESV Primary English Bible with Auto KJV Fallback + 개역한글 & 한/영 Parallel View: Read English passages in the official Crossway ESV with automatic, seamless KJV fallback when offline or unavailable, alongside native 개역한글 and 한/영 parallel reading.",
-    "✨ Modern Spring-Physics Graphical Motion UI: Added a floating glass topbar pill, sliding tabs, and responsive spring-physics drawers across the app.",
-    "📝 Study Guide Formatting Fixes (1,061+ Guides): Fixed merged numbered questions and raw bullet formatting issues across 1,061+ study guides (including Leviticus 7).",
-    "📲 Update Modal & iPhone Install Guidance: Fixed Update modal notes display and refined iPhone Home Screen installation instructions for clearer setup."
+    "✨ Scroll-Reactive Glass Topbar & 44px Senior-Friendly Tap Targets: Smooth glass topbar behavior and generous touch targets make browsing and reading comfortable on every screen.",
+    "📲 Manual-Pace iPhone & Galaxy Install Guide: Disabled automatic step flipping so you can read at your own pace, with an instant Chrome / Samsung Internet toggle and clearer iPhone Safari Share confirmation.",
+    "💬 KakaoTalk Fallback Exit & Close Option: Shows clear manual browser-switch instructions if automatic redirect stalls, plus clean close/read-here controls.",
+    "🌿 Clearer Korean & English Wording: Replaced technical jargon with plain, welcoming labels including Verse-by-Verse, Safe Note Backup, Text Size, and localized verse jump placeholders."
   ],
   "changesKo": [
-    "공식 Crossway ESV API를 영어 기본 성경으로 적용하고 실패 시 로컬 KJV로 자동 전환되도록 구성했습니다.",
-    "개역한글 기본 보기, ESV, 한/영 3단 전환 및 대한성서공회 개역개정·ESV 외부 링크를 유지했습니다.",
-    "플로팅 글래스 상단바 필, 슬라이딩 탭, 스프링 드로어 등 스프링 물리 모션 UI(motion.js)를 적용했습니다.",
-    "1,061+개 성경공부 가이드(레위기 7장 등)의 합쳐진 번호 질문 및 불릿 서식을 교정했습니다.",
-    "업데이트 모달 언어바·노트 표시와 아이폰 홈 화면 설치 가이드를 개선했습니다."
+    "스크롤 반응형 글래스 상단바와 44px 시니어 맞춤 터치 타깃을 적용해 조작 편의성을 높였습니다.",
+    "아이폰·갤럭시 앱 설치 가이드의 5.5초 자동 넘김을 해제해 '◀ 이전 / 다음 ▶' 버튼이나 단계 터치로 편안하게 이동할 수 있습니다.",
+    "아이폰 설치 안내 닫기 버튼을 '✓ 확인 · Safari 공유 버튼으로 설치할게요'로 명확하게 개선하고, 안드로이드 탭에 'Chrome | 삼성 인터넷' 전환을 바로 표시합니다.",
+    "카카오톡 인앱 브라우저 탈출 창에 닫기/바로 읽기 버튼과 1.2초 후 수동 이동 안내를 추가했습니다.",
+    "세션 기준 설치 안내 힌트와 X 닫기 버튼을 적용해 한 번 지나가도 다음 방문 시 다시 안내받을 수 있습니다.",
+    "'삶에 적용하기', '내 노트 안전 보관', '글자 크기', 'KJV (임시)', '알림 받기/끄기', '절' 입력칸 등 한국어·영어 문구를 알기 쉽게 다듬었습니다."
   ],
   "changesEn": [
-    "Set official Crossway ESV as the primary English translation with automatic graceful KJV fallback.",
-    "Restored native 개역한글 default view and 3-way 개역한글 | ESV | 한/영 parallel toggle with official external links.",
-    "Added spring-physics Graphical Motion UI (floating glass topbar pill, sliding tabs, spring drawers).",
-    "Fixed merged numbered questions and raw bullet formatting across 1,061+ study guides (e.g., Leviticus 7).",
-    "Fixed Update modal notes and clarified iPhone Home Screen install guidance."
+    "Added scroll-reactive glass topbar behavior and generous 44px senior-friendly tap targets.",
+    "Disabled 5.5-second auto-flipping in the iPhone & Galaxy install guide so users advance at their own pace.",
+    "Restored the reassuring iPhone close button ('✓ Got it — I'll use Safari Share') and made the Chrome / Samsung Internet toggle immediately visible on the Android tab.",
+    "Added close/read-here controls and a 1.2s manual fallback reveal to the KakaoTalk external-browser modal.",
+    "Switched the Home install arrow hint timer to session-based storage with an explicit dismiss button.",
+    "Simplified jargon across Korean and English labels (Verse-by-Verse, Safe Note Backup, Text Size, KJV (Temp), friendly connection retry copy, and localized verse jump placeholder)."
   ],
   "notesKo": [
-    "sw.js 캐시 버전을 bsfa-v0-0-2로 갱신하고 motion.js를 코어 프리캐시에 추가했습니다.",
-    "/v1/bible/esv API 응답은 Crossway 정책에 따라 최대 4장·14일 로컬 LRU 캐시를 유지합니다."
+    "sw.js 캐시 버전을 bsfa-v0-0-3으로 갱신했습니다.",
+    "구형 플로팅 Q.T. 버블 물리 엔진과 좌측 자동 숨김 탭 코드를 정리해 가볍고 안정적으로 동작합니다."
   ],
   "notesEn": [
-    "Bumped sw.js cache name to bsfa-v0-0-2 and added ./assets/js/motion.js to core precache.",
-    "ESV chapters follow Crossway's max-4-chapter / 14-day TTL LRU cache policy with automatic KJV fallback."
+    "Updated sw.js cache name strictly to bsfa-v0-0-3.",
+    "Removed legacy floating Q.T. bubble physics and auto-tuck tab scripts for cleaner, lighter performance."
   ]
 }
