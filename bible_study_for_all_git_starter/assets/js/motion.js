@@ -20,7 +20,6 @@
     '.qt-plan-tabs',
     '.prog-tabs',
     '.notes-tabs',
-    '.ig-tabs',
     '.modal-head-lang'
   ].join(', ');
 
@@ -293,7 +292,9 @@
       'progress-modal-body',
       'notes-drawer-backdrop',
       'bible-drawer-backdrop',
-      'aa-popover'
+      'aa-popover',
+      'ios-install-modal',
+      'progress-modal'
     ];
 
     watchIds.forEach(function (id) {

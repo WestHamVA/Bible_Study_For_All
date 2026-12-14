@@ -1133,12 +1133,15 @@
         const TEN_MIN_MS = 10 * 60 * 1000;
         const hintEl = document.getElementById('left-install-arrow-hint');
         const hintTxt = document.getElementById('lbl-install-arrow-hint');
+        const mainHintEl = document.getElementById('main-install-arrow-hint');
+        const mainHintTxt = document.getElementById('lbl-main-install-arrow');
         const installRow = document.getElementById('left-nav-install');
-        if (!hintEl) return;
+        if (!hintEl && !mainHintEl) return;
 
         const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
         if (isStandalone) {
-          hintEl.classList.add('hidden');
+          if (hintEl) hintEl.classList.add('hidden');
+          if (mainHintEl) mainHintEl.classList.add('hidden');
           return;
         }
 
@@ -1155,13 +1158,15 @@
 
         function dismissHint() {
           try { sessionStorage.setItem(HINT_DISMISSED_KEY, '1'); } catch (_) {}
-          hintEl.classList.add('hidden');
+          if (hintEl) hintEl.classList.add('hidden');
+          if (mainHintEl) mainHintEl.classList.add('hidden');
           if (installRow) installRow.classList.remove('has-install-hint');
         }
 
         function syncHintState() {
           const isKo = state.lang === 'km';
           if (hintTxt) hintTxt.textContent = isKo ? '화면에 설치하세요!' : 'Install to Screen!';
+          if (mainHintTxt) mainHintTxt.textContent = isKo ? '📲 화면에 설치하세요!' : '📲 Install to Screen!';
 
           let dismissed = false;
           try { dismissed = sessionStorage.getItem(HINT_DISMISSED_KEY) === '1'; } catch (_) {}
@@ -1173,9 +1178,15 @@
             dismissHint();
             return;
           }
-          hintEl.classList.remove('hidden');
+          if (hintEl) hintEl.classList.remove('hidden');
+          if (mainHintEl) mainHintEl.classList.remove('hidden');
           if (installRow) installRow.classList.add('has-install-hint');
         }
+
+        mainHintEl?.addEventListener('click', () => {
+          dismissHint();
+          openSmartInstallGuide(isAndroidDev ? 'android' : 'ios');
+        });
 
         // Hide immediately if user enters 성경공부 (#view-reader becomes visible)
         const readerTarget = document.getElementById('view-reader');
