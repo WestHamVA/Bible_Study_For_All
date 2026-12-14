@@ -7106,3 +7106,256 @@ html[data-app-scale="150"] .v162-topbar-home-pill {
     padding: 0 8px !important;
   }
 }
+
+/* v0.0.2b Senior-friendly large-type Install Guide polish */
+#ios-install-modal .ig-caption {
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1.48;
+  padding: 6px 8px;
+}
+#ios-install-modal .ig-step-item {
+  font-size: 0.98rem;
+  line-height: 1.5;
+  padding: 11px 12px;
+  gap: 11px;
+}
+#ios-install-modal .ig-step-num {
+  width: 26px;
+  height: 26px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+#ios-install-modal #btn-ig-prev-step,
+#ios-install-modal #btn-ig-next-step {
+  padding: 8px 16px !important;
+  font-size: 0.92rem !important;
+}
+
+/* =========================================================================
+   v0.0.2c QC & UX Polish: Segmented Indicator Contrast, Z-Index Layering,
+   2-Tab Install Guide, & Dynamic "< < < 화면에 설치하세요!" Arrow Hint
+   ========================================================================= */
+
+/* P0 #1: Fix invisible active tab text in .ig-tabs, .prog-tabs, .modal-lang-bar */
+.bsfa-seg-indicator[data-seg-tone="slate"],
+.bsfa-seg-indicator[data-seg-tone="prog"] {
+  background: #35505B;
+  box-shadow: 0 2px 8px rgba(53, 80, 91, 0.28);
+}
+[data-theme="dark"] .bsfa-seg-indicator[data-seg-tone="slate"] {
+  background: #4E7282;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.42);
+}
+[data-theme="dark"] .bsfa-seg-indicator[data-seg-tone="prog"] {
+  background: #C96A50;
+  box-shadow: 0 2px 8px rgba(201, 106, 80, 0.38);
+}
+
+/* P2 #7: Ensure #testament-switcher sliding pill shows cleanly */
+#testament-switcher.bsfa-seg-enhanced.bsfa-seg-ready > .seg-btn.active {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* 2-Tab Install Guide (Chrome | iPhone) */
+.ig-tabs.ig-tabs--two {
+  grid-template-columns: repeat(2, 1fr);
+}
+.ig-tabs.ig-tabs--two .ig-tab {
+  font-size: 0.92rem;
+  padding: 10px 8px;
+}
+
+/* P0 #3 & P1 #5: Proper z-index layering so modals/drawers never sit behind tabs or drawers */
+.left-drawer-backdrop {
+  z-index: 960 !important;
+}
+.bible-drawer-backdrop {
+  z-index: 970 !important;
+}
+.v31-modal-backdrop {
+  z-index: 985 !important;
+}
+body.has-modal-lang-spot .v16-float-menu-tab,
+body.has-modal-lang-spot .v16-float-qt-tab {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Dynamic "< < < 화면에 설치하세요!" Arrow Hint on Left Panel Install Row */
+.left-nav-install-row {
+  position: relative;
+  overflow: visible !important;
+}
+.left-nav-install-row.has-install-hint {
+  background: rgba(181, 82, 57, 0.08);
+  border-color: rgba(181, 82, 57, 0.32);
+}
+[data-theme="dark"] .left-nav-install-row.has-install-hint {
+  background: rgba(201, 106, 80, 0.14);
+  border-color: rgba(201, 106, 80, 0.40);
+}
+.install-arrow-hint {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #B55239, #9B3F28);
+  color: #FAF9F6;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(181, 82, 57, 0.32);
+  animation: bsfaHintBounceLeft 1.45s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+[data-theme="dark"] .install-arrow-hint {
+  background: linear-gradient(135deg, #D1745A, #B55239);
+  color: #FFFFFF;
+}
+.install-arrow-hint.hidden {
+  display: none !important;
+}
+.iah-chevrons {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  font-size: 0.95rem;
+  font-weight: 900;
+  line-height: 1;
+}
+.iah-chevrons span {
+  display: inline-block;
+  animation: bsfaChevronWave 1.1s ease-in-out infinite;
+}
+.iah-chevrons span:nth-child(3) { animation-delay: 0s; }
+.iah-chevrons span:nth-child(2) { animation-delay: 0.15s; }
+.iah-chevrons span:nth-child(1) { animation-delay: 0.30s; }
+
+@keyframes bsfaHintBounceLeft {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(-5px, 0, 0); }
+}
+@keyframes bsfaChevronWave {
+  0%, 100% { opacity: 0.35; transform: translate3d(2px, 0, 0); }
+  50% { opacity: 1; transform: translate3d(-2px, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .install-arrow-hint,
+  .iah-chevrons span {
+    animation: none !important;
+  }
+}
+
+/* =========================================================================
+   v0.0.2d High-Contrast Light Mode Install Guide + Main-Page Left Arrow Pill
+   ========================================================================= */
+
+/* Crisp, unmistakable contrast in Light Mode for Install Guide */
+#ios-install-modal .ig-tab {
+  color: #2B302C !important;
+  font-weight: 800;
+}
+#ios-install-modal .ig-tab.active {
+  background: #35505B !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 3px 10px rgba(53, 80, 91, 0.30) !important;
+}
+[data-theme="dark"] #ios-install-modal .ig-tab {
+  color: #C7C3BC !important;
+}
+[data-theme="dark"] #ios-install-modal .ig-tab.active {
+  background: #4E7282 !important;
+  color: #FFFFFF !important;
+}
+#ios-install-modal .ig-caption {
+  color: #161A18 !important;
+}
+#ios-install-modal .ig-step-item {
+  color: #262A27 !important;
+  background: #FFFFFF;
+  border-color: #D8D0C4;
+}
+#ios-install-modal .ig-step-item.active {
+  color: #141816 !important;
+  background: #FDF3EF !important;
+  border-color: #B55239 !important;
+  font-weight: 700;
+}
+#ios-install-modal .ig-step-num {
+  background: #E5DDD2;
+  color: #262A27;
+}
+#ios-install-modal .ig-step-item.active .ig-step-num {
+  background: #B55239;
+  color: #FFFFFF;
+}
+[data-theme="dark"] #ios-install-modal .ig-caption {
+  color: #F5F2EC !important;
+}
+[data-theme="dark"] #ios-install-modal .ig-step-item {
+  color: #DDD8D0 !important;
+  background: #232428;
+  border-color: #36383E;
+}
+[data-theme="dark"] #ios-install-modal .ig-step-item.active {
+  color: #FFFFFF !important;
+  background: rgba(201, 106, 80, 0.18) !important;
+  border-color: #D1745A !important;
+}
+[data-theme="dark"] #ios-install-modal .ig-step-num {
+  background: #35373D;
+  color: #EAE6DF;
+}
+#ios-install-modal #btn-done-ios-install {
+  color: #46423D;
+  font-weight: 600;
+}
+[data-theme="dark"] #ios-install-modal #btn-done-ios-install {
+  color: #C4BFB7;
+}
+
+/* Main-Page Floating "< < < 📲 화면에 설치하세요!" Arrow Pill (Left Edge) */
+.main-install-arrow-pill {
+  position: fixed;
+  left: 10px;
+  top: 66%;
+  z-index: 880;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px 9px 11px;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #B55239, #963B24);
+  color: #FFFFFF;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  box-shadow: 0 8px 22px rgba(150, 59, 36, 0.36), 0 2px 6px rgba(0, 0, 0, 0.14);
+  cursor: pointer;
+  animation: bsfaHintBounceLeft 1.45s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.main-install-arrow-pill:active {
+  transform: scale(0.96);
+}
+.main-install-arrow-pill.hidden {
+  display: none !important;
+}
+body.v16-drawer-open .main-install-arrow-pill,
+body.has-modal-lang-spot .main-install-arrow-pill {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .main-install-arrow-pill {
+    animation: none !important;
+  }
+}
