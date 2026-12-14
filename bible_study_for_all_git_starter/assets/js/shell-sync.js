@@ -1,4 +1,4 @@
-// =========================================================================
+    // =========================================================================
     // 16. v7 Floating Bottom Pill Auto-Hide + More Sheet + Weekly Install Popup
     // =========================================================================
     (function wireV7UxAndWeeklyInstall() {
@@ -12,7 +12,7 @@
         const isKo = state.lang === 'km';
         const setT = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
         setT('lbl-dock-more', isKo ? '더보기' : 'More');
-        setT('lbl-dock-aa', isKo ? '화면' : 'Display');
+        setT('lbl-dock-aa', isKo ? '글자 크기' : 'Text Size');
         const isBmSync = !!(state.currentStudy && state.bookmarks.has(state.currentStudy.id)); setT('lbl-dock-bm', isBmSync ? (isKo ? '저장됨' : 'Saved') : (isKo ? '저장' : 'Save'));
         setT('lbl-top-favorites', isKo ? '즐겨찾기' : 'Favorites');
         setT('lbl-dock-noti', isKo ? '알림' : 'Alerts');
@@ -198,6 +198,11 @@
         const targetUrl = window.location.href;
         if (isKakaoInApp) {
           window.location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(targetUrl);
+          setTimeout(() => {
+            if (!document.hidden) {
+              document.getElementById('kakao-manual-fallback')?.classList.remove('hidden');
+            }
+          }, 1200);
         } else {
           window.open(targetUrl, '_blank', 'noopener');
         }
@@ -390,7 +395,7 @@
         const tA = document.getElementById('tab-ig-android');
         const tI = document.getElementById('tab-ig-ios');
         if (tK) tK.textContent = isKo ? '💬 카카오톡' : '💬 KakaoTalk';
-        if (tA) tA.textContent = '🌐 Chrome';
+        if (tA) tA.textContent = isKo ? '🤖 갤럭시 / Chrome' : '🤖 Android / Chrome';
         if (tI) tI.textContent = isKo ? '🍎 아이폰' : '🍎 iPhone';
         const pBtn = document.getElementById('btn-ig-prev-step');
         const nBtn = document.getElementById('btn-ig-next-step');
@@ -430,6 +435,10 @@
             directCardEl.style.cursor = 'pointer';
             directCardEl.innerHTML = `
               <div style="display:flex;flex-direction:column;align-items:center;gap:11px;">
+                <div style="display:flex;gap:6px;justify-content:center;width:100%;margin-bottom:2px;">
+                  <button type="button" data-ig-ab="chrome" style="flex:1;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid ${igAndroidBrowser === 'chrome' ? '#35505B' : 'var(--border)'};background:${igAndroidBrowser === 'chrome' ? '#35505B' : 'var(--surface)'};color:${igAndroidBrowser === 'chrome' ? '#FAF9F6' : 'var(--text)'};">Chrome</button>
+                  <button type="button" data-ig-ab="samsung" style="flex:1;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid ${igAndroidBrowser === 'samsung' ? '#35505B' : 'var(--border)'};background:${igAndroidBrowser === 'samsung' ? '#35505B' : 'var(--surface)'};color:${igAndroidBrowser === 'samsung' ? '#FAF9F6' : 'var(--text)'};">${isKo ? '삼성 인터넷' : 'Samsung Internet'}</button>
+                </div>
                 <span style="display:inline-block;background:rgba(53,80,91,0.12);color:#35505B;font-size:0.82rem;font-weight:800;padding:4px 12px;border-radius:999px;">
                   ✨ ${isKo ? '설치 준비 완료! 아래 버튼을 누르세요' : 'Ready to Install — Tap Below'}
                 </span>
@@ -450,7 +459,7 @@
               </div>
             `;
             const fireNativeInstall = async (ev) => {
-              if (ev && ev.target && ev.target.closest('#btn-ig-show-manual')) return;
+              if (ev && ev.target && (ev.target.closest('#btn-ig-show-manual') || ev.target.closest('[data-ig-ab]'))) return;
               const p = window.__bsfaDeferredPrompt;
               if (!p) return;
               try {
@@ -468,6 +477,19 @@
             document.getElementById('btn-ig-native-install')?.addEventListener('click', (ev) => {
               ev.stopPropagation();
               fireNativeInstall(ev);
+            });
+            directCardEl.querySelectorAll('[data-ig-ab]').forEach(btn => {
+              btn.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                igAndroidBrowser = btn.dataset.igAb;
+                igActiveStep = 0;
+                if (igAndroidBrowser === 'samsung') {
+                  igShowManualAndroid = true;
+                  igWaitingForNativePrompt = false;
+                }
+                renderInstallGuideModal();
+                restartIgLoop();
+              });
             });
             document.getElementById('btn-ig-show-manual')?.addEventListener('click', (ev) => {
               ev.stopPropagation();
@@ -587,14 +609,8 @@
         if (igTimer) { clearInterval(igTimer); igTimer = null; }
       }
       function restartIgLoop() {
+        // v0.0.3: Manual-pace install guide — never auto-flip steps mid-sentence
         stopIgLoop();
-        igTimer = setInterval(() => {
-          const modal = document.getElementById('ios-install-modal');
-          if (!modal || modal.classList.contains('hidden')) { stopIgLoop(); return; }
-          const curSteps = (getInstallGuideData(igActiveTab, state.lang === 'km').frames || []).length || 3;
-          igActiveStep = (igActiveStep + 1) % curSteps;
-          renderInstallGuideModal();
-        }, 5500);
       }
 
       function openSmartInstallGuide(preferredTab) {
@@ -754,7 +770,7 @@
         const compBtn = document.getElementById('btn-installed-complete');
         const closeBtn = document.getElementById('btn-done-ios-install');
         if (compBtn) compBtn.textContent = isKo ? '✓ 설치 완료했어요!' : "✓ I've Installed It!";
-        if (closeBtn) closeBtn.textContent = (igActiveTab === 'ios') ? (isKo ? '확인 · Safari 공유 버튼으로 설치할게요' : "Got it — I'll tap Safari's Share button") : (isKo ? '닫기' : 'Close');
+        if (closeBtn) closeBtn.textContent = (igActiveTab === 'ios') ? (isKo ? '✓ 확인 · Safari 공유 버튼으로 설치할게요' : "✓ Got it — I'll use Safari Share") : (isKo ? '닫기' : 'Close');
       };
 
       // v1.1.1 Wire Q.T. Share button inside Notes Drawer footer (전체 복사 / 다운로드 / 공유)
@@ -971,16 +987,16 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '0.0.2',
-          titleKo: 'v1.7.1 업데이트 — 원터치 말씀·Q.T. 음성 읽어주기 (오디오 듣기)',
-          titleEn: 'v1.7.1 Update — 1-Tap Study & Q.T. Audio Read-Aloud',
+          version: '0.0.3',
+          titleKo: 'v0.0.3 업데이트 — 더 편안한 글래스 상단바 · 시니어 맞춤 설치 가이드',
+          titleEn: 'v0.0.3 Update — Scroll-Reactive Glass Topbar & Senior-Friendly Install Guide',
           highlightsKo: [
-            '🔊 원터치 말씀·Q.T. 듣기: 성경공부 본문과 질문을 한국어(ko-KR) 또는 영어(en-US) 음성으로 편하게 들을 수 있습니다.',
-            '⏩ 1.0x / 1.25x 배속 & 단락 자동 하이라이트를 지원합니다.'
+            '✨ 스크롤 반응형 글래스 상단바와 44px 넉넉한 터치 버튼으로 읽기 편해졌습니다.',
+            '📲 아이폰·갤럭시 설치 안내가 자동으로 넘어가지 않아 내 속도에 맞춰 천천히 따라할 수 있습니다.'
           ],
           highlightsEn: [
-            '🔊 1-Tap Study & Q.T. Read-Aloud: Listen hands-free in Korean (ko-KR) or English (en-US) using offline-friendly device speech.',
-            '⏩ Supports 1.0x / 1.25x speed toggle and smooth auto-scrolling section highlights.'
+            '✨ Scroll-reactive glass topbar and comfortable 44px tap targets for effortless reading.',
+            '📲 Manual-pace iPhone & Galaxy install guide — steps never auto-flip while you read.'
           ],
           notesKo: [],
           notesEn: []
@@ -990,7 +1006,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        const cleanVer = String(rel.version || '0.0.2').replace(/^v/i, '');
+        const cleanVer = String(rel.version || '0.0.3').replace(/^v/i, '');
         if (verEl) verEl.textContent = 'v' + cleanVer;
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
@@ -1048,14 +1064,7 @@
         try { localStorage.setItem('bsfa_install_popup_dismissed', String(Date.now() + 7 * 86400000)); } catch (_) {}
       });
 
-      // Localize subtle browser link on every modal render
-      const _origRenderIgV120 = renderInstallGuideModal;
-      renderInstallGuideModal = function() {
-        _origRenderIgV120();
-        const isKo = state.lang === 'km';
-        const closeBtn = document.getElementById('btn-done-ios-install');
-        if (closeBtn) closeBtn.textContent = isKo ? '아니요, 브라우저에서 계속 볼게요' : "No, I'll keep using the browser";
-      };
+      // v0.0.3: Removed duplicate #btn-done-ios-install override so positive iOS close label stays intact.
 
       // v1.3.0 Smart External Browser Escape:
       // - Android in KakaoTalk: force-open Google Chrome via intent:// (so 1-tap native install works),
@@ -1078,10 +1087,23 @@
           } else {
             window.location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(dest);
           }
+          setTimeout(() => {
+            if (!document.hidden) {
+              document.getElementById('kakao-manual-fallback')?.classList.remove('hidden');
+            }
+          }, 1200);
         } else {
           window.open(dest, '_blank', 'noopener');
         }
       }
+      const closeKakaoEscapeModal = () => {
+        document.getElementById('kakao-escape-modal')?.classList.add('hidden');
+      };
+      document.getElementById('btn-close-kakao-escape')?.addEventListener('click', closeKakaoEscapeModal);
+      document.getElementById('btn-kakao-read-here')?.addEventListener('click', closeKakaoEscapeModal);
+      document.getElementById('kakao-escape-modal')?.addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeKakaoEscapeModal();
+      });
       document.getElementById('btn-kakao-must-redirect')?.addEventListener('click', launchExternalBrowserWithInstallFlag);
       document.getElementById('btn-kakao-copy-fallback')?.addEventListener('click', copyAppLinkForInstall);
 
@@ -1147,10 +1169,10 @@
 
         let firstSeen = 0;
         try {
-          firstSeen = Number(localStorage.getItem(HINT_FIRST_SEEN_KEY) || 0);
+          firstSeen = Number(sessionStorage.getItem(HINT_FIRST_SEEN_KEY) || 0);
           if (!firstSeen) {
             firstSeen = Date.now();
-            localStorage.setItem(HINT_FIRST_SEEN_KEY, String(firstSeen));
+            sessionStorage.setItem(HINT_FIRST_SEEN_KEY, String(firstSeen));
           }
         } catch (_) {
           firstSeen = Date.now();
@@ -1182,6 +1204,11 @@
           if (mainHintEl) mainHintEl.classList.remove('hidden');
           if (installRow) installRow.classList.add('has-install-hint');
         }
+
+        document.getElementById('btn-dismiss-main-install-hint')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          dismissHint();
+        });
 
         mainHintEl?.addEventListener('click', () => {
           dismissHint();
@@ -1437,7 +1464,7 @@
         const leftBadge = document.getElementById('left-nav-sync-badge');
         const notesBtn = document.getElementById('btn-notes-cloud-sync');
         const notesLbl = document.getElementById('lbl-notes-cloud-btn');
-        if (leftLbl) leftLbl.textContent = isKo ? '노트 클라우드 동기화' : 'Cloud Note Sync';
+        if (leftLbl) leftLbl.textContent = isKo ? '내 노트 안전 보관' : 'Safe Note Backup';
         if (leftBadge) {
           leftBadge.classList.toggle('hidden', !linked);
           leftBadge.textContent = isKo ? '동기화 중' : 'SYNCED';
@@ -2792,200 +2819,7 @@
         if (fab) fab.setAttribute('aria-expanded', 'false');
       }
 
-      // 60fps Living Liquid-Glass Bubble Physics (Cross-Device Autonomous Drift + Scroll Bob + Hover Freeze + Auto-Park When Done)
-      (function initQtBubblePhysics() {
-        const fab = document.getElementById('qt-float-fab');
-        if (!fab) return;
-        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        let bx = 18;
-        let by = Math.max(96, window.innerHeight - 110);
-        let vx = 0.52;
-        let vy = -0.34;
-        let tiltAx = 0;
-        let tiltAy = 0;
-        let scrollImpulseY = 0;
-        let lastScrollY = window.scrollY || 0;
-        let dragging = false;
-        let hovering = false;
-        let dragMoved = false;
-        let downX = 0, downY = 0, lastX = 0, lastY = 0, startBx = 0, startBy = 0;
-        let phase = Math.random() * Math.PI * 2;
-        let initialized = false;
-
-        function getBounds() {
-          const w = fab.offsetWidth || 184;
-          const h = fab.offsetHeight || 58;
-          const _navEl = document.querySelector('#view-library .nav-bar'); const _navBot = (_navEl && _navEl.offsetParent !== null) ? _navEl.getBoundingClientRect().bottom : 0; const topPad = Math.max((document.getElementById('topbar')?.offsetHeight || 58) + 14, _navBot + 16);
-          const bottomPad = window.innerWidth <= 640 ? 215 : 120;
-          return {
-            minX: 10,
-            maxX: Math.max(10, window.innerWidth - w - 10),
-            minY: topPad,
-            maxY: Math.max(topPad, window.innerHeight - h - bottomPad)
-          };
-        }
-
-        function initHomePosition() {
-          const b = getBounds();
-          bx = Math.min(b.maxX, 18);
-          by = Math.max(b.minY, b.maxY - 8);
-          initialized = true;
-          fab.style.transform = `translate3d(${bx.toFixed(1)}px, ${by.toFixed(1)}px, 0)`;
-        }
-
-        // Scroll-reactive liquid bob across desktop, tablet, and phone
-        window.addEventListener('scroll', () => {
-          const curY = window.scrollY || 0;
-          const delta = curY - lastScrollY;
-          lastScrollY = curY;
-          if (!dragging && !reducedMotion) {
-            scrollImpulseY = Math.max(-2.6, Math.min(2.6, scrollImpulseY - delta * 0.045));
-          }
-        }, { passive: true });
-
-        // Zero-miss hover freeze for desktop & tablet pointer devices
-        fab.addEventListener('pointerenter', (e) => {
-          if (e.pointerType === 'mouse' || e.pointerType === 'pen') hovering = true;
-        });
-        fab.addEventListener('pointerleave', () => { hovering = false; });
-
-        // Bonus phone tilt breeze (Android native; iOS graceful when granted)
-        function handleOrientation(ev) {
-          if (ev.gamma == null || ev.beta == null) return;
-          const gx = Math.max(-35, Math.min(35, ev.gamma)) / 35;
-          const gy = Math.max(-35, Math.min(35, ev.beta - 42)) / 35;
-          tiltAx = gx * 0.14;
-          tiltAy = gy * 0.14;
-        }
-        if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== 'function') {
-          window.addEventListener('deviceorientation', handleOrientation, { passive: true });
-        }
-
-        // Pointer drag + flick momentum (tap if movement < 8px)
-        fab.addEventListener('pointerdown', (e) => {
-          if (e.button !== undefined && e.button !== 0) return;
-          dragging = true;
-          dragMoved = false;
-          downX = lastX = e.clientX;
-          downY = lastY = e.clientY;
-          startBx = bx;
-          startBy = by;
-          vx = 0;
-          vy = 0;
-          fab.classList.add('is-dragging');
-          try { fab.setPointerCapture(e.pointerId); } catch (_) {}
-        });
-
-        fab.addEventListener('pointermove', (e) => {
-          if (!dragging) return;
-          const dx = e.clientX - downX;
-          const dy = e.clientY - downY;
-          if (Math.hypot(dx, dy) > 8) dragMoved = true;
-          const stepX = e.clientX - lastX;
-          const stepY = e.clientY - lastY;
-          lastX = e.clientX;
-          lastY = e.clientY;
-          const b = getBounds();
-          bx = Math.max(b.minX, Math.min(b.maxX, startBx + dx));
-          by = Math.max(b.minY, Math.min(b.maxY, startBy + dy));
-          vx = stepX * 0.55;
-          vy = stepY * 0.55;
-        });
-
-        function finishPointer(e) {
-          if (!dragging) return;
-          dragging = false;
-          fab.classList.remove('is-dragging');
-          try { fab.releasePointerCapture(e.pointerId); } catch (_) {}
-          if (!dragMoved) {
-            if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function' && !fab._iosGyroAsked) {
-              fab._iosGyroAsked = true;
-              try {
-                DeviceOrientationEvent.requestPermission().then(res => {
-                  if (res === 'granted') window.addEventListener('deviceorientation', handleOrientation, { passive: true });
-                }).catch(() => {});
-              } catch (_) {}
-            }
-            openQtFloatSheet();
-          }
-        }
-        fab.addEventListener('pointerup', finishPointer);
-        fab.addEventListener('pointercancel', finishPointer);
-
-        fab.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            openQtFloatSheet();
-          }
-        });
-
-        window.addEventListener('resize', () => {
-          const b = getBounds();
-          bx = Math.max(b.minX, Math.min(b.maxX, bx));
-          by = Math.max(b.minY, Math.min(b.maxY, by));
-        });
-
-        function tick() {
-          if (!initialized && !fab.classList.contains('hidden')) initHomePosition();
-          if (!fab.classList.contains('hidden')) {
-            const b = getBounds();
-            const isDone = fab.classList.contains('is-done');
-            const sheetOpen = !document.getElementById('qt-float-backdrop')?.classList.contains('hidden');
-            const tourOpen = !document.getElementById('tips-tour-overlay')?.classList.contains('hidden');
-
-            if (!dragging && !reducedMotion) {
-              phase += 0.016;
-              scrollImpulseY *= 0.88;
-
-              if (hovering || sheetOpen || tourOpen) {
-                // Smoothly freeze in place when hovered or when a modal/tour is spotlighting it
-                vx *= 0.78;
-                vy *= 0.78;
-                bx += vx;
-                by += vy;
-              } else if (isDone) {
-                // Auto-Calm Reward: gently glide home to bottom-left corner once today's Q.T. is done
-                const homeX = 16;
-                const homeY = Math.max(b.minY, b.maxY - 6);
-                vx = (vx + (homeX - bx) * 0.014) * 0.86;
-                vy = (vy + (homeY - by) * 0.014 + scrollImpulseY * 0.25) * 0.86;
-                bx += vx;
-                by += vy;
-              } else {
-                // Dreamy Autonomous Soap-Bubble Glide (works on PC, Tablet & Phone!)
-                const breezeX = Math.sin(phase * 0.43) * 0.018 + Math.cos(phase * 0.19) * 0.012;
-                const breezeY = Math.cos(phase * 0.51) * 0.018 + Math.sin(phase * 0.23) * 0.012;
-                vx = (vx + breezeX + tiltAx) * 0.988;
-                vy = (vy + breezeY + tiltAy + scrollImpulseY * 0.22) * 0.988;
-
-                // Keep a gentle minimum autonomous float so it never stalls on desktop/tablet
-                const spd = Math.hypot(vx, vy);
-                if (spd < 0.42) {
-                  const ang = spd > 0.01 ? Math.atan2(vy, vx) : phase;
-                  vx += Math.cos(ang) * 0.035;
-                  vy += Math.sin(ang) * 0.035;
-                } else if (spd > 5.8) {
-                  vx = (vx / spd) * 5.8;
-                  vy = (vy / spd) * 5.8;
-                }
-
-                bx += vx;
-                by += vy;
-
-                // Soft elastic bubble cushion bounce off viewport edges
-                if (bx < b.minX) { bx = b.minX; vx = Math.abs(vx) * 0.82 + 0.18; }
-                else if (bx > b.maxX) { bx = b.maxX; vx = -Math.abs(vx) * 0.82 - 0.18; }
-                if (by < b.minY) { by = b.minY; vy = Math.abs(vy) * 0.82 + 0.18; }
-                else if (by > b.maxY) { by = b.maxY; vy = -Math.abs(vy) * 0.82 - 0.18; }
-              }
-            }
-            const scale = hovering ? 1.05 : ((dragging || reducedMotion || isDone) ? 1 : (1 + Math.sin(phase * 1.4) * 0.016));
-            fab.style.transform = `translate3d(${bx.toFixed(1)}px, ${by.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
-          }
-          requestAnimationFrame(tick);
-        }
-        requestAnimationFrame(tick);
-      })();
+      // v0.0.3: Removed legacy initQtBubblePhysics autonomous drift/tilt physics.
       document.getElementById('btn-close-qt-float')?.addEventListener('click', closeQtFloatSheet);
       document.getElementById('qt-float-backdrop')?.addEventListener('click', (e) => {
         if (e.target === document.getElementById('qt-float-backdrop')) closeQtFloatSheet();
@@ -3006,16 +2840,10 @@
       syncQtFloatBubble();
 
       // =========================================================================
-      // v1.6.2 Auto-Tuck Left-Edge Menu Tab (2.2s idle timing) + Reader FAB Declutter
+      // v0.0.3 Left-Drawer Open State Sync (Legacy float-menu / float-qt tuck removed)
       // =========================================================================
-      (function initV16MenuAndQtTabs() {
-        const floatTab = document.getElementById('btn-float-menu-tab');
-        const qtTab = document.getElementById('btn-float-qt-tab');
+      (function initDrawerOpenClassSync() {
         const leftBd = document.getElementById('left-nav-drawer-backdrop');
-        let tabsIdleTimer = null;
-        let pointerOnTabs = false;
-
-        // Track when Left Panel is open so left-edge Menu & Q.T. tabs merge cleanly into the open panel
         function syncDrawerOpenClass() {
           const isOpen = !!(leftBd && !leftBd.classList.contains('hidden'));
           document.body.classList.toggle('v16-drawer-open', isOpen);
@@ -3024,56 +2852,6 @@
           new MutationObserver(syncDrawerOpenClass).observe(leftBd, { attributes: true, attributeFilter: ['class'] });
         }
         syncDrawerOpenClass();
-
-        const scheduleTabsTuck = () => {
-          if (tabsIdleTimer) clearTimeout(tabsIdleTimer);
-          tabsIdleTimer = setTimeout(() => {
-            if (!pointerOnTabs) {
-              if (floatTab && floatTab.classList.contains('visible')) floatTab.classList.add('tucked');
-              if (qtTab && qtTab.classList.contains('visible')) qtTab.classList.add('tucked');
-            }
-          }, 2200);
-        };
-        const wakeTabs = () => {
-          if (floatTab) floatTab.classList.remove('tucked');
-          if (qtTab) qtTab.classList.remove('tucked');
-          scheduleTabsTuck();
-        };
-        const updateTabsVisibility = () => {
-          const scrolled = window.scrollY > 150;
-          const qtDocked = !!localStorage.getItem(QT_BUBBLE_CLICKED_KEY);
-          if (floatTab) floatTab.classList.toggle('visible', scrolled);
-          if (qtTab) qtTab.classList.toggle('visible', scrolled && qtDocked);
-          if (scrolled) {
-            wakeTabs();
-          } else {
-            if (floatTab) floatTab.classList.remove('tucked');
-            if (qtTab) qtTab.classList.remove('tucked');
-            if (tabsIdleTimer) clearTimeout(tabsIdleTimer);
-          }
-        };
-
-        [floatTab, qtTab].forEach(el => {
-          if (!el) return;
-          el.addEventListener('mouseenter', () => { pointerOnTabs = true; wakeTabs(); });
-          el.addEventListener('mouseleave', () => { pointerOnTabs = false; scheduleTabsTuck(); });
-        });
-
-        if (floatTab) {
-          floatTab.addEventListener('click', () => {
-            if (floatTab.classList.contains('tucked')) wakeTabs();
-            else openLeftDrawer();
-          });
-        }
-        if (qtTab) {
-          qtTab.addEventListener('click', () => {
-            if (qtTab.classList.contains('tucked')) wakeTabs();
-            else openQtFloatSheet();
-          });
-        }
-
-        window.addEventListener('scroll', updateTabsVisibility, { passive: true });
-        updateTabsVisibility();
       })();
 
       // v1.6.2 Scope Bridge: expose progress, notes, and Q.T. helpers to top-level reader/library callers

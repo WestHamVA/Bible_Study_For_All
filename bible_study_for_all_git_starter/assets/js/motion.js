@@ -1,7 +1,8 @@
 /**
- * Bible Study For All — v0.0.2 Graphical Motion & UI Design System
- * 60fps GPU-composited reading progress hairline, scrolled topbar glass elevation,
- * sliding segmented pill indicators, and spring modal/drawer exit orchestration.
+ * Bible Study For All — v0.0.3 Graphical Motion & UI Design System
+ * 60fps GPU-composited reading progress hairline, scroll-reactive floating-dock
+ * frosted-glass topbar, sliding segmented pill indicators, and spring modal/drawer
+ * exit orchestration.
  *
  * Exposes only: window.BSFAMotion
  */
@@ -11,7 +12,9 @@
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   if (global.BSFAMotion && global.BSFAMotion._initialized) return;
 
-  var SCROLLED_GLASS_PX = 16;
+  var SCROLLED_GLASS_PX = 24;
+  var FLOATING_DOCK_PX = 110;
+  var SCROLL_DEPTH_RANGE_PX = 220;
   var EXIT_ANIM_MS = 195;
 
   var SEG_CONTAINERS = [
@@ -51,6 +54,11 @@
     rafSegId: 0,
     progressEl: null,
     topbarEl: null,
+    lastScrollY: 0,
+    lastProgressStr: '',
+    lastDepthStr: '',
+    lastScrolled: false,
+    lastFloatingDock: false,
     observers: [],
     exitTimers: new WeakMap(),
     boundListeners: []
@@ -63,7 +71,7 @@
   }
 
   // -------------------------------------------------------------------------
-  // 1. Dynamic Injection: #bsfa-scroll-progress (2.5px reading hairline)
+  // 1. Dynamic Injection: #bsfa-scroll-progress (3px animated reading hairline)
   // -------------------------------------------------------------------------
   function ensureProgressBar() {
     var el = document.getElementById('bsfa-scroll-progress');
@@ -88,6 +96,8 @@
 
   // -------------------------------------------------------------------------
   // 2. rAF-Throttled Passive Scroll Loop (Zero Layout Thrash)
+  //    Drives .is-scrolled (>24px), .is-floating-dock (>110px),
+  //    --bsfa-scroll-progress (0..1), and --bsfa-scroll-depth (0..1)
   // -------------------------------------------------------------------------
   function processScrollFrame() {
     state.rafScrollId = 0;
@@ -97,15 +107,44 @@
     var docEl = document.documentElement;
     var maxScroll = Math.max(0, (docEl.scrollHeight || 0) - (window.innerHeight || 0));
     var progress = maxScroll > 4 ? Math.max(0, Math.min(1, scrollY / maxScroll)) : 0;
+    var depth = Math.max(0, Math.min(1, scrollY / SCROLL_DEPTH_RANGE_PX));
     var isScrolled = scrollY > SCROLLED_GLASS_PX;
+    var isFloatingDock = scrollY > FLOATING_DOCK_PX;
+    var deltaY = scrollY - state.lastScrollY;
+    var scrollDir = deltaY > 1 ? 1 : (deltaY < -1 ? -1 : 0);
+    state.lastScrollY = scrollY;
+
+    var progressStr = progress.toFixed(4);
+    var depthStr = depth.toFixed(4);
 
     // Batch DOM writes
-    if (state.progressEl) {
-      state.progressEl.style.transform = 'scaleX(' + progress.toFixed(4) + ')';
-      state.progressEl.classList.toggle('is-active', progress > 0.002);
+    if (progressStr !== state.lastProgressStr) {
+      state.lastProgressStr = progressStr;
+      docEl.style.setProperty('--bsfa-scroll-progress', progressStr);
+      if (state.progressEl) {
+        state.progressEl.style.transform = 'scaleX(' + progressStr + ')';
+        state.progressEl.classList.toggle('is-active', progress > 0.002);
+      }
     }
+
+    if (depthStr !== state.lastDepthStr) {
+      state.lastDepthStr = depthStr;
+      docEl.style.setProperty('--bsfa-scroll-depth', depthStr);
+    }
+
+    if (scrollDir !== 0) {
+      docEl.style.setProperty('--bsfa-scroll-dir', String(scrollDir));
+    }
+
     if (state.topbarEl) {
-      state.topbarEl.classList.toggle('is-scrolled', isScrolled);
+      if (isScrolled !== state.lastScrolled) {
+        state.lastScrolled = isScrolled;
+        state.topbarEl.classList.toggle('is-scrolled', isScrolled);
+      }
+      if (isFloatingDock !== state.lastFloatingDock) {
+        state.lastFloatingDock = isFloatingDock;
+        state.topbarEl.classList.toggle('is-floating-dock', isFloatingDock);
+      }
     }
   }
 
@@ -264,8 +303,7 @@
             el.classList.remove('bsfa-exiting');
             // Newly opened modal/drawer may contain segmented controls -> measure them
             scheduleSegmentedSync();
-            // Ensure topbar doesn't clash while modal is open
-                  }
+          }
         });
         obs.observe(el, { attributes: true, attributeFilter: ['class'] });
         state.observers.push(obs);
@@ -279,7 +317,6 @@
   function wireDynamicObservers() {
     if (typeof MutationObserver === 'undefined') return;
 
-    // Re-sync segmented indicators & pill title when mode-switcher, library, reader, or sticky pile updates
     var watchIds = [
       'mode-switcher',
       'testament-switcher',
@@ -302,7 +339,7 @@
       if (!node) return;
       var obs = new MutationObserver(function () {
         scheduleSegmentedSync();
-        });
+      });
       obs.observe(node, {
         childList: true,
         subtree: true,
@@ -330,9 +367,16 @@
     if (state.initialized) return;
     state.initialized = true;
 
-    document.documentElement.classList.add('bsfa-motion-ready');
+    var docEl = document.documentElement;
+    docEl.classList.add('bsfa-motion-ready');
+    docEl.style.setProperty('--bsfa-scroll-progress', '0');
+    docEl.style.setProperty('--bsfa-scroll-depth', '0');
+    docEl.style.setProperty('--bsfa-scroll-dir', '0');
+
     state.topbarEl = document.getElementById('topbar') || document.querySelector('header.topbar');
+    state.lastScrollY = window.scrollY || window.pageYOffset || 0;
     ensureProgressBar();
+
     on(window, 'scroll', scheduleScrollUpdate, { passive: true });
     on(window, 'resize', function () {
       scheduleScrollUpdate();
@@ -372,12 +416,15 @@
       state.observers[j].disconnect();
     }
     state.observers = [];
+    if (state.topbarEl) {
+      state.topbarEl.classList.remove('is-scrolled', 'is-floating-dock');
+    }
     document.documentElement.classList.remove('bsfa-motion-ready');
     state.initialized = false;
   }
 
   global.BSFAMotion = {
-    version: '0.0.2',
+    version: '0.0.3',
     _initialized: true,
     init: init,
     refresh: function () {

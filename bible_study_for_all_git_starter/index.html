@@ -37,8 +37,6 @@
   </script>
 </head>
 <body>
-  <div id="progress-bar"></div>
-
   <header class="topbar" id="topbar">
     <div class="topbar-inner">
       <div class="brand v16-menu-pill" id="btn-home" title="Menu / Home" role="button" tabindex="0" aria-label="Open Navigation Menu">
@@ -47,7 +45,7 @@
           <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For All" />
           <span class="brand-update-dot hidden" id="brand-update-dot" aria-hidden="true"></span>
         </span>
-        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v0.0.2</span>
+        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v0.0.3</span>
         <span class="brand-sub hidden" id="brand-sub" aria-hidden="true">Family Worship Guide</span>
       </div>
       <div class="topbar-qt-center">
@@ -84,22 +82,6 @@
       </div>
     </div>
   </header>
-  <!-- v1.6.2 Floating Auto-Tuck Left-Edge Menu Tab (mirrors right-side section rail 2.2s timing) -->
-  <button type="button" class="v16-float-menu-tab" id="btn-float-menu-tab" aria-label="Open Menu">
-    <span class="v16-burger-ico" aria-hidden="true">☰</span>
-    <img src="./icons/icon-192.png" alt="" />
-  </button>
-  <!-- v1.6.2 Separate Q.T. Left-Edge Tab (appears right below Menu after user clicks floating Q.T. bubble once) -->
-  <button type="button" class="v16-float-qt-tab" id="btn-float-qt-tab" aria-label="Today's Q.T.">
-    <span aria-hidden="true">📖</span>
-    <span id="lbl-float-qt-tab">Q.T.</span>
-  </button>
-
-  <!-- v0.0.2c Main-Page Floating "< < < 화면에 설치하세요!" Arrow Hint (hides on 성경공부 or after 10 min) -->
-  <button type="button" class="main-install-arrow-pill hidden" id="main-install-arrow-hint" aria-label="Install App to Home Screen">
-    <span class="iah-chevrons"><span>‹</span><span>‹</span><span>‹</span></span>
-    <span class="miah-label" id="lbl-main-install-arrow">📲 화면에 설치하세요!</span>
-  </button>
 
   <!-- v1.2.0 Left Slide-Out Navigation Drawer (Home, Today's Q.T., Favorites, About Panel, Updates, Feedback, Install) -->
   <div class="left-drawer-backdrop hidden" id="left-nav-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Navigation Menu">
@@ -137,7 +119,7 @@
           </button>
           <button type="button" class="left-nav-item" id="left-nav-cloud-sync">
             <span class="left-nav-ico">☁️</span>
-            <span id="lbl-left-cloud-sync">노트 클라우드 동기화</span>
+            <span id="lbl-left-cloud-sync">내 노트 안전 보관</span>
             <span class="left-nav-pill hidden" id="left-nav-sync-badge" style="background:rgba(53,80,91,0.14);color:#35505B;">ON</span>
           </button>
 
@@ -172,7 +154,7 @@
         </nav>
 
         <div class="left-drawer-foot">
-          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v1.7.1</div>
+          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v0.0.3</div>
         </div>
       </div>
 
@@ -187,15 +169,18 @@
     </aside>
   </div>
 
-  <!-- v1.2.0 Blocking KakaoTalk In-App Browser Redirect Popup -->
+  <!-- v0.0.3 KakaoTalk In-App Browser Redirect Popup (with Close, Manual Fallback, & Read Here) -->
   <div class="v31-modal-backdrop hidden" id="kakao-escape-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-kakao-modal-title">
     <div class="v31-modal-card kakao-escape-card">
-      <div class="modal-lang-bar" role="group" aria-label="Language Switcher">
-        <span class="modal-lang-ico" aria-hidden="true">🌐</span>
-        <div class="seg-control">
-          <button type="button" class="seg-btn" data-lang-btn="km">한국어</button>
-          <button type="button" class="seg-btn" data-lang-btn="em">English</button>
+      <div class="kakao-escape-top-row">
+        <div class="modal-lang-bar" role="group" aria-label="Language Switcher">
+          <span class="modal-lang-ico" aria-hidden="true">🌐</span>
+          <div class="seg-control">
+            <button type="button" class="seg-btn" data-lang-btn="km">한국어</button>
+            <button type="button" class="seg-btn" data-lang-btn="em">English</button>
+          </div>
         </div>
+        <button class="v31-close-btn kakao-escape-close" id="btn-close-kakao-escape" type="button" aria-label="Close">✕</button>
       </div>
       <div class="kakao-escape-badge">💬 KakaoTalk</div>
       <img src="./icons/icon-192.png" alt="Bible Study For All" style="width:58px;height:58px;border-radius:14px;margin:10px auto 12px;display:block;box-shadow:0 6px 16px rgba(44,34,30,0.22);" />
@@ -205,6 +190,10 @@
       </p>
       <button type="button" class="kakao-escape-cta" id="btn-kakao-must-redirect">🌐 외부 브라우저로 이동하기</button>
       <button type="button" class="kakao-escape-copy" id="btn-kakao-copy-fallback">🔗 이동이 안 되면 주소 복사하기</button>
+      <div id="kakao-manual-fallback" class="kakao-manual-fallback hidden" role="note">
+        1. 오른쪽 아래 <strong>⋮ (점 세 개)</strong> 누르기 → 2. <strong>&ldquo;다른 브라우저로 열기&rdquo;</strong> 선택
+      </div>
+      <button type="button" class="kakao-escape-read-here" id="btn-kakao-read-here">그냥 여기서 먼저 읽기</button>
     </div>
   </div>
 
@@ -268,6 +257,14 @@
   <main id="app-main">
     <!-- Library View -->
     <section id="view-library">
+      <!-- v0.0.3 Inline Non-Overlapping Install Hint Banner -->
+      <div class="main-install-arrow-banner hidden" id="main-install-arrow-hint" role="region" aria-label="Install App to Home Screen">
+        <button type="button" class="main-install-arrow-pill-btn" id="btn-main-install-arrow-cta" aria-label="Install App to Home Screen">
+          <span class="iah-chevrons" aria-hidden="true"><span>‹</span><span>‹</span><span>‹</span></span>
+          <span class="miah-label" id="lbl-main-install-arrow">📲 화면에 설치하세요!</span>
+        </button>
+        <button type="button" class="main-install-arrow-dismiss" id="btn-dismiss-main-install-hint" aria-label="Dismiss">✕</button>
+      </div>
       <div class="install-hero-banner hidden" id="install-hero-banner" role="region" aria-label="Install App">
         <div class="install-hero-left">
           <img class="install-hero-icon" src="./icons/icon-192.png" alt="" />
@@ -433,7 +430,7 @@
       </div>
 
       <div class="ig-tabs ig-tabs--two" role="tablist" aria-label="Device Install Guide">
-        <button type="button" class="ig-tab" data-ig-tab="android" id="tab-ig-android">🌐 Chrome</button>
+        <button type="button" class="ig-tab" data-ig-tab="android" id="tab-ig-android">🤖 갤럭시 / Chrome</button>
         <button type="button" class="ig-tab" data-ig-tab="ios" id="tab-ig-ios">🍎 아이폰</button>
       </div>
       <div id="ig-direct-install-card" class="hidden" style="text-align:center;padding:16px 14px;margin:6px 0 10px;background:var(--surface-alt);border:1.5px solid var(--border);border-radius:16px;"></div>

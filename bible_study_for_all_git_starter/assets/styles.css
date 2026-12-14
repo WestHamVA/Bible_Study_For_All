@@ -7320,42 +7320,363 @@ body.has-modal-lang-spot .v16-float-qt-tab {
   color: #C4BFB7;
 }
 
-/* Main-Page Floating "< < < 📲 화면에 설치하세요!" Arrow Pill (Left Edge) */
-.main-install-arrow-pill {
-  position: fixed;
-  left: 10px;
-  top: 66%;
-  z-index: 880;
+/* =========================================================================
+   v0.0.3 UX & Motion Engineering:
+   1) GPU-Composited Scroll-Downward Reactive Floating-Dock Frosted-Glass #topbar
+   2) 3px Animated Gradient #bsfa-scroll-progress Hairline
+   3) Inline Non-Overlapping #main-install-arrow-hint Banner (#view-library)
+   4) KakaoTalk Modal Close, Manual Fallback Box, & Read-Here Dismiss
+   5) >=44px Accessible Senior Tap Targets (375px Single-Row Safe)
+   ========================================================================= */
+
+/* 1. 3px Animated Gradient Reading Progress Hairline */
+#bsfa-scroll-progress {
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent) 0%, #C86348 45%, #D9A05B 75%, var(--accent) 100%);
+  background-size: 200% 100%;
+  box-shadow: 0 0 10px rgba(181, 82, 57, 0.36);
+  animation: bsfaProgressShimmer 3.4s linear infinite;
+}
+[data-theme="sepia"] #bsfa-scroll-progress {
+  background: linear-gradient(90deg, #8B5E34 0%, #B8793E 50%, #D4A36A 100%);
+  background-size: 200% 100%;
+  box-shadow: 0 0 10px rgba(139, 94, 52, 0.34);
+}
+[data-theme="dark"] #bsfa-scroll-progress {
+  background: linear-gradient(90deg, var(--accent) 0%, #E2947E 50%, #F2C98A 100%);
+  background-size: 200% 100%;
+  box-shadow: 0 0 12px rgba(212, 163, 115, 0.42);
+}
+@keyframes bsfaProgressShimmer {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+/* 2. GPU-Composited Scroll-Downward Reactive Floating-Dock #topbar
+      Keeps position: sticky; top: 0 rock-solid with zero layout jump! */
+header.topbar .topbar-inner {
+  margin-left: auto;
+  margin-right: auto;
+  max-width: 100%;
+  border-radius: 0;
+  border: 1px solid transparent;
+  transform: translate3d(0, 0, 0);
+  will-change: transform, border-radius, box-shadow;
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    max-width 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    backdrop-filter 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    -webkit-backdrop-filter 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+header.topbar.is-floating-dock {
+  background: transparent !important;
+  border-bottom-color: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  pointer-events: none;
+}
+
+header.topbar.is-floating-dock .topbar-inner {
+  pointer-events: auto;
+  max-width: min(calc(100% - 16px), 860px);
+  border-radius: 18px;
+  transform: translate3d(0, 8px, 0);
+  background: var(--bsfa-glass-bg-strong) !important;
+  backdrop-filter: blur(22px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
+  border-color: rgba(197, 155, 67, 0.36);
+  box-shadow:
+    0 12px 32px rgba(31, 36, 33, 0.14),
+    0 2px 8px rgba(31, 36, 33, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+[data-theme="sepia"] header.topbar.is-floating-dock .topbar-inner {
+  background: rgba(251, 246, 234, 0.92) !important;
+  border-color: rgba(154, 110, 62, 0.38);
+  box-shadow:
+    0 12px 32px rgba(58, 43, 28, 0.16),
+    0 2px 8px rgba(58, 43, 28, 0.08),
+    inset 0 1px 0 rgba(255, 252, 244, 0.78);
+}
+
+[data-theme="dark"] header.topbar.is-floating-dock .topbar-inner {
+  background: rgba(28, 29, 34, 0.88) !important;
+  border-color: rgba(230, 199, 156, 0.28);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.56),
+    0 3px 10px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 244, 224, 0.12);
+}
+
+@media (max-width: 420px) {
+  header.topbar.is-floating-dock .topbar-inner {
+    max-width: calc(100% - 12px);
+    border-radius: 16px;
+    transform: translate3d(0, 6px, 0);
+  }
+}
+
+/* 3. Inline Non-Overlapping Install Hint Banner (top of #view-library) */
+.main-install-arrow-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin: 0 0 10px;
+  padding: 5px 6px 5px 8px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(181, 82, 57, 0.11) 0%, rgba(197, 155, 67, 0.10) 100%);
+  border: 1.5px solid rgba(181, 82, 57, 0.30);
+  box-shadow: 0 4px 14px rgba(150, 59, 36, 0.10);
+  box-sizing: border-box;
+}
+[data-theme="dark"] .main-install-arrow-banner {
+  background: linear-gradient(135deg, rgba(209, 116, 90, 0.18) 0%, rgba(212, 163, 115, 0.12) 100%);
+  border-color: rgba(209, 116, 90, 0.40);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
+}
+.main-install-arrow-banner.hidden {
+  display: none !important;
+}
+.main-install-arrow-pill-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 9px 14px 9px 11px;
-  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
   border-radius: 999px;
   background: linear-gradient(135deg, #B55239, #963B24);
   color: #FFFFFF;
   font-family: var(--font-sans);
-  font-size: 0.84rem;
+  font-size: 0.90rem;
   font-weight: 800;
   letter-spacing: -0.02em;
-  line-height: 1.1;
-  box-shadow: 0 8px 22px rgba(150, 59, 36, 0.36), 0 2px 6px rgba(0, 0, 0, 0.14);
+  line-height: 1.15;
+  box-shadow: 0 4px 14px rgba(150, 59, 36, 0.28);
   cursor: pointer;
-  animation: bsfaHintBounceLeft 1.45s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: bsfaHintBounceLeft 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
-.main-install-arrow-pill:active {
-  transform: scale(0.96);
+[data-theme="dark"] .main-install-arrow-pill-btn {
+  background: linear-gradient(135deg, #D1745A, #B55239);
 }
-.main-install-arrow-pill.hidden {
+.main-install-arrow-pill-btn:active {
+  transform: scale(0.97);
+}
+.main-install-arrow-dismiss {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgba(181, 82, 57, 0.26);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+.main-install-arrow-dismiss:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+.main-install-arrow-dismiss:active {
+  transform: scale(0.94);
+}
+[data-theme="dark"] .main-install-arrow-dismiss {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #E4E4E7;
+}
+
+/* 4. KakaoTalk Modal v0.0.3 Close Button, Manual Fallback Box, & Read-Here Dismiss */
+.kakao-escape-card {
+  position: relative;
+}
+.kakao-escape-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.kakao-escape-top-row .modal-lang-bar {
+  margin: 0 !important;
+  padding: 0 !important;
+  border-bottom: none !important;
+  justify-content: flex-start;
+  flex: 1 1 auto;
+}
+.kakao-escape-close {
+  flex-shrink: 0;
+}
+.kakao-manual-fallback {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1.5px solid rgba(181, 82, 57, 0.30);
+  color: var(--text);
+  font-size: 0.86rem;
+  line-height: 1.58;
+  text-align: left;
+}
+[data-theme="dark"] .kakao-manual-fallback {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(212, 163, 115, 0.34);
+}
+.kakao-manual-fallback.hidden {
   display: none !important;
 }
-body.v16-drawer-open .main-install-arrow-pill,
-body.has-modal-lang-spot .main-install-arrow-pill {
-  opacity: 0 !important;
-  pointer-events: none !important;
+.kakao-escape-read-here {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
 }
+.kakao-escape-read-here:hover {
+  color: var(--text);
+  background: var(--surface-alt);
+}
+
+/* 5. >=44px Accessible Senior Tap Targets (375px Single-Row Safe) */
+.v31-close-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.v162-theme-toggle {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  font-size: 1.08rem;
+}
+.dock-nav-chev {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  position: relative;
+}
+.bottom-dock .dock-btn {
+  min-height: 44px !important;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+@media (max-width: 560px) {
+  .dock-nav-chev {
+    width: 34px;
+    height: 44px;
+    min-width: 34px;
+    min-height: 44px;
+    font-size: 1.1rem;
+  }
+  .dock-nav-chev::after {
+    content: '';
+    position: absolute;
+    inset: 0 -5px;
+  }
+  .bottom-dock .dock-btn {
+    min-height: 44px !important;
+    min-width: 40px;
+    padding: 5px 6px !important;
+    font-size: 10.8px !important;
+  }
+}
+#ios-install-modal #btn-ig-prev-step,
+#ios-install-modal #btn-ig-next-step,
+#btn-ig-prev-step,
+#btn-ig-next-step {
+  min-height: 44px !important;
+  min-width: 44px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px !important;
+}
+.ig-dot {
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  min-width: 28px;
+  padding: 0;
+  border-top: 19px solid transparent;
+  border-bottom: 19px solid transparent;
+  background-clip: content-box;
+  border-radius: 999px;
+}
+.audio-btn,
+.audio-btn-icon,
+.audio-btn-close,
+.bible-audio-ctl {
+  min-height: 44px !important;
+  min-width: 44px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box;
+}
+@media (max-width: 420px) {
+  .reader-audio-controls {
+    gap: 3px;
+  }
+  .audio-btn,
+  .audio-btn-icon,
+  .audio-btn-close,
+  .bible-audio-ctl {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+}
+
+/* Reduced Motion Override for v0.0.3 Motion & Inline Banner */
 @media (prefers-reduced-motion: reduce) {
-  .main-install-arrow-pill {
+  header.topbar .topbar-inner,
+  #bsfa-scroll-progress,
+  .main-install-arrow-pill-btn,
+  .iah-chevrons span {
+    transition: none !important;
     animation: none !important;
   }
 }
+

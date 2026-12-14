@@ -708,10 +708,11 @@
     function updateBibleTransBadge(view, activeEn, isFallback) {
       const badgeEl = document.getElementById('lbl-bible-trans-badge');
       if (!badgeEl) return;
+      const isKo = state.lang === 'km';
       if (view === 'km') {
         badgeEl.textContent = '개역한글';
       } else if (view === 'em') {
-        badgeEl.textContent = isFallback || activeEn === 'KJV' ? 'KJV (ESV fallback)' : 'ESV · Crossway';
+        badgeEl.textContent = isFallback || activeEn === 'KJV' ? (isKo ? 'KJV (임시)' : 'KJV (Temp)') : 'ESV · Crossway';
       } else {
         badgeEl.textContent = isFallback || activeEn === 'KJV' ? '개역한글 · KJV' : '개역한글 · ESV';
       }
@@ -810,8 +811,8 @@
         card.innerHTML = `
           <h4 class="bsfa-esv-status-title">${escapeHtml(koUI ? '성경 본문을 불러올 수 없습니다' : 'Unable to Load Bible Passage')}</h4>
           <p class="bsfa-esv-status-msg">${escapeHtml(koUI
-            ? '인터넷 연결 또는 오프라인 성경 데이터(data/bible/)를 확인한 뒤 다시 시도해 주세요.'
-            : 'Please check your internet connection or bundled Bible data (data/bible/) and try again.')}</p>
+            ? '인터넷 연결을 확인한 뒤 다시 시도해 주세요.'
+            : 'Please check your connection and try again.')}</p>
           <div class="bsfa-esv-status-actions">
             <button type="button" class="bsfa-esv-retry-btn" id="btn-bible-retry">${koUI ? '↻ 다시 시도' : '↻ Retry'}</button>
             <a class="bsfa-esv-ext-link" href="${escapeHtml(view === 'km' ? bskUrl : esvDirectUrl)}" target="_blank" rel="noopener noreferrer">${view === 'km' ? '개역개정 ↗' : 'ESV.org ↗'}</a>
@@ -980,11 +981,17 @@
       });
 
       const syncBibleBtnLabel = () => {
+        const isKo = state.lang === 'km';
         const lbl = document.getElementById('lbl-dock-bible');
-        if (lbl) lbl.textContent = state.lang === 'km' ? '성경' : 'Bible';
+        if (lbl) lbl.textContent = isKo ? '성경' : 'Bible';
+        const versePh = isKo ? '절' : 'v.';
+        const vj = document.getElementById('bible-verse-jump');
+        const vi = document.getElementById('bible-verse-input');
+        if (vj) vj.placeholder = versePh;
+        if (vi) vi.placeholder = versePh;
         if (backdrop && !backdrop.classList.contains('hidden')) {
           if (bibleState.view !== 'parallel') {
-            bibleState.view = state.lang === 'km' ? 'km' : 'em';
+            bibleState.view = isKo ? 'km' : 'em';
           }
           renderBibleDrawer();
         }
@@ -1054,8 +1061,8 @@
             : 'Receive a notification when new Bible study guides or app updates are published. You can opt out anytime.';
         }
       }
-      if (inBtn) inBtn.textContent = isKo ? '알림 받기 (Opt In)' : 'Opt In (Turn On)';
-      if (outBtn) outBtn.textContent = isKo ? '알림 끄기 (Opt Out)' : 'Opt Out (No)';
+      if (inBtn) inBtn.textContent = isKo ? '알림 받기' : 'Opt In (Turn On)';
+      if (outBtn) outBtn.textContent = isKo ? '알림 끄기' : 'Opt Out (No)';
       if (sEl) {
         if (perm === 'unsupported') {
           sEl.textContent = isKo ? '상태: 이 브라우저는 알림을 지원하지 않습니다' : 'Status: Browser notifications not supported';

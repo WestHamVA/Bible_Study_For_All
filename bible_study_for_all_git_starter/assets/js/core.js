@@ -80,7 +80,7 @@
         searchPlaceholder: 'Search book, chapter, or verse (e.g. Genesis 15, Rom 8)...',
         ot: 'Old Testament',
         nt: 'New Testament',
-        modes: { full: 'Full Book', chapter: 'Chapter', disect: 'Disect' },
+        modes: { full: 'Full Book', chapter: 'Chapter', disect: 'Verse-by-Verse' },
         continueReading: 'Continue Reading',
         books: 'Books',
         chapterLabel: 'Chapter',
@@ -1457,7 +1457,7 @@
           label = isKo ? '❓ 말씀 질문' : '❓ Questions';
         } else if (card.classList.contains('card-thinking') || /critical|thinking|적용|생각/i.test(rawText)) {
           kind = 'thinking';
-          label = isKo ? '💭 Critical Thinking' : '💭 Critical Thinking';
+          label = isKo ? '💭 삶에 적용하기' : '💭 Critical Thinking';
         } else if (card.classList.contains('leader-section') || /리더|leader/i.test(rawText)) {
           kind = 'leader';
           label = isKo ? '🔑 리더 해설' : '🔑 Leader';
