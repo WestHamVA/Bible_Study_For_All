@@ -524,8 +524,8 @@
       function classifyHeading(text) {
         if (/prayer|기도/i.test(text)) return 'card-prayer';
         if (/narrative|연결|흐름|배경/i.test(text)) return 'card-narrative';
+        if (/critical|thinking|적용|성찰|생각/i.test(text)) return 'card-thinking';
         if (/question|질문|말씀/i.test(text)) return 'card-questions';
-        if (/critical|thinking|적용|생각/i.test(text)) return 'card-thinking';
         return '';
       }
 
@@ -1456,12 +1456,12 @@
         } else if (/핵심|주제|theme|core|key\s*point|overview|요약/i.test(rawText)) {
           kind = 'theme';
           label = isKo ? '✨ 핵심 주제' : '✨ Key Theme';
+        } else if (card.classList.contains('card-thinking') || /critical|thinking|적용|성찰|생각/i.test(rawText)) {
+          kind = 'thinking';
+          label = isKo ? '💭 삶에 적용하기' : '💭 Critical Thinking';
         } else if (card.classList.contains('card-questions') || /말씀\s*질문|질문|question/i.test(rawText)) {
           kind = 'questions';
           label = isKo ? '❓ 말씀 질문' : '❓ Questions';
-        } else if (card.classList.contains('card-thinking') || /critical|thinking|적용|생각/i.test(rawText)) {
-          kind = 'thinking';
-          label = isKo ? '💭 삶에 적용하기' : '💭 Critical Thinking';
         } else if (card.classList.contains('leader-section') || /리더|leader/i.test(rawText)) {
           kind = 'leader';
           label = isKo ? '🔑 리더 해설' : '🔑 Leader';
@@ -1478,30 +1478,11 @@
         items.push({ el: card, id: card.id, kind, label });
       });
 
-      // Clean Note UX (v0.0.4):
-      // 1) Subtle 1-tap `📝 메모` chip on each question in Questions & Critical Thinking
-      bodyEl.querySelectorAll('.card-questions > p, .card-thinking > p, .card-questions > ol > li, .card-thinking > ol > li').forEach(qEl => {
-        if (qEl.querySelector('.q-note-chip')) return;
-        const txt = (qEl.textContent || '').trim();
-        if (txt.length < 12) return;
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'q-note-chip';
-        chip.textContent = isKo ? '📝 메모' : '📝 Note';
-        chip.title = isKo ? '이 질문에 대한 묵상 적기' : 'Write a note for this question';
-        chip.addEventListener('click', (e) => {
-          e.stopPropagation();
-          if (typeof openNotesDrawer === 'function') openNotesDrawer();
-          else document.getElementById('btn-fab-notes')?.click();
-        });
-        qEl.appendChild(document.createTextNode(' '));
-        qEl.appendChild(chip);
-      });
-
       // 2) Single calm reflection card right after Critical Thinking (or Questions), before Leader Answers — works for BOTH regular studies & Q.T.
       if (!bodyEl.querySelector('#bsfa-inline-note-cta')) {
-        const anchorCard = [...items].reverse().find(it => it.kind === 'thinking' || it.kind === 'questions')?.el
-          || bodyEl.querySelector('.worship-card:last-of-type');
+        const leaderSec = bodyEl.querySelector('.leader-section');
+        const allWorshipCards = bodyEl.querySelectorAll('.worship-card');
+        const anchorCard = allWorshipCards.length ? allWorshipCards[allWorshipCards.length - 1] : null;
         const noteCta = document.createElement('button');
         noteCta.type = 'button';
         noteCta.id = 'bsfa-inline-note-cta';
@@ -1520,7 +1501,9 @@
           if (typeof openNotesDrawer === 'function') openNotesDrawer();
           else document.getElementById('btn-fab-notes')?.click();
         });
-        if (anchorCard && anchorCard.parentNode) {
+        if (leaderSec && leaderSec.parentNode) {
+          leaderSec.insertAdjacentElement('beforebegin', noteCta);
+        } else if (anchorCard && anchorCard.parentNode) {
           anchorCard.insertAdjacentElement('afterend', noteCta);
         } else {
           bodyEl.appendChild(noteCta);

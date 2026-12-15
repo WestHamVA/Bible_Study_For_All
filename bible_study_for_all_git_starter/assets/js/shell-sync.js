@@ -2512,11 +2512,11 @@
               : 'Pick any <strong>Bible book</strong> first to explore its <strong>Book Overview</strong>, <strong>Chapters</strong>, and <strong>✦ Verse-by-Verse Deep Dive</strong>, and tap <strong>✓ Done</strong> to track your 66-book progress.'
           },
           {
-            selector: '#btn-fab-notes',
+            selector: '#btn-brand-menu',
             title: isKo ? '📝 묵상 노트 & ☁️ 모든 기기 동기화' : '📝 Study Notes & ☁️ Sync Everywhere',
             desc: isKo
-              ? '오른쪽 아래 <strong>📝 노트</strong> 버튼으로 언제든 묵상을 적으세요. 왼쪽 메뉴의 <strong>☁️ 클라우드 동기화 코드</strong> 하나로 로그인 없이 휴대폰·태블릿·PC 어디서나 함께 볼 수 있어요!'
-              : 'Tap <strong>📝 Notes</strong> anytime to journal. With one personal <strong>☁️ Cloud Sync Code</strong> in the Left Menu, your notes and progress appear everywhere—no login required!'
+              ? '각 질문 옆 <strong>📝 메모</strong> 버튼이나 왼쪽 <strong>☰ 메뉴 → 묵상 노트</strong>로 언제든 묵상을 적으세요. <strong>☁️ 클라우드 동기화 코드</strong> 하나로 로그인 없이 모든 기기에서 이어볼 수 있어요!'
+              : 'Tap <strong>📝 Note</strong> next to any question or open <strong>☰ Menu → Study Notes</strong> anytime. Use one <strong>☁️ Cloud Sync Code</strong> to sync everywhere—no login required!'
           },
           {
             selector: '#btn-home',

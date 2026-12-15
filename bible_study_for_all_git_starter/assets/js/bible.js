@@ -325,7 +325,7 @@
 
           const isThinkingItem = isThinkingCard || (/^Q\s*\d+/i.test(txt) && leaderMap.thinking.has(qNum));
           const croppedAnswerHtml = (isThinkingItem ? leaderMap.thinking.get(qNum) : leaderMap.questions.get(qNum)) || null;
-          if (!refs.length && !croppedAnswerHtml) return;
+          if (!refs.length && !croppedAnswerHtml && !qNum) return;
 
           const row = document.createElement('div');
           row.className = 'q-bible-chips-row';
@@ -389,6 +389,18 @@
             });
             row.appendChild(ansBtn);
           }
+
+          // 3. Per-question 📝 메모 / 📝 Note chip right next to 💡 해설
+          const noteBtn = document.createElement('button');
+          noteBtn.type = 'button';
+          noteBtn.className = 'q-note-chip';
+          noteBtn.textContent = isKo ? '📝 메모' : '📝 Note';
+          noteBtn.title = isKo ? '이 질문에 대한 묵상 적기' : 'Write a note for this question';
+          noteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (typeof openNotesDrawer === 'function') openNotesDrawer();
+          });
+          row.appendChild(noteBtn);
 
           item.appendChild(row);
         });
