@@ -498,6 +498,13 @@
     }
 
     function openNotesDrawer(defaultTab) {
+      if (typeof window.closeBibleDrawer === 'function') {
+        window.closeBibleDrawer(true);
+      } else {
+        document.getElementById('bible-drawer-backdrop')?.classList.add('hidden');
+      }
+      document.getElementById('aa-popover')?.classList.remove('open');
+      document.getElementById('more-popover')?.classList.remove('open');
       loadNotesTrash(); // Auto-purge any trashed notes older than 72 hours
       const bd = document.getElementById('notes-drawer-backdrop');
       if (!bd) return;

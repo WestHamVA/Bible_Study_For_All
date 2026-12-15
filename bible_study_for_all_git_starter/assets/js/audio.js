@@ -8,7 +8,8 @@
   'use strict';
 
   const AUDIO_RATE_KEY = 'bsfa_audio_rate';
-  const SUPPORTED_RATES = [1.0, 1.25];
+  const AUDIO_AUTONEXT_KEY = 'bsfa_audio_autonext';
+  const SUPPORTED_RATES = [0.85, 1.0, 1.25];
   const MAX_CHUNK_CHARS = 180;
   const MAX_BLOB_CACHE_ENTRIES = 32;
   const PREFETCH_AHEAD_COUNT = 2;
@@ -46,11 +47,22 @@
 
   function normalizeAudioRate(val) {
     const n = Number(val);
-    return n === 1.25 ? 1.25 : 1.0;
+    if (n === 0.85) return 0.85;
+    if (n === 1.25) return 1.25;
+    return 1.0;
   }
 
   function nextAudioRate(currentRate) {
-    return normalizeAudioRate(currentRate) === 1.0 ? 1.25 : 1.0;
+    const cur = normalizeAudioRate(currentRate);
+    const idx = SUPPORTED_RATES.indexOf(cur);
+    return SUPPORTED_RATES[(idx + 1) % SUPPORTED_RATES.length];
+  }
+
+  function formatAudioRateLabel(rate, isKo) {
+    const r = normalizeAudioRate(rate);
+    if (r === 0.85) return isKo ? '0.85x 느리게' : '0.85x Slow';
+    if (r === 1.25) return isKo ? '1.25x 빠르게' : '1.25x Fast';
+    return isKo ? '1.0x 보통' : '1.0x Normal';
   }
 
   function isNaturalVoiceName(name) {
@@ -241,6 +253,9 @@
     rate: (() => {
       try { return normalizeAudioRate(localStorage.getItem(AUDIO_RATE_KEY)); } catch (_) { return 1.0; }
     })(),
+    autoNext: (() => {
+      try { return localStorage.getItem(AUDIO_AUTONEXT_KEY) === '1'; } catch (_) { return false; }
+    })(),
     parallelVoiceLang: null, // null -> follows state.lang ('km' or 'em')
     verses: [],              // [{ verseNum, el, textKm, textEm, playBtn }]
     verseIndex: 0,
@@ -338,6 +353,13 @@
 
   function injectBibleAudioStyles() {
     if (bibleAudio.styleInjected || document.getElementById('bsfa-bible-audio-styles')) return;
+    try {
+      if (document.body && typeof getComputedStyle === 'function' &&
+          getComputedStyle(document.body).getPropertyValue('--bsfa-audio-css-in-main').trim() === '1') {
+        bibleAudio.styleInjected = true;
+        return;
+      }
+    } catch (_) {}
     bibleAudio.styleInjected = true;
     const style = document.createElement('style');
     style.id = 'bsfa-bible-audio-styles';
@@ -580,7 +602,8 @@
         <button type="button" class="bible-audio-ctl" id="btn-bible-audio-restart" title="Restart chapter">⏮</button>
         <button type="button" class="bible-audio-ctl" id="btn-bible-audio-prev" title="Previous verse">‹</button>
         <button type="button" class="bible-audio-ctl" id="btn-bible-audio-next" title="Next verse">›</button>
-        <button type="button" class="bible-audio-ctl" id="btn-bible-audio-speed" title="Playback speed">1.0x</button>
+        <button type="button" class="bible-audio-ctl" id="btn-bible-audio-speed" title="Playback speed">1.0x 보통</button>
+        <button type="button" class="bible-audio-ctl" id="btn-audio-autonext" aria-pressed="false" title="Auto-play next chapter">이어듣기</button>
         <button type="button" class="bible-audio-ctl hidden" id="btn-bible-audio-stop" title="Stop audio">■</button>
       </div>
     `;
@@ -611,6 +634,7 @@
     document.getElementById('btn-bible-audio-prev')?.addEventListener('click', () => skipBibleVerse(-1));
     document.getElementById('btn-bible-audio-next')?.addEventListener('click', () => skipBibleVerse(1));
     document.getElementById('btn-bible-audio-speed')?.addEventListener('click', cycleBibleAudioRate);
+    document.getElementById('btn-audio-autonext')?.addEventListener('click', toggleBibleAutoNext);
     document.getElementById('btn-bible-audio-stop')?.addEventListener('click', stopBibleAudio);
     document.getElementById('btn-bible-audio-lang')?.addEventListener('click', toggleParallelVoiceLang);
 
@@ -964,6 +988,7 @@
     const prevBtn = document.getElementById('btn-bible-audio-prev');
     const nextBtn = document.getElementById('btn-bible-audio-next');
     const speedBtn = document.getElementById('btn-bible-audio-speed');
+    const autoNextBtn = document.getElementById('btn-audio-autonext');
     const stopBtn = document.getElementById('btn-bible-audio-stop');
     const hintEl = document.getElementById('lbl-bible-hint');
 
@@ -1012,8 +1037,14 @@
     if (prevBtn) prevBtn.disabled = !hasVerses || bibleAudio.verseIndex <= 0;
     if (nextBtn) nextBtn.disabled = !hasVerses || bibleAudio.verseIndex >= bibleAudio.verses.length - 1;
     if (speedBtn) {
-      speedBtn.textContent = bibleAudio.rate === 1.25 ? '1.25x' : '1.0x';
-      speedBtn.classList.toggle('active', bibleAudio.rate === 1.25);
+      speedBtn.textContent = formatAudioRateLabel(bibleAudio.rate, isKo);
+      speedBtn.classList.toggle('active', bibleAudio.rate !== 1.0);
+    }
+    if (autoNextBtn) {
+      autoNextBtn.textContent = isKo ? '이어듣기' : 'Auto-Next';
+      autoNextBtn.title = isKo ? '다음 장 자동 이어듣기' : 'Auto-play next chapter';
+      autoNextBtn.classList.toggle('active', Boolean(bibleAudio.autoNext));
+      autoNextBtn.setAttribute('aria-pressed', bibleAudio.autoNext ? 'true' : 'false');
     }
     if (stopBtn) {
       stopBtn.classList.toggle('hidden', !(bibleAudio.playing || bibleAudio.paused));
@@ -1124,6 +1155,28 @@
       speakBibleVerseChunk(vIdx, cIdx + 1, token, false);
     } else if (vIdx + 1 < bibleAudio.verses.length) {
       speakBibleVerseChunk(vIdx + 1, 0, token, false);
+    } else if (bibleAudio.autoNext && typeof window.stepBibleChapter === 'function') {
+      const advanced = window.stepBibleChapter(1);
+      if (advanced) {
+        Promise.resolve(advanced).then(() => {
+          if (token !== bibleAudio.runToken) return;
+          scanBibleDrawerVerses();
+          if (bibleAudio.verses.length > 0) {
+            startBiblePlaybackAt(0, 0);
+          } else {
+            stopBibleAudio();
+          }
+        }).catch(() => {
+          if (token === bibleAudio.runToken) stopBibleAudio();
+        });
+        return;
+      }
+      bibleAudio.playing = false;
+      bibleAudio.paused = false;
+      bibleAudio.verseIndex = 0;
+      bibleAudio.chunkIndex = 0;
+      clearActiveHighlight();
+      syncBibleAudioUI();
     } else {
       bibleAudio.playing = false;
       bibleAudio.paused = false;
@@ -1356,14 +1409,25 @@
     startBiblePlaybackAt(nextIdx, 0);
   }
 
-  function cycleBibleAudioRate() {
-    bibleAudio.rate = nextAudioRate(bibleAudio.rate);
+  function setBibleAudioRate(rate) {
+    bibleAudio.rate = normalizeAudioRate(rate);
     try { localStorage.setItem(AUDIO_RATE_KEY, String(bibleAudio.rate)); } catch (_) {}
     if (bibleAudio.playing && !bibleAudio.paused) {
       startBiblePlaybackAt(bibleAudio.verseIndex, bibleAudio.chunkIndex);
     } else {
       syncBibleAudioUI();
     }
+    return bibleAudio.rate;
+  }
+
+  function cycleBibleAudioRate() {
+    setBibleAudioRate(nextAudioRate(bibleAudio.rate));
+  }
+
+  function toggleBibleAutoNext() {
+    bibleAudio.autoNext = !bibleAudio.autoNext;
+    try { localStorage.setItem(AUDIO_AUTONEXT_KEY, bibleAudio.autoNext ? '1' : '0'); } catch (_) {}
+    syncBibleAudioUI();
   }
 
   function toggleParallelVoiceLang() {
@@ -1484,6 +1548,7 @@
   };
   window.stopReaderAudio = stopBibleAudio;
   window.stopBibleAudio = stopBibleAudio;
+  window.bsfaSetAudioRate = setBibleAudioRate;
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', wireBibleDrawerAudioAndCopy);

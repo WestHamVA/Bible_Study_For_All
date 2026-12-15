@@ -617,7 +617,7 @@
           nextBook -= 1;
           nextCh = BIBLE_CHAPTER_COUNTS[nextBook - 1] || 1;
         } else {
-          return;
+          return false;
         }
       } else {
         if (nextCh < curMax) {
@@ -626,7 +626,7 @@
           nextBook += 1;
           nextCh = 1;
         } else {
-          return;
+          return false;
         }
       }
 
@@ -635,8 +635,9 @@
       bibleState.highlightStart = null;
       bibleState.highlightEnd = null;
       bibleState.section = 'all';
-      renderBibleDrawer();
+      return renderBibleDrawer();
     }
+    window.stepBibleChapter = stepBibleChapter;
 
     function createBibleChapterNav(koUI) {
       const order = Number(bibleState.bookOrder) || 1;
@@ -681,6 +682,13 @@
     }
 
     function openBibleDrawer(bookOrder, chapterNum, startV, endV) {
+      if (typeof closeNotesDrawer === 'function') {
+        closeNotesDrawer(true);
+      } else {
+        document.getElementById('notes-drawer-backdrop')?.classList.add('hidden');
+      }
+      document.getElementById('aa-popover')?.classList.remove('open');
+      document.getElementById('more-popover')?.classList.remove('open');
       if (bookOrder) {
         bibleState.bookOrder = Number(bookOrder);
         bibleState.chapter = Number(chapterNum) || 1;

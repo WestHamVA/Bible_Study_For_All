@@ -1,4 +1,4 @@
- // =========================================================================
+    // =========================================================================
     // 1. Canonical 66-Book Metadata & Section Grouping
     // =========================================================================
     const BIBLE_BOOKS = [
@@ -131,7 +131,7 @@
         const navLang = (typeof navigator !== 'undefined' && (navigator.language || (Array.isArray(navigator.languages) && navigator.languages[0]) || '')) || '';
         return String(navLang).trim().toLowerCase().startsWith('ko') ? 'km' : 'em';
       })(),
-      mode: localStorage.getItem('bsfa_mode') || 'chapter',
+      mode: localStorage.getItem('bsfa_mode') || 'disect',
       testament: 'OT',
       selectedBookOrder: null,
       showBookmarksOnly: false,
@@ -770,7 +770,7 @@
     }
 
     function renderModeSwitcher(studies) {
-      const available = ['full', 'chapter', 'disect'].filter(m => studies.some(s => (s.mode || '').toLowerCase() === m));
+      const available = ['disect', 'chapter', 'full'].filter(m => studies.some(s => (s.mode || '').toLowerCase() === m));
       if (available.length > 0 && !available.includes(state.mode)) {
         state.mode = available[0];
         localStorage.setItem('bsfa_mode', state.mode);
@@ -906,9 +906,9 @@
           if (chNum > 0) disectChapterSet.add(Number(chNum));
         });
 
-        // Default hub tab: chapter if available, else disect
-        if (!state.bookHubTab || (state.bookHubTab === 'chapter' && chapterStudies.length === 0) || (state.bookHubTab === 'disect' && disectStudies.length === 0)) {
-          state.bookHubTab = chapterStudies.length > 0 ? 'chapter' : (disectStudies.length > 0 ? 'disect' : 'full');
+        // Default hub tab: disect if available, else chapter, else full
+        if (!state.bookHubTab || (state.bookHubTab === 'disect' && disectStudies.length === 0) || (state.bookHubTab === 'chapter' && chapterStudies.length === 0) || (state.bookHubTab === 'full' && fullStudies.length === 0)) {
+          state.bookHubTab = disectStudies.length > 0 ? 'disect' : (chapterStudies.length > 0 ? 'chapter' : 'full');
         }
         state.mode = state.bookHubTab;
 
@@ -956,11 +956,11 @@
         if (chapterStudies.length > 0 && disectStudies.length > 0) {
           innerHtml += `
             <div class="book-hub-tabs" role="tablist" aria-label="Study Depth">
-              <button type="button" class="book-hub-tab${state.bookHubTab === 'chapter' ? ' active' : ''}" data-hub-tab="chapter">
-                ${escapeHtml(isKo ? `장별 묵상 (${chapterStudies.length})` : `Chapters (${chapterStudies.length})`)}
-              </button>
               <button type="button" class="book-hub-tab${state.bookHubTab === 'disect' ? ' active' : ''}" data-hub-tab="disect">
                 ✦ ${escapeHtml(isKo ? `절별 깊이보기 (${disectStudies.length})` : `Deep Dive (${disectStudies.length})`)}
+              </button>
+              <button type="button" class="book-hub-tab${state.bookHubTab === 'chapter' ? ' active' : ''}" data-hub-tab="chapter">
+                ${escapeHtml(isKo ? `장별 묵상 (${chapterStudies.length})` : `Chapters (${chapterStudies.length})`)}
               </button>
             </div>
           `;
@@ -1081,7 +1081,7 @@
           const order = Number(btn.dataset.bookOrder);
           const rec = bookStats.get(order) || { ch: 0, disect: 0 };
           state.selectedBookOrder = order;
-          state.bookHubTab = rec.ch > 0 ? 'chapter' : 'disect';
+          state.bookHubTab = rec.disect > 0 ? 'disect' : (rec.ch > 0 ? 'chapter' : 'full');
           try {
             const bookUrl = new URL(window.location.href);
             bookUrl.searchParams.delete('id');
@@ -1420,9 +1420,22 @@
         pile.classList.add('hidden');
         pile.innerHTML = '';
       }
+      const jumpWrap = document.getElementById('reader-jump-wrap');
+      const jumpCard = document.getElementById('reader-jump-card');
+      const jumpPill = document.getElementById('reader-jump-pill');
+      if (jumpWrap) {
+        jumpWrap.classList.add('hidden');
+        jumpWrap.classList.remove('open');
+      }
+      if (jumpCard) jumpCard.innerHTML = '';
+      if (jumpPill) jumpPill.setAttribute('aria-expanded', 'false');
       if (_sectionTabsScrollHandler) {
         window.removeEventListener('scroll', _sectionTabsScrollHandler);
         _sectionTabsScrollHandler = null;
+      }
+      if (_sectionTabsOutsideHandler) {
+        document.removeEventListener('click', _sectionTabsOutsideHandler);
+        _sectionTabsOutsideHandler = null;
       }
     }
 
@@ -1530,9 +1543,99 @@
         pile.classList.remove('hidden');
       };
 
-      _sectionTabsScrollHandler = updateStickyPile;
+      // Option 2: Clean bottom-right Current Section Jump Pill + Spring Card
+      const jumpWrap = document.getElementById('reader-jump-wrap');
+      const jumpCard = document.getElementById('reader-jump-card');
+      const jumpPill = document.getElementById('reader-jump-pill');
+      const jumpLabel = document.getElementById('rjp-label');
+
+      const jumpToItem = (item) => {
+        if (item.kind === 'prayer' && item.el.classList.contains('prayer-collapsed')) {
+          document.getElementById('btn-opening-prayer-toggle')?.click();
+        }
+        if (item.kind === 'leader') {
+          const lBtn = document.getElementById('btn-leader-toggle');
+          const lWrap = document.getElementById('leader-wrap');
+          if (lBtn && lWrap && (lWrap.classList.contains('locked') || lWrap.classList.contains('hidden'))) lBtn.click();
+        }
+        const tbH = document.getElementById('topbar')?.offsetHeight || 46;
+        const pileH = pile.offsetHeight || 0;
+        const y = item.el.getBoundingClientRect().top + window.scrollY - tbH - pileH - 8;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      };
+
+      let lastActiveId = '';
+      const syncJumpUI = () => {
+        if (!jumpWrap || !jumpCard || !jumpLabel) return;
+        const readerView = document.getElementById('view-reader');
+        if (!readerView || readerView.classList.contains('hidden')) {
+          jumpWrap.classList.add('hidden');
+          jumpWrap.classList.remove('open');
+          return;
+        }
+        jumpWrap.classList.remove('hidden');
+        const activeThreshold = Math.max(120, Math.round(window.innerHeight * 0.36));
+        let activeItem = items[0];
+        for (const item of items) {
+          if (item.el.getBoundingClientRect().top <= activeThreshold) {
+            activeItem = item;
+          }
+        }
+        if (activeItem && activeItem.id !== lastActiveId) {
+          lastActiveId = activeItem.id;
+          jumpLabel.textContent = activeItem.label;
+          jumpCard.querySelectorAll('.rjc-item').forEach(btn => {
+            btn.classList.toggle('is-active', btn.dataset.jumpId === activeItem.id);
+          });
+        }
+      };
+
+      if (jumpWrap && jumpCard && jumpPill && jumpLabel) {
+        jumpCard.innerHTML = '';
+        items.forEach((item, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'rjc-item' + (idx === 0 ? ' is-active' : '');
+          btn.dataset.jumpId = item.id;
+          btn.setAttribute('role', 'menuitem');
+          btn.innerHTML = `<span class="rjc-text">${escapeHtml(item.label)}</span><span class="rjc-dot" aria-hidden="true"></span>`;
+          btn.addEventListener('click', () => {
+            jumpWrap.classList.remove('open');
+            jumpPill.setAttribute('aria-expanded', 'false');
+            jumpToItem(item);
+          });
+          jumpCard.appendChild(btn);
+        });
+
+        jumpLabel.textContent = items[0].label;
+        jumpWrap.classList.remove('hidden');
+
+        jumpPill.onclick = (e) => {
+          e.stopPropagation();
+          const willOpen = !jumpWrap.classList.contains('open');
+          document.getElementById('aa-popover')?.classList.remove('open');
+          document.getElementById('more-popover')?.classList.remove('open');
+          jumpWrap.classList.toggle('open', willOpen);
+          jumpPill.setAttribute('aria-expanded', String(willOpen));
+        };
+
+        _sectionTabsOutsideHandler = (e) => {
+          if (jumpWrap.classList.contains('open') && !jumpWrap.contains(e.target)) {
+            jumpWrap.classList.remove('open');
+            jumpPill.setAttribute('aria-expanded', 'false');
+          }
+        };
+        document.addEventListener('click', _sectionTabsOutsideHandler);
+      }
+
+      const onScrollAll = () => {
+        updateStickyPile();
+        syncJumpUI();
+      };
+
+      _sectionTabsScrollHandler = onScrollAll;
       window.addEventListener('scroll', _sectionTabsScrollHandler, { passive: true });
-      updateStickyPile();
+      onScrollAll();
     }
 
         function wireLeaderControls() {
@@ -1655,14 +1758,27 @@
       return null;
     }
 
-    document.querySelectorAll('[data-lang-btn]').forEach(btn => {
-      btn.onclick = async () => {
-        const targetLang = btn.dataset.langBtn;
-        const prevLang = state.lang;
-        if (targetLang === prevLang) return;
+    let _langSwitchInFlight = false;
+    async function switchLanguageInstant(targetLang) {
+      const prevLang = state.lang;
+      if (!targetLang || targetLang === prevLang || _langSwitchInFlight) return;
+      _langSwitchInFlight = true;
+      const dockLangEl = document.getElementById('dock-lang');
+      if (dockLangEl) dockLangEl.classList.add('is-switching');
 
+      // 1) Instant 0ms optimistic UI & open-popup refresh before network fetch
+      state.lang = targetLang;
+      localStorage.setItem('bsfa_lang', targetLang);
+      applyThemeAndFont();
+      try { window.dispatchEvent(new CustomEvent('bsfa:langchange', { detail: { lang: targetLang } })); } catch (_) {}
+
+      try {
         const targetStudies = await loadLanguageCatalog(targetLang);
         if (!targetStudies || !targetStudies.length) {
+          state.lang = prevLang;
+          localStorage.setItem('bsfa_lang', prevLang);
+          applyThemeAndFont();
+          try { window.dispatchEvent(new CustomEvent('bsfa:langchange', { detail: { lang: prevLang } })); } catch (_) {}
           showToast(targetLang === 'em'
             ? 'English study catalog could not be loaded.'
             : '한국어 성경공부 목록을 불러올 수 없습니다.');
@@ -1771,8 +1887,25 @@
           });
           setTimeout(restoreLibY, 100);
         }
-      };
+      } finally {
+        _langSwitchInFlight = false;
+        const dockLangEl = document.getElementById('dock-lang');
+        if (dockLangEl) dockLangEl.classList.remove('is-switching');
+        try { window.dispatchEvent(new CustomEvent('bsfa:langchange', { detail: { lang: state.lang } })); } catch (_) {}
+      }
+    }
+
+    document.querySelectorAll('[data-lang-btn]').forEach(btn => {
+      btn.onclick = () => switchLanguageInstant(btn.dataset.langBtn);
     });
+
+    // Background-prefetch the other language catalog after initial boot so first toggle is instant
+    setTimeout(() => {
+      try {
+        const other = state.lang === 'km' ? 'em' : 'km';
+        if (!state.studiesByLang[other]) loadLanguageCatalog(other);
+      } catch (_) {}
+    }, 900);
 
     document.getElementById('btn-home').onclick = () => {
       state.selectedBookOrder = null;
@@ -1864,15 +1997,7 @@
       if (btn) btn.click();
     };
     document.getElementById('dock-lang').onclick = () => {
-      const nextLang = state.lang === 'km' ? 'em' : 'km';
-      const proxyBtn = document.querySelector('[data-lang-btn="' + nextLang + '"]');
-      if (proxyBtn) {
-        proxyBtn.click();
-      } else {
-        state.lang = nextLang;
-        localStorage.setItem('bsfa_lang', nextLang);
-        applyThemeAndFont();
-      }
+      switchLanguageInstant(state.lang === 'km' ? 'em' : 'km');
     };
     document.getElementById('dock-aa').onclick = () => {
       document.getElementById('aa-popover').classList.toggle('open');
@@ -1922,3 +2047,4 @@
       const pct = docHeight > 0 ? Math.min(100, (window.scrollY / docHeight) * 100) : 0;
       const _pb = document.getElementById('progress-bar'); if (_pb) _pb.style.width = pct + '%';
     }, { passive: true });
+

@@ -1,46 +1,42 @@
 {
-  "version": "0.0.3",
+  "version": "0.0.4",
   "userFacing": true,
   "releaseDate": "2026-12-14",
   "releasedAt": "2026-12-14",
-  "titleKo": "v0.0.3 업데이트 — 편안한 글래스 상단바, 시니어 맞춤 터치 & 설치 가이드 개선",
-  "titleEn": "v0.0.3 Update — Scroll-Reactive Glass Topbar, 44px Senior Tap Targets & Install Guide Polish",
-  "messageKo": "스크롤에 반응하는 깔끔한 글래스 상단바와 44px 넉넉한 터치 버튼, 내 속도에 맞춰 천천히 볼 수 있는 아이폰·갤럭시 설치 가이드, 카카오톡 탈출 수동 안내, 그리고 더 쉽고 따뜻한 한국어·영어 문구로 다듬었습니다.",
-  "messageEn": "Refined for effortless everyday reading with a scroll-reactive glass topbar, comfortable 44px senior-friendly tap targets, a manual-pace iPhone & Galaxy install guide, KakaoTalk fallback exit instructions, and clearer Korean and English wording throughout.",
+  "titleKo": "v0.0.4 업데이트 — 원터치 큰 글씨·고대비, 선명한 알림 & 성경 읽기 공간 확장",
+  "titleEn": "v0.0.4 Update — 1-Tap Senior Reading Preset, Crisp Toasts & Expanded Bible View",
+  "messageKo": "한 번의 터치로 큰 글씨·고대비·천천히 듣기를 함께 켜는 시니어 맞춤 모드를 추가하고, 성경 본문 읽기 공간을 넓히며, 여러 절 복사 알림과 다크 모드 가독성을 한층 또렷하게 다듬었습니다.",
+  "messageEn": "Introducing a 1-tap Senior Reading Preset (large text, high contrast, and gentle audio pace), a taller Scripture reading pane, and crisp toast & dark-mode contrast polish.",
   "highlightsKo": [
-    "✨ 스크롤 반응형 글래스 상단바 & 44px 넉넉한 터치 영역: 화면을 내릴 때 자연스럽게 정리되는 상단바와 누르기 편한 버튼 크기로 읽기 편안함을 높였습니다.",
-    "📲 내 속도에 맞추는 아이폰·갤럭시 설치 가이드: 안내 화면이 자동으로 넘어가지 않도록 개선해 천천히 읽고 따라할 수 있으며, 갤럭시(Chrome · 삼성 인터넷) 전환도 바로 보입니다.",
-    "💬 카카오톡 외부 브라우저 수동 탈출 안내: 자동 전환이 지연될 때 바로 '⋮ → 다른 브라우저로 열기' 안내가 표시되고, 원하시면 창을 닫고 지금 바로 읽으실 수도 있습니다.",
-    "🌿 더 쉽고 따뜻한 한/영 문구 정리: '삶에 적용하기', '내 노트 안전 보관', '글자 크기', '알림 받기/끄기', '절' 입력칸 등 어려운 영어 표현과 기술 용어를 친근하게 다듬었습니다."
+    "👓 원터치 '큰 글씨 · 고대비' 모드: 글자 크기(Aa)와 왼쪽 메뉴에서 버튼 한 번만 누르면 150% 큰 글씨, 선명한 고대비, 천천히 듣기(0.85x)가 동시에 켜집니다.",
+    "📖 더 넓어진 성경 본문 화면: 개역개정·ESV·대한성서공회 바로가기 링크를 아래쪽으로 옮겨 작은 스마트폰에서도 말씀을 더 시원하게 읽을 수 있습니다.",
+    "✨ 선명한 복사 알림 & 화면 겹침 해결: 여러 절 복사 시 알림이 흐려지거나 하단 바가 '여러절 복사' 버튼을 가리지 않도록 화면 층위(z-index)를 깔끔하게 정리했습니다.",
+    "🌙 다크 모드 고대비 & 앱 경량화: 어두운 화면에서도 주석 출처와 동기화 배지가 또렷하게 보이며, 쓰지 않는 구형 팝업 코드를 정리해 더 가볍게 동작합니다."
   ],
   "highlightsEn": [
-    "✨ Scroll-Reactive Glass Topbar & 44px Senior-Friendly Tap Targets: Smooth glass topbar behavior and generous touch targets make browsing and reading comfortable on every screen.",
-    "📲 Manual-Pace iPhone & Galaxy Install Guide: Disabled automatic step flipping so you can read at your own pace, with an instant Chrome / Samsung Internet toggle and clearer iPhone Safari Share confirmation.",
-    "💬 KakaoTalk Fallback Exit & Close Option: Shows clear manual browser-switch instructions if automatic redirect stalls, plus clean close/read-here controls.",
-    "🌿 Clearer Korean & English Wording: Replaced technical jargon with plain, welcoming labels including Verse-by-Verse, Safe Note Backup, Text Size, and localized verse jump placeholders."
+    "👓 1-Tap Senior Reading Preset: Toggle 150% large text, high-contrast ink, and 0.85x gentle audio speed in a single tap from Text Size (Aa) or the Left Menu.",
+    "📖 Taller Scripture Reading Pane: Moved external translation links (개역개정, ESV) to the Bible drawer footer so more verses fit on small screens.",
+    "✨ Crisp Toasts & Clean Layering: Unified modal, drawer, and toast z-index layers so copy confirmations always stay sharp on top without the bottom dock covering drawer buttons.",
+    "🌙 Dark-Mode Contrast & Cleanup: Improved dark-mode contrast for About & Cloud Sync labels and removed legacy unused modal markup."
   ],
   "changesKo": [
-    "스크롤 반응형 글래스 상단바와 44px 시니어 맞춤 터치 타깃을 적용해 조작 편의성을 높였습니다.",
-    "아이폰·갤럭시 앱 설치 가이드의 5.5초 자동 넘김을 해제해 '◀ 이전 / 다음 ▶' 버튼이나 단계 터치로 편안하게 이동할 수 있습니다.",
-    "아이폰 설치 안내 닫기 버튼을 '✓ 확인 · Safari 공유 버튼으로 설치할게요'로 명확하게 개선하고, 안드로이드 탭에 'Chrome | 삼성 인터넷' 전환을 바로 표시합니다.",
-    "카카오톡 인앱 브라우저 탈출 창에 닫기/바로 읽기 버튼과 1.2초 후 수동 이동 안내를 추가했습니다.",
-    "세션 기준 설치 안내 힌트와 X 닫기 버튼을 적용해 한 번 지나가도 다음 방문 시 다시 안내받을 수 있습니다.",
-    "'삶에 적용하기', '내 노트 안전 보관', '글자 크기', 'KJV (임시)', '알림 받기/끄기', '절' 입력칸 등 한국어·영어 문구를 알기 쉽게 다듬었습니다."
+    "글자 크기(Aa) 팝오버와 왼쪽 메뉴에 '👓 큰 글씨 · 고대비' 원터치 토글을 추가했습니다(새로고침 후에도 설정 자동 유지).",
+    "성경 서랍 상단의 공식 번역본 바로가기(.bible-ext-bar)를 하단 푸터로 이동해 본문 세로 공간을 넓혔습니다.",
+    "통합 z-index 계층을 적용해 #toast 알림이 모든 서랍·모달·배경 블러 위에서 선명하게 표시되며, 모바일에서 하단 도크가 성경/노트 서랍 푸터를 가리지 않습니다.",
+    "다크 모드에서 왼쪽 메뉴 동기화 배지, 설치 안내 박스, 앱 소개/주석 출처 글자 색상의 대비를 개선했습니다.",
+    "사용하지 않는 구형 설치 배너/모달 및 플로팅 탭 잔여 코드를 정리했습니다."
   ],
   "changesEn": [
-    "Added scroll-reactive glass topbar behavior and generous 44px senior-friendly tap targets.",
-    "Disabled 5.5-second auto-flipping in the iPhone & Galaxy install guide so users advance at their own pace.",
-    "Restored the reassuring iPhone close button ('✓ Got it — I'll use Safari Share') and made the Chrome / Samsung Internet toggle immediately visible on the Android tab.",
-    "Added close/read-here controls and a 1.2s manual fallback reveal to the KakaoTalk external-browser modal.",
-    "Switched the Home install arrow hint timer to session-based storage with an explicit dismiss button.",
-    "Simplified jargon across Korean and English labels (Verse-by-Verse, Safe Note Backup, Text Size, KJV (Temp), friendly connection retry copy, and localized verse jump placeholder)."
+    "Added a 1-tap '👓 Large Text · High Contrast' preset to both the Aa popover and Left Menu (automatically persisted across reloads).",
+    "Moved #bible-ext-bar from the Bible drawer header into .bible-drawer-foot for maximum vertical reading space on compact phones.",
+    "Applied a unified v0.0.4 z-index scale and excluded slide-over drawers from modal dock spotlighting so toasts stay crisp and drawer footers remain unobstructed.",
+    "Replaced hardcoded inline light-mode hex colors in shell-sync.js with theme-aware CSS classes for crisp dark-mode contrast.",
+    "Removed legacy unused install-hero-banner, weekly-install-modal, about-info-modal, and floating tab CSS rules."
   ],
   "notesKo": [
-    "sw.js 캐시 버전을 bsfa-v0-0-3으로 갱신했습니다.",
-    "구형 플로팅 Q.T. 버블 물리 엔진과 좌측 자동 숨김 탭 코드를 정리해 가볍고 안정적으로 동작합니다."
+    "sw.js 캐시 버전을 bsfa-v0-0-4로 갱신했습니다."
   ],
   "notesEn": [
-    "Updated sw.js cache name strictly to bsfa-v0-0-3.",
-    "Removed legacy floating Q.T. bubble physics and auto-tuck tab scripts for cleaner, lighter performance."
+    "Updated sw.js cache name strictly to bsfa-v0-0-4."
   ]
 }
