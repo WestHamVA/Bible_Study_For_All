@@ -541,6 +541,20 @@
         return;
       }
 
+      // v0.0.4: Regular Bible study — jump straight into existing note or pre-filled study draft (same 1-tap UX as Q.T.)
+      if (!defaultTab && inReader && state.currentStudy && !state.qtSession) {
+        const v2 = loadNotesV2();
+        const existingStudyNotes = getNotesForCurrentStudy(v2, state.currentStudy);
+        if (existingStudyNotes.length > 0) {
+          notesState.draftNote = null;
+          notesState.viewingNoteId = existingStudyNotes[0].id;
+          renderNotesDrawer();
+          return;
+        }
+        createStudyDraftFromStudy(state.currentStudy);
+        return;
+      }
+
       renderNotesDrawer();
     }
 

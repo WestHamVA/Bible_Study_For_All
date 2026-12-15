@@ -1478,9 +1478,30 @@
         items.push({ el: card, id: card.id, kind, label });
       });
 
-      // Place "오늘의 묵상을 적어보세요" IN BETWEEN the questions (after midpoint of .card-questions items)
-      if (!state.qtSession && !bodyEl.querySelector('#bsfa-inline-note-cta')) {
-        const qCard = items.find(it => it.kind === 'questions')?.el || bodyEl.querySelector('.card-questions');
+      // Clean Note UX (v0.0.4):
+      // 1) Subtle 1-tap `📝 메모` chip on each question in Questions & Critical Thinking
+      bodyEl.querySelectorAll('.card-questions > p, .card-thinking > p, .card-questions > ol > li, .card-thinking > ol > li').forEach(qEl => {
+        if (qEl.querySelector('.q-note-chip')) return;
+        const txt = (qEl.textContent || '').trim();
+        if (txt.length < 12) return;
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'q-note-chip';
+        chip.textContent = isKo ? '📝 메모' : '📝 Note';
+        chip.title = isKo ? '이 질문에 대한 묵상 적기' : 'Write a note for this question';
+        chip.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (typeof openNotesDrawer === 'function') openNotesDrawer();
+          else document.getElementById('btn-fab-notes')?.click();
+        });
+        qEl.appendChild(document.createTextNode(' '));
+        qEl.appendChild(chip);
+      });
+
+      // 2) Single calm reflection card right after Critical Thinking (or Questions), before Leader Answers — works for BOTH regular studies & Q.T.
+      if (!bodyEl.querySelector('#bsfa-inline-note-cta')) {
+        const anchorCard = [...items].reverse().find(it => it.kind === 'thinking' || it.kind === 'questions')?.el
+          || bodyEl.querySelector('.worship-card:last-of-type');
         const noteCta = document.createElement('button');
         noteCta.type = 'button';
         noteCta.id = 'bsfa-inline-note-cta';
@@ -1490,7 +1511,7 @@
             <span class="binc-ico" aria-hidden="true">📝</span>
             <span class="binc-copy">
               <strong>${escapeHtml(isKo ? '오늘의 묵상을 적어보세요' : 'Write Your Reflection')}</strong>
-              <span>${escapeHtml(isKo ? '오른쪽 아래 📝 노트 버튼으로도 언제든 열 수 있어요' : 'Or tap the 📝 Notes button anytime')}</span>
+              <span>${escapeHtml(isKo ? '탭하면 바로 작성 · 내 기기에 자동 저장됩니다' : 'Tap to write now · Auto-saved on this device')}</span>
             </span>
           </span>
           <span class="binc-arrow" aria-hidden="true">→</span>
@@ -1499,19 +1520,10 @@
           if (typeof openNotesDrawer === 'function') openNotesDrawer();
           else document.getElementById('btn-fab-notes')?.click();
         });
-
-        if (qCard) {
-          const qItems = qCard.querySelectorAll(':scope > ol > li, :scope > ul > li, :scope .q-item, :scope > p');
-          if (qItems.length >= 2) {
-            const midIdx = Math.ceil(qItems.length / 2) - 1;
-            qItems[midIdx].insertAdjacentElement('afterend', noteCta);
-          } else {
-            qCard.insertAdjacentElement('afterend', noteCta);
-          }
+        if (anchorCard && anchorCard.parentNode) {
+          anchorCard.insertAdjacentElement('afterend', noteCta);
         } else {
-          const fallbackCard = bodyEl.querySelector('.worship-card:last-of-type');
-          if (fallbackCard && fallbackCard.parentNode) fallbackCard.insertAdjacentElement('afterend', noteCta);
-          else bodyEl.appendChild(noteCta);
+          bodyEl.appendChild(noteCta);
         }
       }
 
