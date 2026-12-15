@@ -151,6 +151,9 @@
       const isKakaoInApp = /KAKAOTALK/i.test(navigator.userAgent || '');
       const isAndroidDev = /Android/i.test(navigator.userAgent || '');
       const isIosDev = /iPad|iPhone|iPod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isStandalonePwa = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+      const heroBanner = document.getElementById('install-hero-banner');
+      const heroCta = document.getElementById('btn-install-hero-cta');
 
       let igActiveTab = isKakaoInApp ? 'kakao' : (isAndroidDev ? 'android' : 'ios');
       let igActiveStep = 0;
