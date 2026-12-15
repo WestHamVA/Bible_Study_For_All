@@ -296,7 +296,8 @@
 
         items.forEach(item => {
           const txt = (item.textContent || '').trim();
-          if (txt.length < 10 || item.querySelector('.q-bible-chips-row')) return;
+          if (item.tagName === 'P' && item.closest('li')) return;
+          if (txt.length < 10 || item.querySelector('.q-bible-chips-row') || item.closest('.q-answer-popover')) return;
 
           // Determine question number (explicit 1. / Q1. or sequential index)
           const mQNum = txt.match(/^(?:Q\s*)?(\d+)\s*[.)\]:]/i);
