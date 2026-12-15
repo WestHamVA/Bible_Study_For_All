@@ -301,8 +301,13 @@
 
           // Determine question number (explicit 1. / Q1. or sequential index)
           const mQNum = txt.match(/^(?:Q\s*)?(\d+)\s*[.)\]:]/i);
-          if (!mQNum && item.tagName.toLowerCase() === 'p') {
+          const tagLower = item.tagName.toLowerCase();
+          if (!mQNum && tagLower === 'p') {
             // Skip non-question intro paragraphs inside question cards
+            return;
+          }
+          if (!mQNum && tagLower === 'li' && item.parentElement && item.parentElement.tagName.toLowerCase() === 'ul') {
+            // Skip unnumbered <ul><li> sub-bullets (e.g. "* ..." converted under Q1/Q2) so they don't get a 2nd 메모 chip
             return;
           }
           seqIdx += 1;
