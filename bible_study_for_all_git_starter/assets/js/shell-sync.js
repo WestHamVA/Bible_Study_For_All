@@ -141,7 +141,12 @@
       ['bible-book-select', 'bible-ch-select', 'bible-sec-select'].forEach(id => {
         document.getElementById(id)?.addEventListener('change', () => setTimeout(syncBibleExternalLinks, 30));
       });
-      document.getElementById('btn-fab-bible')?.addEventListener('click', () => setTimeout(syncBibleExternalLinks, 40));
+      const _bdSyncEl = document.getElementById('bible-drawer-backdrop');
+      if (_bdSyncEl && typeof MutationObserver !== 'undefined') {
+        new MutationObserver(() => {
+          if (!_bdSyncEl.classList.contains('hidden')) syncBibleExternalLinks();
+        }).observe(_bdSyncEl, { attributes: true, attributeFilter: ['class'] });
+      }
       document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => setTimeout(syncV101Ui, 40)));
       const _origOpenStudyV101 = openStudy;
       if (typeof MutationObserver !== 'undefined') {
@@ -770,7 +775,7 @@
             <h3 style="margin:0 0 8px;font-size:1.05rem;">Bible Study For All</h3>
             <p style="margin:0 0 12px;color:var(--text-muted);">모든 가정과 성도들이 매일 말씀 안에서 교제하고 예배할 수 있도록 제작된 무료 성경공부 가이드입니다.</p>
             <div class="left-about-box">
-              <div class="left-about-heading">📚 참고한 보수 정통 주석 및 자료</div>
+              <div class="left-about-heading">📚 신학 연구 시 참고한 보수 정통 주석 및 자료</div>
               <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;">
                 <li>박윤선 주석</li>
                 <li>호크마 주석</li>
@@ -779,14 +784,14 @@
                 <li>김효성 강해</li>
               </ul>
             </div>
-            <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">약 3개월간 '성경책'과 위 5가지 보수 정통 자료만 엄선하여 정리한 가족예배·소그룹 전용 성경공부 공과입니다.</p>
+            <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">수년에 걸쳐 성경 본문과 위 5가지 보수 정통 신학 자료를 직접 연구·묵상한 뒤, 저작권을 준수하여 모든 질문과 해설을 가족예배·소그룹용으로 새롭게 집필한 순수 창작 공과입니다.</p>
             <p class="left-about-doxology">모든 영광을 성삼위 하나님께 올려드립니다.</p>
           `
           : `
             <h3 style="margin:0 0 8px;font-size:1.05rem;">Bible Study For All</h3>
             <p style="margin:0 0 12px;color:var(--text-muted);">A free family worship and small-group Bible study guide designed to help believers dwell in Scripture daily.</p>
             <div class="left-about-box">
-              <div class="left-about-heading">📚 Conservative Reference Commentaries</div>
+              <div class="left-about-heading">📚 Conservative Theological References Studied</div>
               <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;">
                 <li>Park Yoon-Sun Commentary</li>
                 <li>Hokma Commentary</li>
@@ -795,7 +800,7 @@
                 <li>Kim Hyo-Sung Exposition</li>
               </ul>
             </div>
-            <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">Carefully compiled over 3 months exclusively from the Holy Bible and these five trusted conservative theological commentaries.</p>
+            <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">Independently researched and written over nearly a few years from Scripture and these five conservative theological references—all study questions, outlines, and commentary notes are original creative works crafted in full respect of copyright.</p>
             <p class="left-about-doxology">All glory to the Triune God.</p>
           `;
       }
