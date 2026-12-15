@@ -129,22 +129,39 @@
       function syncBibleExternalLinks() {
         const order = Number(bibleState.bookOrder || 1);
         const ch = Number(bibleState.chapter || 1);
-        const bookMeta = BIBLE_BOOKS.find(b => b.order === order) || { en: 'Genesis' };
+        const isKo = state.lang === 'km';
+        const bookMeta = BIBLE_BOOKS.find(b => b.order === order) || { en: 'Genesis', ko: '창세기' };
         const bsCode = BSKOREA_CODES[order] || 'gen';
         const nkrvEl = document.getElementById('link-bible-nkrv');
         const esvEl = document.getElementById('link-bible-esv');
-        const parEl = document.getElementById('link-bible-nkrv-esv');
+        const navCurEl = document.getElementById('lbl-bible-nav-cur');
         if (nkrvEl) nkrvEl.href = `https://www.bskorea.or.kr/bible/korbibReadpage.php?version=GAE&book=${bsCode}&chap=${ch}`;
         if (esvEl) esvEl.href = `https://www.esv.org/${encodeURIComponent(bookMeta.en + ' ' + ch)}/`;
-        if (parEl) parEl.href = 'https://bible.bskorea.or.kr/';
+        if (navCurEl) {
+          navCurEl.textContent = isKo
+            ? `${bookMeta.ko || bookMeta.en} ${ch}장 · 변경`
+            : `${bookMeta.en} ${ch} · Change`;
+        }
       }
+      document.getElementById('btn-toggle-bible-nav')?.addEventListener('click', () => {
+        const wrap = document.getElementById('bible-selects-wrap');
+        const btn = document.getElementById('btn-toggle-bible-nav');
+        if (!wrap || !btn) return;
+        const willOpen = wrap.classList.contains('hidden');
+        wrap.classList.toggle('hidden', !willOpen);
+        btn.setAttribute('aria-expanded', String(willOpen));
+      });
       ['bible-book-select', 'bible-ch-select', 'bible-sec-select'].forEach(id => {
         document.getElementById(id)?.addEventListener('change', () => setTimeout(syncBibleExternalLinks, 30));
       });
       const _bdSyncEl = document.getElementById('bible-drawer-backdrop');
       if (_bdSyncEl && typeof MutationObserver !== 'undefined') {
         new MutationObserver(() => {
-          if (!_bdSyncEl.classList.contains('hidden')) syncBibleExternalLinks();
+          if (!_bdSyncEl.classList.contains('hidden')) {
+            document.getElementById('bible-selects-wrap')?.classList.add('hidden');
+            document.getElementById('btn-toggle-bible-nav')?.setAttribute('aria-expanded', 'false');
+            syncBibleExternalLinks();
+          }
         }).observe(_bdSyncEl, { attributes: true, attributeFilter: ['class'] });
       }
       document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => setTimeout(syncV101Ui, 40)));

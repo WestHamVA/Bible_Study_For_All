@@ -8230,3 +8230,44 @@ html[data-contrast="high"] .reader-jump-card {
   border: 1px solid color-mix(in srgb, var(--accent) 80%, #000) !important;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22) !important;
 }
+
+/* === v0.0.4 Audio Button Pixel Alignment & Collapsible Bible Nav === */
+.bible-audio-bar {
+  align-items: center !important;
+  gap: 6px 8px !important;
+  padding: 6px 10px !important;
+}
+.bible-audio-left {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+.bible-audio-main-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 30px !important;
+  padding: 0 12px !important;
+  line-height: 1 !important;
+  vertical-align: middle !important;
+}
+.bible-audio-controls {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+.bible-audio-ctl {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 30px !important;
+  padding: 0 9px !important;
+  line-height: 1 !important;
+  vertical-align: middle !important;
+}
+.bible-selects.hidden {
+  display: none !important;
+}
+.bsfa-inline-note-cta {
+  margin: 14px 0 !important;
+}

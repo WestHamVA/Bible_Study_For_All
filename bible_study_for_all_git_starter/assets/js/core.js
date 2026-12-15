@@ -1420,8 +1420,6 @@
         pile.classList.add('hidden');
         pile.innerHTML = '';
       }
-      document.getElementById('bsfa-inline-toc')?.remove();
-      document.querySelectorAll('.bsfa-card-next-btn').forEach(el => el.remove());
       if (_sectionTabsScrollHandler) {
         window.removeEventListener('scroll', _sectionTabsScrollHandler);
         _sectionTabsScrollHandler = null;
@@ -1434,8 +1432,9 @@
 
     function buildReaderSectionTabs() {
       teardownReaderSectionTabs();
+      const pile = document.getElementById('reader-sticky-pile');
       const bodyEl = document.getElementById('reader-body');
-      if (!bodyEl) return;
+      if (!pile || !bodyEl) return;
 
       const isKo = state.lang === 'km';
       const items = [];
@@ -1450,10 +1449,10 @@
 
         if (card.id === 'opening-prayer-card' || card.classList.contains('card-prayer') || /기도|prayer/i.test(rawText)) {
           kind = 'prayer';
-          label = isKo ? '🙏 기도' : '🙏 Prayer';
+          label = isKo ? '🙏 기도문' : '🙏 Prayer';
         } else if (card.classList.contains('card-narrative') || /서사|연결|흐름|배경|narrative/i.test(rawText)) {
           kind = 'narrative';
-          label = isKo ? '🔗 서사' : '🔗 Narrative';
+          label = isKo ? '🔗 서사 연결' : '🔗 Narrative';
         } else if (/핵심|주제|theme|core|key\s*point|overview|요약/i.test(rawText)) {
           kind = 'theme';
           label = isKo ? '✨ 핵심 주제' : '✨ Key Theme';
@@ -1462,7 +1461,7 @@
           label = isKo ? '❓ 말씀 질문' : '❓ Questions';
         } else if (card.classList.contains('card-thinking') || /critical|thinking|적용|생각/i.test(rawText)) {
           kind = 'thinking';
-          label = isKo ? '💭 삶에 적용' : '💭 Critical';
+          label = isKo ? '💭 삶에 적용하기' : '💭 Critical Thinking';
         } else if (card.classList.contains('leader-section') || /리더|leader/i.test(rawText)) {
           kind = 'leader';
           label = isKo ? '🔑 리더 해설' : '🔑 Leader';
@@ -1479,54 +1478,9 @@
         items.push({ el: card, id: card.id, kind, label });
       });
 
-      const scrollToSection = (item) => {
-        if (item.kind === 'prayer' && item.el.classList.contains('prayer-collapsed')) {
-          document.getElementById('btn-opening-prayer-toggle')?.click();
-        }
-        if (item.kind === 'leader') {
-          const lBtn = document.getElementById('btn-leader-toggle');
-          const lWrap = document.getElementById('leader-wrap');
-          if (lBtn && lWrap && (lWrap.classList.contains('locked') || lWrap.classList.contains('hidden'))) lBtn.click();
-        }
-        const tbH = document.getElementById('topbar')?.offsetHeight || 46;
-        const y = item.el.getBoundingClientRect().top + window.scrollY - tbH - 12;
-        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-      };
-
-      // Idea 2A: Non-sticky inline Quick-Jump row at the top of the study (scrolls naturally, zero clutter)
-      if (items.length >= 2) {
-        const toc = document.createElement('div');
-        toc.id = 'bsfa-inline-toc';
-        toc.className = 'bsfa-inline-toc';
-        toc.setAttribute('aria-label', isKo ? '본문 바로가기' : 'Jump to section');
-        items.forEach(item => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'bsfa-toc-chip';
-          btn.textContent = item.label;
-          btn.addEventListener('click', () => scrollToSection(item));
-          toc.appendChild(btn);
-        });
-        bodyEl.prepend(toc);
-      }
-
-      // Idea 2B: Clean "Next: [Section] ↓" hop pill at the bottom of each card
-      for (let i = 0; i < items.length - 1; i++) {
-        const cur = items[i];
-        const nxt = items[i + 1];
-        if (cur.kind === 'prayer') continue;
-        const hop = document.createElement('button');
-        hop.type = 'button';
-        hop.className = 'bsfa-card-next-btn';
-        hop.innerHTML = `<span>${escapeHtml(isKo ? '다음:' : 'Next:')} ${escapeHtml(nxt.label)}</span><span aria-hidden="true">↓</span>`;
-        hop.addEventListener('click', () => scrollToSection(nxt));
-        cur.el.appendChild(hop);
-      }
-
-      // Standalone Note CTA inside study flow
+      // Place "오늘의 묵상을 적어보세요" IN BETWEEN the questions (after midpoint of .card-questions items)
       if (!state.qtSession && !bodyEl.querySelector('#bsfa-inline-note-cta')) {
-        const anchorCard = [...items].reverse().find(it => it.kind === 'thinking' || it.kind === 'questions')?.el
-          || bodyEl.querySelector('.worship-card:last-of-type');
+        const qCard = items.find(it => it.kind === 'questions')?.el || bodyEl.querySelector('.card-questions');
         const noteCta = document.createElement('button');
         noteCta.type = 'button';
         noteCta.id = 'bsfa-inline-note-cta';
@@ -1545,12 +1499,81 @@
           if (typeof openNotesDrawer === 'function') openNotesDrawer();
           else document.getElementById('btn-fab-notes')?.click();
         });
-        if (anchorCard && anchorCard.parentNode) {
-          anchorCard.insertAdjacentElement('afterend', noteCta);
+
+        if (qCard) {
+          const qItems = qCard.querySelectorAll(':scope > ol > li, :scope > ul > li, :scope .q-item, :scope > p');
+          if (qItems.length >= 2) {
+            const midIdx = Math.ceil(qItems.length / 2) - 1;
+            qItems[midIdx].insertAdjacentElement('afterend', noteCta);
+          } else {
+            qCard.insertAdjacentElement('afterend', noteCta);
+          }
         } else {
-          bodyEl.appendChild(noteCta);
+          const fallbackCard = bodyEl.querySelector('.worship-card:last-of-type');
+          if (fallbackCard && fallbackCard.parentNode) fallbackCard.insertAdjacentElement('afterend', noteCta);
+          else bodyEl.appendChild(noteCta);
         }
       }
+
+      if (items.length < 1) return;
+
+      let lastSignature = '';
+      const updateStickyPile = () => {
+        const readerView = document.getElementById('view-reader');
+        if (!readerView || readerView.classList.contains('hidden')) {
+          pile.classList.add('hidden');
+          return;
+        }
+        const topbarH = document.getElementById('topbar')?.offsetHeight || 46;
+        document.documentElement.style.setProperty('--topbar-h', topbarH + 'px');
+        const threshold = topbarH + (pile.classList.contains('hidden') ? 8 : pile.offsetHeight + 8);
+
+        const passed = [];
+        items.forEach(item => {
+          const rect = item.el.getBoundingClientRect();
+          if (rect.top < threshold) {
+            passed.push(item);
+          }
+        });
+
+        const sig = passed.map(p => p.id).join('|');
+        if (sig === lastSignature) return;
+        lastSignature = sig;
+
+        if (passed.length === 0) {
+          pile.classList.add('hidden');
+          pile.innerHTML = '';
+          return;
+        }
+
+        pile.innerHTML = '';
+        passed.forEach((item, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'sticky-pile-chip' + (idx === passed.length - 1 ? ' is-latest' : '');
+          btn.textContent = item.label;
+          btn.addEventListener('click', () => {
+            if (item.kind === 'prayer' && item.el.classList.contains('prayer-collapsed')) {
+              document.getElementById('btn-opening-prayer-toggle')?.click();
+            }
+            if (item.kind === 'leader') {
+              const lBtn = document.getElementById('btn-leader-toggle');
+              const lWrap = document.getElementById('leader-wrap');
+              if (lBtn && lWrap && (lWrap.classList.contains('locked') || lWrap.classList.contains('hidden'))) lBtn.click();
+            }
+            const tbH = document.getElementById('topbar')?.offsetHeight || 46;
+            const pileH = pile.offsetHeight || 0;
+            const y = item.el.getBoundingClientRect().top + window.scrollY - tbH - pileH - 8;
+            window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+          });
+          pile.appendChild(btn);
+        });
+        pile.classList.remove('hidden');
+      };
+
+      _sectionTabsScrollHandler = updateStickyPile;
+      window.addEventListener('scroll', _sectionTabsScrollHandler, { passive: true });
+      updateStickyPile();
     }
 
         function wireLeaderControls() {

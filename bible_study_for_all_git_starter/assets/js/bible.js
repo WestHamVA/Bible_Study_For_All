@@ -796,6 +796,10 @@
 
       const emVerses = (enResult && enResult.ok) ? enResult.verses : null;
       const isEnFallback = !!(enResult && enResult.ok && enResult.isFallback);
+      const esvExtLink = document.getElementById('link-bible-esv');
+      if (esvExtLink) {
+        esvExtLink.classList.toggle('hidden', !(needsEm && isEnFallback));
+      }
       if (needsEm && enResult && enResult.ok) {
         const activeEn = enResult.translation === 'KJV' ? 'KJV' : 'ESV';
         bibleState.activeEnTranslation = activeEn;
