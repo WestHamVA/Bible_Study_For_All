@@ -101,22 +101,7 @@
         }
       }, { passive: true });
 
-      // Weekly (1x every 7 days) Visual Install Reminder — ONLY if device has NOT installed the app
-      const WK_INSTALL_KEY = 'bsfa_weekly_install_prompt_at';
-      const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
-      const isStandaloneApp = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-      const wkModal = document.getElementById('weekly-install-modal');
-      const closeWk = () => { if (wkModal) wkModal.classList.add('hidden'); };
 
-      document.getElementById('btn-close-wk-inst')?.addEventListener('click', closeWk);
-      document.getElementById('btn-wk-inst-later')?.addEventListener('click', closeWk);
-      wkModal?.addEventListener('click', (e) => { if (e.target === wkModal) closeWk(); });
-      document.getElementById('btn-wk-inst-now')?.addEventListener('click', () => {
-        closeWk();
-        document.getElementById('btn-install-app')?.click();
-      });
-
-      // Weekly install auto-popup removed — Install Guide opens only when clicked in Menu.
     })();
 
     (function wireShellSyncAndTips() {
@@ -131,33 +116,10 @@
             ? (isKo ? 'Q.T. 노트' : 'Q.T. Note')
             : (isKo ? '노트' : 'Notes');
         }
-        const hTitle = document.getElementById('lbl-install-hero-title');
-        const hSub = document.getElementById('lbl-install-hero-sub');
-        const hCta = document.getElementById('btn-install-hero-cta');
-        if (hTitle) hTitle.textContent = isKo ? '앱으로 설치해서 더 편하게 사용하세요' : 'Install Bible Study For All';
-        if (hSub) hSub.textContent = isKo ? '홈 화면에서 1초 만에 열기 · 오프라인 성경공부 지원' : 'One-tap access from your Home Screen · Fast offline study';
-        if (hCta) hCta.textContent = isKo ? '↓ 앱 설치하기' : '↓ Install Now';
         const extHint = document.getElementById('lbl-bible-ext-hint');
         if (extHint) extHint.textContent = isKo ? '공식 번역본 바로 보기:' : 'Open Official Translations:';
       }
 
-      const heroBanner = document.getElementById('install-hero-banner');
-      const heroCta = document.getElementById('btn-install-hero-cta');
-      const heroClose = document.getElementById('btn-install-hero-close');
-      const isStandalonePwa = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-      const dismissedUntil = Number(localStorage.getItem('bsfa_install_banner_dismissed') || 0);
-      // Top install hero banner disabled — Install Guide opens only when clicked in Menu.
-      if (heroCta) {
-        heroCta.addEventListener('click', () => {
-          document.getElementById('btn-install-app')?.click();
-        });
-      }
-      if (heroClose && heroBanner) {
-        heroClose.addEventListener('click', () => {
-          heroBanner.classList.add('hidden');
-          try { localStorage.setItem('bsfa_install_banner_dismissed', String(Date.now() + 7 * 86400000)); } catch (_) {}
-        });
-      }
 
       // Keep 개역개정 & ESV links synced to the currently open book & chapter in Bible Drawer
       const BSKOREA_CODES = [
@@ -167,19 +129,41 @@
       function syncBibleExternalLinks() {
         const order = Number(bibleState.bookOrder || 1);
         const ch = Number(bibleState.chapter || 1);
-        const bookMeta = BIBLE_BOOKS.find(b => b.order === order) || { en: 'Genesis' };
+        const isKo = state.lang === 'km';
+        const bookMeta = BIBLE_BOOKS.find(b => b.order === order) || { en: 'Genesis', ko: '창세기' };
         const bsCode = BSKOREA_CODES[order] || 'gen';
         const nkrvEl = document.getElementById('link-bible-nkrv');
         const esvEl = document.getElementById('link-bible-esv');
-        const parEl = document.getElementById('link-bible-nkrv-esv');
+        const navCurEl = document.getElementById('lbl-bible-nav-cur');
         if (nkrvEl) nkrvEl.href = `https://www.bskorea.or.kr/bible/korbibReadpage.php?version=GAE&book=${bsCode}&chap=${ch}`;
         if (esvEl) esvEl.href = `https://www.esv.org/${encodeURIComponent(bookMeta.en + ' ' + ch)}/`;
-        if (parEl) parEl.href = 'https://bible.bskorea.or.kr/';
+        if (navCurEl) {
+          navCurEl.textContent = isKo
+            ? `${bookMeta.ko || bookMeta.en} ${ch}장 · 변경`
+            : `${bookMeta.en} ${ch} · Change`;
+        }
       }
+      document.getElementById('btn-toggle-bible-nav')?.addEventListener('click', () => {
+        const wrap = document.getElementById('bible-selects-wrap');
+        const btn = document.getElementById('btn-toggle-bible-nav');
+        if (!wrap || !btn) return;
+        const willOpen = wrap.classList.contains('hidden');
+        wrap.classList.toggle('hidden', !willOpen);
+        btn.setAttribute('aria-expanded', String(willOpen));
+      });
       ['bible-book-select', 'bible-ch-select', 'bible-sec-select'].forEach(id => {
         document.getElementById(id)?.addEventListener('change', () => setTimeout(syncBibleExternalLinks, 30));
       });
-      document.getElementById('btn-fab-bible')?.addEventListener('click', () => setTimeout(syncBibleExternalLinks, 40));
+      const _bdSyncEl = document.getElementById('bible-drawer-backdrop');
+      if (_bdSyncEl && typeof MutationObserver !== 'undefined') {
+        new MutationObserver(() => {
+          if (!_bdSyncEl.classList.contains('hidden')) {
+            document.getElementById('bible-selects-wrap')?.classList.add('hidden');
+            document.getElementById('btn-toggle-bible-nav')?.setAttribute('aria-expanded', 'false');
+            syncBibleExternalLinks();
+          }
+        }).observe(_bdSyncEl, { attributes: true, attributeFilter: ['class'] });
+      }
       document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => setTimeout(syncV101Ui, 40)));
       const _origOpenStudyV101 = openStudy;
       if (typeof MutationObserver !== 'undefined') {
@@ -189,6 +173,9 @@
       const isKakaoInApp = /KAKAOTALK/i.test(navigator.userAgent || '');
       const isAndroidDev = /Android/i.test(navigator.userAgent || '');
       const isIosDev = /iPad|iPhone|iPod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isStandalonePwa = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+      const heroBanner = document.getElementById('install-hero-banner');
+      const heroCta = document.getElementById('btn-install-hero-cta');
 
       let igActiveTab = isKakaoInApp ? 'kakao' : (isAndroidDev ? 'android' : 'ios');
       let igActiveStep = 0;
@@ -706,7 +693,6 @@
       const INSTALLED_FLAG_KEY = 'bsfa_pwa_installed';
       const wasMarkedInstalled = localStorage.getItem(INSTALLED_FLAG_KEY) === '1';
       if (wasMarkedInstalled && !isStandalonePwa && !isIosDev) {
-        if (heroBanner) heroBanner.classList.add('hidden');
         document.getElementById('btn-install-app')?.classList.add('hidden');
       }
 
@@ -728,8 +714,8 @@
         const subEl = document.getElementById('lbl-handoff-sub');
         if (subEl) {
           subEl.innerHTML = isKo
-            ? '<div style="background:rgba(181,82,57,0.11);border:2px solid #B55239;border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:0.98rem;line-height:1.48;font-weight:700;color:#8E3621;"><strong>"홈 화면에 추가"</strong> 또는 <strong>"설치"</strong>를 완료하셨다면,<br/>바탕화면에서 아래 아이콘을 찾거나 <strong>"Bible Study"</strong>를 검색해 열어주세요.</div>아직 설치되지 않았다면 아래 <strong>"설치 방법 다시 보기"</strong>를 눌러 안내를 다시 따라해 주세요.'
-            : '<div style="background:rgba(181,82,57,0.11);border:2px solid #B55239;border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:0.96rem;line-height:1.48;font-weight:700;color:#8E3621;">If you tapped <strong>"Add to Home Screen"</strong> or <strong>"Install"</strong>,<br/>look for this icon on your Home Screen or search <strong>"Bible Study"</strong>.</div>If it is not there yet, tap <strong>"Follow Install Steps Again"</strong> below.';
+            ? '<div class="handoff-alert-box"><strong>"홈 화면에 추가"</strong> 또는 <strong>"설치"</strong>를 완료하셨다면,<br/>바탕화면에서 아래 아이콘을 찾거나 <strong>"Bible Study"</strong>를 검색해 열어주세요.</div>아직 설치되지 않았다면 아래 <strong>"설치 방법 다시 보기"</strong>를 눌러 안내를 다시 따라해 주세요.'
+            : '<div class="handoff-alert-box">If you tapped <strong>"Add to Home Screen"</strong> or <strong>"Install"</strong>,<br/>look for this icon on your Home Screen or search <strong>"Bible Study"</strong>.</div>If it is not there yet, tap <strong>"Follow Install Steps Again"</strong> below.';
         }
         setT('btn-handoff-close-tab', isKo ? '이 브라우저 창 닫기' : 'Close This Browser Tab');
         setT('btn-handoff-stay', isKo ? '그냥 웹에서 계속 보기' : 'Continue in browser anyway');
@@ -805,8 +791,8 @@
           ? `
             <h3 style="margin:0 0 8px;font-size:1.05rem;">Bible Study For All</h3>
             <p style="margin:0 0 12px;color:var(--text-muted);">모든 가정과 성도들이 매일 말씀 안에서 교제하고 예배할 수 있도록 제작된 무료 성경공부 가이드입니다.</p>
-            <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:14px;">
-              <div style="font-weight:700;margin-bottom:6px;color:#35505B;">📚 참고한 보수 정통 주석 및 자료</div>
+            <div class="left-about-box">
+              <div class="left-about-heading">📚 신학 연구 시 참고한 보수 정통 주석 및 자료</div>
               <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;">
                 <li>박윤선 주석</li>
                 <li>호크마 주석</li>
@@ -815,14 +801,14 @@
                 <li>김효성 강해</li>
               </ul>
             </div>
-            <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">약 3개월간 '성경책'과 위 5가지 보수 정통 자료만 엄선하여 정리한 가족예배·소그룹 전용 성경공부 공과입니다.</p>
-            <p style="margin:0;font-weight:700;color:#8F6818;">모든 영광을 성삼위 하나님께 올려드립니다.</p>
+            <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">수년에 걸쳐 성경 본문과 위 5가지 보수 정통 신학 자료를 직접 연구·묵상한 뒤, 저작권을 준수하여 모든 질문과 해설을 가족예배·소그룹용으로 새롭게 집필한 순수 창작 공과입니다.</p>
+            <p class="left-about-doxology">모든 영광을 성삼위 하나님께 올려드립니다.</p>
           `
           : `
             <h3 style="margin:0 0 8px;font-size:1.05rem;">Bible Study For All</h3>
             <p style="margin:0 0 12px;color:var(--text-muted);">A free family worship and small-group Bible study guide designed to help believers dwell in Scripture daily.</p>
-            <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:14px;">
-              <div style="font-weight:700;margin-bottom:6px;color:#35505B;">📚 Conservative Reference Commentaries</div>
+            <div class="left-about-box">
+              <div class="left-about-heading">📚 Conservative Theological References Studied</div>
               <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;">
                 <li>Park Yoon-Sun Commentary</li>
                 <li>Hokma Commentary</li>
@@ -831,8 +817,8 @@
                 <li>Kim Hyo-Sung Exposition</li>
               </ul>
             </div>
-            <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">Carefully compiled over 3 months exclusively from the Holy Bible and these five trusted conservative theological commentaries.</p>
-            <p style="margin:0;font-weight:700;color:#8F6818;">All glory to the Triune God.</p>
+            <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">Independently researched and written over nearly a few years from Scripture and these five conservative theological references—all study questions, outlines, and commentary notes are original creative works crafted in full respect of copyright.</p>
+            <p class="left-about-doxology">All glory to the Triune God.</p>
           `;
       }
 
@@ -987,16 +973,16 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '0.0.3',
-          titleKo: 'v0.0.3 업데이트 — 더 편안한 글래스 상단바 · 시니어 맞춤 설치 가이드',
-          titleEn: 'v0.0.3 Update — Scroll-Reactive Glass Topbar & Senior-Friendly Install Guide',
+          version: '0.0.4',
+          titleKo: 'v0.0.4 업데이트 — 원터치 큰 글씨·고대비, 선명한 알림 & 성경 읽기 공간 확장',
+          titleEn: 'v0.0.4 Update — 1-Tap Senior Reading Preset, Crisp Toasts & Expanded Bible View',
           highlightsKo: [
-            '✨ 스크롤 반응형 글래스 상단바와 44px 넉넉한 터치 버튼으로 읽기 편해졌습니다.',
-            '📲 아이폰·갤럭시 설치 안내가 자동으로 넘어가지 않아 내 속도에 맞춰 천천히 따라할 수 있습니다.'
+            '👓 글자 크기(Aa)와 왼쪽 메뉴에서 한 번의 터치로 큰 글씨(150%)·고대비·천천히 듣기(0.85x)를 켤 수 있습니다.',
+            '📖 성경 서랍 바로가기 링크를 아래로 옮겨 말씀을 더 넓게 읽고, 복사 알림도 항상 선명하게 표시됩니다.'
           ],
           highlightsEn: [
-            '✨ Scroll-reactive glass topbar and comfortable 44px tap targets for effortless reading.',
-            '📲 Manual-pace iPhone & Galaxy install guide — steps never auto-flip while you read.'
+            '👓 1-tap Senior Reading Preset in Text Size (Aa) and Left Menu bundles 150% large text, high contrast, and 0.85x audio.',
+            '📖 Moved Bible drawer external links to the footer for taller reading space and unified layering for crisp toasts.'
           ],
           notesKo: [],
           notesEn: []
@@ -1006,7 +992,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        const cleanVer = String(rel.version || '0.0.3').replace(/^v/i, '');
+        const cleanVer = String(rel.version || '0.0.4').replace(/^v/i, '');
         if (verEl) verEl.textContent = 'v' + cleanVer;
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
@@ -1853,7 +1839,7 @@
       function hasAnyBlockingModalOpen() {
         const ids = [
           'release-update-modal', 'kakao-escape-modal', 'post-install-handoff',
-          'ios-install-modal', 'weekly-install-modal', 'noti-opt-modal',
+          'ios-install-modal', 'noti-opt-modal',
           'cloud-sync-modal', 'cloud-sync-prompt-modal', 'tips-tour-overlay', 'progress-modal'
         ];
         return ids.some(id => {
@@ -1871,7 +1857,7 @@
       }
 
       // If another startup notification modal closes, gently offer Cloud Sync right after
-      ['btn-release-okay', 'btn-close-release-modal', 'btn-close-wk-inst', 'btn-wk-inst-later', 'btn-noti-opt-in', 'btn-noti-opt-out', 'btn-close-noti-modal'].forEach(id => {
+      ['btn-release-okay', 'btn-close-release-modal', 'btn-noti-opt-in', 'btn-noti-opt-out', 'btn-close-noti-modal'].forEach(id => {
         document.getElementById(id)?.addEventListener('click', () => {
           setTimeout(maybePromptCloudSyncOnboarding, 450);
         });
@@ -2099,6 +2085,7 @@
 
       function handleToggleStudyCompleteClick() {
         if (!state.currentStudy) return;
+        document.getElementById('more-popover')?.classList.remove('open');
         const isKo = state.lang === 'km';
         const nowDone = toggleStudyDone(state.currentStudy);
         syncStudyCompleteBox(state.currentStudy);
@@ -2525,11 +2512,11 @@
               : 'Pick any <strong>Bible book</strong> first to explore its <strong>Book Overview</strong>, <strong>Chapters</strong>, and <strong>✦ Verse-by-Verse Deep Dive</strong>, and tap <strong>✓ Done</strong> to track your 66-book progress.'
           },
           {
-            selector: '#btn-fab-notes',
+            selector: '#btn-brand-menu',
             title: isKo ? '📝 묵상 노트 & ☁️ 모든 기기 동기화' : '📝 Study Notes & ☁️ Sync Everywhere',
             desc: isKo
-              ? '오른쪽 아래 <strong>📝 노트</strong> 버튼으로 언제든 묵상을 적으세요. 왼쪽 메뉴의 <strong>☁️ 클라우드 동기화 코드</strong> 하나로 로그인 없이 휴대폰·태블릿·PC 어디서나 함께 볼 수 있어요!'
-              : 'Tap <strong>📝 Notes</strong> anytime to journal. With one personal <strong>☁️ Cloud Sync Code</strong> in the Left Menu, your notes and progress appear everywhere—no login required!'
+              ? '각 질문 옆 <strong>📝 메모</strong> 버튼이나 왼쪽 <strong>☰ 메뉴 → 묵상 노트</strong>로 언제든 묵상을 적으세요. <strong>☁️ 클라우드 동기화 코드</strong> 하나로 로그인 없이 모든 기기에서 이어볼 수 있어요!'
+              : 'Tap <strong>📝 Note</strong> next to any question or open <strong>☰ Menu → Study Notes</strong> anytime. Use one <strong>☁️ Cloud Sync Code</strong> to sync everywhere—no login required!'
           },
           {
             selector: '#btn-home',
@@ -2894,6 +2881,25 @@
           closeAllInlineAnswerPopovers();
         }
       });
+      window.addEventListener('bsfa:langchange', () => {
+        try {
+          const igModal = document.getElementById('modal-install-guide');
+          if (igModal && !igModal.classList.contains('hidden') && typeof renderInstallGuideModal === 'function') {
+            renderInstallGuideModal();
+          }
+          const progModal = document.getElementById('modal-progress');
+          if (progModal && !progModal.classList.contains('hidden') && typeof renderProgressModal === 'function') {
+            renderProgressModal();
+          }
+          if (typeof syncQtFloatBubble === 'function') syncQtFloatBubble();
+          if (typeof renderNotesDrawer === 'function' && !document.getElementById('notes-drawer-backdrop')?.classList.contains('hidden')) {
+            renderNotesDrawer();
+          }
+          if (typeof renderBibleDrawer === 'function' && !document.getElementById('bible-drawer-backdrop')?.classList.contains('hidden')) {
+            renderBibleDrawer();
+          }
+        } catch (_) {}
+      });
       window.syncStudyCompleteBox = syncStudyCompleteBox;
       window.isStudyDone = isStudyDone;
       window.recordQtDateDone = recordQtDateDone;
@@ -2904,7 +2910,7 @@
 
       // v1.6.4 Modal Spotlight Observer: keep #dock-lang unblurred, highlighted & tappable over ANY open popup
       (function initModalLangSpotlight() {
-        const modalSelectors = '.v31-modal-backdrop, .qt-float-backdrop, .left-drawer-backdrop, .notes-drawer-backdrop, .bible-drawer-backdrop';
+        const modalSelectors = '.v31-modal-backdrop, .qt-float-backdrop';
         const syncModalSpot = () => {
           const anyOpen = [...document.querySelectorAll(modalSelectors)].some(el => {
             if (el.classList.contains('hidden')) return false;
@@ -2920,6 +2926,95 @@
         document.addEventListener('click', () => setTimeout(syncModalSpot, 30), true);
         syncModalSpot();
       })();
+
+      // v0.0.4 1-Tap Senior Reading Preset (150% Scale + High Contrast + 0.85x Audio)
+      (function initSeniorReadingPreset() {
+        const SENIOR_KEY = 'bsfa_senior_preset';
+
+        function isSeniorOn() {
+          try { return localStorage.getItem(SENIOR_KEY) === '1'; } catch (_) { return false; }
+        }
+
+        function syncSeniorPresetUi() {
+          const on = isSeniorOn();
+          const isKo = state.lang === 'km';
+          const label = isKo ? '👓 큰 글씨 · 고대비' : '👓 Large Text · High Contrast';
+          const shortLabel = isKo ? '큰 글씨 · 고대비' : 'Large Text · High Contrast';
+
+          const popBtn = document.getElementById('btn-senior-preset');
+          const popLbl = document.getElementById('lbl-senior-preset');
+          const popState = document.getElementById('lbl-senior-preset-state');
+          if (popBtn) {
+            popBtn.classList.toggle('active', on);
+            popBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+          }
+          if (popLbl) popLbl.textContent = label;
+          if (popState) popState.textContent = on ? 'ON' : 'OFF';
+
+          const leftBtn = document.getElementById('left-nav-senior-preset');
+          const leftLbl = document.getElementById('lbl-left-senior-preset');
+          const leftBadge = document.getElementById('left-nav-senior-badge');
+          if (leftBtn) {
+            leftBtn.classList.toggle('active', on);
+            leftBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+          }
+          if (leftLbl) leftLbl.textContent = shortLabel;
+          if (leftBadge) {
+            leftBadge.textContent = on ? 'ON' : 'OFF';
+            leftBadge.classList.toggle('active', on);
+          }
+        }
+
+        function applySeniorPreset(enable, opts) {
+          const silent = Boolean(opts && opts.silent);
+          try {
+            if (enable) localStorage.setItem(SENIOR_KEY, '1');
+            else localStorage.removeItem(SENIOR_KEY);
+          } catch (_) {}
+
+          if (enable) {
+            document.documentElement.setAttribute('data-contrast', 'high');
+            const btn150 = document.querySelector('#aa-popover [data-font-size="27"]');
+            if (btn150) btn150.click();
+            document.documentElement.setAttribute('data-app-scale', '150');
+            window.bsfaSetAudioRate?.(0.85);
+          } else {
+            document.documentElement.removeAttribute('data-contrast');
+            const btn100 = document.querySelector('#aa-popover [data-font-size="18"]');
+            if (btn100) btn100.click();
+            document.documentElement.setAttribute('data-app-scale', '100');
+            window.bsfaSetAudioRate?.(1.0);
+          }
+
+          syncSeniorPresetUi();
+
+          if (!silent && typeof showToast === 'function') {
+            const isKo = state.lang === 'km';
+            showToast(enable
+              ? (isKo ? '👓 큰 글씨 · 고대비 모드가 켜졌습니다' : '👓 Large Text · High Contrast enabled')
+              : (isKo ? '기본 글자 크기와 대비로 돌아왔습니다' : 'Restored default text size & contrast'));
+          }
+        }
+
+        function toggleSeniorPreset() {
+          applySeniorPreset(!isSeniorOn(), { silent: false });
+        }
+
+        document.getElementById('btn-senior-preset')?.addEventListener('click', toggleSeniorPreset);
+        document.getElementById('left-nav-senior-preset')?.addEventListener('click', toggleSeniorPreset);
+        document.querySelectorAll('[data-lang-btn]').forEach(btn => {
+          btn.addEventListener('click', () => setTimeout(syncSeniorPresetUi, 40));
+        });
+        document.getElementById('btn-home')?.addEventListener('click', () => setTimeout(syncSeniorPresetUi, 20));
+
+        if (isSeniorOn()) {
+          applySeniorPreset(true, { silent: true });
+        } else {
+          syncSeniorPresetUi();
+        }
+        window.syncSeniorPresetUi = syncSeniorPresetUi;
+      })();
+
       window.renderNotesDrawer = renderNotesDrawer;
       window.extractScriptureAnchor = extractScriptureAnchor;
       window.loadNotesStore = loadNotesStore;

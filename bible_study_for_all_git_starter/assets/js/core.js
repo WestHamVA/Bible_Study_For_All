@@ -1,4 +1,4 @@
- // =========================================================================
+    // =========================================================================
     // 1. Canonical 66-Book Metadata & Section Grouping
     // =========================================================================
     const BIBLE_BOOKS = [
@@ -131,7 +131,7 @@
         const navLang = (typeof navigator !== 'undefined' && (navigator.language || (Array.isArray(navigator.languages) && navigator.languages[0]) || '')) || '';
         return String(navLang).trim().toLowerCase().startsWith('ko') ? 'km' : 'em';
       })(),
-      mode: localStorage.getItem('bsfa_mode') || 'chapter',
+      mode: localStorage.getItem('bsfa_mode') || 'disect',
       testament: 'OT',
       selectedBookOrder: null,
       showBookmarksOnly: false,
@@ -524,8 +524,8 @@
       function classifyHeading(text) {
         if (/prayer|기도/i.test(text)) return 'card-prayer';
         if (/narrative|연결|흐름|배경/i.test(text)) return 'card-narrative';
+        if (/critical|thinking|적용|성찰|생각/i.test(text)) return 'card-thinking';
         if (/question|질문|말씀/i.test(text)) return 'card-questions';
-        if (/critical|thinking|적용|생각/i.test(text)) return 'card-thinking';
         return '';
       }
 
@@ -770,7 +770,7 @@
     }
 
     function renderModeSwitcher(studies) {
-      const available = ['full', 'chapter', 'disect'].filter(m => studies.some(s => (s.mode || '').toLowerCase() === m));
+      const available = ['disect', 'chapter', 'full'].filter(m => studies.some(s => (s.mode || '').toLowerCase() === m));
       if (available.length > 0 && !available.includes(state.mode)) {
         state.mode = available[0];
         localStorage.setItem('bsfa_mode', state.mode);
@@ -906,9 +906,9 @@
           if (chNum > 0) disectChapterSet.add(Number(chNum));
         });
 
-        // Default hub tab: chapter if available, else disect
-        if (!state.bookHubTab || (state.bookHubTab === 'chapter' && chapterStudies.length === 0) || (state.bookHubTab === 'disect' && disectStudies.length === 0)) {
-          state.bookHubTab = chapterStudies.length > 0 ? 'chapter' : (disectStudies.length > 0 ? 'disect' : 'full');
+        // Default hub tab: disect if available, else chapter, else full
+        if (!state.bookHubTab || (state.bookHubTab === 'disect' && disectStudies.length === 0) || (state.bookHubTab === 'chapter' && chapterStudies.length === 0) || (state.bookHubTab === 'full' && fullStudies.length === 0)) {
+          state.bookHubTab = disectStudies.length > 0 ? 'disect' : (chapterStudies.length > 0 ? 'chapter' : 'full');
         }
         state.mode = state.bookHubTab;
 
@@ -956,11 +956,11 @@
         if (chapterStudies.length > 0 && disectStudies.length > 0) {
           innerHtml += `
             <div class="book-hub-tabs" role="tablist" aria-label="Study Depth">
-              <button type="button" class="book-hub-tab${state.bookHubTab === 'chapter' ? ' active' : ''}" data-hub-tab="chapter">
-                ${escapeHtml(isKo ? `장별 묵상 (${chapterStudies.length})` : `Chapters (${chapterStudies.length})`)}
-              </button>
               <button type="button" class="book-hub-tab${state.bookHubTab === 'disect' ? ' active' : ''}" data-hub-tab="disect">
                 ✦ ${escapeHtml(isKo ? `절별 깊이보기 (${disectStudies.length})` : `Deep Dive (${disectStudies.length})`)}
+              </button>
+              <button type="button" class="book-hub-tab${state.bookHubTab === 'chapter' ? ' active' : ''}" data-hub-tab="chapter">
+                ${escapeHtml(isKo ? `장별 묵상 (${chapterStudies.length})` : `Chapters (${chapterStudies.length})`)}
               </button>
             </div>
           `;
@@ -1081,7 +1081,7 @@
           const order = Number(btn.dataset.bookOrder);
           const rec = bookStats.get(order) || { ch: 0, disect: 0 };
           state.selectedBookOrder = order;
-          state.bookHubTab = rec.ch > 0 ? 'chapter' : 'disect';
+          state.bookHubTab = rec.disect > 0 ? 'disect' : (rec.ch > 0 ? 'chapter' : 'full');
           try {
             const bookUrl = new URL(window.location.href);
             bookUrl.searchParams.delete('id');
@@ -1424,6 +1424,10 @@
         window.removeEventListener('scroll', _sectionTabsScrollHandler);
         _sectionTabsScrollHandler = null;
       }
+      if (_sectionTabsOutsideHandler) {
+        document.removeEventListener('click', _sectionTabsOutsideHandler);
+        _sectionTabsOutsideHandler = null;
+      }
     }
 
     function buildReaderSectionTabs() {
@@ -1452,12 +1456,12 @@
         } else if (/핵심|주제|theme|core|key\s*point|overview|요약/i.test(rawText)) {
           kind = 'theme';
           label = isKo ? '✨ 핵심 주제' : '✨ Key Theme';
+        } else if (card.classList.contains('card-thinking') || /critical|thinking|적용|성찰|생각/i.test(rawText)) {
+          kind = 'thinking';
+          label = isKo ? '💭 삶에 적용하기' : '💭 Critical Thinking';
         } else if (card.classList.contains('card-questions') || /말씀\s*질문|질문|question/i.test(rawText)) {
           kind = 'questions';
           label = isKo ? '❓ 말씀 질문' : '❓ Questions';
-        } else if (card.classList.contains('card-thinking') || /critical|thinking|적용|생각/i.test(rawText)) {
-          kind = 'thinking';
-          label = isKo ? '💭 삶에 적용하기' : '💭 Critical Thinking';
         } else if (card.classList.contains('leader-section') || /리더|leader/i.test(rawText)) {
           kind = 'leader';
           label = isKo ? '🔑 리더 해설' : '🔑 Leader';
@@ -1473,6 +1477,38 @@
         if (!card.id) card.id = `bsfa-sec-${idx}`;
         items.push({ el: card, id: card.id, kind, label });
       });
+
+      // 2) Single calm reflection card right after Critical Thinking (or Questions), before Leader Answers — works for BOTH regular studies & Q.T.
+      if (!bodyEl.querySelector('#bsfa-inline-note-cta')) {
+        const leaderSec = bodyEl.querySelector('.leader-section');
+        const allWorshipCards = bodyEl.querySelectorAll('.worship-card');
+        const anchorCard = allWorshipCards.length ? allWorshipCards[allWorshipCards.length - 1] : null;
+        const noteCta = document.createElement('button');
+        noteCta.type = 'button';
+        noteCta.id = 'bsfa-inline-note-cta';
+        noteCta.className = 'bsfa-inline-note-cta';
+        noteCta.innerHTML = `
+          <span class="binc-left">
+            <span class="binc-ico" aria-hidden="true">📝</span>
+            <span class="binc-copy">
+              <strong>${escapeHtml(isKo ? '오늘의 묵상을 적어보세요' : 'Write Your Reflection')}</strong>
+              <span>${escapeHtml(isKo ? '탭하면 바로 작성 · 내 기기에 자동 저장됩니다' : 'Tap to write now · Auto-saved on this device')}</span>
+            </span>
+          </span>
+          <span class="binc-arrow" aria-hidden="true">→</span>
+        `;
+        noteCta.addEventListener('click', () => {
+          if (typeof openNotesDrawer === 'function') openNotesDrawer();
+          else document.getElementById('btn-fab-notes')?.click();
+        });
+        if (leaderSec && leaderSec.parentNode) {
+          leaderSec.insertAdjacentElement('beforebegin', noteCta);
+        } else if (anchorCard && anchorCard.parentNode) {
+          anchorCard.insertAdjacentElement('afterend', noteCta);
+        } else {
+          bodyEl.appendChild(noteCta);
+        }
+      }
 
       if (items.length < 1) return;
 
@@ -1655,14 +1691,27 @@
       return null;
     }
 
-    document.querySelectorAll('[data-lang-btn]').forEach(btn => {
-      btn.onclick = async () => {
-        const targetLang = btn.dataset.langBtn;
-        const prevLang = state.lang;
-        if (targetLang === prevLang) return;
+    let _langSwitchInFlight = false;
+    async function switchLanguageInstant(targetLang) {
+      const prevLang = state.lang;
+      if (!targetLang || targetLang === prevLang || _langSwitchInFlight) return;
+      _langSwitchInFlight = true;
+      const dockLangEl = document.getElementById('dock-lang');
+      if (dockLangEl) dockLangEl.classList.add('is-switching');
 
+      // 1) Instant 0ms optimistic UI & open-popup refresh before network fetch
+      state.lang = targetLang;
+      localStorage.setItem('bsfa_lang', targetLang);
+      applyThemeAndFont();
+      try { window.dispatchEvent(new CustomEvent('bsfa:langchange', { detail: { lang: targetLang } })); } catch (_) {}
+
+      try {
         const targetStudies = await loadLanguageCatalog(targetLang);
         if (!targetStudies || !targetStudies.length) {
+          state.lang = prevLang;
+          localStorage.setItem('bsfa_lang', prevLang);
+          applyThemeAndFont();
+          try { window.dispatchEvent(new CustomEvent('bsfa:langchange', { detail: { lang: prevLang } })); } catch (_) {}
           showToast(targetLang === 'em'
             ? 'English study catalog could not be loaded.'
             : '한국어 성경공부 목록을 불러올 수 없습니다.');
@@ -1771,8 +1820,25 @@
           });
           setTimeout(restoreLibY, 100);
         }
-      };
+      } finally {
+        _langSwitchInFlight = false;
+        const dockLangEl = document.getElementById('dock-lang');
+        if (dockLangEl) dockLangEl.classList.remove('is-switching');
+        try { window.dispatchEvent(new CustomEvent('bsfa:langchange', { detail: { lang: state.lang } })); } catch (_) {}
+      }
+    }
+
+    document.querySelectorAll('[data-lang-btn]').forEach(btn => {
+      btn.onclick = () => switchLanguageInstant(btn.dataset.langBtn);
     });
+
+    // Background-prefetch the other language catalog after initial boot so first toggle is instant
+    setTimeout(() => {
+      try {
+        const other = state.lang === 'km' ? 'em' : 'km';
+        if (!state.studiesByLang[other]) loadLanguageCatalog(other);
+      } catch (_) {}
+    }, 900);
 
     document.getElementById('btn-home').onclick = () => {
       state.selectedBookOrder = null;
@@ -1864,15 +1930,7 @@
       if (btn) btn.click();
     };
     document.getElementById('dock-lang').onclick = () => {
-      const nextLang = state.lang === 'km' ? 'em' : 'km';
-      const proxyBtn = document.querySelector('[data-lang-btn="' + nextLang + '"]');
-      if (proxyBtn) {
-        proxyBtn.click();
-      } else {
-        state.lang = nextLang;
-        localStorage.setItem('bsfa_lang', nextLang);
-        applyThemeAndFont();
-      }
+      switchLanguageInstant(state.lang === 'km' ? 'em' : 'km');
     };
     document.getElementById('dock-aa').onclick = () => {
       document.getElementById('aa-popover').classList.toggle('open');
@@ -1922,3 +1980,4 @@
       const pct = docHeight > 0 ? Math.min(100, (window.scrollY / docHeight) * 100) : 0;
       const _pb = document.getElementById('progress-bar'); if (_pb) _pb.style.width = pct + '%';
     }, { passive: true });
+

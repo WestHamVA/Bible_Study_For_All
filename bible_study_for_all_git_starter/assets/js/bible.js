@@ -296,12 +296,18 @@
 
         items.forEach(item => {
           const txt = (item.textContent || '').trim();
-          if (txt.length < 10 || item.querySelector('.q-bible-chips-row')) return;
+          if (item.tagName === 'P' && item.closest('li')) return;
+          if (txt.length < 10 || item.querySelector('.q-bible-chips-row') || item.closest('.q-answer-popover')) return;
 
           // Determine question number (explicit 1. / Q1. or sequential index)
           const mQNum = txt.match(/^(?:Q\s*)?(\d+)\s*[.)\]:]/i);
-          if (!mQNum && item.tagName.toLowerCase() === 'p') {
+          const tagLower = item.tagName.toLowerCase();
+          if (!mQNum && tagLower === 'p') {
             // Skip non-question intro paragraphs inside question cards
+            return;
+          }
+          if (!mQNum && tagLower === 'li' && item.parentElement && item.parentElement.tagName.toLowerCase() === 'ul') {
+            // Skip unnumbered <ul><li> sub-bullets (e.g. "* ..." converted under Q1/Q2) so they don't get a 2nd 메모 chip
             return;
           }
           seqIdx += 1;
@@ -325,7 +331,7 @@
 
           const isThinkingItem = isThinkingCard || (/^Q\s*\d+/i.test(txt) && leaderMap.thinking.has(qNum));
           const croppedAnswerHtml = (isThinkingItem ? leaderMap.thinking.get(qNum) : leaderMap.questions.get(qNum)) || null;
-          if (!refs.length && !croppedAnswerHtml) return;
+          if (!refs.length && !croppedAnswerHtml && !qNum) return;
 
           const row = document.createElement('div');
           row.className = 'q-bible-chips-row';
@@ -389,6 +395,18 @@
             });
             row.appendChild(ansBtn);
           }
+
+          // 3. Per-question 📝 메모 / 📝 Note chip right next to 💡 해설
+          const noteBtn = document.createElement('button');
+          noteBtn.type = 'button';
+          noteBtn.className = 'q-note-chip';
+          noteBtn.textContent = isKo ? '📝 메모' : '📝 Note';
+          noteBtn.title = isKo ? '이 질문에 대한 묵상 적기' : 'Write a note for this question';
+          noteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (typeof openNotesDrawer === 'function') openNotesDrawer();
+          });
+          row.appendChild(noteBtn);
 
           item.appendChild(row);
         });
@@ -617,7 +635,7 @@
           nextBook -= 1;
           nextCh = BIBLE_CHAPTER_COUNTS[nextBook - 1] || 1;
         } else {
-          return;
+          return false;
         }
       } else {
         if (nextCh < curMax) {
@@ -626,7 +644,7 @@
           nextBook += 1;
           nextCh = 1;
         } else {
-          return;
+          return false;
         }
       }
 
@@ -635,8 +653,9 @@
       bibleState.highlightStart = null;
       bibleState.highlightEnd = null;
       bibleState.section = 'all';
-      renderBibleDrawer();
+      return renderBibleDrawer();
     }
+    window.stepBibleChapter = stepBibleChapter;
 
     function createBibleChapterNav(koUI) {
       const order = Number(bibleState.bookOrder) || 1;
@@ -681,6 +700,13 @@
     }
 
     function openBibleDrawer(bookOrder, chapterNum, startV, endV) {
+      if (typeof closeNotesDrawer === 'function') {
+        closeNotesDrawer(true);
+      } else {
+        document.getElementById('notes-drawer-backdrop')?.classList.add('hidden');
+      }
+      document.getElementById('aa-popover')?.classList.remove('open');
+      document.getElementById('more-popover')?.classList.remove('open');
       if (bookOrder) {
         bibleState.bookOrder = Number(bookOrder);
         bibleState.chapter = Number(chapterNum) || 1;
@@ -788,6 +814,10 @@
 
       const emVerses = (enResult && enResult.ok) ? enResult.verses : null;
       const isEnFallback = !!(enResult && enResult.ok && enResult.isFallback);
+      const esvExtLink = document.getElementById('link-bible-esv');
+      if (esvExtLink) {
+        esvExtLink.classList.toggle('hidden', !(needsEm && isEnFallback));
+      }
       if (needsEm && enResult && enResult.ok) {
         const activeEn = enResult.translation === 'KJV' ? 'KJV' : 'ESV';
         bibleState.activeEnTranslation = activeEn;
