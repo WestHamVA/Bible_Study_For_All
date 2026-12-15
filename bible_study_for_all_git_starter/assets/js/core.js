@@ -1420,15 +1420,8 @@
         pile.classList.add('hidden');
         pile.innerHTML = '';
       }
-      const jumpWrap = document.getElementById('reader-jump-wrap');
-      const jumpCard = document.getElementById('reader-jump-card');
-      const jumpPill = document.getElementById('reader-jump-pill');
-      if (jumpWrap) {
-        jumpWrap.classList.add('hidden');
-        jumpWrap.classList.remove('open');
-      }
-      if (jumpCard) jumpCard.innerHTML = '';
-      if (jumpPill) jumpPill.setAttribute('aria-expanded', 'false');
+      document.getElementById('bsfa-inline-toc')?.remove();
+      document.querySelectorAll('.bsfa-card-next-btn').forEach(el => el.remove());
       if (_sectionTabsScrollHandler) {
         window.removeEventListener('scroll', _sectionTabsScrollHandler);
         _sectionTabsScrollHandler = null;
@@ -1441,9 +1434,8 @@
 
     function buildReaderSectionTabs() {
       teardownReaderSectionTabs();
-      const pile = document.getElementById('reader-sticky-pile');
       const bodyEl = document.getElementById('reader-body');
-      if (!pile || !bodyEl) return;
+      if (!bodyEl) return;
 
       const isKo = state.lang === 'km';
       const items = [];
@@ -1458,10 +1450,10 @@
 
         if (card.id === 'opening-prayer-card' || card.classList.contains('card-prayer') || /기도|prayer/i.test(rawText)) {
           kind = 'prayer';
-          label = isKo ? '🙏 기도문' : '🙏 Prayer';
+          label = isKo ? '🙏 기도' : '🙏 Prayer';
         } else if (card.classList.contains('card-narrative') || /서사|연결|흐름|배경|narrative/i.test(rawText)) {
           kind = 'narrative';
-          label = isKo ? '🔗 서사 연결' : '🔗 Narrative';
+          label = isKo ? '🔗 서사' : '🔗 Narrative';
         } else if (/핵심|주제|theme|core|key\s*point|overview|요약/i.test(rawText)) {
           kind = 'theme';
           label = isKo ? '✨ 핵심 주제' : '✨ Key Theme';
@@ -1470,7 +1462,7 @@
           label = isKo ? '❓ 말씀 질문' : '❓ Questions';
         } else if (card.classList.contains('card-thinking') || /critical|thinking|적용|생각/i.test(rawText)) {
           kind = 'thinking';
-          label = isKo ? '💭 삶에 적용하기' : '💭 Critical Thinking';
+          label = isKo ? '💭 삶에 적용' : '💭 Critical';
         } else if (card.classList.contains('leader-section') || /리더|leader/i.test(rawText)) {
           kind = 'leader';
           label = isKo ? '🔑 리더 해설' : '🔑 Leader';
@@ -1487,69 +1479,7 @@
         items.push({ el: card, id: card.id, kind, label });
       });
 
-      if (items.length < 1) return;
-
-      let lastSignature = '';
-      const updateStickyPile = () => {
-        const readerView = document.getElementById('view-reader');
-        if (!readerView || readerView.classList.contains('hidden')) {
-          pile.classList.add('hidden');
-          return;
-        }
-        const topbarH = document.getElementById('topbar')?.offsetHeight || 46;
-        document.documentElement.style.setProperty('--topbar-h', topbarH + 'px');
-        const threshold = topbarH + (pile.classList.contains('hidden') ? 8 : pile.offsetHeight + 8);
-
-        const passed = [];
-        items.forEach(item => {
-          const rect = item.el.getBoundingClientRect();
-          if (rect.top < threshold) {
-            passed.push(item);
-          }
-        });
-
-        const sig = passed.map(p => p.id).join('|');
-        if (sig === lastSignature) return;
-        lastSignature = sig;
-
-        if (passed.length === 0) {
-          pile.classList.add('hidden');
-          pile.innerHTML = '';
-          return;
-        }
-
-        pile.innerHTML = '';
-        passed.forEach((item, idx) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'sticky-pile-chip' + (idx === passed.length - 1 ? ' is-latest' : '');
-          btn.textContent = item.label;
-          btn.addEventListener('click', () => {
-            if (item.kind === 'prayer' && item.el.classList.contains('prayer-collapsed')) {
-              document.getElementById('btn-opening-prayer-toggle')?.click();
-            }
-            if (item.kind === 'leader') {
-              const lBtn = document.getElementById('btn-leader-toggle');
-              const lWrap = document.getElementById('leader-wrap');
-              if (lBtn && lWrap && (lWrap.classList.contains('locked') || lWrap.classList.contains('hidden'))) lBtn.click();
-            }
-            const tbH = document.getElementById('topbar')?.offsetHeight || 46;
-            const pileH = pile.offsetHeight || 0;
-            const y = item.el.getBoundingClientRect().top + window.scrollY - tbH - pileH - 8;
-            window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-          });
-          pile.appendChild(btn);
-        });
-        pile.classList.remove('hidden');
-      };
-
-      // Option 2: Clean bottom-right Current Section Jump Pill + Spring Card
-      const jumpWrap = document.getElementById('reader-jump-wrap');
-      const jumpCard = document.getElementById('reader-jump-card');
-      const jumpPill = document.getElementById('reader-jump-pill');
-      const jumpLabel = document.getElementById('rjp-label');
-
-      const jumpToItem = (item) => {
+      const scrollToSection = (item) => {
         if (item.kind === 'prayer' && item.el.classList.contains('prayer-collapsed')) {
           document.getElementById('btn-opening-prayer-toggle')?.click();
         }
@@ -1559,83 +1489,68 @@
           if (lBtn && lWrap && (lWrap.classList.contains('locked') || lWrap.classList.contains('hidden'))) lBtn.click();
         }
         const tbH = document.getElementById('topbar')?.offsetHeight || 46;
-        const pileH = pile.offsetHeight || 0;
-        const y = item.el.getBoundingClientRect().top + window.scrollY - tbH - pileH - 8;
+        const y = item.el.getBoundingClientRect().top + window.scrollY - tbH - 12;
         window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
       };
 
-      let lastActiveId = '';
-      const syncJumpUI = () => {
-        if (!jumpWrap || !jumpCard || !jumpLabel) return;
-        const readerView = document.getElementById('view-reader');
-        if (!readerView || readerView.classList.contains('hidden')) {
-          jumpWrap.classList.add('hidden');
-          jumpWrap.classList.remove('open');
-          return;
-        }
-        jumpWrap.classList.remove('hidden');
-        const activeThreshold = Math.max(120, Math.round(window.innerHeight * 0.36));
-        let activeItem = items[0];
-        for (const item of items) {
-          if (item.el.getBoundingClientRect().top <= activeThreshold) {
-            activeItem = item;
-          }
-        }
-        if (activeItem && activeItem.id !== lastActiveId) {
-          lastActiveId = activeItem.id;
-          jumpLabel.textContent = activeItem.label;
-          jumpCard.querySelectorAll('.rjc-item').forEach(btn => {
-            btn.classList.toggle('is-active', btn.dataset.jumpId === activeItem.id);
-          });
-        }
-      };
-
-      if (jumpWrap && jumpCard && jumpPill && jumpLabel) {
-        jumpCard.innerHTML = '';
-        items.forEach((item, idx) => {
+      // Idea 2A: Non-sticky inline Quick-Jump row at the top of the study (scrolls naturally, zero clutter)
+      if (items.length >= 2) {
+        const toc = document.createElement('div');
+        toc.id = 'bsfa-inline-toc';
+        toc.className = 'bsfa-inline-toc';
+        toc.setAttribute('aria-label', isKo ? '본문 바로가기' : 'Jump to section');
+        items.forEach(item => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'rjc-item' + (idx === 0 ? ' is-active' : '');
-          btn.dataset.jumpId = item.id;
-          btn.setAttribute('role', 'menuitem');
-          btn.innerHTML = `<span class="rjc-text">${escapeHtml(item.label)}</span><span class="rjc-dot" aria-hidden="true"></span>`;
-          btn.addEventListener('click', () => {
-            jumpWrap.classList.remove('open');
-            jumpPill.setAttribute('aria-expanded', 'false');
-            jumpToItem(item);
-          });
-          jumpCard.appendChild(btn);
+          btn.className = 'bsfa-toc-chip';
+          btn.textContent = item.label;
+          btn.addEventListener('click', () => scrollToSection(item));
+          toc.appendChild(btn);
         });
-
-        jumpLabel.textContent = items[0].label;
-        jumpWrap.classList.remove('hidden');
-
-        jumpPill.onclick = (e) => {
-          e.stopPropagation();
-          const willOpen = !jumpWrap.classList.contains('open');
-          document.getElementById('aa-popover')?.classList.remove('open');
-          document.getElementById('more-popover')?.classList.remove('open');
-          jumpWrap.classList.toggle('open', willOpen);
-          jumpPill.setAttribute('aria-expanded', String(willOpen));
-        };
-
-        _sectionTabsOutsideHandler = (e) => {
-          if (jumpWrap.classList.contains('open') && !jumpWrap.contains(e.target)) {
-            jumpWrap.classList.remove('open');
-            jumpPill.setAttribute('aria-expanded', 'false');
-          }
-        };
-        document.addEventListener('click', _sectionTabsOutsideHandler);
+        bodyEl.prepend(toc);
       }
 
-      const onScrollAll = () => {
-        updateStickyPile();
-        syncJumpUI();
-      };
+      // Idea 2B: Clean "Next: [Section] ↓" hop pill at the bottom of each card
+      for (let i = 0; i < items.length - 1; i++) {
+        const cur = items[i];
+        const nxt = items[i + 1];
+        if (cur.kind === 'prayer') continue;
+        const hop = document.createElement('button');
+        hop.type = 'button';
+        hop.className = 'bsfa-card-next-btn';
+        hop.innerHTML = `<span>${escapeHtml(isKo ? '다음:' : 'Next:')} ${escapeHtml(nxt.label)}</span><span aria-hidden="true">↓</span>`;
+        hop.addEventListener('click', () => scrollToSection(nxt));
+        cur.el.appendChild(hop);
+      }
 
-      _sectionTabsScrollHandler = onScrollAll;
-      window.addEventListener('scroll', _sectionTabsScrollHandler, { passive: true });
-      onScrollAll();
+      // Standalone Note CTA inside study flow
+      if (!state.qtSession && !bodyEl.querySelector('#bsfa-inline-note-cta')) {
+        const anchorCard = [...items].reverse().find(it => it.kind === 'thinking' || it.kind === 'questions')?.el
+          || bodyEl.querySelector('.worship-card:last-of-type');
+        const noteCta = document.createElement('button');
+        noteCta.type = 'button';
+        noteCta.id = 'bsfa-inline-note-cta';
+        noteCta.className = 'bsfa-inline-note-cta';
+        noteCta.innerHTML = `
+          <span class="binc-left">
+            <span class="binc-ico" aria-hidden="true">📝</span>
+            <span class="binc-copy">
+              <strong>${escapeHtml(isKo ? '오늘의 묵상을 적어보세요' : 'Write Your Reflection')}</strong>
+              <span>${escapeHtml(isKo ? '오른쪽 아래 📝 노트 버튼으로도 언제든 열 수 있어요' : 'Or tap the 📝 Notes button anytime')}</span>
+            </span>
+          </span>
+          <span class="binc-arrow" aria-hidden="true">→</span>
+        `;
+        noteCta.addEventListener('click', () => {
+          if (typeof openNotesDrawer === 'function') openNotesDrawer();
+          else document.getElementById('btn-fab-notes')?.click();
+        });
+        if (anchorCard && anchorCard.parentNode) {
+          anchorCard.insertAdjacentElement('afterend', noteCta);
+        } else {
+          bodyEl.appendChild(noteCta);
+        }
+      }
     }
 
         function wireLeaderControls() {

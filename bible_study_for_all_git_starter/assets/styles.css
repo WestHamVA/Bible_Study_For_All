@@ -8099,3 +8099,134 @@ html[data-contrast="high"] .reader-jump-card {
   background: var(--surface);
   border-width: 2px;
 }
+
+/* === v0.0.4 Option A Top Section Strip + Note Idea 1 (Accent Dock + Inline Reflection Card) === */
+#dock-notes {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface)) !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border)) !important;
+  color: var(--accent) !important;
+  font-weight: 700 !important;
+}
+
+.bsfa-inline-note-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin: 16px 0 8px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 55%, var(--border));
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  color: var(--text);
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.bsfa-inline-note-cta:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, var(--surface));
+}
+
+.binc-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.binc-ico {
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.binc-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.binc-copy strong {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.binc-copy span {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.binc-arrow {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+/* === v0.0.4 Idea 2: Non-Sticky Inline Section Jump + Card-to-Card Hop + Standalone Notes FAB === */
+.bsfa-inline-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 2px 0;
+}
+
+.bsfa-toc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+
+.bsfa-toc-chip:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.bsfa-card-next-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.bsfa-card-next-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+#btn-fab-notes {
+  background: var(--accent) !important;
+  color: #fff !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 80%, #000) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22) !important;
+}

@@ -215,7 +215,7 @@
         <button class="dock-btn hidden" id="dock-bible" type="button" aria-hidden="true" tabindex="-1">
           <span>📖</span><span id="lbl-dock-bible">Bible</span>
         </button>
-        <button class="dock-btn" id="dock-notes" type="button" title="Study Notes" aria-label="Study Notes">
+        <button class="dock-btn hidden" id="dock-notes" type="button" aria-hidden="true" tabindex="-1">
           <span>📝</span><span id="lbl-dock-notes">Notes</span>
         </button>
         <button class="dock-btn" id="dock-bookmark" type="button" title="Favorites" aria-label="Favorites">
@@ -678,15 +678,8 @@
   </div>
 
   <!-- v5 Floating Anywhere-on-Screen Bible Quick Icon -->
-  <!-- v0.0.4 Clean Section Jump Pill + Spring Card (Reader Only) -->
-  <div class="reader-jump-wrap hidden" id="reader-jump-wrap">
-    <div class="reader-jump-card" id="reader-jump-card" role="menu" aria-label="Jump to Study Section"></div>
-    <button type="button" class="reader-jump-pill" id="reader-jump-pill" aria-expanded="false" aria-controls="reader-jump-card">
-      <span class="rjp-dot" aria-hidden="true"></span>
-      <span class="rjp-label" id="rjp-label">Sections</span>
-      <span class="rjp-caret" aria-hidden="true">▾</span>
-    </button>
-  </div>
+
+  <button class="notes-fab" id="btn-fab-notes" type="button" title="Study Notes (묵상 노트)" aria-label="Open Study Notes"><span>📝</span><span class="fab-pill-label" id="lbl-fab-notes">노트</span></button>
 
   <!-- v5 Slide-Over Holy Bible Drawer (개역한글 · ESV · 한/영) -->
   <div class="bible-drawer-backdrop hidden" id="bible-drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="lbl-bible-drawer-title">
@@ -707,10 +700,13 @@
             <select class="bible-select" id="bible-ch-select" aria-label="Chapter"></select>
             <input class="bible-select" id="bible-verse-jump" type="number" min="1" placeholder="v." style="width:58px;" title="Jump to verse" />
           </div>
-          <div class="seg-control" role="group" aria-label="Bible Translation">
-            <button class="seg-btn active" data-bible-view="km" type="button">개역한글</button>
-            <button class="seg-btn" data-bible-view="em" type="button">ESV</button>
-            <button class="seg-btn" data-bible-view="parallel" type="button">한/영</button>
+          <div class="bible-trans-row" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div class="seg-control" role="group" aria-label="Bible Translation">
+              <button class="seg-btn active" data-bible-view="km" type="button">개역한글</button>
+              <button class="seg-btn" data-bible-view="em" type="button">ESV</button>
+              <button class="seg-btn" data-bible-view="parallel" type="button">한/영</button>
+            </div>
+            <a class="bible-ext-chip" id="link-bible-nkrv" href="https://www.bskorea.or.kr/bible/korbibReadpage.php?version=GAE&book=gen&chap=1" target="_blank" rel="noopener noreferrer" title="대한성서공회 개역개정 바로 보기">개역개정 ↗</a>
           </div>
         </div>
       </div>
@@ -718,7 +714,6 @@
       <div class="bible-drawer-foot">
         <div class="bible-ext-bar" id="bible-ext-bar">
           <span class="bible-ext-hint" id="lbl-bible-ext-hint">공식 번역본 바로 보기:</span>
-          <a class="bible-ext-chip" id="link-bible-nkrv" href="https://www.bskorea.or.kr/bible/korbibReadpage.php?version=GAE&book=gen&chap=1" target="_blank" rel="noopener noreferrer">개역개정 ↗</a>
           <a class="bible-ext-chip" id="link-bible-esv" href="https://www.esv.org/" target="_blank" rel="noopener noreferrer">ESV ↗</a>
           <a class="bible-ext-chip" id="link-bible-nkrv-esv" href="https://bible.bskorea.or.kr/" target="_blank" rel="noopener noreferrer">대한성서공회 ↗</a>
         </div>
