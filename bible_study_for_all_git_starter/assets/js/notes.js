@@ -562,11 +562,14 @@
 
     function flushAnyOpenNoteInputs() {
       const qtTa = document.getElementById('qt-today-textarea');
-      if (qtTa) saveTodayQtTextImmediate(qtTa.value, null, qtTa);
+      if (qtTa && qtTa.dataset.bsfaDirty === '1') {
+        saveTodayQtTextImmediate(qtTa.value, null, qtTa);
+        qtTa.dataset.bsfaDirty = '';
+      }
       const inTa = document.getElementById('qt-inline-textarea');
-      const inlineHidden = !!document.getElementById('qt-inline-note-card')?.classList.contains('hidden');
-      if (inTa && (!inlineHidden || inTa.value.trim().length > 0)) {
+      if (inTa && inTa.dataset.bsfaDirty === '1') {
         saveTodayQtTextImmediate(inTa.value, null, inTa);
+        inTa.dataset.bsfaDirty = '';
       }
     }
 
@@ -646,7 +649,11 @@
         ? `📅 날짜: ${todayStr}\n📖 본문: ${refLabel || '(본문을 입력하세요)'} (${planName})\n\n✨ 와닿은 말씀:\n\n\n🙏 적용 및 기도:\n`
         : `📅 Date: ${todayStr}\n📖 Passage: ${refLabel || '(Enter passage)'} (${planName})\n\n✨ Key Verse & Reflection:\n\n\n🙏 Application & Prayer:\n`;
       openDraftEditorFromPreset({
-        id: `qt_${plan}_${todayStr}_${ts}_${rnd}`,
+        id: (() => {
+          const canonicalId = typeof getQtNoteRecordId === 'function' ? getQtNoteRecordId(plan, todayStr) : `qt_${plan}_${todayStr}`;
+          const hasCanonical = loadNotesV2().notes.some(n => n.id === canonicalId && (n.text || '').trim());
+          return hasCanonical ? `qt_${plan}_${todayStr}_${ts}_${rnd}` : canonicalId;
+        })(),
         type: 'qt',
         plan,
         date: todayStr,
@@ -1082,6 +1089,12 @@
           updatedAt: new Date().toISOString()
         };
         upsertNoteV2(payload);
+        if (payload.type === 'qt') {
+          if (typeof syncAllQtTextareas === 'function') syncAllQtTextareas(payload.text, ta);
+          if (typeof window.__bsfaSyncQtDraftCache === 'function') {
+            window.__bsfaSyncQtDraftCache(payload.plan || getActiveQtPlan(), payload.date || getDailyQtDateKey(), payload.text);
+          }
+        }
         notesState.draftNote = null;
         if (savedBadge) savedBadge.textContent = isKo ? '저장됨' : 'Saved';
         return true;

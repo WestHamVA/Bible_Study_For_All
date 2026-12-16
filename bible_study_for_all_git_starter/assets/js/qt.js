@@ -412,7 +412,8 @@
         if (inTa.dataset.qtContext !== ctxKey) {
           inTa.dataset.qtContext = ctxKey;
           inTa.value = savedText || '';
-        } else if (savedText && !inTa.value.trim()) {
+          inTa.dataset.bsfaDirty = '';
+        } else if (inTa.dataset.bsfaDirty !== '1' && savedText !== undefined && inTa.value !== savedText) {
           inTa.value = savedText;
         }
       }
@@ -558,11 +559,18 @@
     function syncAllQtTextareas(textValue, sourceEl) {
       ['qt-inline-textarea', 'qt-today-textarea', 'qt-blessing-textarea'].forEach(id => {
         const el = document.getElementById(id);
-        if (el && el !== sourceEl && el.value !== textValue) {
-          el.value = textValue;
+        if (el && el !== sourceEl) {
+          if (el.value !== textValue) el.value = textValue;
+          el.dataset.bsfaDirty = '';
         }
       });
     }
+
+    window.__bsfaSyncQtDraftCache = function(plan, dateKey, textValue) {
+      const p = plan || getActiveQtPlan();
+      const d = dateKey || getDailyQtDateKey();
+      liveQtDraftCache[`${p}_${d}`] = String(textValue == null ? '' : textValue);
+    };
 
     function saveTodayQtTextImmediate(textValue, dateKeyOverride, sourceEl, planOverride) {
       const sess = state.qtSession;
@@ -730,7 +738,7 @@
       const qtRecId = getQtNoteRecordId(plan, dateKey);
       const liveText = collectBestCurrentQtText(dateKey, plan);
       const qtEntry = allNotes.find(n => n.id === qtRecId)
-        || allNotes.find(n => n.type === 'qt' && n.date === dateKey && (!n.qtPlan || n.qtPlan === plan));
+        || allNotes.find(n => n.type === 'qt' && n.date === dateKey && (!(n.plan || n.qtPlan) || (n.plan || n.qtPlan) === plan));
       const qtRaw = (liveText || (qtEntry && qtEntry.text) || '').trim();
       const qtClean = cleanNoteBodyForCombine(qtRaw);
       if (qtClean) {
@@ -748,7 +756,7 @@
       // 2) Additional Q.T. notes written for the same date & plan
       allNotes.forEach(n => {
         if (!n || seenIds.has(n.id)) return;
-        if (n.type === 'qt' && n.date === dateKey && (!n.qtPlan || n.qtPlan === plan)) {
+        if (n.type === 'qt' && n.date === dateKey && (!(n.plan || n.qtPlan) || (n.plan || n.qtPlan) === plan)) {
           const cleaned = cleanNoteBodyForCombine(n.text);
           if (cleaned) {
             seenIds.add(n.id);
@@ -1040,8 +1048,18 @@
       const inlineTa = document.getElementById('qt-inline-textarea');
       const inlineSaveBtn = document.getElementById('btn-qt-inline-save');
       if (inlineTa) {
-        const flushInlineTa = () => saveTodayQtTextImmediate(inlineTa.value, null, inlineTa);
-        ['input', 'compositionend', 'change', 'blur'].forEach(ev => inlineTa.addEventListener(ev, flushInlineTa));
+        const markAndFlushInlineTa = () => {
+          inlineTa.dataset.bsfaDirty = '1';
+          saveTodayQtTextImmediate(inlineTa.value, null, inlineTa);
+          inlineTa.dataset.bsfaDirty = '';
+        };
+        ['input', 'compositionend', 'change'].forEach(ev => inlineTa.addEventListener(ev, markAndFlushInlineTa));
+        inlineTa.addEventListener('blur', () => {
+          if (inlineTa.dataset.bsfaDirty === '1') {
+            saveTodayQtTextImmediate(inlineTa.value, null, inlineTa);
+            inlineTa.dataset.bsfaDirty = '';
+          }
+        });
       }
       if (inlineSaveBtn && inlineTa) {
         inlineSaveBtn.addEventListener('click', () => {
