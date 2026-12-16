@@ -437,6 +437,78 @@
       }
     }
 
+    function stripPassageNumberAndLabel(text) {
+      let s = String(text || '').replace(/\s+/g, ' ').trim();
+      // Remove leading "3)" / "3." / "③"
+      s = s.replace(/^(?:[1-9]\s*[).\]:]|[①②③④⑤])\s*/, '').trim();
+      // Remove leading label like "본문의 위치:" / "Position of This Chapter:" / "The Role of This Chapter:"
+      s = s.replace(/^(?:본문의\s*위치|오늘\s*본문의\s*위치|구속사의\s*위치|본문\s*요약|Position\s+of\s+This\s+(?:Chapter|Passage)|(?:The\s+)?Role\s+of\s+This\s+(?:Chapter|Passage)|Focus\s+of\s+This\s+(?:Chapter|Passage)|Context\s+of\s+(?:the|This)\s+(?:Text|Passage|Chapter))\s*[:\-—]\s*/i, '').trim();
+      return s;
+    }
+
+    function truncateCleanSummary(raw, maxLen) {
+      const s = String(raw || '').replace(/\s+/g, ' ').trim();
+      if (!s) return '';
+      if (!maxLen || s.length <= maxLen) return s;
+      const slice = s.slice(0, maxLen);
+      const sentEnd = Math.max(slice.lastIndexOf('. '), slice.lastIndexOf('다.'), slice.lastIndexOf('! '), slice.lastIndexOf('? '));
+      if (sentEnd >= 45) {
+        return slice.slice(0, sentEnd + (slice.slice(sentEnd, sentEnd + 2) === '다.' ? 2 : 1)).trim();
+      }
+      const wordEnd = slice.lastIndexOf(' ');
+      return (wordEnd > 40 ? slice.slice(0, wordEnd) : slice).trim() + '…';
+    }
+
+    function extractPassagePositionSummary(rawHtml, maxLen = 240) {
+      if (!rawHtml) return '';
+      const body = sanitizeHtml(rawHtml);
+      let inNarrative = false;
+      const narrativeNodes = [];
+
+      for (const node of [...body.childNodes]) {
+        if (node.nodeType !== 1) continue;
+        const tag = node.tagName.toLowerCase();
+        const txt = (node.textContent || '').replace(/\s+/g, ' ').trim();
+        if (node.hasAttribute('data-bsfa-leader-split') || (/^h[1-4]$/.test(tag) && /리더용\s*해설|리더\s*해설|Leader'?s?\s*(Commentary|Guide|Answers?)/i.test(txt))) break;
+        if (/^h[1-4]$/.test(tag)) {
+          if (/서사\s*연결|narrative\s*connection|narrative|연결|흐름|배경|요약|개요/i.test(txt)) {
+            inNarrative = true;
+          } else if (inNarrative) {
+            break;
+          }
+          continue;
+        }
+        if (inNarrative && txt) narrativeNodes.push(node);
+      }
+
+      // Case A: <ol><li>...</li></ol> inside Narrative Connection (3rd item or matching label)
+      for (const node of narrativeNodes) {
+        if (node.tagName.toLowerCase() === 'ol' || node.tagName.toLowerCase() === 'ul') {
+          const lis = [...node.querySelectorAll(':scope > li')].map(li => (li.textContent || '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+          const labeled = lis.find(t => /본문의\s*위치|Position\s+of\s+This|Role\s+of\s+This|Focus\s+of\s+This/i.test(t));
+          if (labeled) return truncateCleanSummary(stripPassageNumberAndLabel(labeled), maxLen);
+          if (lis.length >= 3) return truncateCleanSummary(stripPassageNumberAndLabel(lis[2]), maxLen);
+        }
+      }
+
+      // Case B: Inline "1) ... 2) ... 3) ..." inside <p> or multiple <p> blocks
+      const combined = narrativeNodes.map(n => (n.textContent || '').trim()).filter(Boolean).join('\n');
+      if (combined) {
+        const m3 = combined.match(/(?:^|[\n\r\s])3\s*[).]\s*([\s\S]+?)(?=(?:[\n\r]+\s*4\s*[).]|$))/);
+        if (m3 && m3[1]) {
+          const cleaned = stripPassageNumberAndLabel(m3[1]);
+          if (cleaned) return truncateCleanSummary(cleaned, maxLen);
+        }
+        const mLabel = combined.match(/(?:본문의\s*위치|Position\s+of\s+This\s+(?:Chapter|Passage)|(?:The\s+)?Role\s+of\s+This\s+(?:Chapter|Passage))\s*[:\-—]\s*([\s\S]+?)(?=(?:[\n\r]+\s*[4-9]\s*[).]|$))/i);
+        if (mLabel && mLabel[1]) {
+          const cleaned = stripPassageNumberAndLabel(mLabel[1]);
+          if (cleaned) return truncateCleanSummary(cleaned, maxLen);
+        }
+      }
+
+      return '';
+    }
+
     function extractBriefStudySummary(rawHtml, maxLen = 175) {
       if (!rawHtml) return '';
       const body = sanitizeHtml(rawHtml);
@@ -615,24 +687,238 @@
       return { text: lines.join('\n'), url: shareUrl, hasNote: !!qtNote, hasSummary: !!briefSummary };
     }
 
-    async function shareTodayQt(dateKeyOverride, planOverride) {
+    function cleanNoteBodyForCombine(rawText) {
+      const raw = String(rawText || '').replace(/\r\n/g, '\n').trim();
+      if (!raw) return '';
+      const lines = raw.split('\n');
+      const kept = [];
+      const isBoilerplateMeta = (l) => /^(?:📅\s*날짜|📖\s*본문|📅\s*Date|📖\s*Passage)\s*:/i.test(l.trim());
+      const isTemplateHeading = (l) => /^(?:✨\s*와닿은\s*말씀|🙏\s*적용\s*및\s*기도|📝\s*핵심\s*정리\s*\/\s*배운\s*점|🙏\s*삶에\s*적용하기|✨\s*Key\s*Verse|🙏\s*Application|📝\s*Key\s*Takeaways)\s*:?\s*$/i.test(l.trim());
+
+      for (let i = 0; i < lines.length; i++) {
+        const cur = lines[i];
+        if (isBoilerplateMeta(cur)) continue;
+        if (isTemplateHeading(cur)) {
+          // Keep heading only if followed by non-empty non-heading content before next heading
+          let hasBody = false;
+          for (let j = i + 1; j < lines.length; j++) {
+            const nxt = lines[j].trim();
+            if (!nxt) continue;
+            if (isTemplateHeading(nxt) || isBoilerplateMeta(nxt)) break;
+            hasBody = true;
+            break;
+          }
+          if (!hasBody) continue;
+        }
+        kept.push(cur);
+      }
+      return kept.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    }
+
+    function collectAllNotesForQtSession(dateKeyOverride, planOverride) {
+      const sess = state.qtSession;
+      const plan = planOverride || (sess && sess.plan) || getActiveQtPlan();
+      const dateKey = dateKeyOverride || (sess && sess.date) || getDailyQtDateKey();
       const isKo = state.lang === 'km';
-      const payload = await buildTodayQtShareText(dateKeyOverride, planOverride);
+      const v2 = typeof loadNotesV2 === 'function' ? loadNotesV2() : { notes: [] };
+      const allNotes = Array.isArray(v2.notes) ? v2.notes : [];
+
+      const items = [];
+      const seenIds = new Set();
+
+      // 1) Primary Q.T. reflection note (plus live draft cache)
+      const qtRecId = getQtNoteRecordId(plan, dateKey);
+      const liveText = collectBestCurrentQtText(dateKey, plan);
+      const qtEntry = allNotes.find(n => n.id === qtRecId)
+        || allNotes.find(n => n.type === 'qt' && n.date === dateKey && (!n.qtPlan || n.qtPlan === plan));
+      const qtRaw = (liveText || (qtEntry && qtEntry.text) || '').trim();
+      const qtClean = cleanNoteBodyForCombine(qtRaw);
+      if (qtClean) {
+        const recId = (qtEntry && qtEntry.id) || qtRecId;
+        seenIds.add(recId);
+        items.push({
+          id: recId,
+          studyId: (qtEntry && qtEntry.studyId) || '',
+          label: isKo ? 'Q.T. 전체 묵상' : 'Q.T. Reflection',
+          text: qtClean,
+          isQtRecord: true
+        });
+      }
+
+      // 2) Additional Q.T. notes written for the same date & plan
+      allNotes.forEach(n => {
+        if (!n || seenIds.has(n.id)) return;
+        if (n.type === 'qt' && n.date === dateKey && (!n.qtPlan || n.qtPlan === plan)) {
+          const cleaned = cleanNoteBodyForCombine(n.text);
+          if (cleaned) {
+            seenIds.add(n.id);
+            items.push({
+              id: n.id,
+              studyId: n.studyId || '',
+              label: n.title || (isKo ? 'Q.T. 노트' : 'Q.T. Note'),
+              text: cleaned,
+              isQtRecord: true
+            });
+          }
+        }
+      });
+
+      // 3) Study notes attached to each part of the active Q.T. session (in exact part order)
+      const parts = (sess && Array.isArray(sess.parts)) ? sess.parts : [];
+      parts.forEach(part => {
+        if (!part || !part.id) return;
+        const matchingStudyNotes = allNotes.filter(n => n && !seenIds.has(n.id) && n.studyId === part.id);
+        matchingStudyNotes.forEach(n => {
+          const cleaned = cleanNoteBodyForCombine(n.text);
+          if (cleaned) {
+            seenIds.add(n.id);
+            items.push({
+              id: n.id,
+              studyId: part.id,
+              label: formatQtPartLabel(part, state.lang) || n.title || part.label || '',
+              text: cleaned,
+              isQtRecord: false
+            });
+          }
+        });
+      });
+
+      const refLabel = (sess && sess.refLabel) || (qtEntry && qtEntry.title) || (parts[0] && parts[0].label) || '';
+      const qtTitle = isKo
+        ? ((sess && (sess.titleKo || sess.titleEn)) || '')
+        : ((sess && (sess.titleEn || sess.titleKo)) || '');
+
+      return {
+        items,
+        totalCount: items.length,
+        session: sess,
+        plan,
+        dateKey,
+        refLabel,
+        qtTitle,
+        partIds: new Set(parts.map(p => p && p.id).filter(Boolean))
+      };
+    }
+
+    function askCombineQtShareChoice(noteCount, isKo) {
+      return new Promise(resolve => {
+        let backdrop = document.getElementById('bsfa-qt-combine-modal');
+        if (backdrop) backdrop.remove();
+
+        backdrop = document.createElement('div');
+        backdrop.id = 'bsfa-qt-combine-modal';
+        backdrop.className = 'bsfa-qt-combine-backdrop';
+        backdrop.innerHTML = `
+          <div class="bsfa-qt-combine-card" role="dialog" aria-modal="true">
+            <h3 class="bsfa-qt-combine-title">${isKo ? '✦ 오늘의 Q.T. 노트 합치기' : '✦ Combine Today\'s Q.T. Notes?'}</h3>
+            <p class="bsfa-qt-combine-desc">${isKo
+              ? `오늘의 Q.T.에 연결된 노트가 <strong>${noteCount}개</strong> 있습니다. 하나의 Q.T. 나눔으로 합쳐서 공유할까요?`
+              : `You have <strong>${noteCount} notes</strong> across today\'s Q.T. studies. Combine them into one shared reflection?`
+            }</p>
+            <div class="bsfa-qt-combine-actions">
+              <button type="button" class="bsfa-qt-combine-btn primary" data-choice="combine">${isKo ? '✨ 하나로 합쳐서 공유' : '✨ Combine & Share'}</button>
+              <button type="button" class="bsfa-qt-combine-btn secondary" data-choice="single">${isKo ? '이 노트만 공유' : 'This Note Only'}</button>
+              <button type="button" class="bsfa-qt-combine-btn ghost" data-choice="cancel">${isKo ? '취소' : 'Cancel'}</button>
+            </div>
+          </div>
+        `;
+
+        const done = (val) => {
+          backdrop.remove();
+          resolve(val);
+        };
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) done('cancel');
+        });
+        backdrop.querySelectorAll('[data-choice]').forEach(btn => {
+          btn.addEventListener('click', () => done(btn.getAttribute('data-choice')));
+        });
+        document.body.appendChild(backdrop);
+      });
+    }
+
+    function buildCombinedQtShareText(dateKeyOverride, planOverride) {
+      const collected = collectAllNotesForQtSession(dateKeyOverride, planOverride);
+      const isKo = state.lang === 'km';
+      const planName = collected.plan === 'maeil'
+        ? (isKo ? '매일성경' : 'Daily Bible')
+        : (isKo ? '생명의 삶' : 'Living Life');
+
+      const primaryStudy = (collected.session && collected.session.parts && collected.session.parts[0]) || state.currentStudy;
+      const studyId = (primaryStudy && primaryStudy.id) || (collected.items[0] && collected.items[0].studyId) || '';
+      const baseUrl = window.location.origin + window.location.pathname;
+      const shareUrl = studyId
+        ? `${baseUrl}?id=${encodeURIComponent(studyId)}&qt=${encodeURIComponent(collected.plan)}&qdate=${encodeURIComponent(collected.dateKey)}`
+        : baseUrl;
+
+      const lines = [`✦ ${planName} Q.T. (${collected.dateKey})`];
+      const headerTitle = [collected.refLabel, collected.qtTitle].filter(Boolean).join(' — ');
+      if (headerTitle) lines.push(`📖 ${headerTitle}`);
+
+      if (collected.items.length) {
+        lines.push('', isKo ? '📝 나의 묵상' : '📝 My Reflection');
+        collected.items.forEach((item, idx) => {
+          if (collected.items.length > 1 && item.label) {
+            lines.push(`${idx > 0 ? '\n' : ''}▸ ${item.label}`);
+          }
+          lines.push(item.text);
+        });
+      }
+      lines.push('', `🔗 ${shareUrl}`);
+      return { text: lines.join('\n'), url: shareUrl, count: collected.items.length };
+    }
+
+    async function shareTextWithFallback(text, koToast, enToast) {
+      const isKo = state.lang === 'km';
       if (navigator.share) {
         try {
-          await navigator.share({ text: payload.text });
-          return;
+          await navigator.share({ text });
+          return true;
         } catch (err) {
-          if (err && err.name === 'AbortError') return;
+          if (err && err.name === 'AbortError') return false;
         }
       }
       try {
-        await navigator.clipboard.writeText(payload.text);
-        showToast(isKo ? 'Q.T. 나눔 내용이 복사되었습니다.' : 'Q.T. reflection copied for sharing.');
+        await navigator.clipboard.writeText(text);
+        showToast(isKo ? (koToast || '공유 내용이 복사되었습니다.') : (enToast || 'Copied for sharing.'));
+        return true;
       } catch (_) {
-        showToast(isKo ? '복사에 실패했습니다.' : 'Could not copy Q.T. text.');
+        showToast(isKo ? '복사에 실패했습니다.' : 'Could not copy.');
+        return false;
       }
     }
+
+    async function shareTodayQt(dateKeyOverride, planOverride) {
+      const isKo = state.lang === 'km';
+      const collected = collectAllNotesForQtSession(dateKeyOverride, planOverride);
+      if (collected.totalCount >= 2) {
+        const choice = await askCombineQtShareChoice(collected.totalCount, isKo);
+        if (choice === 'cancel') return;
+        if (choice === 'combine') {
+          const combined = buildCombinedQtShareText(dateKeyOverride, planOverride);
+          await shareTextWithFallback(
+            combined.text,
+            '✓ 오늘의 Q.T. 노트를 하나로 합쳐 복사했습니다.',
+            '✓ Combined Q.T. reflection copied.'
+          );
+          return;
+        }
+      }
+      const payload = await buildTodayQtShareText(dateKeyOverride, planOverride);
+      await shareTextWithFallback(
+        payload.text,
+        'Q.T. 나눔 내용이 복사되었습니다.',
+        'Q.T. reflection copied for sharing.'
+      );
+    }
+
+    window.__bsfaQtShare = {
+      collectAllNotesForQtSession,
+      askCombineQtShareChoice,
+      buildCombinedQtShareText,
+      extractPassagePositionSummary,
+      shareTextWithFallback
+    };
 
     (function initQtBlessingModal() {
       const modal = document.getElementById('qt-blessing-modal');

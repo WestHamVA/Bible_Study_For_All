@@ -8294,3 +8294,78 @@ html[data-contrast="high"] .reader-jump-card {
   background: color-mix(in srgb, var(--accent) 16%, var(--surface));
   border-color: var(--accent);
 }
+
+/* === v0.0.5 Q.T. Multi-Note Combine Share Modal & ESV Cap Notice === */
+.bsfa-qt-combine-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(15, 23, 20, 0.56);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.bsfa-qt-combine-card {
+  width: 100%;
+  max-width: 360px;
+  background: var(--card-bg, #ffffff);
+  color: var(--text-main, #1d2420);
+  border: 1px solid var(--border-color, rgba(0, 0, 0, 0.1));
+  border-radius: 18px;
+  padding: 22px 20px 18px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.24);
+}
+.bsfa-qt-combine-title {
+  margin: 0 0 8px;
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+.bsfa-qt-combine-desc {
+  margin: 0 0 16px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--text-muted, #55605a);
+}
+.bsfa-qt-combine-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bsfa-qt-combine-btn {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+.bsfa-qt-combine-btn:active { transform: scale(0.98); }
+.bsfa-qt-combine-btn.primary {
+  background: #2E7D5B;
+  color: #ffffff;
+}
+.bsfa-qt-combine-btn.secondary {
+  background: var(--bg-soft, rgba(46, 125, 91, 0.1));
+  color: var(--text-main, #1d2420);
+  border-color: var(--border-color, rgba(0, 0, 0, 0.12));
+}
+.bsfa-qt-combine-btn.ghost {
+  background: transparent;
+  color: var(--text-muted, #66706b);
+}
+.bsfa-esv-cap-note {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--text-muted, #55605a);
+}
+.bsfa-esv-cap-note a {
+  color: #2E7D5B;
+  font-weight: 600;
+  text-decoration: underline;
+}

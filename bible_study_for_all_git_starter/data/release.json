@@ -1,42 +1,38 @@
 {
-  "version": "0.0.4",
+  "version": "0.0.5",
   "userFacing": true,
-  "releaseDate": "2026-12-14",
-  "releasedAt": "2026-12-14",
-  "titleKo": "v0.0.4 업데이트 — 원터치 큰 글씨·고대비, 선명한 알림 & 성경 읽기 공간 확장",
-  "titleEn": "v0.0.4 Update — 1-Tap Senior Reading Preset, Crisp Toasts & Expanded Bible View",
-  "messageKo": "한 번의 터치로 큰 글씨·고대비·천천히 듣기를 함께 켜는 시니어 맞춤 모드를 추가하고, 성경 본문 읽기 공간을 넓히며, 여러 절 복사 알림과 다크 모드 가독성을 한층 또렷하게 다듬었습니다.",
-  "messageEn": "Introducing a 1-tap Senior Reading Preset (large text, high contrast, and gentle audio pace), a taller Scripture reading pane, and crisp toast & dark-mode contrast polish.",
+  "releaseDate": "2026-12-15",
+  "releasedAt": "2026-12-15",
+  "titleKo": "v0.0.5 업데이트 — Q.T. 노트 자동 합치기 공유, 본문 핵심 요약 공유 & ESV 정책 강화",
+  "titleEn": "v0.0.5 Update — Combined Daily Q.T. Note Sharing, Passage Summary Sharing & ESV Compliance",
+  "messageKo": "여러 공과에 나눠 적은 오늘의 Q.T. 노트를 한 번에 하나로 합쳐 공유할 수 있고, 개별 말씀 노트 공유 시 '본문의 위치' 핵심 요약이 깔끔하게 함께 담깁니다.",
+  "messageEn": "Combine multiple notes from today's Q.T. studies into a single shared reflection, include clean passage summaries when sharing individual study notes, and enjoy hardened ESV copyright compliance.",
   "highlightsKo": [
-    "👓 원터치 '큰 글씨 · 고대비' 모드: 글자 크기(Aa)와 왼쪽 메뉴에서 버튼 한 번만 누르면 150% 큰 글씨, 선명한 고대비, 천천히 듣기(0.85x)가 동시에 켜집니다.",
-    "📖 더 넓어진 성경 본문 화면: 개역개정·ESV·대한성서공회 바로가기 링크를 아래쪽으로 옮겨 작은 스마트폰에서도 말씀을 더 시원하게 읽을 수 있습니다.",
-    "✨ 선명한 복사 알림 & 화면 겹침 해결: 여러 절 복사 시 알림이 흐려지거나 하단 바가 '여러절 복사' 버튼을 가리지 않도록 화면 층위(z-index)를 깔끔하게 정리했습니다.",
-    "🌙 다크 모드 고대비 & 앱 경량화: 어두운 화면에서도 주석 출처와 동기화 배지가 또렷하게 보이며, 쓰지 않는 구형 팝업 코드를 정리해 더 가볍게 동작합니다."
+    "✨ Q.T. 노트 하나로 합쳐서 공유: 하루 Q.T.가 여러 공과로 나뉘어 노트가 여러 개일 때, 공유 시 하나로 합칠지 물어보고 Q.T. 본문·제목과 함께 깔끔하게 통합해 드립니다.",
+    "📖 개별 말씀 노트 공유 개선: 일반 공과 노트를 개별 공유할 때 책 전체 개요(1번) 대신 '본문의 위치(3번)' 요약을 번호 없이 자연스럽게 함께 공유합니다.",
+    "🛡️ ESV 저작권 정책(Crossway) 준수 강화: 1장짜리 성경 및 학개 2장의 50% 표시 제한, 24시간 클라이언트 캐시 제한, 다절 복사 출처 표기, ESV AI 음성 제외를 적용했습니다."
   ],
   "highlightsEn": [
-    "👓 1-Tap Senior Reading Preset: Toggle 150% large text, high-contrast ink, and 0.85x gentle audio speed in a single tap from Text Size (Aa) or the Left Menu.",
-    "📖 Taller Scripture Reading Pane: Moved external translation links (개역개정, ESV) to the Bible drawer footer so more verses fit on small screens.",
-    "✨ Crisp Toasts & Clean Layering: Unified modal, drawer, and toast z-index layers so copy confirmations always stay sharp on top without the bottom dock covering drawer buttons.",
-    "🌙 Dark-Mode Contrast & Cleanup: Improved dark-mode contrast for About & Cloud Sync labels and removed legacy unused modal markup."
+    "✨ Auto-Combine Daily Q.T. Notes: When today's Q.T. spans multiple study guides with 2+ notes, you're prompted to merge them into one unified Q.T. reflection with the Q.T. passage and title.",
+    "📖 Smarter Individual Note Sharing: Individual study note shares now pull the passage-specific summary (item 3, with no numbering) instead of the book-level overview (item 1).",
+    "🛡️ Crossway ESV Compliance Hardening: Enforced <50% single-chapter/Haggai 2 display caps, 24h client cache cap, multi-verse ESV attribution, and excluded ESV from Cloud AI TTS."
   ],
   "changesKo": [
-    "글자 크기(Aa) 팝오버와 왼쪽 메뉴에 '👓 큰 글씨 · 고대비' 원터치 토글을 추가했습니다(새로고침 후에도 설정 자동 유지).",
-    "성경 서랍 상단의 공식 번역본 바로가기(.bible-ext-bar)를 하단 푸터로 이동해 본문 세로 공간을 넓혔습니다.",
-    "통합 z-index 계층을 적용해 #toast 알림이 모든 서랍·모달·배경 블러 위에서 선명하게 표시되며, 모바일에서 하단 도크가 성경/노트 서랍 푸터를 가리지 않습니다.",
-    "다크 모드에서 왼쪽 메뉴 동기화 배지, 설치 안내 박스, 앱 소개/주석 출처 글자 색상의 대비를 개선했습니다.",
-    "사용하지 않는 구형 설치 배너/모달 및 플로팅 탭 잔여 코드를 정리했습니다."
+    "Q.T. 세션에 연결된 2개 이상의 노트를 공유할 때 합치기 확인 팝업 및 자동 병합 공유를 추가했습니다.",
+    "개별 공과 노트 공유 시 '서사 연결'의 3번 항목(본문의 위치)을 번호 없이 추출해 함께 공유합니다.",
+    "ESV 24시간 캐시 제한, 단장 성경/학개 2장 50% 표시 제한, 다절 복사 저작권 표기, ESV 클라우드 AI TTS 제외를 적용했습니다.",
+    "sw.js 캐시 버전을 bsfa-v0-0-5로 갱신했습니다."
   ],
   "changesEn": [
-    "Added a 1-tap '👓 Large Text · High Contrast' preset to both the Aa popover and Left Menu (automatically persisted across reloads).",
-    "Moved #bible-ext-bar from the Bible drawer header into .bible-drawer-foot for maximum vertical reading space on compact phones.",
-    "Applied a unified v0.0.4 z-index scale and excluded slide-over drawers from modal dock spotlighting so toasts stay crisp and drawer footers remain unobstructed.",
-    "Replaced hardcoded inline light-mode hex colors in shell-sync.js with theme-aware CSS classes for crisp dark-mode contrast.",
-    "Removed legacy unused install-hero-banner, weekly-install-modal, about-info-modal, and floating tab CSS rules."
+    "Added a combine-and-share prompt and unified Q.T. reflection merger when 2+ notes exist across a daily Q.T. session.",
+    "Updated individual study note sharing to extract item 3 (Passage Position) from Narrative Connection with numbering stripped.",
+    "Hardened Crossway ESV API compliance (24h cache cap, <50% book display cap, multi-verse attribution, no Cloud AI TTS on ESV).",
+    "Updated sw.js cache name strictly to bsfa-v0-0-5."
   ],
   "notesKo": [
-    "sw.js 캐시 버전을 bsfa-v0-0-4로 갱신했습니다."
+    "sw.js 캐시 버전을 bsfa-v0-0-5로 갱신했습니다."
   ],
   "notesEn": [
-    "Updated sw.js cache name strictly to bsfa-v0-0-4."
+    "Updated sw.js cache name strictly to bsfa-v0-0-5."
   ]
 }

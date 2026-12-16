@@ -1126,15 +1126,42 @@
       shareBtn.textContent = isKo ? '↗ 나누기' : '↗ Share';
       shareBtn.addEventListener('click', async () => {
         persistNote(false);
-        const txt = `${titleInputEl.value.trim()}
+        const qtShareApi = window.__bsfaQtShare;
+        const bodyTxt = ta.value.trim();
+        const noteTitleTxt = titleInputEl.value.trim() || note.title || '';
 
-${ta.value.trim()}`.trim();
-        if (!txt) return;
+        // If this note belongs to the active Q.T. session and 2+ notes exist, ask to combine into ONE
+        if (qtShareApi && state.qtSession) {
+          const collected = qtShareApi.collectAllNotesForQtSession();
+          const belongsToQt = note.type === 'qt' || (note.studyId && collected.partIds && collected.partIds.has(note.studyId));
+          if (belongsToQt && collected.totalCount >= 2) {
+            const choice = await qtShareApi.askCombineQtShareChoice(collected.totalCount, isKo);
+            if (choice === 'cancel') return;
+            if (choice === 'combine') {
+              const combined = qtShareApi.buildCombinedQtShareText();
+              await qtShareApi.shareTextWithFallback(
+                combined.text,
+                '✓ 오늘의 Q.T. 노트를 하나로 합쳐 복사했습니다.',
+                '✓ Combined Q.T. reflection copied.'
+              );
+              return;
+            }
+          }
+        }
+
+        if (!bodyTxt && !noteTitleTxt) return;
+        const payload = (note.type !== 'qt' && note.studyId)
+          ? await buildIndividualStudySharePayload(noteTitleTxt, bodyTxt, note.studyId, isKo)
+          : `${noteTitleTxt}\n\n${bodyTxt}`.trim();
+        if (qtShareApi) {
+          await qtShareApi.shareTextWithFallback(payload, '✓ 노트가 복사되었습니다.', '✓ Note copied.');
+          return;
+        }
         if (navigator.share) {
-          try { await navigator.share({ text: txt }); return; } catch (_) {}
+          try { await navigator.share({ text: payload }); return; } catch (_) {}
         }
         try {
-          await navigator.clipboard.writeText(txt);
+          await navigator.clipboard.writeText(payload);
           showToast(isKo ? '노트가 복사되었습니다.' : 'Note copied.');
         } catch (_) {}
       });
@@ -1175,6 +1202,31 @@ ${ta.value.trim()}`.trim();
       actions.appendChild(delBtn);
 
       bodyEl.appendChild(actions);
+    }
+
+    async function buildIndividualStudySharePayload(noteTitle, rawBodyText, studyId, isKo) {
+      const txt = String(rawBodyText || '').trim();
+      const title = String(noteTitle || '').trim();
+      let passageSummary = '';
+
+      if (studyId && window.__bsfaQtShare && typeof window.__bsfaQtShare.extractPassagePositionSummary === 'function') {
+        try {
+          let rawHtml = state.studyCache && state.studyCache.get(studyId);
+          if (!rawHtml && typeof fetchStudyHtml === 'function') {
+            rawHtml = await fetchStudyHtml({ id: studyId, label: title });
+          }
+          if (rawHtml) {
+            passageSummary = window.__bsfaQtShare.extractPassagePositionSummary(rawHtml, 260);
+          }
+        } catch (_) {}
+      }
+
+      const lines = [];
+      if (title) lines.push(`📖 ${title}`);
+      if (passageSummary) lines.push('', `💡 ${passageSummary}`);
+      if (txt) lines.push('', isKo ? '📝 나의 노트' : '📝 My Note', txt);
+      lines.push('', '— Bible Study For All');
+      return lines.join('\n').trim();
     }
 
     function buildSingleNoteActionRow(getTextFn, noteTitle, isQtContext) {
@@ -1219,11 +1271,36 @@ ${ta.value.trim()}`.trim();
           return;
         }
         const txt = String(getTextFn() || '').trim();
+        const curStudyId = state.currentStudy && state.currentStudy.id;
+        const qtShareApi = window.__bsfaQtShare;
+
+        // If user is inside an active multi-part Q.T. session and has 2+ notes across parts, ask to combine
+        if (qtShareApi && state.qtSession && curStudyId) {
+          const collected = qtShareApi.collectAllNotesForQtSession();
+          if (collected.partIds && collected.partIds.has(curStudyId) && collected.totalCount >= 2) {
+            const choice = await qtShareApi.askCombineQtShareChoice(collected.totalCount, isKo);
+            if (choice === 'cancel') return;
+            if (choice === 'combine') {
+              const combined = qtShareApi.buildCombinedQtShareText();
+              await qtShareApi.shareTextWithFallback(
+                combined.text,
+                '✓ 오늘의 Q.T. 노트를 하나로 합쳐 복사했습니다.',
+                '✓ Combined Q.T. reflection copied.'
+              );
+              return;
+            }
+          }
+        }
+
         if (!txt) {
           showToast(isKo ? '공유할 메모 내용을 먼저 적어주세요.' : 'Write a note before sharing.');
           return;
         }
-        const payload = `📖 ${noteTitle}\n\n${txt}\n\n— Bible Study For All`;
+        const payload = await buildIndividualStudySharePayload(noteTitle, txt, curStudyId, isKo);
+        if (qtShareApi) {
+          await qtShareApi.shareTextWithFallback(payload, '✓ 공유할 노트를 복사했습니다.', '✓ Note copied to share.');
+          return;
+        }
         if (navigator.share) {
           try { await navigator.share({ text: payload }); return; } catch (_) {}
         }
