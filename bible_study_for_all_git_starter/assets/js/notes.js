@@ -558,6 +558,31 @@
       renderNotesDrawer();
     }
 
+    window.bsfaOpenNoteById = function bsfaOpenNoteById(noteId) {
+      if (typeof window.closeBibleDrawer === 'function') {
+        window.closeBibleDrawer(true);
+      } else {
+        document.getElementById('bible-drawer-backdrop')?.classList.add('hidden');
+      }
+      document.getElementById('aa-popover')?.classList.remove('open');
+      document.getElementById('more-popover')?.classList.remove('open');
+      loadNotesTrash();
+      const bd = document.getElementById('notes-drawer-backdrop');
+      if (!bd) return;
+      notesState.draftNote = null;
+      notesState.pickerMode = null;
+      notesState.pickerBookOrder = null;
+      notesState.pickerStudyMode = null;
+      notesState.activeTab = 'all';
+      notesState.viewingNoteId = noteId || null;
+      const wasHidden = bd.classList.contains('hidden');
+      bd.classList.remove('hidden');
+      if (wasHidden && (!history.state || history.state.bsfaOverlay !== 'notes')) {
+        try { history.pushState({ bsfaOverlay: 'notes' }, ''); } catch (_) {}
+      }
+      renderNotesDrawer();
+    };
+
     let bsfaIgnoreNextPopstate = false;
 
     function flushAnyOpenNoteInputs() {

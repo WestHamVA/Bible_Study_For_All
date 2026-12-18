@@ -1219,3 +1219,48 @@
       // Notification auto-popup removed per user request (never interrupts users).
     }
     wireNotiControls();
+
+    window.bsfaGetCachedBibleVerses = function bsfaGetCachedBibleVerses() {
+      const results = [];
+      try {
+        bibleBookCache.forEach((val, key) => {
+          if (!val) return;
+          if (String(key).startsWith('kjv-api:') && Array.isArray(val)) {
+            const parts = String(key).split(':');
+            const bookOrder = Number(parts[1]) || 0;
+            const chapter = Number(parts[2]) || 0;
+            val.forEach(item => {
+              if (item && item.text) {
+                results.push({ lang: 'em', trans: 'KJV', bookOrder, chapter, v: Number(item.v) || 1, text: String(item.text) });
+              }
+            });
+          } else if (val.chapters && typeof val.chapters === 'object') {
+            const parts = String(key).split(':');
+            const lang = parts[0] || 'km';
+            const bookOrder = Number(parts[1]) || 0;
+            Object.keys(val.chapters).forEach(chKey => {
+              const chArr = val.chapters[chKey];
+              if (!Array.isArray(chArr)) return;
+              const chapter = Number(chKey) || 0;
+              chArr.forEach(item => {
+                if (item && item.text) {
+                  results.push({ lang, trans: lang === 'km' ? '개역한글' : 'EN', bookOrder, chapter, v: Number(item.v) || 1, text: String(item.text) });
+                }
+              });
+            });
+          }
+        });
+        esvMemoryCache.forEach((val, key) => {
+          if (!val || !Array.isArray(val.verses)) return;
+          const parts = String(val.key || key).split(':');
+          const bookOrder = Number(parts[0]) || 0;
+          const chapter = Number(parts[1]) || 0;
+          val.verses.forEach(item => {
+            if (item && item.text) {
+              results.push({ lang: 'em', trans: 'ESV', bookOrder, chapter, v: Number(item.v) || 1, text: String(item.text) });
+            }
+          });
+        });
+      } catch (_) {}
+      return results;
+    };

@@ -1324,6 +1324,7 @@
       if (typeof buildReaderSectionTabs === 'function') buildReaderSectionTabs();
       if (typeof renderReaderDepthBridge === 'function') renderReaderDepthBridge(study);
       if (typeof window.resetReaderAudio === 'function') window.resetReaderAudio(study);
+      if (typeof window.bsfaOnStudyOpened === 'function') window.bsfaOnStudyOpened(study);
       if (opts.preserveScroll) {
         restoreReaderScrollAnchor(opts.preserveScroll);
         requestAnimationFrame(() => {
