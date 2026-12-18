@@ -9073,3 +9073,52 @@ html[data-contrast="high"] .bsfa-wp-q-item {
   border-width: 2px;
   border-color: var(--text);
 }
+
+/* Step 3 (나눔) Quick Toolbar & Per-Question Bible/해설/메모 Chips */
+.bsfa-wp-step3-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
+}
+.bsfa-wp-tool-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.14));
+  background: var(--bg-soft, #f6f4ef);
+  color: var(--ink, #1e2421);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.bsfa-wp-tool-pill:hover,
+.bsfa-wp-tool-pill.is-active {
+  background: var(--accent, #2e5d4b);
+  border-color: var(--accent, #2e5d4b);
+  color: #ffffff;
+}
+.bsfa-wp-q-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.bsfa-wp-q-answer-box {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-soft, #f7f4ec);
+  border-left: 3px solid var(--accent, #2e5d4b);
+  font-size: 0.94em;
+  line-height: 1.68;
+}
+html[data-contrast="high"] .bsfa-wp-tool-pill {
+  border-width: 2px;
+  border-color: currentColor;
+}
