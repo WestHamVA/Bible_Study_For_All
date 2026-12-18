@@ -345,6 +345,7 @@
             btn.type = 'button';
             btn.className = 'q-bible-chip compact';
             btn.textContent = `📖 ${ref.ch}:${vRangeStr}`;
+            btn._bsfaVerseRef = { book: baseBook, ch: ref.ch, startV: ref.startV, endV: ref.endV };
             btn.addEventListener('click', () => openBibleDrawer(baseBook, ref.ch, ref.startV, ref.endV));
             row.appendChild(btn);
           });
@@ -359,6 +360,8 @@
             ansBtn.textContent = isThinkingItem
               ? (isKo ? '💡 가이드' : '💡 Guide')
               : (isKo ? '💡 해설' : '💡 Answer');
+            ansBtn._bsfaAnswerHtml = croppedAnswerHtml;
+            ansBtn._bsfaAnswerLabel = ansBtn.textContent;
 
             ansBtn.addEventListener('click', (e) => {
               e.stopPropagation();
