@@ -1,0 +1,139 @@
+{
+  "bookKo": "창세기",
+  "bookSlug": "genesis",
+  "edition": "21세기 새찬송가 (1장–645장)",
+  "bookHymn": {
+    "chapter": 393,
+    "title": "오 신실하신 주",
+    "oldChapter": 447,
+    "categoryKo": "그리스도인의 삶",
+    "categoryEn": "Christian Life",
+    "englishTitle": "Great Is Thy Faithfulness",
+    "youtubeQuery": "새찬송가 393장 오 신실하신 주 반주",
+    "reason": "창조부터 족장들의 삶까지 이어지는 하나님의 변함없는 신실하심과 언약의 인도하심을 고백하는 찬송입니다."
+  },
+  "chapters": {
+    "2": {
+      "top3": [
+        {
+          "rank": 1,
+          "range": "2:1 ~ 2:3",
+          "sectionTitle": "안식일의 축복과 거룩함",
+          "chapter": 43,
+          "title": "즐겁게 안식할 날",
+          "oldChapter": 57,
+          "categoryKo": "주일",
+          "categoryEn": "The Lord's Day",
+          "youtubeQuery": "새찬송가 43장 즐겁게 안식할 날 반주",
+          "reason": "천지 창조를 마치신 후 일곱째 날을 복되게 하시고 거룩하게 하신 안식의 기쁨을 노래합니다."
+        },
+        {
+          "rank": 2,
+          "range": "2:4 ~ 2:7",
+          "sectionTitle": "생명을 지으신 하나님",
+          "chapter": 79,
+          "title": "주 하나님 지으신 모든 세계",
+          "oldChapter": 40,
+          "categoryKo": "하나님",
+          "categoryEn": "God",
+          "youtubeQuery": "새찬송가 79장 주 하나님 지으신 모든 세계 반주",
+          "reason": "흙으로 사람을 지으시고 생기를 불어넣으신 창조주 하나님의 위대하심을 찬양합니다."
+        },
+        {
+          "rank": 3,
+          "range": "2:8 ~ 2:17",
+          "sectionTitle": "에덴 동산과 하나님의 선하심",
+          "chapter": 478,
+          "title": "참 아름다워라",
+          "oldChapter": 78,
+          "categoryKo": "자연과 환경",
+          "categoryEn": "Nature & Creation",
+          "youtubeQuery": "새찬송가 478장 참 아름다워라 반주",
+          "reason": "하나님께서 친히 창설하신 에덴 동산의 아름다움과 주님의 선하신 섭리를 묵상합니다."
+        }
+      ],
+      "sections": [
+        {
+          "range": "2:1 ~ 2:3",
+          "title": "안식일의 축복과 거룩함",
+          "primary": {
+            "chapter": 43,
+            "title": "즐겁게 안식할 날",
+            "oldChapter": 57,
+            "categoryKo": "주일",
+            "categoryEn": "The Lord's Day",
+            "youtubeQuery": "새찬송가 43장 즐겁게 안식할 날 반주"
+          },
+          "alternates": [
+            {
+              "chapter": 46,
+              "title": "이 날은 주의 정하신",
+              "oldChapter": 59,
+              "categoryKo": "주일",
+              "categoryEn": "The Lord's Day",
+              "youtubeQuery": "새찬송가 46장 이 날은 주의 정하신 반주"
+            }
+          ],
+          "reason": "하나님께서 창조를 마치시고 안식하신 일곱째 날의 거룩한 복을 감사함으로 찬양합니다."
+        },
+        {
+          "range": "2:4 ~ 2:7",
+          "title": "생명을 지으신 하나님",
+          "primary": {
+            "chapter": 79,
+            "title": "주 하나님 지으신 모든 세계",
+            "oldChapter": 40,
+            "categoryKo": "하나님",
+            "categoryEn": "God",
+            "youtubeQuery": "새찬송가 79장 주 하나님 지으신 모든 세계 반주"
+          },
+          "alternates": [
+            {
+              "chapter": 68,
+              "title": "오 하나님 우리의 창조주시니",
+              "oldChapter": 46,
+              "categoryKo": "하나님",
+              "categoryEn": "God",
+              "youtubeQuery": "새찬송가 68장 오 하나님 우리의 창조주시니 반주"
+            }
+          ],
+          "reason": "땅의 흙으로 사람을 빚으시고 생기를 불어넣어 생령이 되게 하신 창조의 신비를 경배합니다."
+        },
+        {
+          "range": "2:8 ~ 2:17",
+          "title": "에덴 동산과 하나님의 선하심",
+          "primary": {
+            "chapter": 478,
+            "title": "참 아름다워라",
+            "oldChapter": 78,
+            "categoryKo": "자연과 환경",
+            "categoryEn": "Nature & Creation",
+            "youtubeQuery": "새찬송가 478장 참 아름다워라 반주"
+          },
+          "reason": "하나님께서 에덴에 동산을 창설하시고 각종 아름다운 나무와 생명나무를 두신 은혜를 묵상합니다."
+        },
+        {
+          "range": "2:18 ~ 2:25",
+          "title": "가정의 제정과 연합",
+          "primary": {
+            "chapter": 603,
+            "title": "태초에 하나님이",
+            "categoryKo": "혼인",
+            "categoryEn": "Marriage",
+            "youtubeQuery": "새찬송가 603장 태초에 하나님이 반주"
+          },
+          "alternates": [
+            {
+              "chapter": 604,
+              "title": "완전한 사랑",
+              "categoryKo": "혼인",
+              "categoryEn": "Marriage",
+              "youtubeQuery": "새찬송가 604장 완전한 사랑 반주"
+            }
+          ],
+          "reason": "돕는 배필을 지으시고 한 몸을 이루게 하신 하나님의 거룩한 가정 제정을 찬양합니다."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "bookKo": "로마서",
+  "bookSlug": "romans",
+  "edition": "21세기 새찬송가 (1장–645장)",
+  "chapters": {
+    "8": {
+      "top3": [
+        {
+          "rank": 1,
+          "range": "8:1 ~ 8:4",
+          "sectionTitle": "그리스도 예수 안의 자유",
+          "chapter": 268,
+          "title": "죄에서 자유를 얻게 함은",
+          "oldChapter": 202,
+          "categoryKo": "구원",
+          "categoryEn": "Salvation",
+          "youtubeQuery": "새찬송가 268장 죄에서 자유를 얻게 함은 반주",
+          "reason": "그리스도 예수 안에 있는 자에게는 결코 정죄함이 없고 생명의 성령의 법이 죄와 사망의 법에서 해방함을 찬양합니다."
+        },
+        {
+          "rank": 2,
+          "range": "8:5 ~ 8:11",
+          "sectionTitle": "성령을 따르는 생명과 평안",
+          "chapter": 190,
+          "title": "성령이여 강림하사",
+          "oldChapter": 177,
+          "categoryKo": "성령",
+          "categoryEn": "Holy Spirit",
+          "youtubeQuery": "새찬송가 190장 성령이여 강림하사 반주",
+          "reason": "우리 안에 거하시는 성령의 인도하심을 따라 영의 생각과 생명, 평안을 구하는 찬송입니다."
+        },
+        {
+          "rank": 3,
+          "range": "8:31 ~ 8:39",
+          "sectionTitle": "끊을 수 없는 하나님의 사랑",
+          "chapter": 304,
+          "title": "그 크신 하나님의 사랑",
+          "oldChapter": 404,
+          "categoryKo": "하나님의 사랑",
+          "categoryEn": "God's Love",
+          "youtubeQuery": "새찬송가 304장 그 크신 하나님의 사랑 반주",
+          "reason": "환난이나 곤고나 어떤 피조물도 그리스도 예수 안에 있는 하나님의 사랑에서 우리를 끊을 수 없음을 고백합니다."
+        }
+      ],
+      "sections": [
+        {
+          "range": "8:1 ~ 8:4",
+          "title": "그리스도 예수 안의 자유",
+          "primary": {
+            "chapter": 268,
+            "title": "죄에서 자유를 얻게 함은",
+            "oldChapter": 202,
+            "categoryKo": "구원",
+            "categoryEn": "Salvation",
+            "youtubeQuery": "새찬송가 268장 죄에서 자유를 얻게 함은 반주"
+          },
+          "reason": "예수 그리스도의 보혈로 정죄함에서 해방된 구원의 감격을 노래합니다."
+        },
+        {
+          "range": "8:5 ~ 8:11",
+          "title": "성령을 따르는 생명과 평안",
+          "primary": {
+            "chapter": 190,
+            "title": "성령이여 강림하사",
+            "oldChapter": 177,
+            "categoryKo": "성령",
+            "categoryEn": "Holy Spirit",
+            "youtubeQuery": "새찬송가 190장 성령이여 강림하사 반주"
+          },
+          "reason": "육신의 생각을 버리고 우리 안에 거하시는 성령의 생명을 따르기를 기도합니다."
+        },
+        {
+          "range": "8:12 ~ 8:17",
+          "title": "하나님의 자녀와 상속자",
+          "primary": {
+            "chapter": 304,
+            "title": "그 크신 하나님의 사랑",
+            "oldChapter": 404,
+            "categoryKo": "하나님의 사랑",
+            "categoryEn": "God's Love",
+            "youtubeQuery": "새찬송가 304장 그 크신 하나님의 사랑 반주"
+          },
+          "reason": "양자의 영을 받아 하나님을 아바 아버지라 부르게 하신 아버지의 크신 사랑을 찬양합니다."
+        },
+        {
+          "range": "8:18 ~ 8:25",
+          "title": "장차 나타날 영광의 소망",
+          "primary": {
+            "chapter": 491,
+            "title": "저 높은 곳을 향하여",
+            "oldChapter": 543,
+            "categoryKo": "소망",
+            "categoryEn": "Hope",
+            "youtubeQuery": "새찬송가 491장 저 높은 곳을 향하여 반주"
+          },
+          "reason": "현재의 고난과 비교할 수 없는 장차 나타날 영광과 구속의 날을 소망하며 나아갑니다."
+        },
+        {
+          "range": "8:26 ~ 8:30",
+          "title": "성령의 간구와 합력하여 선을 이룸",
+          "primary": {
+            "chapter": 361,
+            "title": "기도하는 이 시간",
+            "oldChapter": 480,
+            "categoryKo": "기도",
+            "categoryEn": "Prayer",
+            "youtubeQuery": "새찬송가 361장 기도하는 이 시간 반주"
+          },
+          "reason": "우리의 연약함을 도우시며 말할 수 없는 탄식으로 친히 간구하시는 성령님을 의지합니다."
+        },
+        {
+          "range": "8:31 ~ 8:39",
+          "title": "끊을 수 없는 하나님의 사랑",
+          "primary": {
+            "chapter": 304,
+            "title": "그 크신 하나님의 사랑",
+            "oldChapter": 404,
+            "categoryKo": "하나님의 사랑",
+            "categoryEn": "God's Love",
+            "youtubeQuery": "새찬송가 304장 그 크신 하나님의 사랑 반주"
+          },
+          "reason": "우리 주 그리스도 예수 안에 있는 하나님의 사랑에서 아무것도 우리를 끊을 수 없음을 확신하며 찬양합니다."
+        }
+      ]
+    }
+  }
+}
