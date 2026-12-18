@@ -751,10 +751,32 @@
       const items = [];
       card.querySelectorAll('p, li').forEach(el => {
         if (el.closest('.q-answer-popover')) return;
+        if (el.tagName === 'P' && el.closest('li')) return;
+        const verseRefs = [];
+        el.querySelectorAll('.q-bible-chip').forEach(chBtn => {
+          if (chBtn._bsfaVerseRef) {
+            verseRefs.push({
+              label: (chBtn.textContent || '').trim(),
+              ...chBtn._bsfaVerseRef
+            });
+          }
+        });
+        const ansBtn = el.querySelector('.q-answer-chip');
+        const answerHtml = ansBtn?._bsfaAnswerHtml || '';
+        const answerLabel = ansBtn?._bsfaAnswerLabel || (isKo ? '💡 해설' : '💡 Answer');
+        const hasNoteChip = Boolean(el.querySelector('.q-note-chip'));
         const clone = el.cloneNode(true);
         clone.querySelectorAll('.q-bible-chips-row, .q-answer-popover').forEach(c => c.remove());
         const txt = (clone.textContent || '').replace(/\s+/g, ' ').trim();
-        if (txt.length >= 8) items.push(txt);
+        if (txt.length >= 8) {
+          items.push({
+            text: txt,
+            verseRefs,
+            answerHtml,
+            answerLabel,
+            isQuestion: Boolean(verseRefs.length || answerHtml || hasNoteChip || /^(?:Q\s*)?\d+\s*[.)\]:]/i.test(txt))
+          });
+        }
       });
       if (items.length > 0) out.questions.push({ heading, items });
     });
@@ -906,9 +928,26 @@
         }
       });
     } else if (step === 2) {
+      const tup = getStudyPassageTuple(study);
+      const bookOrder = Number(study?.bookOrder) || tup[0] || 1;
+      const ch = tup[1] || Number(study?.chapter) || 1;
+      const startV = tup[2] || null;
+      const endV = tup[3] || startV;
+      let qFlatIdx = 0;
+      const flatQMeta = [];
+
       body.innerHTML = `
         <div class="bsfa-wp-card">
           <div class="bsfa-wp-step-kicker">${isKo ? 'STEP 3 · 말씀 나눔 & 질문' : 'STEP 3 · STUDY & DISCUSSION'}</div>
+          <div class="bsfa-wp-step3-tools" role="toolbar" aria-label="${isKo ? '말씀 나눔 도구' : 'Discussion Tools'}">
+            <button type="button" class="bsfa-wp-tool-pill" id="bsfa-wp-s3-bible">📖 ${isKo ? '성경 보기' : 'Bible'}</button>
+            ${data.leaderHtml ? `
+              <button type="button" class="bsfa-wp-tool-pill${wpState.leaderVisible ? ' is-active' : ''}" id="bsfa-wp-s3-leader" aria-expanded="${wpState.leaderVisible}">
+                💡 ${isKo ? '전체 해설' : 'Commentary'}
+              </button>
+            ` : ''}
+            <button type="button" class="bsfa-wp-tool-pill" id="bsfa-wp-s3-note">📝 ${isKo ? '메모' : 'Notes'}</button>
+          </div>
           ${data.narratives.length > 0 ? `
             <div class="bsfa-wp-section">
               <h3 class="bsfa-wp-sec-title">🧭 ${isKo ? '말씀의 흐름' : 'Narrative & Context'}</h3>
@@ -919,7 +958,27 @@
             <div class="bsfa-wp-section">
               ${group.heading ? `<h3 class="bsfa-wp-sec-title">💬 ${esc(group.heading)}</h3>` : ''}
               <div class="bsfa-wp-q-list">
-                ${group.items.map(q => `<div class="bsfa-wp-q-item">${esc(q)}</div>`).join('')}
+                ${group.items.map(item => {
+                  const idx = qFlatIdx++;
+                  flatQMeta.push(item);
+                  const hasBibleRefs = item.verseRefs && item.verseRefs.length > 0;
+                  return `
+                    <div class="bsfa-wp-q-item">
+                      <div class="bsfa-wp-q-text">${esc(item.text)}</div>
+                      ${item.isQuestion ? `
+                        <div class="bsfa-wp-q-actions">
+                          ${hasBibleRefs
+                            ? item.verseRefs.map((ref, rIdx) => `<button type="button" class="q-bible-chip compact" data-wp-q-bible="${idx}:${rIdx}">${esc(ref.label)}</button>`).join('')
+                            : `<button type="button" class="q-bible-chip compact" data-wp-q-bible-base="1">📖 ${isKo ? '성경' : 'Bible'}</button>`
+                          }
+                          ${item.answerHtml ? `<button type="button" class="q-answer-chip" data-wp-q-ans="${idx}" aria-expanded="false">${esc(item.answerLabel)}</button>` : ''}
+                          <button type="button" class="q-note-chip" data-wp-q-note="1">${isKo ? '📝 메모' : '📝 Note'}</button>
+                        </div>
+                        ${item.answerHtml ? `<div class="bsfa-wp-q-answer-box hidden" id="bsfa-wp-q-ans-box-${idx}">${item.answerHtml}</div>` : ''}
+                      ` : ''}
+                    </div>
+                  `;
+                }).join('')}
               </div>
             </div>
           `).join('')}
@@ -935,9 +994,54 @@
           ` : ''}
         </div>
       `;
-      body.querySelector('#bsfa-wp-leader-toggle')?.addEventListener('click', () => {
+
+      // Wire top Step 3 quick toolbar (Bible / Commentary / Notes)
+      body.querySelector('#bsfa-wp-s3-bible')?.addEventListener('click', () => {
+        if (typeof openBibleDrawer === 'function') openBibleDrawer(bookOrder, ch, startV, endV);
+      });
+      body.querySelector('#bsfa-wp-s3-note')?.addEventListener('click', () => {
+        if (typeof openNotesDrawer === 'function') openNotesDrawer();
+      });
+      const toggleLeader = () => {
         wpState.leaderVisible = !wpState.leaderVisible;
         renderWorshipStep();
+        if (wpState.leaderVisible) {
+          document.getElementById('bsfa-wp-leader-body')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      };
+      body.querySelector('#bsfa-wp-s3-leader')?.addEventListener('click', toggleLeader);
+      body.querySelector('#bsfa-wp-leader-toggle')?.addEventListener('click', toggleLeader);
+
+      // Wire per-question Bible / 해설 / 메모 chips
+      body.querySelectorAll('[data-wp-q-bible]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [qi, ri] = String(btn.dataset.wpQBible || '').split(':').map(Number);
+          const ref = flatQMeta[qi]?.verseRefs?.[ri];
+          if (ref && typeof openBibleDrawer === 'function') {
+            openBibleDrawer(ref.book, ref.ch, ref.startV, ref.endV);
+          }
+        });
+      });
+      body.querySelectorAll('[data-wp-q-bible-base]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (typeof openBibleDrawer === 'function') openBibleDrawer(bookOrder, ch, startV, endV);
+        });
+      });
+      body.querySelectorAll('[data-wp-q-ans]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.wpQAns);
+          const box = document.getElementById(`bsfa-wp-q-ans-box-${idx}`);
+          if (!box) return;
+          const willOpen = box.classList.contains('hidden');
+          box.classList.toggle('hidden', !willOpen);
+          btn.classList.toggle('is-open', willOpen);
+          btn.setAttribute('aria-expanded', String(willOpen));
+        });
+      });
+      body.querySelectorAll('[data-wp-q-note]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (typeof openNotesDrawer === 'function') openNotesDrawer();
+        });
       });
     } else if (step === 3) {
       const prayerTexts = data.prayers.length > 0
