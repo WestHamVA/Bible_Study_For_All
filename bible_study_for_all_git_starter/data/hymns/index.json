@@ -1,0 +1,14 @@
+{
+  "version": "1",
+  "km": {
+    "edition": "21세기 새찬송가 (1장–645장)",
+    "books": [
+      "genesis",
+      "romans"
+    ]
+  },
+  "em": {
+    "edition": "Trinity Hymnal (1–730)",
+    "books": []
+  }
+}

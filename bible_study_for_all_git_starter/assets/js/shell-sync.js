@@ -871,13 +871,18 @@
 
       function openLeftDrawer() {
         syncLeftDrawerCopy();
+        const wasHidden = leftBackdrop ? leftBackdrop.classList.contains('hidden') : false;
         leftMainPanel?.classList.remove('hidden');
         leftAboutPanel?.classList.add('hidden');
         leftBackdrop?.classList.remove('hidden');
+        if (wasHidden && typeof window.bsfaPushOverlay === 'function') window.bsfaPushOverlay('left-nav');
       }
-      function closeLeftDrawer() {
-        leftBackdrop?.classList.add('hidden');
+      function closeLeftDrawer(fromPopstate) {
+        if (!leftBackdrop || leftBackdrop.classList.contains('hidden')) return;
+        leftBackdrop.classList.add('hidden');
+        if (typeof window.bsfaPopOverlayIfTop === 'function') window.bsfaPopOverlayIfTop('left-nav', fromPopstate);
       }
+      window.closeLeftDrawer = closeLeftDrawer;
 
       // Clicking the top-left Bible App Icon opens the Left Slide-Out Drawer!
       const brandHomeBtn = document.getElementById('btn-home');
@@ -898,14 +903,15 @@
           closeLeftDrawer();
         }
       });
-      document.getElementById('btn-close-left-drawer')?.addEventListener('click', closeLeftDrawer);
-      document.getElementById('btn-close-left-drawer-about')?.addEventListener('click', closeLeftDrawer);
-      leftBackdrop?.addEventListener('click', (e) => { if (e.target === leftBackdrop) closeLeftDrawer(); });
+      document.getElementById('btn-close-left-drawer')?.addEventListener('click', () => closeLeftDrawer(false));
+      document.getElementById('btn-close-left-drawer-about')?.addEventListener('click', () => closeLeftDrawer(false));
+      leftBackdrop?.addEventListener('click', (e) => { if (e.target === leftBackdrop) closeLeftDrawer(false); });
 
       function navigateToHome() {
-        closeLeftDrawer();
-        if (typeof closeQtFloatSheet === 'function') closeQtFloatSheet();
+        closeLeftDrawer(true);
+        if (typeof closeQtFloatSheet === 'function') closeQtFloatSheet(true);
         state.selectedBookOrder = null;
+        state.qtSession = null;
         state.showBookmarksOnly = false;
         state.searchQuery = '';
         const si = document.getElementById('search-input');
@@ -913,7 +919,9 @@
         try {
           const cleanUrl = new URL(window.location.href);
           cleanUrl.searchParams.delete('id'); cleanUrl.searchParams.delete('qt'); cleanUrl.searchParams.delete('qdate');
-          history.replaceState({ bsfaView: 'home' }, '', cleanUrl.pathname + cleanUrl.search);
+          if (!history.state || history.state.bsfaView !== 'home') {
+            history.pushState({ bsfaView: 'home', bsfaFromApp: true }, '', cleanUrl.pathname + cleanUrl.search);
+          }
         } catch (_) {}
         renderLibrary();
       }
@@ -2790,7 +2798,9 @@
         const bd = document.getElementById('qt-float-backdrop');
         const fab = document.getElementById('qt-float-fab');
         if (!bd) return;
+        const wasHidden = bd.classList.contains('hidden');
         bd.classList.remove('hidden');
+        if (wasHidden && typeof window.bsfaPushOverlay === 'function') window.bsfaPushOverlay('qt-sheet');
         if (fab) fab.setAttribute('aria-expanded', 'true');
         syncQtFloatBubble();
         if (typeof loadLanguageCatalog === 'function' && typeof renderDailyQtCard === 'function') {
@@ -2799,17 +2809,20 @@
           }).catch(() => {});
         }
       }
-      function closeQtFloatSheet() {
+      function closeQtFloatSheet(fromPopstate) {
         const bd = document.getElementById('qt-float-backdrop');
         const fab = document.getElementById('qt-float-fab');
-        if (bd) bd.classList.add('hidden');
+        if (!bd || bd.classList.contains('hidden')) return;
+        bd.classList.add('hidden');
         if (fab) fab.setAttribute('aria-expanded', 'false');
+        if (typeof window.bsfaPopOverlayIfTop === 'function') window.bsfaPopOverlayIfTop('qt-sheet', fromPopstate);
       }
+      window.closeQtFloatSheet = closeQtFloatSheet;
 
       // v0.0.3: Removed legacy initQtBubblePhysics autonomous drift/tilt physics.
-      document.getElementById('btn-close-qt-float')?.addEventListener('click', closeQtFloatSheet);
+      document.getElementById('btn-close-qt-float')?.addEventListener('click', () => closeQtFloatSheet(false));
       document.getElementById('qt-float-backdrop')?.addEventListener('click', (e) => {
-        if (e.target === document.getElementById('qt-float-backdrop')) closeQtFloatSheet();
+        if (e.target === document.getElementById('qt-float-backdrop')) closeQtFloatSheet(false);
       });
 
       // Keep bubble visibility synced when switching between Library and Reader

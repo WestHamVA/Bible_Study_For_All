@@ -781,8 +781,14 @@
   async function copySelectedVerses() {
     const nums = [...verseSelection.selectedVerses];
     if (!nums.length) return;
-    const text = buildFormattedVersesCopyText(nums);
+    const cappedNums = nums.slice(0, 500);
+    let text = buildFormattedVersesCopyText(cappedNums);
     if (!text) return;
+    const activeView = getActiveBibleView();
+    const enTag = window.__bsfaActiveEnTranslation || (typeof bibleState !== 'undefined' && bibleState && bibleState.activeEnTranslation) || '';
+    if ((activeView === 'em' || activeView === 'parallel') && enTag === 'ESV' && cappedNums.length > 1) {
+      text += '\n\nScripture quotations are from the ESV® Bible, © 2001 by Crossway. Used by permission.';
+    }
     const isKo = getUiLang() === 'km';
     const refLabel = getCurrentBibleRefHeader(nums);
     try {
@@ -1131,8 +1137,14 @@
     return reqPromise;
   }
 
+  function isLiveEsvSpoken() {
+    const langKey = getSpokenBibleLangKey();
+    const enTag = window.__bsfaActiveEnTranslation || (typeof bibleState !== 'undefined' && bibleState && bibleState.activeEnTranslation) || '';
+    return langKey === 'em' && enTag === 'ESV';
+  }
+
   function prefetchUpcomingVerses(startVerseIdx, startChunkIdx) {
-    if (bibleAudio.neuralAvailable === false) return;
+    if (bibleAudio.neuralAvailable === false || isLiveEsvSpoken()) return;
     const langCode = getSpeechLang(getSpokenBibleLangKey());
     const rate = bibleAudio.rate;
     let queued = 0;
@@ -1304,7 +1316,7 @@
     prefetchUpcomingVerses(clampedV, clampedC);
 
     const isLocal = typeof location !== 'undefined' && /^(127\.0\.0\.1|localhost)$/i.test(location.hostname || '');
-    if (!isLocal && bibleAudio.neuralAvailable !== false) {
+    if (!isLocal && bibleAudio.neuralAvailable !== false && !isLiveEsvSpoken()) {
       fetchNeuralTtsBlobUrl(chunkText, langCode, bibleAudio.rate).then((blobUrl) => {
         if (token !== bibleAudio.runToken) return;
         if (!blobUrl) {
@@ -1337,6 +1349,7 @@
   }
 
   function startBiblePlaybackAt(vIdx, cIdx) {
+    try { window.dispatchEvent(new CustomEvent('bsfa:tts-start')); } catch (_) {}
     if (!bibleAudio.verses.length) scanBibleDrawerVerses();
     if (!bibleAudio.verses.length) return;
 

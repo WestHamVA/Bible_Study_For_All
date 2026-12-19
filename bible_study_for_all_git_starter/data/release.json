@@ -1,42 +1,52 @@
 {
-  "version": "0.0.4",
-  "userFacing": true,
-  "releaseDate": "2026-12-14",
-  "releasedAt": "2026-12-14",
-  "titleKo": "v0.0.4 업데이트 — 원터치 큰 글씨·고대비, 선명한 알림 & 성경 읽기 공간 확장",
-  "titleEn": "v0.0.4 Update — 1-Tap Senior Reading Preset, Crisp Toasts & Expanded Bible View",
-  "messageKo": "한 번의 터치로 큰 글씨·고대비·천천히 듣기를 함께 켜는 시니어 맞춤 모드를 추가하고, 성경 본문 읽기 공간을 넓히며, 여러 절 복사 알림과 다크 모드 가독성을 한층 또렷하게 다듬었습니다.",
-  "messageEn": "Introducing a 1-tap Senior Reading Preset (large text, high contrast, and gentle audio pace), a taller Scripture reading pane, and crisp toast & dark-mode contrast polish.",
+  "version": "0.0.5",
+  "userFacing": false,
+  "releaseDate": "2026-12-18",
+  "releasedAt": "2026-12-18",
+  "titleKo": "v0.0.5 업데이트 — 통합 검색, 가정예배 모드, 66권 추천 찬송 & Q.T. 공유 개선",
+  "titleEn": "v0.0.5 Update — Global Search, Family Worship Mode, Opening Hymns & Q.T. Sharing",
+  "messageKo": "상단 통합 검색(Cmd/Ctrl+K)으로 공과·성경·내 노트를 한 번에 찾고, 4단계 가정예배 모드와 말씀별 추천 찬송을 바로 이용해 보세요. Q.T. 노트 합치기 공유와 ESV 정책 준수도 함께 강화되었습니다.",
+  "messageEn": "Search studies, Bible passages, and notes from anywhere (Cmd/Ctrl+K), lead family worship with the 4-step Presenter Mode and Opening Hymn recommendations, and enjoy combined Q.T. note sharing & hardened ESV compliance.",
   "highlightsKo": [
-    "👓 원터치 '큰 글씨 · 고대비' 모드: 글자 크기(Aa)와 왼쪽 메뉴에서 버튼 한 번만 누르면 150% 큰 글씨, 선명한 고대비, 천천히 듣기(0.85x)가 동시에 켜집니다.",
-    "📖 더 넓어진 성경 본문 화면: 개역개정·ESV·대한성서공회 바로가기 링크를 아래쪽으로 옮겨 작은 스마트폰에서도 말씀을 더 시원하게 읽을 수 있습니다.",
-    "✨ 선명한 복사 알림 & 화면 겹침 해결: 여러 절 복사 시 알림이 흐려지거나 하단 바가 '여러절 복사' 버튼을 가리지 않도록 화면 층위(z-index)를 깔끔하게 정리했습니다.",
-    "🌙 다크 모드 고대비 & 앱 경량화: 어두운 화면에서도 주석 출처와 동기화 배지가 또렷하게 보이며, 쓰지 않는 구형 팝업 코드를 정리해 더 가볍게 동작합니다."
+    "🔍 통합 검색 (Cmd/Ctrl+K): 상단 검색 버튼으로 공과, 성경 구절 바로 이동(예: 롬 8:28), 내 노트를 한 번에 검색합니다.",
+    "👨‍👩‍👧‍👦 가정예배 모드: 찬송 → 말씀 읽기 → 나눔 & 질문 → 기도의 4단계 집중 화면과 큰 글씨(A+) 토글을 제공합니다.",
+    "🎵 66권 여는 찬송 추천: 각 말씀 본문에 어울리는 새찬송가·통일찬송가 추천과 1탭 YouTube 반주 검색을 제공합니다.",
+    "✨ Q.T. 노트 하나로 합쳐서 공유 & 개별 노트 요약 공유: 여러 공과에 나눠 적은 오늘의 Q.T. 노트를 하나로 합쳐 공유하고, 개별 노트 공유 시 '본문의 위치' 요약을 함께 담습니다.",
+    "🛡️ ESV 저작권 정책(Crossway) 준수 강화: 단장 성경/학개 2장 50% 표시 제한, 24시간 클라이언트 캐시 제한, 다절 복사 출처 표기, ESV AI 음성 제외를 적용했습니다."
   ],
   "highlightsEn": [
-    "👓 1-Tap Senior Reading Preset: Toggle 150% large text, high-contrast ink, and 0.85x gentle audio speed in a single tap from Text Size (Aa) or the Left Menu.",
-    "📖 Taller Scripture Reading Pane: Moved external translation links (개역개정, ESV) to the Bible drawer footer so more verses fit on small screens.",
-    "✨ Crisp Toasts & Clean Layering: Unified modal, drawer, and toast z-index layers so copy confirmations always stay sharp on top without the bottom dock covering drawer buttons.",
-    "🌙 Dark-Mode Contrast & Cleanup: Improved dark-mode contrast for About & Cloud Sync labels and removed legacy unused modal markup."
+    "🔍 Global Search (Cmd/Ctrl+K): Search studies, jump straight to Bible passages (e.g., Rom 8:28), and find your saved notes from one modal.",
+    "👨‍👩‍👧‍👦 Family Worship Presenter Mode: Distraction-free 4-step flow (Hymn → Scripture → Discussion → Prayer) with large-text toggle (A+) and opt-in Leader's Commentary.",
+    "🎵 66-Book Opening Hymn Recommendations: Passage-matched hymn recommendations with 1-tap YouTube instrumental search.",
+    "✨ Combined Daily Q.T. & Summary Note Sharing: Merge multi-study daily Q.T. notes into one reflection when sharing, and include passage summaries on individual shares.",
+    "🛡️ Crossway ESV Compliance Hardening: Enforced <50% single-chapter/Haggai 2 display caps, 24h client cache cap, multi-verse ESV attribution, and excluded ESV from Cloud AI TTS."
   ],
   "changesKo": [
-    "글자 크기(Aa) 팝오버와 왼쪽 메뉴에 '👓 큰 글씨 · 고대비' 원터치 토글을 추가했습니다(새로고침 후에도 설정 자동 유지).",
-    "성경 서랍 상단의 공식 번역본 바로가기(.bible-ext-bar)를 하단 푸터로 이동해 본문 세로 공간을 넓혔습니다.",
-    "통합 z-index 계층을 적용해 #toast 알림이 모든 서랍·모달·배경 블러 위에서 선명하게 표시되며, 모바일에서 하단 도크가 성경/노트 서랍 푸터를 가리지 않습니다.",
-    "다크 모드에서 왼쪽 메뉴 동기화 배지, 설치 안내 박스, 앱 소개/주석 출처 글자 색상의 대비를 개선했습니다.",
-    "사용하지 않는 구형 설치 배너/모달 및 플로팅 탭 잔여 코드를 정리했습니다."
+    "상단 통합 검색(#bsfa-global-search-modal, Cmd/Ctrl+K) 및 한/영 성경 구절 파서를 추가했습니다.",
+    "66권 공과별 여는 찬송 카드(#bsfa-opening-hymn-card) 및 YouTube 반주 연결을 추가했습니다.",
+    "4단계 가정예배 진행 모드(#bsfa-worship-modal)를 추가했습니다.",
+    "Q.T. 세션 다중 노트 병합 공유 및 개별 노트 '본문의 위치' 요약 공유를 적용했습니다.",
+    "ESV 24시간 캐시 제한, 단장 성경/학개 2장 50% 표시 제한, 다절 복사 저작권 표기, ESV 클라우드 AI TTS 제외를 적용했습니다.",
+    "sw.js 캐시(bsfa-v0-0-5)에 worship-search.js 및 /data/hymns/ 네트워크 우선 캐싱을 반영했습니다.",
+    "🎵 Phase 1 앱 내 찬송가 재생(YouTube 노쿠키 지연 임베드 + 성경 TTS 상호 음소거 BSFA_AudioBus + 이용약관·개인정보 링크)을 추가했습니다.",
+    "📱 모바일 뒤로가기 / Android 엣지 스와이프 시 PWA가 종료되지 않고 오버레이 → 본문/Q.T. → 성경 목차 → 홈 순으로 한 단계씩 복귀하도록 히스토리 스택을 정비했습니다.",
+    "📝 P1 수정: 오늘의 Q.T. 마침(#btn-finish-qt) 시 작성 중인 묵상 노트가 빈 완료 기록에 가려지지 않도록 단일 정규 ID(qt_{plan}_{date})로 통일하고 상세 노트 에디터(.notes-textarea)를 한국어 IME 포함 자동 플러시합니다."
   ],
   "changesEn": [
-    "Added a 1-tap '👓 Large Text · High Contrast' preset to both the Aa popover and Left Menu (automatically persisted across reloads).",
-    "Moved #bible-ext-bar from the Bible drawer header into .bible-drawer-foot for maximum vertical reading space on compact phones.",
-    "Applied a unified v0.0.4 z-index scale and excluded slide-over drawers from modal dock spotlighting so toasts stay crisp and drawer footers remain unobstructed.",
-    "Replaced hardcoded inline light-mode hex colors in shell-sync.js with theme-aware CSS classes for crisp dark-mode contrast.",
-    "Removed legacy unused install-hero-banner, weekly-install-modal, about-info-modal, and floating tab CSS rules."
+    "Added Global Search (#bsfa-global-search-modal, Cmd/Ctrl+K) with bilingual Bible passage jump parser, study search, and note deep-linking.",
+    "Added 66-book Opening Hymn recommendation card (#bsfa-opening-hymn-card) with lazy-loaded metadata and 1-tap YouTube instrumental links.",
+    "Added 4-step Family Worship Presenter Mode (#bsfa-worship-modal) with large-text toggle and opt-in Leader's Commentary.",
+    "Added combine-and-share prompt for multi-part daily Q.T. notes and passage summary extraction for individual study note shares.",
+    "Hardened Crossway ESV API compliance (24h cache cap, <50% book display cap, multi-verse attribution, no Cloud AI TTS on ESV).",
+    "Updated sw.js (bsfa-v0-0-5) to precache worship-search.js and handle /data/hymns/ Network-First.",
+    "🎵 Added Phase 1 inline hymn playback (lazy-loaded youtube-nocookie.com embed >=200x200px, BSFA_AudioBus TTS mute coordination, and YouTube Terms/Privacy links).",
+    "📱 Fixed Android edge-swipe / mobile hardware Back closing the PWA by seeding a Home sentinel floor on boot/deep-link, registering all overlays in history, and unifying back navigation.",
+    "📝 P1 Fix: Unified Q.T. note IDs on canonical qt_{plan}_{date}, prioritized non-empty Q.T. notes over blank completedAt records, skipped hidden #qt-inline-textarea, and flushed #notes-detail-textarea (with Korean IME support) before #btn-finish-qt."
   ],
   "notesKo": [
-    "sw.js 캐시 버전을 bsfa-v0-0-4로 갱신했습니다."
+    "sw.js 캐시 버전은 bsfa-v0-0-5로 유지됩니다."
   ],
   "notesEn": [
-    "Updated sw.js cache name strictly to bsfa-v0-0-4."
+    "sw.js cache name remains bsfa-v0-0-5."
   ]
 }

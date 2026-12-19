@@ -1,9 +1,9 @@
-const CACHE_NAME = 'bsfa-v0-0-4';
+const CACHE_NAME = 'bsfa-v0-0-5';
 const CORE_ASSETS = [
   './', './index.html', './assets/styles.css', './assets/js/core.js',
   './assets/js/motion.js', './assets/js/pwa-release.js', './assets/js/qt.js',
   './assets/js/bible.js', './assets/js/notes.js', './assets/js/shell-sync.js',
-  './assets/js/audio.js', './assets/js/boot.js', './assets/js/telemetry.js',
+  './assets/js/audio.js', './assets/js/worship-search.js', './assets/js/boot.js', './assets/js/telemetry.js',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './icons/apple-touch-icon.png'
 ];
@@ -44,7 +44,8 @@ self.addEventListener('fetch', (event) => {
 
   const isAppShellOrManifest =
     req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html') ||
-    url.pathname.includes('/assets/') || url.pathname.endsWith('.css') || url.pathname.endsWith('.js') ||
+    url.pathname.includes('/assets/') || url.pathname.includes('/data/hymns/') ||
+    url.pathname.endsWith('.css') || url.pathname.endsWith('.js') ||
     url.pathname.endsWith('.webmanifest') || url.pathname.endsWith('manifest.json') ||
     url.pathname.endsWith('manifest_km.json') || url.pathname.endsWith('manifest_em.json') ||
     url.pathname.endsWith('living_life.json') || url.pathname.endsWith('maeil_bible.json');

@@ -60,6 +60,9 @@
         </div>
       </div>
       <div class="topbar-controls">
+        <button class="v162-topbar-search-pill" id="btn-global-search" type="button" title="통합 검색 (Cmd/Ctrl+K)" aria-label="통합 검색">
+          <span aria-hidden="true">🔍</span><span id="lbl-topbar-search">검색</span>
+        </button>
         <button class="topbar-update-pill hidden" id="btn-topbar-update" type="button" title="What's New">
           <span class="update-pulse-dot" aria-hidden="true"></span><span id="lbl-topbar-update">새 버전</span>
         </button>
@@ -315,6 +318,9 @@
       <div class="reader-container">
         <div class="reader-top-nav" id="reader-top-nav">
           <button type="button" class="reader-top-nav-btn" id="reader-top-prev" aria-label="Previous Passage">‹ <span id="lbl-top-prev">이전 말씀</span></button>
+          <button type="button" class="bsfa-worship-trigger-btn" id="btn-worship-mode" aria-label="Family Worship Mode">
+            <span aria-hidden="true">👨‍👩‍👧‍👦</span><span id="lbl-worship-mode">가정예배</span>
+          </button>
           <button type="button" class="reader-top-nav-btn" id="reader-top-next" aria-label="Next Passage"><span id="lbl-top-next">다음 말씀</span> ›</button>
         </div>
         <div class="breadcrumb hidden" style="margin-bottom:8px;" aria-hidden="true">
@@ -643,6 +649,10 @@
   </div>
 
   <!-- v6 Floating Anywhere-on-Screen Study Notes Quick Icon -->
+  <button type="button" class="notes-fab" id="btn-fab-notes" aria-label="Study Notes" title="Study Notes">
+    <span aria-hidden="true">📝</span>
+    <span class="fab-pill-label" id="lbl-fab-notes">노트</span>
+  </button>
 
   <!-- v6 Slide-Over Tabbed Study Notes Drawer -->
   <div class="bible-drawer-backdrop hidden" id="notes-drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="lbl-notes-heading">
@@ -720,6 +730,65 @@
     </div>
   </div>
 
+  <!-- v0.0.5 Global Search Modal (Studies, Bible Passage Jump & Verses, My Notes) -->
+  <div class="v31-modal-backdrop hidden bsfa-gs-backdrop" id="bsfa-global-search-modal" role="dialog" aria-modal="true" aria-labelledby="bsfa-gs-title">
+    <div class="v31-modal-card bsfa-gs-card">
+      <div class="bsfa-gs-head">
+        <div class="bsfa-gs-input-wrap">
+          <span class="bsfa-gs-ico" aria-hidden="true">🔍</span>
+          <input type="search" id="bsfa-gs-input" class="bsfa-gs-input" placeholder="공과, 성경(예: 롬 8:28), 내 노트 검색..." autocomplete="off" aria-label="Global Search" />
+          <button type="button" id="bsfa-gs-clear" class="bsfa-gs-clear hidden" aria-label="Clear">✕</button>
+        </div>
+        <button type="button" class="v31-close-btn" id="bsfa-gs-close" aria-label="Close">✕</button>
+      </div>
+      <h3 class="hidden" id="bsfa-gs-title">Global Search</h3>
+      <div class="bsfa-gs-tabs" id="bsfa-gs-tabs" role="tablist" aria-label="Search Filter">
+        <button type="button" role="tab" class="bsfa-gs-tab active" data-gs-tab="all" aria-selected="true" id="bsfa-gs-tab-all">전체</button>
+        <button type="button" role="tab" class="bsfa-gs-tab" data-gs-tab="studies" aria-selected="false" id="bsfa-gs-tab-studies">공과</button>
+        <button type="button" role="tab" class="bsfa-gs-tab" data-gs-tab="bible" aria-selected="false" id="bsfa-gs-tab-bible">성경</button>
+        <button type="button" role="tab" class="bsfa-gs-tab" data-gs-tab="notes" aria-selected="false" id="bsfa-gs-tab-notes">내 노트</button>
+      </div>
+      <div class="bsfa-gs-results" id="bsfa-gs-results" aria-live="polite"></div>
+      <div class="bsfa-gs-foot">
+        <span id="bsfa-gs-hint">예: 로마서 8, 롬 8:28, 창세기 2, Mark 10</span>
+        <span class="bsfa-gs-kbd">⌘/Ctrl+K · Esc</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- v0.0.5 Family Worship Presenter Mode (4-Step Guided Overlay) -->
+  <div class="bsfa-worship-backdrop hidden" id="bsfa-worship-modal" role="dialog" aria-modal="true" aria-labelledby="bsfa-wp-title">
+    <div class="bsfa-worship-shell">
+      <header class="bsfa-wp-header">
+        <div class="bsfa-wp-top-row">
+          <div class="bsfa-wp-brand">
+            <span aria-hidden="true">👨‍👩‍👧‍👦</span>
+            <span id="bsfa-wp-title">가정예배</span>
+            <span class="bsfa-wp-counter" id="bsfa-wp-counter">1 / 4</span>
+          </div>
+          <div class="bsfa-wp-top-actions">
+            <button type="button" class="bsfa-wp-font-btn" id="bsfa-wp-font-toggle" aria-pressed="false" title="Large Text">A+</button>
+            <button type="button" class="v31-close-btn" id="bsfa-wp-close" aria-label="Close">✕</button>
+          </div>
+        </div>
+        <div class="bsfa-wp-progress-track" aria-hidden="true">
+          <div class="bsfa-wp-progress-fill" id="bsfa-wp-progress-fill" style="width:25%;"></div>
+        </div>
+        <div class="bsfa-wp-steps" id="bsfa-wp-steps" role="tablist" aria-label="Worship Steps">
+          <button type="button" role="tab" class="bsfa-wp-step-pill active" data-wp-step="0" aria-selected="true">1. 찬송</button>
+          <button type="button" role="tab" class="bsfa-wp-step-pill" data-wp-step="1" aria-selected="false">2. 말씀</button>
+          <button type="button" role="tab" class="bsfa-wp-step-pill" data-wp-step="2" aria-selected="false">3. 나눔</button>
+          <button type="button" role="tab" class="bsfa-wp-step-pill" data-wp-step="3" aria-selected="false">4. 기도</button>
+        </div>
+      </header>
+      <main class="bsfa-wp-body" id="bsfa-wp-body"></main>
+      <footer class="bsfa-wp-footer">
+        <button type="button" class="bsfa-wp-nav-btn" id="bsfa-wp-prev">← 이전</button>
+        <button type="button" class="bsfa-wp-nav-btn primary" id="bsfa-wp-next">다음 →</button>
+      </footer>
+    </div>
+  </div>
+
   <div id="toast"></div>
 
   <script defer src="./assets/js/core.js"></script>
@@ -729,6 +798,7 @@
   <script defer src="./assets/js/notes.js"></script>
   <script defer src="./assets/js/shell-sync.js"></script>
   <script defer src="./assets/js/audio.js"></script>
+  <script defer src="./assets/js/worship-search.js"></script>
   <script defer src="./assets/js/boot.js"></script>
   <script src="./assets/js/motion.js" defer></script>
   <script defer src="./assets/js/telemetry.js"></script>

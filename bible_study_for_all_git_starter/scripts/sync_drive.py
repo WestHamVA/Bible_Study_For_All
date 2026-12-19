@@ -25,7 +25,13 @@ SERVICE_ACCOUNT_JSON = os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON", "").strip()
 API_KEY = os.environ.get("GOOGLE_DRIVE_API_KEY", "").strip()
 OUT_DIR = Path(__file__).resolve().parent.parent / "data"
 STUDIES_DIR = OUT_DIR / "studies"
+HYMNS_DIR = OUT_DIR / "hymns"
 MAX_WORKERS = int(os.environ.get("SYNC_WORKERS", "8"))
+FOLDER_MIME = "application/vnd.google-apps.folder"
+HYMN_EDITIONS = {
+    "km": "21세기 새찬송가 (1장–645장)",
+    "em": "Trinity Hymnal (1–730)",
+}
 
 CANONICAL_BOOKS = [
     ("창세기", "Genesis"), ("출애굽기", "Exodus"), ("레위기", "Leviticus"), ("민수기", "Numbers"),
@@ -52,6 +58,22 @@ BOOK_LOOKUP = {}
 for idx, (ko, en) in enumerate(CANONICAL_BOOKS, start=1):
     BOOK_LOOKUP[ko.lower()] = (idx, ko, en)
     BOOK_LOOKUP[en.lower()] = (idx, ko, en)
+
+
+def book_slug(en_name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", en_name.lower()).strip("-")
+
+
+def lookup_book(folder_name: str):
+    raw = folder_name.strip().lower()
+    if raw in BOOK_LOOKUP:
+        return BOOK_LOOKUP[raw]
+    # Also match numbered book folders like "01. Genesis", "01_창세기", "01 - Genesis"
+    cleaned = re.sub(r"^\d+\s*[._\-)]*\s*", "", raw).strip()
+    if cleaned in BOOK_LOOKUP:
+        return BOOK_LOOKUP[cleaned]
+    return None
+
 
 MODE_PRIORITY = {"full": 0, "chapter": 1, "disect": 2}
 
@@ -486,22 +508,11 @@ def main():
         )
         sys.exit(1)
 
-    FOLDER_MIME = "application/vnd.google-apps.folder"
     MODE_ALIASES = {
         "full": "full", "book": "full", "books": "full",
         "chapter": "chapter", "chapters": "chapter",
         "disect": "disect", "dissect": "disect", "direct": "disect",
     }
-
-    def lookup_book(folder_name: str):
-        raw = folder_name.strip().lower()
-        if raw in BOOK_LOOKUP:
-            return BOOK_LOOKUP[raw]
-        # Also match numbered book folders like "01. Genesis", "01_창세기", "01 - Genesis"
-        cleaned = re.sub(r"^\d+\s*[._\-)]*\s*", "", raw).strip()
-        if cleaned in BOOK_LOOKUP:
-            return BOOK_LOOKUP[cleaned]
-        return None
 
     def collect_html_recursive(folder_id: str, visited=None):
         if visited is None:
@@ -515,23 +526,6 @@ def main():
                 found.extend(collect_html_recursive(item["id"], visited))
             elif item.get("name", "").lower().endswith((".html", ".htm")):
                 found.append(item)
-        return found
-
-    def collect_book_folders_recursive(folder_id: str, visited=None):
-        """Recursively descend through any number of intermediate folders until reaching canonical Bible book folders."""
-        if visited is None:
-            visited = set()
-        if folder_id in visited:
-            return []
-        visited.add(folder_id)
-        found = []
-        for item in drive_list(folder_id):
-            if item.get("mimeType") != FOLDER_MIME:
-                continue
-            if lookup_book(item["name"]) is not None:
-                found.append(item)
-            else:
-                found.extend(collect_book_folders_recursive(item["id"], visited))
         return found
 
     tasks = []
@@ -594,6 +588,324 @@ def main():
     print(
         f"Done! Total in manifest: {len(manifest)}/{len(tasks)} "
         f"(newly synced: {counts['synced']}, cached: {counts['cached']}, skipped: {counts['skipped']})",
+        flush=True,
+    )
+
+    try:
+        sync_hymn_suggestions(root_items)
+    except Exception as exc:
+        print(f"[warn] Hymn suggestions sync failed (non-fatal): {exc}", flush=True)
+
+
+def collect_book_folders_recursive(folder_id: str, visited=None):
+    """Recursively descend through any number of intermediate folders until reaching canonical Bible book folders."""
+    if visited is None:
+        visited = set()
+    if folder_id in visited:
+        return []
+    visited.add(folder_id)
+    found = []
+    for item in drive_list(folder_id):
+        if item.get("mimeType") != FOLDER_MIME:
+            continue
+        if lookup_book(item["name"]) is not None:
+            found.append(item)
+        else:
+            found.extend(collect_book_folders_recursive(item["id"], visited))
+    return found
+
+
+def _to_int_or_none(val):
+    if val is None or isinstance(val, bool):
+        return None
+    if isinstance(val, int):
+        return val
+    s = str(val).strip()
+    if not s:
+        return None
+    m = re.match(r"^(\d+)", s)
+    return int(m.group(1)) if m else None
+
+
+def normalize_hymn_entry(raw, include_reason: bool = False, include_rank_fields: bool = False):
+    """Whitelist ONLY hymn metadata fields (strict Option A: strip any lyrics/text fields)."""
+    if not isinstance(raw, dict):
+        return None
+    chapter = _to_int_or_none(raw.get("chapter") if raw.get("chapter") is not None else raw.get("장"))
+    number = _to_int_or_none(raw.get("number"))
+    title = str(raw.get("title") or "").strip()
+    old_chapter = _to_int_or_none(raw.get("oldChapter"))
+    category_ko = str(raw.get("categoryKo") or "").strip()
+    category_en = str(raw.get("categoryEn") or "").strip()
+    english_title = str(raw.get("englishTitle") or raw.get("english_title") or "").strip()
+    youtube_query = str(raw.get("youtubeQuery") or "").strip()
+    youtube_query_en = str(raw.get("youtubeQueryEn") or "").strip()
+
+    if not title and chapter is None and number is None:
+        return None
+
+    out = {}
+    if include_rank_fields:
+        rank = _to_int_or_none(raw.get("rank"))
+        if rank is not None:
+            out["rank"] = rank
+        rng = str(raw.get("range") or "").strip()
+        if rng:
+            out["range"] = rng
+        sec_title = str(raw.get("sectionTitle") or raw.get("section_title") or "").strip()
+        if sec_title:
+            out["sectionTitle"] = sec_title
+
+    if chapter is not None:
+        out["chapter"] = chapter
+    if number is not None:
+        out["number"] = number
+    if title:
+        out["title"] = title
+    if old_chapter is not None:
+        out["oldChapter"] = old_chapter
+    if category_ko:
+        out["categoryKo"] = category_ko
+    if category_en:
+        out["categoryEn"] = category_en
+    if english_title:
+        out["englishTitle"] = english_title
+    if youtube_query:
+        out["youtubeQuery"] = youtube_query
+    if youtube_query_en:
+        out["youtubeQueryEn"] = youtube_query_en
+
+    if include_reason:
+        reason = str(raw.get("reason") or "").strip()
+        if reason:
+            out["reason"] = reason
+    return out
+
+
+def normalize_hymn_chapter(raw_data: dict) -> dict:
+    top3_raw = raw_data.get("top_3_by_section") or raw_data.get("top3") or []
+    top3 = []
+    for item in top3_raw:
+        norm = normalize_hymn_entry(item, include_reason=True, include_rank_fields=True)
+        if norm is not None:
+            top3.append(norm)
+
+    sections_raw = raw_data.get("sections") or []
+    sections = []
+    for sec in sections_raw:
+        if not isinstance(sec, dict):
+            continue
+        sec_out = {
+            "range": str(sec.get("range") or "").strip(),
+            "title": str(sec.get("section_title") or sec.get("title") or "").strip(),
+        }
+        primary = normalize_hymn_entry(sec.get("primary_hymn") or sec.get("primary"), include_reason=False, include_rank_fields=False)
+        if primary is not None:
+            sec_out["primary"] = primary
+        alts_raw = sec.get("alternate_hymns") or sec.get("alternates") or []
+        alternates = []
+        for alt in alts_raw:
+            norm_alt = normalize_hymn_entry(alt, include_reason=False, include_rank_fields=False)
+            if norm_alt is not None:
+                alternates.append(norm_alt)
+        if alternates:
+            sec_out["alternates"] = alternates
+        reason = str(sec.get("reason") or "").strip()
+        if reason:
+            sec_out["reason"] = reason
+        sections.append(sec_out)
+
+    return {"top3": top3, "sections": sections}
+
+
+def compile_hymn_book(lang: str, ko_name: str, en_name: str, slug: str, parsed_files: list) -> dict:
+    book_hymn = None
+    chapters_map = {}
+    for filename, payload in parsed_files:
+        if not isinstance(payload, dict):
+            continue
+        if filename.lower().endswith("_all.json") or "book_hymn" in payload or "bookHymn" in payload:
+            bh_raw = payload.get("book_hymn") or payload.get("bookHymn")
+            if bh_raw:
+                book_hymn = normalize_hymn_entry(bh_raw, include_reason=True, include_rank_fields=False)
+        m = re.search(r"_(\d+)\.json$", filename, re.IGNORECASE)
+        ch_num = int(m.group(1)) if m else _to_int_or_none(payload.get("meta_chapter") or payload.get("chapter"))
+        if ch_num is not None and ("sections" in payload or "top_3_by_section" in payload or "top3" in payload):
+            chapters_map[ch_num] = normalize_hymn_chapter(payload)
+
+    compiled = {}
+    if lang == "km":
+        compiled["bookKo"] = ko_name
+    else:
+        compiled["bookEn"] = en_name
+    compiled["bookSlug"] = slug
+    compiled["edition"] = HYMN_EDITIONS.get(lang, "")
+    if book_hymn is not None:
+        compiled["bookHymn"] = book_hymn
+    compiled["chapters"] = {str(ch): chapters_map[ch] for ch in sorted(chapters_map)}
+    return compiled
+
+
+def _collect_json_recursive(folder_id: str, visited=None):
+    if visited is None:
+        visited = set()
+    if folder_id in visited:
+        return []
+    visited.add(folder_id)
+    found = []
+    for item in drive_list(folder_id):
+        if item.get("mimeType") == FOLDER_MIME:
+            found.extend(_collect_json_recursive(item["id"], visited))
+        elif item.get("name", "").lower().endswith(".json"):
+            found.append(item)
+    return found
+
+
+def _find_folder_by_aliases(items: list, aliases: tuple):
+    by_name = {}
+    for item in items:
+        if item.get("mimeType") == FOLDER_MIME:
+            by_name.setdefault(item.get("name", "").strip().lower(), item)
+    for alias in aliases:
+        if alias in by_name:
+            return by_name[alias]
+    return None
+
+
+def sync_hymn_suggestions(root_items: list):
+    km_folder = _find_folder_by_aliases(root_items, ("hymm_suggestion", "hymn_suggestion"))
+    em_folder = _find_folder_by_aliases(root_items, ("hymm_suggestion_em", "hymn_suggestion_em"))
+
+    if km_folder is None and em_folder is None:
+        print("[hymns] No hymm_suggestion folder found in Drive root; skipping hymn sync.", flush=True)
+        return
+
+    HYMNS_DIR.mkdir(parents=True, exist_ok=True)
+    state_path = HYMNS_DIR / ".sync_state.json"
+    sync_state = {}
+    if state_path.exists():
+        try:
+            sync_state = json.loads(state_path.read_text(encoding="utf-8"))
+        except Exception:
+            sync_state = {}
+
+    index_path = HYMNS_DIR / "index.json"
+    existing_index = {}
+    if index_path.exists():
+        try:
+            existing_index = json.loads(index_path.read_text(encoding="utf-8"))
+        except Exception:
+            existing_index = {}
+
+    synced_books = {"km": [], "em": []}
+    hymn_counts = Counter()
+
+    def download_hymn_json(f):
+        raw = http_get_text(
+            f"https://www.googleapis.com/drive/v3/files/{f['id']}",
+            params={"alt": "media", "supportsAllDrives": "true"},
+            label=f"hymns/{f['name']}",
+        )
+        if not raw:
+            return None
+        try:
+            return (f["name"], json.loads(raw))
+        except Exception as exc:
+            print(f"  [skip] Invalid JSON in hymn file {f['name']}: {exc}", flush=True)
+            return None
+
+    for lang, folder in (("km", km_folder), ("em", em_folder)):
+        if folder is None:
+            prev_books = existing_index.get(lang, {}).get("books", [])
+            for slug in prev_books:
+                info = lookup_book(slug.replace("-", " "))
+                order = info[0] if info else 999
+                synced_books[lang].append((order, slug))
+            continue
+
+        lang_dir = HYMNS_DIR / lang
+        lang_dir.mkdir(parents=True, exist_ok=True)
+        # Optional Phase 1 inline YouTube hymn map (authorized/embeddable IDs only)
+        yt_map_name = f"yt_map_{lang}.json"
+        try:
+            root_hymn_items = list_drive_children(folder["id"])
+        except Exception:
+            root_hymn_items = []
+        for item in root_hymn_items:
+            if (item.get("name") or "").strip().lower() == yt_map_name:
+                yt_sig = f"{item['id']}:{item.get('modifiedTime', '')}"
+                yt_out = HYMNS_DIR / yt_map_name
+                if sync_state.get(f"yt_map/{lang}") != yt_sig or not yt_out.exists():
+                    res = download_hymn_json(item)
+                    if res and isinstance(res[1], dict) and isinstance(res[1].get("hymns"), dict):
+                        valid_hymns = {}
+                        for k, v in res[1]["hymns"].items():
+                            vid = (v.get("ytId") if isinstance(v, dict) else v) or ""
+                            if isinstance(vid, str) and re.fullmatch(r"[A-Za-z0-9_-]{11}", vid):
+                                valid_hymns[str(k)] = v
+                        cleaned_map = dict(res[1])
+                        cleaned_map["hymns"] = valid_hymns
+                        yt_out.write_text(json.dumps(cleaned_map, ensure_ascii=False, indent=2), encoding="utf-8")
+                        sync_state[f"yt_map/{lang}"] = yt_sig
+                        print(f"[HYMNS/{lang.upper()}] Synced {yt_map_name} ({len(valid_hymns)} verified embed IDs)", flush=True)
+                break
+
+        book_folders = collect_book_folders_recursive(folder["id"])
+        print(f"[HYMNS/{lang.upper()}] Found {len(book_folders)} book folders", flush=True)
+
+        for bf in book_folders:
+            book_info = lookup_book(bf["name"])
+            if not book_info:
+                continue
+            book_order, ko_name, en_name = book_info
+            slug = book_slug(en_name)
+            json_files = _collect_json_recursive(bf["id"])
+            if not json_files:
+                continue
+
+            sig = {f["id"]: f.get("modifiedTime", "") for f in json_files}
+            out_path = lang_dir / f"{slug}.json"
+            state_key = f"{lang}/{slug}"
+
+            if sync_state.get(state_key) == sig and out_path.exists():
+                hymn_counts["cached"] += 1
+                synced_books[lang].append((book_order, slug))
+                continue
+
+            parsed_files = []
+            with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
+                for res in pool.map(download_hymn_json, json_files):
+                    if res is not None:
+                        parsed_files.append(res)
+
+            if not parsed_files:
+                hymn_counts["skipped"] += 1
+                if out_path.exists():
+                    synced_books[lang].append((book_order, slug))
+                continue
+
+            compiled = compile_hymn_book(lang, ko_name, en_name, slug, parsed_files)
+            out_path.write_text(json.dumps(compiled, ensure_ascii=False), encoding="utf-8")
+            sync_state[state_key] = sig
+            hymn_counts["synced"] += 1
+            synced_books[lang].append((book_order, slug))
+
+    state_path.write_text(json.dumps(sync_state, ensure_ascii=False, indent=2), encoding="utf-8")
+    index_payload = {
+        "version": "1",
+        "km": {
+            "edition": HYMN_EDITIONS["km"],
+            "books": [slug for _, slug in sorted(synced_books["km"])],
+        },
+        "em": {
+            "edition": HYMN_EDITIONS["em"],
+            "books": [slug for _, slug in sorted(synced_books["em"])],
+        },
+    }
+    index_path.write_text(json.dumps(index_payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(
+        f"[HYMNS] Done! km={len(synced_books['km'])} books, em={len(synced_books['em'])} books "
+        f"(synced={hymn_counts['synced']}, cached={hymn_counts['cached']}, skipped={hymn_counts['skipped']})",
         flush=True,
     )
 

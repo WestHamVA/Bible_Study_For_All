@@ -8294,3 +8294,997 @@ html[data-contrast="high"] .reader-jump-card {
   background: color-mix(in srgb, var(--accent) 16%, var(--surface));
   border-color: var(--accent);
 }
+
+/* === v0.0.5 Q.T. Multi-Note Combine Share Modal & ESV Cap Notice === */
+.bsfa-qt-combine-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(15, 23, 20, 0.56);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.bsfa-qt-combine-card {
+  width: 100%;
+  max-width: 360px;
+  background: var(--card-bg, #ffffff);
+  color: var(--text-main, #1d2420);
+  border: 1px solid var(--border-color, rgba(0, 0, 0, 0.1));
+  border-radius: 18px;
+  padding: 22px 20px 18px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.24);
+}
+.bsfa-qt-combine-title {
+  margin: 0 0 8px;
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+.bsfa-qt-combine-desc {
+  margin: 0 0 16px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--text-muted, #55605a);
+}
+.bsfa-qt-combine-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bsfa-qt-combine-btn {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+.bsfa-qt-combine-btn:active { transform: scale(0.98); }
+.bsfa-qt-combine-btn.primary {
+  background: #2E7D5B;
+  color: #ffffff;
+}
+.bsfa-qt-combine-btn.secondary {
+  background: var(--bg-soft, rgba(46, 125, 91, 0.1));
+  color: var(--text-main, #1d2420);
+  border-color: var(--border-color, rgba(0, 0, 0, 0.12));
+}
+.bsfa-qt-combine-btn.ghost {
+  background: transparent;
+  color: var(--text-muted, #66706b);
+}
+.bsfa-esv-cap-note {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--text-muted, #55605a);
+}
+.bsfa-esv-cap-note a {
+  color: #2E7D5B;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/* =========================================================================
+   v0.0.5 Global Search, 66-Book Opening Hymn Card & Family Worship Presenter
+   ========================================================================= */
+
+/* Topbar Global Search Pill (375px Mobile-Safe) */
+.v162-topbar-search-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+}
+.v162-topbar-search-pill:hover {
+  border-color: var(--accent);
+}
+.v162-topbar-search-pill:active {
+  transform: scale(0.96);
+}
+@media (max-width: 480px) {
+  .v162-topbar-search-pill {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+  }
+  #lbl-topbar-search {
+    display: none;
+  }
+}
+
+/* Global Search Modal */
+.bsfa-gs-backdrop {
+  z-index: 990 !important;
+  align-items: flex-start !important;
+  padding-top: max(18px, env(safe-area-inset-top)) !important;
+}
+.bsfa-gs-card {
+  width: 100%;
+  max-width: 560px !important;
+  max-height: 84vh;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px 12px !important;
+  gap: 10px;
+}
+.bsfa-gs-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bsfa-gs-input-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-alt);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 0 10px;
+  min-height: 42px;
+}
+.bsfa-gs-input-wrap:focus-within {
+  border-color: var(--accent);
+}
+.bsfa-gs-ico {
+  font-size: 0.95rem;
+  opacity: 0.78;
+}
+.bsfa-gs-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  outline: none;
+  padding: 8px 0;
+}
+.bsfa-gs-clear {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.88rem;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+.bsfa-gs-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.bsfa-gs-tab {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  min-height: 32px;
+}
+.bsfa-gs-tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.bsfa-gs-results {
+  overflow-y: auto;
+  flex: 1;
+  min-height: 140px;
+  max-height: 54vh;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 2px;
+}
+.bsfa-gs-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bsfa-gs-group-title {
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  padding: 0 4px;
+}
+.bsfa-gs-item {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+.bsfa-gs-item:hover {
+  border-color: var(--accent);
+  background: var(--surface-alt);
+}
+.bsfa-gs-item.bsfa-gs-jump {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.bsfa-gs-item-ico {
+  font-size: 1.08rem;
+  flex-shrink: 0;
+}
+.bsfa-gs-item-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.bsfa-gs-item-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.bsfa-gs-item-sub {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bsfa-gs-mini-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+.bsfa-gs-item-badge {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.bsfa-gs-empty {
+  text-align: center;
+  padding: 28px 12px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+.bsfa-gs-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+.bsfa-gs-kbd {
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+/* Opening Hymn Card */
+.bsfa-hymn-card {
+  margin: 0 0 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(31, 36, 33, 0.04);
+}
+.bsfa-hymn-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border: none;
+  background: var(--surface-alt);
+  color: var(--text);
+  font-family: var(--font-sans);
+  cursor: pointer;
+  text-align: left;
+}
+.bsfa-hymn-toggle-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+.bsfa-hymn-heading {
+  font-size: 0.88rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.bsfa-hymn-mini-meta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bsfa-hymn-chev {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.bsfa-hymn-body {
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bsfa-hymn-card.is-collapsed .bsfa-hymn-body {
+  display: none;
+}
+.bsfa-hymn-main-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.bsfa-hymn-info {
+  flex: 1;
+  min-width: 200px;
+}
+.bsfa-hymn-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.bsfa-hymn-num-chip {
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.bsfa-hymn-legacy-chip {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+.bsfa-hymn-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.35;
+}
+.bsfa-hymn-reason {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.bsfa-hymn-yt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff !important;
+  text-decoration: none;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  min-height: 38px;
+}
+.bsfa-hymn-yt-btn:hover {
+  background: var(--accent-hover);
+}
+.bsfa-hymn-alts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.bsfa-hymn-alt-pill {
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.bsfa-hymn-alt-pill.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 800;
+}
+.bsfa-hymn-em-search {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.bsfa-hymn-search-input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+}
+
+/* Family Worship Presenter Trigger & Full-Screen Overlay */
+.bsfa-worship-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  min-height: 36px;
+}
+.bsfa-worship-trigger-btn:hover {
+  background: var(--accent);
+  color: #fff;
+}
+.bsfa-worship-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 205;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+}
+.bsfa-worship-backdrop.hidden {
+  display: none !important;
+}
+.bsfa-worship-shell {
+  width: 100%;
+  height: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+}
+.bsfa-wp-header {
+  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bsfa-wp-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bsfa-wp-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 1rem;
+}
+.bsfa-wp-counter {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.bsfa-wp-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bsfa-wp-font-btn {
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 5px 11px;
+  font-weight: 800;
+  font-size: 0.85rem;
+  cursor: pointer;
+  min-height: 36px;
+}
+.bsfa-wp-font-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.bsfa-wp-progress-track {
+  height: 5px;
+  width: 100%;
+  background: var(--surface-alt);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.bsfa-wp-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.22s ease;
+}
+.bsfa-wp-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.bsfa-wp-step-pill {
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 7px 6px;
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bsfa-wp-step-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.bsfa-wp-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 16px 28px;
+}
+.bsfa-wp-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 20px 18px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.bsfa-wp-step-kicker {
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+.bsfa-wp-hymn-title,
+.bsfa-wp-passage-title {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.bsfa-wp-lead {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+.bsfa-wp-para {
+  margin: 0 0 10px;
+  font-size: 1.02rem;
+  line-height: 1.72;
+}
+.bsfa-wp-guide-box,
+.bsfa-wp-prayer-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+.bsfa-wp-cta-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.bsfa-wp-primary-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 20px;
+  border-radius: 12px;
+  border: none;
+  background: var(--accent);
+  color: #fff !important;
+  text-decoration: none;
+  font-family: var(--font-sans);
+  font-size: 0.98rem;
+  font-weight: 800;
+  cursor: pointer;
+  min-height: 46px;
+}
+.bsfa-wp-manual-hymn {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.bsfa-wp-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bsfa-wp-sec-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+.bsfa-wp-q-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bsfa-wp-q-item {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 15px;
+  font-size: 1rem;
+  line-height: 1.68;
+}
+.bsfa-wp-leader-wrap {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.bsfa-wp-leader-toggle {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.bsfa-wp-leader-body {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+.bsfa-wp-footer {
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 10px;
+}
+.bsfa-wp-nav-btn {
+  flex: 1;
+  min-height: 46px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.bsfa-wp-nav-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+.bsfa-wp-nav-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* Worship Large-Text (Living-Room / Senior) Mode */
+.bsfa-worship-shell.is-large .bsfa-wp-hymn-title,
+.bsfa-worship-shell.is-large .bsfa-wp-passage-title {
+  font-size: 1.78rem;
+}
+.bsfa-worship-shell.is-large .bsfa-wp-lead,
+.bsfa-worship-shell.is-large .bsfa-wp-para,
+.bsfa-worship-shell.is-large .bsfa-wp-q-item,
+.bsfa-worship-shell.is-large .bsfa-wp-guide-box,
+.bsfa-worship-shell.is-large .bsfa-wp-prayer-box {
+  font-size: 1.24rem;
+  line-height: 1.78;
+}
+
+/* High-Contrast Senior Accessibility Support */
+html[data-contrast="high"] .bsfa-hymn-card,
+html[data-contrast="high"] .bsfa-wp-card,
+html[data-contrast="high"] .bsfa-gs-item,
+html[data-contrast="high"] .bsfa-wp-q-item {
+  border-width: 2px;
+  border-color: var(--text);
+}
+
+/* Step 3 (나눔) Quick Toolbar & Per-Question Bible/해설/메모 Chips */
+.bsfa-wp-step3-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
+}
+.bsfa-wp-tool-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.14));
+  background: var(--bg-soft, #f6f4ef);
+  color: var(--ink, #1e2421);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.bsfa-wp-tool-pill:hover,
+.bsfa-wp-tool-pill.is-active {
+  background: var(--accent, #2e5d4b);
+  border-color: var(--accent, #2e5d4b);
+  color: #ffffff;
+}
+.bsfa-wp-q-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.bsfa-wp-q-answer-box {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-soft, #f7f4ec);
+  border-left: 3px solid var(--accent, #2e5d4b);
+  font-size: 0.94em;
+  line-height: 1.68;
+}
+html[data-contrast="high"] .bsfa-wp-tool-pill {
+  border-width: 2px;
+  border-color: currentColor;
+}
+
+/* ===== Phase 1: Legal-Compliant Lazy Inline YouTube Hymn Player (>=200x200px) ===== */
+.bsfa-hymn-cta-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.bsfa-hymn-inline-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--accent, #2e6f56);
+  background: var(--accent, #2e6f56);
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+.bsfa-hymn-inline-btn:hover { opacity: 0.92; }
+.bsfa-hymn-inline-btn.is-playing {
+  background: var(--surface-2, #f1ece3);
+  color: var(--text, #1f2421);
+  border-color: var(--border, rgba(0,0,0,0.16));
+}
+.bsfa-hymn-yt-link-sec {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border, rgba(0,0,0,0.16));
+  background: var(--surface, #fff);
+  color: var(--text-muted, #5c635e);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.bsfa-hymn-yt-link-sec:hover {
+  color: var(--text, #1f2421);
+  border-color: var(--accent, #2e6f56);
+}
+.bsfa-yt-inline-wrap {
+  margin-top: 12px;
+  width: 100%;
+  min-width: 200px;
+  min-height: 200px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border, rgba(0,0,0,0.12));
+  background: #000;
+}
+.bsfa-yt-iframe {
+  display: block;
+  width: 100%;
+  min-width: 200px;
+  min-height: 200px;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+.bsfa-yt-legal-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--surface-2, #f5f2eb);
+  color: var(--text-muted, #5c635e);
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+.bsfa-yt-legal-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.bsfa-yt-legal-bar a {
+  color: var(--text-muted, #5c635e);
+  text-decoration: underline;
+}
+.bsfa-yt-close-btn {
+  border: 1px solid var(--border, rgba(0,0,0,0.16));
+  background: var(--surface, #fff);
+  color: var(--text, #1f2421);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* === v0.0.5 Always-Available Floating Notes Bubble === */
+#btn-fab-notes.notes-fab {
+  display: inline-flex !important;
+  position: fixed !important;
+  right: 16px !important;
+  bottom: calc(20px + env(safe-area-inset-bottom)) !important;
+  z-index: 150 !important;
+}
+body.dock-visible #btn-fab-notes.notes-fab {
+  bottom: calc(82px + env(safe-area-inset-bottom)) !important;
+}
+body.qt-container-mode #btn-fab-notes.notes-fab {
+  background: #B5852A !important;
+  border-color: rgba(250, 247, 242, 0.4) !important;
+}
+
+/* === v0.0.5 Dual Vocal (🎤 찬양) + Instrumental (🎹 반주 MR) Hymn Controls === */
+.bsfa-hymn-inst-btn {
+  background: var(--surface, #fff);
+  color: var(--accent, #2e6f56);
+  border: 1.5px solid var(--accent, #2e6f56);
+}
+.bsfa-hymn-inst-btn.is-playing,
+.bsfa-hymn-vocal-btn.is-playing {
+  background: var(--surface-2, #f1ece3);
+  color: var(--text, #1f2421);
+  border-color: var(--border, rgba(0,0,0,0.18));
+}
+.bsfa-wp-secondary-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 18px;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent, #2e6f56);
+  background: var(--surface, #fff);
+  color: var(--accent, #2e6f56);
+  font-size: 0.96rem;
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: none;
+}
+.bsfa-wp-secondary-cta.is-playing,
+.bsfa-wp-primary-cta.is-playing {
+  background: var(--surface-2, #f1ece3);
+  color: var(--text, #1f2421);
+  border-color: var(--border, rgba(0,0,0,0.18));
+}
+.bsfa-yt-legal-bar {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+.bsfa-yt-sheet-hint {
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: var(--text, #1f2421);
+}
+.bsfa-yt-legal-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
