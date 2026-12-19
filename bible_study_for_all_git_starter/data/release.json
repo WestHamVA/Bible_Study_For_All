@@ -1,6 +1,6 @@
 {
   "version": "0.0.5",
-  "userFacing": true,
+  "userFacing": false,
   "releaseDate": "2026-12-18",
   "releasedAt": "2026-12-18",
   "titleKo": "v0.0.5 업데이트 — 통합 검색, 가정예배 모드, 66권 추천 찬송 & Q.T. 공유 개선",
@@ -27,7 +27,10 @@
     "4단계 가정예배 진행 모드(#bsfa-worship-modal)를 추가했습니다.",
     "Q.T. 세션 다중 노트 병합 공유 및 개별 노트 '본문의 위치' 요약 공유를 적용했습니다.",
     "ESV 24시간 캐시 제한, 단장 성경/학개 2장 50% 표시 제한, 다절 복사 저작권 표기, ESV 클라우드 AI TTS 제외를 적용했습니다.",
-    "sw.js 캐시(bsfa-v0-0-5)에 worship-search.js 및 /data/hymns/ 네트워크 우선 캐싱을 반영했습니다."
+    "sw.js 캐시(bsfa-v0-0-5)에 worship-search.js 및 /data/hymns/ 네트워크 우선 캐싱을 반영했습니다.",
+    "🎵 Phase 1 앱 내 찬송가 재생(YouTube 노쿠키 지연 임베드 + 성경 TTS 상호 음소거 BSFA_AudioBus + 이용약관·개인정보 링크)을 추가했습니다.",
+    "📱 모바일 뒤로가기 / Android 엣지 스와이프 시 PWA가 종료되지 않고 오버레이 → 본문/Q.T. → 성경 목차 → 홈 순으로 한 단계씩 복귀하도록 히스토리 스택을 정비했습니다.",
+    "📝 P1 수정: 오늘의 Q.T. 마침(#btn-finish-qt) 시 작성 중인 묵상 노트가 빈 완료 기록에 가려지지 않도록 단일 정규 ID(qt_{plan}_{date})로 통일하고 상세 노트 에디터(.notes-textarea)를 한국어 IME 포함 자동 플러시합니다."
   ],
   "changesEn": [
     "Added Global Search (#bsfa-global-search-modal, Cmd/Ctrl+K) with bilingual Bible passage jump parser, study search, and note deep-linking.",
@@ -35,7 +38,10 @@
     "Added 4-step Family Worship Presenter Mode (#bsfa-worship-modal) with large-text toggle and opt-in Leader's Commentary.",
     "Added combine-and-share prompt for multi-part daily Q.T. notes and passage summary extraction for individual study note shares.",
     "Hardened Crossway ESV API compliance (24h cache cap, <50% book display cap, multi-verse attribution, no Cloud AI TTS on ESV).",
-    "Updated sw.js (bsfa-v0-0-5) to precache worship-search.js and handle /data/hymns/ Network-First."
+    "Updated sw.js (bsfa-v0-0-5) to precache worship-search.js and handle /data/hymns/ Network-First.",
+    "🎵 Added Phase 1 inline hymn playback (lazy-loaded youtube-nocookie.com embed >=200x200px, BSFA_AudioBus TTS mute coordination, and YouTube Terms/Privacy links).",
+    "📱 Fixed Android edge-swipe / mobile hardware Back closing the PWA by seeding a Home sentinel floor on boot/deep-link, registering all overlays in history, and unifying back navigation.",
+    "📝 P1 Fix: Unified Q.T. note IDs on canonical qt_{plan}_{date}, prioritized non-empty Q.T. notes over blank completedAt records, skipped hidden #qt-inline-textarea, and flushed #notes-detail-textarea (with Korean IME support) before #btn-finish-qt."
   ],
   "notesKo": [
     "sw.js 캐시 버전은 bsfa-v0-0-5로 유지됩니다."
