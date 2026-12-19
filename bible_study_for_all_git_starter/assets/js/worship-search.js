@@ -38,7 +38,7 @@
   const hymnBookCache = new Map(); // `${lang}:${slug}` -> object | null
   const hymnYtMapCache = new Map(); // lang -> { hymns: { "305": { ytId, title, channel } } } | null
   const YT_ID_RE = /^[A-Za-z0-9_-]{11}$/;
-  const inlineYtState = { studyOpenId: null, worshipOpenId: null };
+  const inlineYtState = { studyOpenId: null, studyMode: null, worshipOpenId: null, worshipMode: null };
 
   // Phase 1 AudioBus: mutually exclusive playback between Bible TTS and inline YouTube hymn player
   const BSFA_AudioBus = window.BSFA_AudioBus || {
@@ -84,14 +84,44 @@
     }
   }
 
-  function resolveHymnYtId(hymn, lang) {
-    if (!hymn) return null;
-    if (typeof hymn.ytId === 'string' && YT_ID_RE.test(hymn.ytId)) return hymn.ytId;
+  function validYtId(v) {
+    return (typeof v === 'string' && YT_ID_RE.test(v)) ? v : null;
+  }
+
+  function resolveHymnTracks(hymn, lang) {
+    const out = { vocal: null, inst: null };
+    if (!hymn) return out;
     const map = hymnYtMapCache.get(lang === 'em' ? 'em' : 'km');
-    if (!map || !map.hymns || !hymn.number) return null;
-    const entry = map.hymns[String(hymn.number)];
-    const vid = typeof entry === 'string' ? entry : (entry && entry.ytId);
-    return (typeof vid === 'string' && YT_ID_RE.test(vid)) ? vid : null;
+    const entry = (map && map.hymns && hymn.number) ? map.hymns[String(hymn.number)] : null;
+    if (entry && typeof entry === 'object') {
+      out.vocal = validYtId(entry.vocal && typeof entry.vocal === 'object' ? entry.vocal.ytId : entry.vocal);
+      out.inst = validYtId(entry.inst && typeof entry.inst === 'object' ? entry.inst.ytId : entry.inst);
+      // Backward compatibility with single-ytId yt_map_km.json
+      const fallbackId = validYtId(entry.ytId);
+      if (fallbackId && !out.vocal && !out.inst) {
+        const t = String(entry.title || '');
+        if (/반주|MR|피아노|연주|오르간|instrumental|piano/i.test(t)) {
+          out.inst = fallbackId;
+        } else {
+          out.vocal = fallbackId;
+        }
+      }
+    } else if (typeof entry === 'string') {
+      out.inst = validYtId(entry);
+    }
+    if (!out.inst && !out.vocal && validYtId(hymn.ytId)) {
+      out.inst = validYtId(hymn.ytId);
+    }
+    return out;
+  }
+
+  function buildTrackSearchUrl(hymn, mode, isKo) {
+    const num = hymn && hymn.number ? (isKo ? `새찬송가 ${hymn.number}장` : `Hymn ${hymn.number}`) : '';
+    const title = (hymn && hymn.title) || '';
+    const suffix = mode === 'vocal'
+      ? (isKo ? '찬양 가사 악보' : 'hymn vocal lyrics')
+      : (isKo ? '피아노 반주 MR 악보' : 'hymn piano instrumental lyrics');
+    return buildYoutubeSearchUrl(`${num} ${title} ${suffix}`.trim());
   }
 
   function buildInlineYtPlayerHtml(ytId, title, isKo, closeAttr) {
@@ -109,12 +139,15 @@
           allowfullscreen
         ></iframe>
         <div class="bsfa-yt-legal-bar">
+          <div class="bsfa-yt-sheet-hint">${isKo ? '🎼 악보·가사는 영상 우측 하단 전체화면(⛶)으로 크게 보실 수 있습니다.' : '🎼 Tap fullscreen (⛶) on the video for larger sheet music & lyrics.'}</div>
+          <div class="bsfa-yt-legal-row">
           <div class="bsfa-yt-legal-links">
             <a href="${esc(watchUrl)}" target="_blank" rel="noopener noreferrer">${isKo ? 'YouTube에서 열기 ↗' : 'Open on YouTube ↗'}</a>
             <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">${isKo ? 'YouTube 이용약관' : 'YouTube Terms'}</a>
             <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">${isKo ? 'Google 개인정보처리방침' : 'Google Privacy'}</a>
           </div>
           <button type="button" class="bsfa-yt-close-btn" ${closeAttr}="1">${isKo ? '플레이어 닫기 ✕' : 'Close Player ✕'}</button>
+          </div>
         </div>
       </div>
     `;
@@ -354,9 +387,14 @@
       const activeIdx = Math.min(currentHymnState.selectedIdx, options.length - 1);
       const active = options[activeIdx] || resolved.primary;
       const badge = formatHymnBadge(active, lang);
-      const ytId = resolveHymnYtId(active, lang);
-      const isInlineOpen = Boolean(ytId && inlineYtState.studyOpenId === ytId);
-      const ytUrl = ytId ? `https://www.youtube.com/watch?v=${encodeURIComponent(ytId)}` : buildYoutubeSearchUrl(active.youtubeQuery);
+      const tracks = resolveHymnTracks(active, lang);
+      const activePlayId = inlineYtState.studyMode === 'vocal'
+        ? (tracks.vocal && inlineYtState.studyOpenId === tracks.vocal ? tracks.vocal : null)
+        : (inlineYtState.studyMode === 'inst' && tracks.inst && inlineYtState.studyOpenId === tracks.inst ? tracks.inst : null);
+      const vocalOpen = Boolean(activePlayId && inlineYtState.studyMode === 'vocal');
+      const instOpen = Boolean(activePlayId && inlineYtState.studyMode === 'inst');
+      const vocalFallbackUrl = buildTrackSearchUrl(active, 'vocal', isKo);
+      const instFallbackUrl = buildTrackSearchUrl(active, 'inst', isKo);
 
       card.innerHTML = `
         <button type="button" class="bsfa-hymn-toggle" id="bsfa-hymn-toggle" aria-expanded="${!currentHymnState.collapsed}">
@@ -378,21 +416,25 @@
               ${active.reason ? `<p class="bsfa-hymn-reason">${esc(active.reason)}</p>` : ''}
             </div>
             <div class="bsfa-hymn-cta-group">
-              ${ytId ? `
-                <button type="button" class="bsfa-hymn-inline-btn${isInlineOpen ? ' is-playing' : ''}" id="bsfa-hymn-inline-toggle" aria-expanded="${isInlineOpen}">
-                  <span aria-hidden="true">${isInlineOpen ? '⏹' : '▶'}</span>
-                  <span>${isInlineOpen ? (isKo ? '플레이어 닫기' : 'Close Player') : (isKo ? '앱에서 듣기' : 'Play Here')}</span>
+              ${tracks.vocal ? `
+                <button type="button" class="bsfa-hymn-inline-btn bsfa-hymn-vocal-btn${vocalOpen ? ' is-playing' : ''}" data-bsfa-study-play="vocal" aria-expanded="${vocalOpen}">
+                  <span aria-hidden="true">${vocalOpen ? '⏹' : '🎤'}</span>
+                  <span>${vocalOpen ? (isKo ? '닫기' : 'Close') : (isKo ? '찬양 듣기' : 'With Vocals')}</span>
                 </button>
-                <a class="bsfa-hymn-yt-link-sec" href="${esc(ytUrl)}" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
               ` : `
-                <a class="bsfa-hymn-yt-btn" href="${esc(ytUrl)}" target="_blank" rel="noopener noreferrer">
-                  <span aria-hidden="true">▶</span>
-                  <span>${isKo ? 'YouTube 반주' : 'YouTube Instrumental'}</span>
-                </a>
+                <a class="bsfa-hymn-yt-link-sec" href="${esc(vocalFallbackUrl)}" target="_blank" rel="noopener noreferrer">🎤 ${isKo ? '찬양 ↗' : 'Vocals ↗'}</a>
+              `}
+              ${tracks.inst ? `
+                <button type="button" class="bsfa-hymn-inline-btn bsfa-hymn-inst-btn${instOpen ? ' is-playing' : ''}" data-bsfa-study-play="inst" aria-expanded="${instOpen}">
+                  <span aria-hidden="true">${instOpen ? '⏹' : '🎹'}</span>
+                  <span>${instOpen ? (isKo ? '닫기' : 'Close') : (isKo ? '반주 (MR)' : 'Instrumental')}</span>
+                </button>
+              ` : `
+                <a class="bsfa-hymn-yt-link-sec" href="${esc(instFallbackUrl)}" target="_blank" rel="noopener noreferrer">🎹 ${isKo ? '반주 (MR) ↗' : 'Instrumental ↗'}</a>
               `}
             </div>
           </div>
-          ${ytId && isInlineOpen ? buildInlineYtPlayerHtml(ytId, active.title || 'Hymn', isKo, 'data-bsfa-yt-study-close') : ''}
+          ${activePlayId ? buildInlineYtPlayerHtml(activePlayId, active.title || 'Hymn', isKo, 'data-bsfa-yt-study-close') : ''}
           ${options.length > 1 ? `
             <div class="bsfa-hymn-alts" role="group" aria-label="${isKo ? '다른 추천 찬송' : 'Alternate Hymns'}">
               ${options.map((opt, idx) => `
@@ -425,25 +467,33 @@
         renderOpeningHymnCard();
       });
     });
-    card.querySelector('#bsfa-hymn-inline-toggle')?.addEventListener('click', () => {
-      const options = currentHymnState.resolved?.options || [];
-      const active = options[Math.min(currentHymnState.selectedIdx, Math.max(0, options.length - 1))];
-      const vid = resolveHymnYtId(active, currentHymnState.lang);
-      if (!vid) return;
-      if (inlineYtState.studyOpenId === vid) {
-        BSFA_AudioBus.stopAllYoutube();
-        inlineYtState.studyOpenId = null;
-      } else {
-        BSFA_AudioBus.stopTtsBeforeHymn();
-        BSFA_AudioBus.stopAllYoutube();
-        inlineYtState.worshipOpenId = null;
-        inlineYtState.studyOpenId = vid;
-      }
-      renderOpeningHymnCard();
+    card.querySelectorAll('[data-bsfa-study-play]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.bsfaStudyPlay;
+        const options = currentHymnState.resolved?.options || [];
+        const active = options[Math.min(currentHymnState.selectedIdx, Math.max(0, options.length - 1))];
+        const tracks = resolveHymnTracks(active, currentHymnState.lang);
+        const vid = mode === 'vocal' ? tracks.vocal : tracks.inst;
+        if (!vid) return;
+        if (inlineYtState.studyOpenId === vid && inlineYtState.studyMode === mode) {
+          BSFA_AudioBus.stopAllYoutube();
+          inlineYtState.studyOpenId = null;
+          inlineYtState.studyMode = null;
+        } else {
+          BSFA_AudioBus.stopTtsBeforeHymn();
+          BSFA_AudioBus.stopAllYoutube();
+          inlineYtState.worshipOpenId = null;
+          inlineYtState.worshipMode = null;
+          inlineYtState.studyOpenId = vid;
+          inlineYtState.studyMode = mode;
+        }
+        renderOpeningHymnCard();
+      });
     });
     card.querySelector('[data-bsfa-yt-study-close]')?.addEventListener('click', () => {
       BSFA_AudioBus.stopAllYoutube();
       inlineYtState.studyOpenId = null;
+      inlineYtState.studyMode = null;
       renderOpeningHymnCard();
     });
 
@@ -972,9 +1022,14 @@
       const activeIdx = Math.min(currentHymnState.selectedIdx, Math.max(0, options.length - 1));
       const active = options[activeIdx] || null;
       const badge = active ? formatHymnBadge(active, lang) : '';
-      const wpYtId = resolveHymnYtId(active, lang);
-      const wpInlineOpen = Boolean(wpYtId && inlineYtState.worshipOpenId === wpYtId);
-      const wpYtUrl = wpYtId ? `https://www.youtube.com/watch?v=${encodeURIComponent(wpYtId)}` : (active ? buildYoutubeSearchUrl(active.youtubeQuery) : '');
+      const wpTracks = resolveHymnTracks(active, lang);
+      const wpPlayId = inlineYtState.worshipMode === 'vocal'
+        ? (wpTracks.vocal && inlineYtState.worshipOpenId === wpTracks.vocal ? wpTracks.vocal : null)
+        : (inlineYtState.worshipMode === 'inst' && wpTracks.inst && inlineYtState.worshipOpenId === wpTracks.inst ? wpTracks.inst : null);
+      const wpVocalOpen = Boolean(wpPlayId && inlineYtState.worshipMode === 'vocal');
+      const wpInstOpen = Boolean(wpPlayId && inlineYtState.worshipMode === 'inst');
+      const wpVocalFallback = active ? buildTrackSearchUrl(active, 'vocal', isKo) : '';
+      const wpInstFallback = active ? buildTrackSearchUrl(active, 'inst', isKo) : '';
 
       body.innerHTML = `
         <div class="bsfa-wp-card">
@@ -987,18 +1042,22 @@
             <h2 class="bsfa-wp-hymn-title">${esc(active.title)}</h2>
             ${active.reason ? `<p class="bsfa-wp-lead">${esc(active.reason)}</p>` : ''}
             <div class="bsfa-wp-cta-row">
-              ${wpYtId ? `
-                <button type="button" class="bsfa-wp-primary-cta" id="bsfa-wp-hymn-inline-toggle" aria-expanded="${wpInlineOpen}">
-                  ${wpInlineOpen ? (isKo ? '⏹ 플레이어 닫기' : '⏹ Close Player') : (isKo ? '▶ 앱에서 바로 듣기' : '▶ Play Here')}
+              ${wpTracks.vocal ? `
+                <button type="button" class="bsfa-wp-primary-cta${wpVocalOpen ? ' is-playing' : ''}" data-bsfa-wp-play="vocal" aria-expanded="${wpVocalOpen}">
+                  ${wpVocalOpen ? (isKo ? '⏹ 닫기' : '⏹ Close') : (isKo ? '🎤 찬양 듣기 (노래)' : '🎤 With Vocals')}
                 </button>
-                <a class="bsfa-hymn-yt-link-sec" href="${esc(wpYtUrl)}" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
               ` : `
-                <a class="bsfa-wp-primary-cta" href="${esc(wpYtUrl)}" target="_blank" rel="noopener noreferrer">
-                  ▶ ${isKo ? 'YouTube 반주 듣기' : 'Listen on YouTube'}
-                </a>
+                <a class="bsfa-wp-primary-cta" href="${esc(wpVocalFallback)}" target="_blank" rel="noopener noreferrer">🎤 ${isKo ? '찬양 듣기 ↗' : 'With Vocals ↗'}</a>
+              `}
+              ${wpTracks.inst ? `
+                <button type="button" class="bsfa-wp-secondary-cta${wpInstOpen ? ' is-playing' : ''}" data-bsfa-wp-play="inst" aria-expanded="${wpInstOpen}">
+                  ${wpInstOpen ? (isKo ? '⏹ 닫기' : '⏹ Close') : (isKo ? '🎹 반주 (MR · 악보)' : '🎹 Instrumental (MR)')}
+                </button>
+              ` : `
+                <a class="bsfa-wp-secondary-cta" href="${esc(wpInstFallback)}" target="_blank" rel="noopener noreferrer">🎹 ${isKo ? '반주 (MR) ↗' : 'Instrumental ↗'}</a>
               `}
             </div>
-            ${wpYtId && wpInlineOpen ? buildInlineYtPlayerHtml(wpYtId, active.title || 'Hymn', isKo, 'data-bsfa-yt-wp-close') : ''}
+            ${wpPlayId ? buildInlineYtPlayerHtml(wpPlayId, active.title || 'Hymn', isKo, 'data-bsfa-yt-wp-close') : ''}
             ${options.length > 1 ? `
               <div class="bsfa-hymn-alts" style="margin-top:14px;">
                 ${options.map((opt, idx) => `
@@ -1028,22 +1087,30 @@
           renderWorshipStep();
         });
       });
-      body.querySelector('#bsfa-wp-hymn-inline-toggle')?.addEventListener('click', () => {
-        if (!wpYtId) return;
-        if (inlineYtState.worshipOpenId === wpYtId) {
-          BSFA_AudioBus.stopAllYoutube();
-          inlineYtState.worshipOpenId = null;
-        } else {
-          BSFA_AudioBus.stopTtsBeforeHymn();
-          BSFA_AudioBus.stopAllYoutube();
-          inlineYtState.studyOpenId = null;
-          inlineYtState.worshipOpenId = wpYtId;
-        }
-        renderWorshipStep();
+      body.querySelectorAll('[data-bsfa-wp-play]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.bsfaWpPlay;
+          const vid = mode === 'vocal' ? wpTracks.vocal : wpTracks.inst;
+          if (!vid) return;
+          if (inlineYtState.worshipOpenId === vid && inlineYtState.worshipMode === mode) {
+            BSFA_AudioBus.stopAllYoutube();
+            inlineYtState.worshipOpenId = null;
+            inlineYtState.worshipMode = null;
+          } else {
+            BSFA_AudioBus.stopTtsBeforeHymn();
+            BSFA_AudioBus.stopAllYoutube();
+            inlineYtState.studyOpenId = null;
+            inlineYtState.studyMode = null;
+            inlineYtState.worshipOpenId = vid;
+            inlineYtState.worshipMode = mode;
+          }
+          renderWorshipStep();
+        });
       });
       body.querySelector('[data-bsfa-yt-wp-close]')?.addEventListener('click', () => {
         BSFA_AudioBus.stopAllYoutube();
         inlineYtState.worshipOpenId = null;
+        inlineYtState.worshipMode = null;
         renderWorshipStep();
       });
       const wpInp = body.querySelector('#bsfa-wp-hymn-search');
