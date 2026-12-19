@@ -1255,12 +1255,12 @@
         bookOrder: state.selectedBookOrder,
         lang: state.lang,
         qtSession: state.qtSession,
-        bsfaFromApp: !opts.isBoot
+        bsfaFromApp: Boolean(!opts.isBoot || opts.seedHomeFloor)
       };
       if (!opts.fromPopstate) {
         try {
           const isSameStudy = wasInReader && prevStudyId && prevStudyId === study.id;
-          if (opts.replaceState || opts.replaceOverlay || isSameStudy) {
+          if ((opts.replaceState || opts.replaceOverlay || isSameStudy) && !opts.seedHomeFloor) {
             history.replaceState(navState, '', url.toString());
           } else {
             history.pushState(navState, '', url.toString());
@@ -1611,8 +1611,8 @@
       const tln = document.getElementById('lbl-top-next');
       if (tp) tp.disabled = prevDis;
       if (tn) tn.disabled = nextDis;
-      if (tlp) tlp.textContent = state.qtSession ? (state.lang === 'km' ? '이전 Q.T.' : 'Prev Q.T.') : (state.lang === 'km' ? '이전 말씀' : 'Previous');
-      if (tln) tln.textContent = state.qtSession ? (state.lang === 'km' ? '다음 Q.T.' : 'Next Q.T.') : (state.lang === 'km' ? '다음 말씀' : 'Next');
+      if (tlp) tlp.textContent = state.qtSession ? (state.lang === 'km' ? '이전 본문' : 'Prev Passage') : (state.lang === 'km' ? '이전 말씀' : 'Previous');
+      if (tln) tln.textContent = state.qtSession ? (state.lang === 'km' ? '다음 본문' : 'Next Passage') : (state.lang === 'km' ? '다음 말씀' : 'Next');
       ['dock-leader', 'dock-bookmark', 'dock-share', 'dock-print'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.disabled = !hasStudy;
@@ -1841,59 +1841,110 @@
       } catch (_) {}
     }, 900);
 
+    // Centralized P2 History & Overlay Stack Helpers (Android Edge-Swipe / Mobile Back safe)
+    window._bsfaIgnorePopstateCount = window._bsfaIgnorePopstateCount || 0;
+    window.bsfaPushOverlay = function bsfaPushOverlay(name) {
+      if (!name) return;
+      try {
+        if (!history.state || history.state.bsfaOverlay !== name) {
+          history.pushState({ bsfaOverlay: name, bsfaFromApp: true }, '');
+        }
+      } catch (_) {}
+    };
+    window.bsfaPopOverlayIfTop = function bsfaPopOverlayIfTop(name, fromPopstate) {
+      if (fromPopstate || !name) return;
+      try {
+        if (history.state && history.state.bsfaOverlay === name && !history.state.bsfaSentinel) {
+          window._bsfaIgnorePopstateCount = (window._bsfaIgnorePopstateCount || 0) + 1;
+          setTimeout(() => {
+            if (window._bsfaIgnorePopstateCount > 0) window._bsfaIgnorePopstateCount -= 1;
+          }, 400);
+          history.back();
+        }
+      } catch (_) {
+        if (window._bsfaIgnorePopstateCount > 0) window._bsfaIgnorePopstateCount -= 1;
+      }
+    };
+    window.bsfaCloseTopActiveOverlay = function bsfaCloseTopActiveOverlay(fromPopstate) {
+      const checks = [
+        ['qt-blessing-modal', () => window.closeQtBlessingModal && window.closeQtBlessingModal(fromPopstate)],
+        ['bsfa-global-search-modal', () => window.closeGlobalSearch && window.closeGlobalSearch(fromPopstate)],
+        ['bible-drawer-backdrop', () => window.closeBibleDrawer && window.closeBibleDrawer(fromPopstate)],
+        ['notes-drawer-backdrop', () => window.closeNotesDrawer && window.closeNotesDrawer(fromPopstate)],
+        ['bsfa-worship-modal', () => window.closeWorshipMode && window.closeWorshipMode(fromPopstate)],
+        ['about-info-modal', () => window.closeAboutModal && window.closeAboutModal(fromPopstate)],
+        ['qt-float-backdrop', () => window.closeQtFloatSheet && window.closeQtFloatSheet(fromPopstate)],
+        ['left-nav-drawer-backdrop', () => window.closeLeftDrawer && window.closeLeftDrawer(fromPopstate)]
+      ];
+      for (const [elId, closer] of checks) {
+        const el = document.getElementById(elId);
+        if (el && !el.classList.contains('hidden')) {
+          closer();
+          return true;
+        }
+      }
+      return false;
+    };
+    window.navigateBackOneStep = function navigateBackOneStep() {
+      // 1. Active overlay first
+      if (window.bsfaCloseTopActiveOverlay(false)) return;
+
+      // 2. Book chapters -> Home
+      const inLibBookView = !document.getElementById('view-library')?.classList.contains('hidden') && state.selectedBookOrder != null;
+      if (inLibBookView) {
+        if (history.state && history.state.bsfaView === 'book' && history.state.bsfaFromApp && !history.state.bsfaSentinel) {
+          try { history.back(); return; } catch (_) {}
+        }
+        state.selectedBookOrder = null;
+        try {
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete('id'); cleanUrl.searchParams.delete('qt'); cleanUrl.searchParams.delete('qdate');
+          history.replaceState({ bsfaView: 'home', bsfaSentinel: true }, '', cleanUrl.pathname + cleanUrl.search);
+        } catch (_) {}
+        renderLibrary();
+        return;
+      }
+
+      // 3. Reader / Q.T. -> previous in-app view (Book Chapters or Home) without wiping stack
+      const wasQt = !!state.qtSession;
+      if (wasQt && typeof flushAnyOpenNoteInputs === 'function') flushAnyOpenNoteInputs();
+      if (history.state && history.state.bsfaView === 'reader' && history.state.bsfaFromApp && !history.state.bsfaSentinel) {
+        try { history.back(); return; } catch (_) {}
+      }
+
+      if (wasQt) {
+        state.qtSession = null;
+        state.selectedBookOrder = null;
+      }
+      try {
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete('id'); cleanUrl.searchParams.delete('qt'); cleanUrl.searchParams.delete('qdate');
+        const nextView = (!wasQt && state.selectedBookOrder != null)
+          ? { bsfaView: 'book', bookOrder: state.selectedBookOrder, mode: state.mode, bsfaFromApp: true }
+          : { bsfaView: 'home', bsfaSentinel: true };
+        history.replaceState(nextView, '', cleanUrl.pathname + cleanUrl.search);
+      } catch (_) {}
+      renderLibrary();
+    };
+
     document.getElementById('btn-home').onclick = () => {
       state.selectedBookOrder = null;
+      state.qtSession = null;
       state.showBookmarksOnly = false;
       state.searchQuery = '';
       document.getElementById('search-input').value = '';
       try {
         const cleanUrl = new URL(window.location.href);
         cleanUrl.searchParams.delete('id'); cleanUrl.searchParams.delete('qt'); cleanUrl.searchParams.delete('qdate');
-        history.replaceState({ bsfaView: 'home' }, '', cleanUrl.pathname + cleanUrl.search);
+        if (!history.state || history.state.bsfaView !== 'home') {
+          history.pushState({ bsfaView: 'home', bsfaFromApp: true }, '', cleanUrl.pathname + cleanUrl.search);
+        }
       } catch (_) {}
       renderLibrary();
     };
 
     document.getElementById('btn-back-library').onclick = () => {
-      const inLibBookView = !document.getElementById('view-library')?.classList.contains('hidden') && state.selectedBookOrder != null;
-      if (inLibBookView) {
-        if (history.state && history.state.bsfaView === 'book' && history.state.bsfaFromApp) {
-          try { history.back(); return; } catch (_) {}
-        }
-        state.selectedBookOrder = null;
-        try {
-          const cleanUrl = new URL(window.location.href);
-          cleanUrl.searchParams.delete('id');
-          history.replaceState({ bsfaView: 'home' }, '', cleanUrl.pathname + cleanUrl.search);
-        } catch (_) {}
-        renderLibrary();
-        return;
-      }
-      const wasQt = !!state.qtSession;
-      if (wasQt && typeof flushAnyOpenNoteInputs === 'function') flushAnyOpenNoteInputs();
-      if (wasQt) {
-        state.qtSession = null;
-        state.selectedBookOrder = null;
-        try {
-          const cleanUrl = new URL(window.location.href);
-          cleanUrl.searchParams.delete('id'); cleanUrl.searchParams.delete('qt'); cleanUrl.searchParams.delete('qdate');
-          history.replaceState({ bsfaView: 'home' }, '', cleanUrl.pathname + cleanUrl.search);
-        } catch (_) {}
-        renderLibrary();
-        return;
-      }
-      if (history.state && history.state.bsfaView === 'reader' && history.state.bsfaFromApp) {
-        try { history.back(); return; } catch (_) {}
-      }
-      try {
-        const cleanUrl = new URL(window.location.href);
-        cleanUrl.searchParams.delete('id'); cleanUrl.searchParams.delete('qt'); cleanUrl.searchParams.delete('qdate');
-        const nextView = state.selectedBookOrder != null
-          ? { bsfaView: 'book', bookOrder: state.selectedBookOrder, mode: state.mode }
-          : { bsfaView: 'home' };
-        history.replaceState(nextView, '', cleanUrl.pathname + cleanUrl.search);
-      } catch (_) {}
-      renderLibrary();
+      window.navigateBackOneStep();
     };
 
     document.getElementById('btn-bookmarks-filter').onclick = () => {

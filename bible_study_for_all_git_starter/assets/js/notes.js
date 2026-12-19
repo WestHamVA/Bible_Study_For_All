@@ -517,8 +517,8 @@
 
       const wasHidden = bd.classList.contains('hidden');
       bd.classList.remove('hidden');
-      if (wasHidden && (!history.state || history.state.bsfaOverlay !== 'notes')) {
-        try { history.pushState({ bsfaOverlay: 'notes' }, ''); } catch (_) {}
+      if (wasHidden && typeof window.bsfaPushOverlay === 'function') {
+        window.bsfaPushOverlay('notes');
       }
 
       // v1.6.4 RC7: When opened from an active Q.T. screen, jump straight into today's prebuilt Q.T. note for that exact plan (매일성경 / 생명의 삶)
@@ -528,9 +528,15 @@
         const qtPlan = sess.plan || 'living_life';
         const todayKey = sess.date || getDailyQtDateKey();
         const v2 = loadNotesV2();
-        const existingQt = v2.notes
+        const matchingQt = v2.notes
           .filter(n => n.type === 'qt' && n.date === todayKey && (n.plan === qtPlan || (!n.plan && qtPlan === 'living_life')) && ((n.text || '').trim() || n.completedAt))
-          .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')))[0];
+          .sort((a, b) => {
+            const aHasText = String(a.text || '').trim().length > 0 ? 1 : 0;
+            const bHasText = String(b.text || '').trim().length > 0 ? 1 : 0;
+            if (bHasText !== aHasText) return bHasText - aHasText;
+            return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
+          });
+        const existingQt = matchingQt[0];
         if (existingQt) {
           notesState.draftNote = null;
           notesState.viewingNoteId = existingQt.id;
@@ -577,8 +583,8 @@
       notesState.viewingNoteId = noteId || null;
       const wasHidden = bd.classList.contains('hidden');
       bd.classList.remove('hidden');
-      if (wasHidden && (!history.state || history.state.bsfaOverlay !== 'notes')) {
-        try { history.pushState({ bsfaOverlay: 'notes' }, ''); } catch (_) {}
+      if (wasHidden && typeof window.bsfaPushOverlay === 'function') {
+        window.bsfaPushOverlay('notes');
       }
       renderNotesDrawer();
     };
@@ -586,6 +592,10 @@
     let bsfaIgnoreNextPopstate = false;
 
     function flushAnyOpenNoteInputs() {
+      const detailTa = document.getElementById('notes-detail-textarea');
+      if (detailTa && typeof detailTa._bsfaFlush === 'function') {
+        try { detailTa._bsfaFlush(); } catch (_) {}
+      }
       const qtTa = document.getElementById('qt-today-textarea');
       if (qtTa && qtTa.dataset.bsfaDirty === '1') {
         saveTodayQtTextImmediate(qtTa.value, null, qtTa);
@@ -604,9 +614,8 @@
       if (!bd || bd.classList.contains('hidden')) return;
       notesState.viewingNoteId = null; notesState.pickerMode = null; notesState.pickerBookOrder = null; notesState.pickerStudyMode = null;
       bd.classList.add('hidden');
-      if (!fromPopstate && history.state && history.state.bsfaOverlay === 'notes') {
-        bsfaIgnoreNextPopstate = true;
-        try { history.back(); } catch (_) { bsfaIgnoreNextPopstate = false; }
+      if (typeof window.bsfaPopOverlayIfTop === 'function') {
+        window.bsfaPopOverlayIfTop('notes', fromPopstate);
       }
     }
 
@@ -674,11 +683,7 @@
         ? `📅 날짜: ${todayStr}\n📖 본문: ${refLabel || '(본문을 입력하세요)'} (${planName})\n\n✨ 와닿은 말씀:\n\n\n🙏 적용 및 기도:\n`
         : `📅 Date: ${todayStr}\n📖 Passage: ${refLabel || '(Enter passage)'} (${planName})\n\n✨ Key Verse & Reflection:\n\n\n🙏 Application & Prayer:\n`;
       openDraftEditorFromPreset({
-        id: (() => {
-          const canonicalId = typeof getQtNoteRecordId === 'function' ? getQtNoteRecordId(plan, todayStr) : `qt_${plan}_${todayStr}`;
-          const hasCanonical = loadNotesV2().notes.some(n => n.id === canonicalId && (n.text || '').trim());
-          return hasCanonical ? `qt_${plan}_${todayStr}_${ts}_${rnd}` : canonicalId;
-        })(),
+        id: (typeof getQtNoteRecordId === 'function' ? getQtNoteRecordId(plan, todayStr) : `qt_${plan}_${todayStr}`),
         type: 'qt',
         plan,
         date: todayStr,
@@ -1082,7 +1087,12 @@
       bodyEl.appendChild(titleInputEl);
 
       const ta = document.createElement('textarea');
+      ta.id = 'notes-detail-textarea';
       ta.className = 'notes-textarea';
+      ta.dataset.bsfaNoteId = note.id || '';
+      ta.dataset.bsfaNoteType = note.type || '';
+      ta.dataset.bsfaNotePlan = note.plan || '';
+      ta.dataset.bsfaNoteDate = note.date || '';
       ta.style.minHeight = '195px';
       ta.maxLength = NOTE_MAX_CHARS;
       ta.value = note.text || '';
@@ -1114,6 +1124,7 @@
           updatedAt: new Date().toISOString()
         };
         upsertNoteV2(payload);
+        ta.dataset.bsfaDirty = '';
         if (payload.type === 'qt') {
           if (typeof syncAllQtTextareas === 'function') syncAllQtTextareas(payload.text, ta);
           if (typeof window.__bsfaSyncQtDraftCache === 'function') {
@@ -1125,9 +1136,20 @@
         return true;
       };
 
+      ta._bsfaFlush = () => {
+        if (ta.dataset.bsfaDirty === '1' || (ta.value || '').trim() !== (note.text || '').trim()) {
+          persistNote(false);
+        }
+      };
       ['input', 'compositionend', 'change'].forEach(ev => {
-        ta.addEventListener(ev, () => persistNote(false));
-        titleInputEl.addEventListener(ev, () => persistNote(false));
+        ta.addEventListener(ev, () => {
+          ta.dataset.bsfaDirty = '1';
+          persistNote(false);
+        });
+        titleInputEl.addEventListener(ev, () => {
+          ta.dataset.bsfaDirty = '1';
+          persistNote(false);
+        });
       });
       bodyEl.appendChild(ta);
       updateCharCount();
@@ -1822,19 +1844,20 @@
         if (!m) return;
         const wasHidden = m.classList.contains('hidden');
         m.classList.remove('hidden');
-        if (wasHidden && (!history.state || history.state.bsfaOverlay !== 'about')) {
-          try { history.pushState({ bsfaOverlay: 'about' }, ''); } catch (_) {}
+        if (wasHidden && typeof window.bsfaPushOverlay === 'function') {
+          window.bsfaPushOverlay('about');
         }
       }
       function closeAboutModal(fromPopstate) {
         const m = document.getElementById('about-info-modal');
         if (!m || m.classList.contains('hidden')) return;
         m.classList.add('hidden');
-        if (!fromPopstate && history.state && history.state.bsfaOverlay === 'about') {
-          bsfaIgnoreNextPopstate = true;
-          try { history.back(); } catch (_) { bsfaIgnoreNextPopstate = false; }
+        if (typeof window.bsfaPopOverlayIfTop === 'function') {
+          window.bsfaPopOverlayIfTop('about', fromPopstate);
         }
       }
+      window.closeAboutModal = closeAboutModal;
+      window.closeNotesDrawer = closeNotesDrawer;
       document.getElementById('btn-about-info')?.addEventListener('click', openAboutModal);
       document.getElementById('btn-close-about-modal')?.addEventListener('click', () => closeAboutModal(false));
       document.getElementById('about-info-modal')?.addEventListener('click', (e) => {
@@ -1849,31 +1872,20 @@
         if (document.visibilityState === 'hidden') flushAnyOpenNoteInputs();
       });
 
-      // v7.5 App-wide Mobile Hardware Back / iOS Edge-Swipe Navigation:
-      // Overlays (Bible/Notes/About) -> Reader -> Book Chapters -> Library Home
+      // v0.0.5 App-wide Mobile Hardware Back / Android & iOS Edge-Swipe Navigation:
+      // Active Overlay (Blessing / Search / Bible / Notes / Worship / About / Q.T. Sheet / Left Nav) -> Reader / Q.T. -> Book Chapters -> Library Home
       window.addEventListener('popstate', async (e) => {
+        if (window._bsfaIgnorePopstateCount > 0) {
+          window._bsfaIgnorePopstateCount -= 1;
+          return;
+        }
         if (bsfaIgnoreNextPopstate) {
           bsfaIgnoreNextPopstate = false;
           return;
         }
-        const bibleBd = document.getElementById('bible-drawer-backdrop');
-        const notesBd = document.getElementById('notes-drawer-backdrop');
-        const aboutMd = document.getElementById('about-info-modal');
-        let closedOverlay = false;
-
-        if (bibleBd && !bibleBd.classList.contains('hidden') && window.closeBibleDrawer) {
-          window.closeBibleDrawer(true);
-          closedOverlay = true;
+        if (typeof window.bsfaCloseTopActiveOverlay === 'function' && window.bsfaCloseTopActiveOverlay(true)) {
+          return;
         }
-        if (notesBd && !notesBd.classList.contains('hidden')) {
-          closeNotesDrawer(true);
-          closedOverlay = true;
-        }
-        if (aboutMd && !aboutMd.classList.contains('hidden')) {
-          closeAboutModal(true);
-          closedOverlay = true;
-        }
-        if (closedOverlay) return;
 
         const st = e.state || {};
         const inReader = !document.getElementById('view-reader').classList.contains('hidden');
@@ -1901,8 +1913,10 @@
           return;
         }
 
-        // Default: Library Home (close Reader if open, clear selectedBookOrder)
-        if (inReader || state.selectedBookOrder !== null) {
+        // Default: Library Home (close Reader/Q.T. if open, clear selectedBookOrder)
+        if (inReader || state.selectedBookOrder !== null || state.qtSession) {
+          if (state.qtSession && typeof flushAnyOpenNoteInputs === 'function') flushAnyOpenNoteInputs();
+          state.qtSession = null;
           state.selectedBookOrder = null;
           await renderLibrary();
         }

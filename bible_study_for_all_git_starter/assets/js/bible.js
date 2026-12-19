@@ -736,8 +736,8 @@
       const bd = document.getElementById('bible-drawer-backdrop');
       const wasHidden = bd.classList.contains('hidden');
       bd.classList.remove('hidden');
-      if (wasHidden && (!history.state || history.state.bsfaOverlay !== 'bible')) {
-        try { history.pushState({ bsfaOverlay: 'bible' }, ''); } catch (_) {}
+      if (wasHidden && typeof window.bsfaPushOverlay === 'function') {
+        window.bsfaPushOverlay('bible');
       }
       renderBibleDrawer();
     }
@@ -986,8 +986,8 @@
       window.closeBibleDrawer = (fromPopstate) => {
         if (!backdrop || backdrop.classList.contains('hidden')) return;
         backdrop.classList.add('hidden');
-        if (!fromPopstate && history.state && history.state.bsfaOverlay === 'bible') {
-          try { history.back(); } catch (_) {}
+        if (typeof window.bsfaPopOverlayIfTop === 'function') {
+          window.bsfaPopOverlayIfTop('bible', fromPopstate);
         }
       };
       document.getElementById('btn-close-bible-drawer')?.addEventListener('click', () => window.closeBibleDrawer(false));

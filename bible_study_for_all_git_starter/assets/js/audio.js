@@ -1349,6 +1349,7 @@
   }
 
   function startBiblePlaybackAt(vIdx, cIdx) {
+    try { window.dispatchEvent(new CustomEvent('bsfa:tts-start')); } catch (_) {}
     if (!bibleAudio.verses.length) scanBibleDrawerVerses();
     if (!bibleAudio.verses.length) return;
 

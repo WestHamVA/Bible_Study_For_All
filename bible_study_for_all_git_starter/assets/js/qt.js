@@ -638,13 +638,24 @@
       const isActiveContext = (plan === activePlan && dateKey === activeDateKey);
       if (!isActiveContext) return stored || '';
 
+      const isElVisible = (el) => !!(el && !el.classList.contains('hidden') && !el.closest('.hidden') && el.offsetParent !== null);
+      const detailEl = document.getElementById('notes-detail-textarea');
+      const detailMatchesQt = !!(
+        detailEl &&
+        isElVisible(detailEl) &&
+        detailEl.dataset.bsfaNoteType === 'qt' &&
+        (!detailEl.dataset.bsfaNoteDate || detailEl.dataset.bsfaNoteDate === dateKey) &&
+        (!detailEl.dataset.bsfaNotePlan || detailEl.dataset.bsfaNotePlan === plan)
+      );
       const inEl = document.getElementById('qt-inline-textarea');
       const drEl = document.getElementById('qt-today-textarea');
       const mdEl = document.getElementById('qt-blessing-textarea');
-      const mdVisible = !!(mdEl && !mdEl.classList.contains('hidden'));
+      const mdVisible = isElVisible(mdEl);
+      const inVisible = isElVisible(inEl);
+      const drVisible = isElVisible(drEl);
       const candidates = mdVisible
-        ? [mdEl.value, inEl ? inEl.value : '', drEl ? drEl.value : '', stored]
-        : [inEl ? inEl.value : '', drEl ? drEl.value : '', mdEl ? mdEl.value : '', stored];
+        ? [mdEl.value, detailMatchesQt ? detailEl.value : '', inVisible ? inEl.value : '', drVisible ? drEl.value : '', stored]
+        : [detailMatchesQt ? detailEl.value : '', inVisible ? inEl.value : '', drVisible ? drEl.value : '', stored];
       return candidates.find(v => String(v || '').trim().length > 0) || stored || '';
     }
 
@@ -990,7 +1001,11 @@
         }
         if (shareBtn) shareBtn.textContent = isKo ? '↗ Q.T. 나누기' : '↗ Share Q.T.';
         if (closeBtn) closeBtn.textContent = isKo ? '아멘' : 'Amen';
-        if (modal) modal.classList.remove('hidden');
+        if (modal) {
+          const wasHidden = modal.classList.contains('hidden');
+          modal.classList.remove('hidden');
+          if (wasHidden && typeof window.bsfaPushOverlay === 'function') window.bsfaPushOverlay('qt-blessing');
+        }
       }
 
       if (toggleEditBtn && modalTa && previewEl) {
@@ -1070,6 +1085,7 @@
 
       if (finishBtn) {
         finishBtn.addEventListener('click', () => {
+          if (typeof flushAnyOpenNoteInputs === 'function') flushAnyOpenNoteInputs();
           const sess = state.qtSession;
           const plan = (sess && sess.plan) || getActiveQtPlan();
           const todayKey = (sess && sess.date) || getDailyQtDateKey();
@@ -1084,7 +1100,11 @@
             const anchor = primaryStudy ? extractScriptureAnchor(primaryStudy) : {};
             const nid = getQtNoteRecordId(plan, todayKey);
             const v2 = loadNotesV2();
-            const existing = v2.notes.find(n => n.id === nid) || {};
+            const matchingNonEmpty = v2.notes
+              .filter(n => n.type === 'qt' && n.date === todayKey && (n.plan === plan || (!n.plan && plan === 'living_life')) && String(n.text || '').trim())
+              .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')))[0];
+            const existing = v2.notes.find(n => n.id === nid) || matchingNonEmpty || {};
+            const bestText = preservedText || (matchingNonEmpty && matchingNonEmpty.text) || existing.text || '';
             upsertNoteV2({
               id: nid,
               type: 'qt',
@@ -1096,7 +1116,7 @@
               chapter: anchor.chapter || existing.chapter || null,
               verseRange: (sess && sess.refLabel) || anchor.verseRange || existing.verseRange || '',
               title: (sess && sess.refLabel) || existing.title || (primaryStudy && primaryStudy.label) || todayKey,
-              text: preservedText || existing.text || '',
+              text: bestText,
               completedAt: existing.completedAt || new Date().toISOString(),
               updatedAt: new Date().toISOString()
             });
@@ -1119,9 +1139,14 @@
         });
       }
 
-      const closeModal = () => modal && modal.classList.add('hidden');
-      if (closeBtn) closeBtn.addEventListener('click', closeModal);
-      if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+      const closeModal = (fromPopstate) => {
+        if (!modal || modal.classList.contains('hidden')) return;
+        modal.classList.add('hidden');
+        if (typeof window.bsfaPopOverlayIfTop === 'function') window.bsfaPopOverlayIfTop('qt-blessing', fromPopstate);
+      };
+      if (closeBtn) closeBtn.addEventListener('click', () => closeModal(false));
+      if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(false); });
       window.openQtBlessingModal = showBlessing;
+      window.closeQtBlessingModal = closeModal;
     })();
 
