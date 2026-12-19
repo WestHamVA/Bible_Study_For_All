@@ -1018,75 +1018,61 @@
 
     if (step === 0) {
       const resolved = currentHymnState.resolved;
-      const options = resolved?.options || [];
-      const activeIdx = Math.min(currentHymnState.selectedIdx, Math.max(0, options.length - 1));
-      const active = options[activeIdx] || null;
-      const badge = active ? formatHymnBadge(active, lang) : '';
+      const defaultRecommended = isKo
+        ? {
+            number: 393,
+            legacyNumber: 447,
+            title: '오 신실하신 주',
+            reason: '변함없는 하나님의 신실하심과 은혜를 함께 고백하며 가정예배를 시작합니다.',
+            youtubeQuery: '새찬송가 393장 오 신실하신 주 반주'
+          }
+        : {
+            number: 32,
+            legacyNumber: null,
+            title: 'Great Is Thy Faithfulness',
+            reason: 'Begin family worship together praising God’s unchanging faithfulness.',
+            youtubeQuery: 'Great Is Thy Faithfulness hymn instrumental'
+          };
+      const active = resolved?.primary || resolved?.options?.[0] || defaultRecommended;
+      const badge = formatHymnBadge(active, lang);
       const wpTracks = resolveHymnTracks(active, lang);
       const wpPlayId = inlineYtState.worshipMode === 'vocal'
         ? (wpTracks.vocal && inlineYtState.worshipOpenId === wpTracks.vocal ? wpTracks.vocal : null)
         : (inlineYtState.worshipMode === 'inst' && wpTracks.inst && inlineYtState.worshipOpenId === wpTracks.inst ? wpTracks.inst : null);
       const wpVocalOpen = Boolean(wpPlayId && inlineYtState.worshipMode === 'vocal');
       const wpInstOpen = Boolean(wpPlayId && inlineYtState.worshipMode === 'inst');
-      const wpVocalFallback = active ? buildTrackSearchUrl(active, 'vocal', isKo) : '';
-      const wpInstFallback = active ? buildTrackSearchUrl(active, 'inst', isKo) : '';
+      const wpVocalFallback = buildTrackSearchUrl(active, 'vocal', isKo);
+      const wpInstFallback = buildTrackSearchUrl(active, 'inst', isKo);
 
       body.innerHTML = `
         <div class="bsfa-wp-card">
           <div class="bsfa-wp-step-kicker">${isKo ? 'STEP 1 · 여는 찬송' : 'STEP 1 · OPENING HYMN'}</div>
-          ${active ? `
-            <div class="bsfa-hymn-chips" style="margin-bottom:10px;">
-              ${badge ? `<span class="bsfa-hymn-num-chip">${esc(badge)}</span>` : ''}
-              ${active.legacyNumber ? `<span class="bsfa-hymn-legacy-chip">${esc(isKo ? `통일 ${active.legacyNumber}장` : `Legacy #${active.legacyNumber}`)}</span>` : ''}
-            </div>
-            <h2 class="bsfa-wp-hymn-title">${esc(active.title)}</h2>
-            ${active.reason ? `<p class="bsfa-wp-lead">${esc(active.reason)}</p>` : ''}
-            <div class="bsfa-wp-cta-row">
-              ${wpTracks.vocal ? `
-                <button type="button" class="bsfa-wp-primary-cta${wpVocalOpen ? ' is-playing' : ''}" data-bsfa-wp-play="vocal" aria-expanded="${wpVocalOpen}">
-                  ${wpVocalOpen ? (isKo ? '⏹ 닫기' : '⏹ Close') : (isKo ? '🎤 찬양 듣기 (노래)' : '🎤 With Vocals')}
-                </button>
-              ` : `
-                <a class="bsfa-wp-primary-cta" href="${esc(wpVocalFallback)}" target="_blank" rel="noopener noreferrer">🎤 ${isKo ? '찬양 듣기 ↗' : 'With Vocals ↗'}</a>
-              `}
-              ${wpTracks.inst ? `
-                <button type="button" class="bsfa-wp-secondary-cta${wpInstOpen ? ' is-playing' : ''}" data-bsfa-wp-play="inst" aria-expanded="${wpInstOpen}">
-                  ${wpInstOpen ? (isKo ? '⏹ 닫기' : '⏹ Close') : (isKo ? '🎹 반주 (MR · 악보)' : '🎹 Instrumental (MR)')}
-                </button>
-              ` : `
-                <a class="bsfa-wp-secondary-cta" href="${esc(wpInstFallback)}" target="_blank" rel="noopener noreferrer">🎹 ${isKo ? '반주 (MR) ↗' : 'Instrumental ↗'}</a>
-              `}
-            </div>
-            ${wpPlayId ? buildInlineYtPlayerHtml(wpPlayId, active.title || 'Hymn', isKo, 'data-bsfa-yt-wp-close') : ''}
-            ${options.length > 1 ? `
-              <div class="bsfa-hymn-alts" style="margin-top:14px;">
-                ${options.map((opt, idx) => `
-                  <button type="button" class="bsfa-hymn-alt-pill${idx === activeIdx ? ' active' : ''}" data-wp-hymn-opt="${idx}">
-                    ${esc(opt.number ? (isKo ? `${opt.number}장` : `#${opt.number}`) : '')} ${esc(opt.title)}
-                  </button>
-                `).join('')}
-              </div>
-            ` : ''}
-          ` : `
-            <h2 class="bsfa-wp-hymn-title">${isKo ? '함께 부를 찬송을 검색하세요' : 'Choose an Opening Hymn'}</h2>
-            <p class="bsfa-wp-lead">${isKo ? '부르고 싶은 찬송가 제목이나 장수를 입력하면 YouTube 반주를 바로 찾습니다.' : 'Search for any hymn title or number to open YouTube instrumental accompaniment.'}</p>
-          `}
-          <div class="bsfa-wp-manual-hymn">
-            <input type="text" id="bsfa-wp-hymn-search" class="bsfa-hymn-search-input" placeholder="${isKo ? '다른 찬송 검색 (예: 305장, 나 같은 죄인 살리신)...' : 'Search another hymn on YouTube...'}" />
-            <button type="button" id="bsfa-wp-hymn-go" class="bsfa-hymn-yt-btn">▶ YouTube</button>
+          <div class="bsfa-hymn-chips" style="margin-bottom:10px;">
+            ${badge ? `<span class="bsfa-hymn-num-chip">${esc(badge)}</span>` : ''}
+            ${active.legacyNumber ? `<span class="bsfa-hymn-legacy-chip">${esc(isKo ? `통일 ${active.legacyNumber}장` : `Legacy #${active.legacyNumber}`)}</span>` : ''}
           </div>
+          <h2 class="bsfa-wp-hymn-title">${esc(active.title)}</h2>
+          ${active.reason ? `<p class="bsfa-wp-lead">${esc(active.reason)}</p>` : ''}
+          <div class="bsfa-wp-cta-row">
+            ${wpTracks.vocal ? `
+              <button type="button" class="bsfa-wp-primary-cta${wpVocalOpen ? ' is-playing' : ''}" data-bsfa-wp-play="vocal" aria-expanded="${wpVocalOpen}">
+                ${wpVocalOpen ? (isKo ? '⏹ 닫기' : '⏹ Close') : (isKo ? '🎤 찬양 듣기 (노래)' : '🎤 With Vocals')}
+              </button>
+            ` : `
+              <a class="bsfa-wp-primary-cta" href="${esc(wpVocalFallback)}" target="_blank" rel="noopener noreferrer">🎤 ${isKo ? '찬양 듣기 ↗' : 'With Vocals ↗'}</a>
+            `}
+            ${wpTracks.inst ? `
+              <button type="button" class="bsfa-wp-secondary-cta${wpInstOpen ? ' is-playing' : ''}" data-bsfa-wp-play="inst" aria-expanded="${wpInstOpen}">
+                ${wpInstOpen ? (isKo ? '⏹ 닫기' : '⏹ Close') : (isKo ? '🎹 반주 (MR · 악보)' : '🎹 Instrumental (MR)')}
+              </button>
+            ` : `
+              <a class="bsfa-wp-secondary-cta" href="${esc(wpInstFallback)}" target="_blank" rel="noopener noreferrer">🎹 ${isKo ? '반주 (MR) ↗' : 'Instrumental ↗'}</a>
+            `}
+          </div>
+          ${wpPlayId ? buildInlineYtPlayerHtml(wpPlayId, active.title || 'Hymn', isKo, 'data-bsfa-yt-wp-close') : ''}
         </div>
       `;
 
-      body.querySelectorAll('[data-wp-hymn-opt]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          BSFA_AudioBus.stopAllYoutube();
-          inlineYtState.worshipOpenId = null;
-          currentHymnState.selectedIdx = Number(btn.dataset.wpHymnOpt) || 0;
-          renderOpeningHymnCard();
-          renderWorshipStep();
-        });
-      });
       body.querySelectorAll('[data-bsfa-wp-play]').forEach(btn => {
         btn.addEventListener('click', () => {
           const mode = btn.dataset.bsfaWpPlay;
@@ -1113,16 +1099,6 @@
         inlineYtState.worshipMode = null;
         renderWorshipStep();
       });
-      const wpInp = body.querySelector('#bsfa-wp-hymn-search');
-      const wpGo = body.querySelector('#bsfa-wp-hymn-go');
-      if (wpInp && wpGo) {
-        const go = () => {
-          const q = (wpInp.value || '').trim() || (isKo ? '새찬송가 반주' : 'Christian hymn instrumental');
-          window.open(buildYoutubeSearchUrl(q), '_blank', 'noopener,noreferrer');
-        };
-        wpGo.addEventListener('click', go);
-        wpInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
-      }
     } else if (step === 1) {
       const tup = getStudyPassageTuple(study);
       const bookOrder = Number(study?.bookOrder) || tup[0] || 1;
