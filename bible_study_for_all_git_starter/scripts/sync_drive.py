@@ -825,6 +825,31 @@ def sync_hymn_suggestions(root_items: list):
 
         lang_dir = HYMNS_DIR / lang
         lang_dir.mkdir(parents=True, exist_ok=True)
+        # Optional Phase 1 inline YouTube hymn map (authorized/embeddable IDs only)
+        yt_map_name = f"yt_map_{lang}.json"
+        try:
+            root_hymn_items = list_drive_children(folder["id"])
+        except Exception:
+            root_hymn_items = []
+        for item in root_hymn_items:
+            if (item.get("name") or "").strip().lower() == yt_map_name:
+                yt_sig = f"{item['id']}:{item.get('modifiedTime', '')}"
+                yt_out = HYMNS_DIR / yt_map_name
+                if sync_state.get(f"yt_map/{lang}") != yt_sig or not yt_out.exists():
+                    res = download_hymn_json(item)
+                    if res and isinstance(res[1], dict) and isinstance(res[1].get("hymns"), dict):
+                        valid_hymns = {}
+                        for k, v in res[1]["hymns"].items():
+                            vid = (v.get("ytId") if isinstance(v, dict) else v) or ""
+                            if isinstance(vid, str) and re.fullmatch(r"[A-Za-z0-9_-]{11}", vid):
+                                valid_hymns[str(k)] = v
+                        cleaned_map = dict(res[1])
+                        cleaned_map["hymns"] = valid_hymns
+                        yt_out.write_text(json.dumps(cleaned_map, ensure_ascii=False, indent=2), encoding="utf-8")
+                        sync_state[f"yt_map/{lang}"] = yt_sig
+                        print(f"[HYMNS/{lang.upper()}] Synced {yt_map_name} ({len(valid_hymns)} verified embed IDs)", flush=True)
+                break
+
         book_folders = collect_book_folders_recursive(folder["id"])
         print(f"[HYMNS/{lang.upper()}] Found {len(book_folders)} book folders", flush=True)
 
