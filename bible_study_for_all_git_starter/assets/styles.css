@@ -9237,3 +9237,54 @@ body.qt-container-mode #btn-fab-notes.notes-fab {
   background: #B5852A !important;
   border-color: rgba(250, 247, 242, 0.4) !important;
 }
+
+/* === v0.0.5 Dual Vocal (🎤 찬양) + Instrumental (🎹 반주 MR) Hymn Controls === */
+.bsfa-hymn-inst-btn {
+  background: var(--surface, #fff);
+  color: var(--accent, #2e6f56);
+  border: 1.5px solid var(--accent, #2e6f56);
+}
+.bsfa-hymn-inst-btn.is-playing,
+.bsfa-hymn-vocal-btn.is-playing {
+  background: var(--surface-2, #f1ece3);
+  color: var(--text, #1f2421);
+  border-color: var(--border, rgba(0,0,0,0.18));
+}
+.bsfa-wp-secondary-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 18px;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent, #2e6f56);
+  background: var(--surface, #fff);
+  color: var(--accent, #2e6f56);
+  font-size: 0.96rem;
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: none;
+}
+.bsfa-wp-secondary-cta.is-playing,
+.bsfa-wp-primary-cta.is-playing {
+  background: var(--surface-2, #f1ece3);
+  color: var(--text, #1f2421);
+  border-color: var(--border, rgba(0,0,0,0.18));
+}
+.bsfa-yt-legal-bar {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+.bsfa-yt-sheet-hint {
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: var(--text, #1f2421);
+}
+.bsfa-yt-legal-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
