@@ -9122,3 +9122,118 @@ html[data-contrast="high"] .bsfa-wp-tool-pill {
   border-width: 2px;
   border-color: currentColor;
 }
+
+/* ===== Phase 1: Legal-Compliant Lazy Inline YouTube Hymn Player (>=200x200px) ===== */
+.bsfa-hymn-cta-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.bsfa-hymn-inline-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--accent, #2e6f56);
+  background: var(--accent, #2e6f56);
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+.bsfa-hymn-inline-btn:hover { opacity: 0.92; }
+.bsfa-hymn-inline-btn.is-playing {
+  background: var(--surface-2, #f1ece3);
+  color: var(--text, #1f2421);
+  border-color: var(--border, rgba(0,0,0,0.16));
+}
+.bsfa-hymn-yt-link-sec {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border, rgba(0,0,0,0.16));
+  background: var(--surface, #fff);
+  color: var(--text-muted, #5c635e);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.bsfa-hymn-yt-link-sec:hover {
+  color: var(--text, #1f2421);
+  border-color: var(--accent, #2e6f56);
+}
+.bsfa-yt-inline-wrap {
+  margin-top: 12px;
+  width: 100%;
+  min-width: 200px;
+  min-height: 200px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border, rgba(0,0,0,0.12));
+  background: #000;
+}
+.bsfa-yt-iframe {
+  display: block;
+  width: 100%;
+  min-width: 200px;
+  min-height: 200px;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+.bsfa-yt-legal-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--surface-2, #f5f2eb);
+  color: var(--text-muted, #5c635e);
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+.bsfa-yt-legal-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.bsfa-yt-legal-bar a {
+  color: var(--text-muted, #5c635e);
+  text-decoration: underline;
+}
+.bsfa-yt-close-btn {
+  border: 1px solid var(--border, rgba(0,0,0,0.16));
+  background: var(--surface, #fff);
+  color: var(--text, #1f2421);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* === v0.0.5 Always-Available Floating Notes Bubble === */
+#btn-fab-notes.notes-fab {
+  display: inline-flex !important;
+  position: fixed !important;
+  right: 16px !important;
+  bottom: calc(20px + env(safe-area-inset-bottom)) !important;
+  z-index: 150 !important;
+}
+body.dock-visible #btn-fab-notes.notes-fab {
+  bottom: calc(82px + env(safe-area-inset-bottom)) !important;
+}
+body.qt-container-mode #btn-fab-notes.notes-fab {
+  background: #B5852A !important;
+  border-color: rgba(250, 247, 242, 0.4) !important;
+}
