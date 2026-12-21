@@ -385,7 +385,19 @@
             listEl.style.display = 'none';
           }
         }
-        if (okayBtn) okayBtn.textContent = isKo ? '확인 (OKAY)' : 'OKAY';
+        if (okayBtn && okayBtn.parentNode) {
+          let noteEl = document.getElementById('release-storage-note');
+          if (!noteEl) {
+            noteEl = document.createElement('p');
+            noteEl.id = 'release-storage-note';
+            noteEl.style.cssText = 'margin:0 0 14px;padding:9px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);font-size:12.5px;line-height:1.5;color:var(--text-muted);text-align:left;';
+            okayBtn.parentNode.insertBefore(noteEl, okayBtn);
+          }
+          noteEl.innerHTML = isKo
+            ? '🔒 <strong>안심하세요:</strong> 사이트는 계속 업데이트되지만 <strong>업데이트로 묵상 노트가 삭제되지 않습니다.</strong> 같은 브라우저·홈 화면 아이콘을 사용하거나 <strong>☁️ 클라우드 동기화 코드</strong>를 연결해 두시면 모든 기록이 안전하게 유지됩니다.'
+            : '🔒 <strong>Your notes stay safe:</strong> This site is continuously updated, and <strong>updates never delete your notes.</strong> Using the same browser/Home Screen icon or your <strong>☁️ Cloud Sync Code</strong> keeps everything intact.';
+          okayBtn.textContent = isKo ? '확인 (OKAY)' : 'OKAY';
+        }
       }
 
       async function checkRelease(force) {

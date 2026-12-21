@@ -260,6 +260,7 @@
     verses: [],              // [{ verseNum, el, textKm, textEm, playBtn }]
     verseIndex: 0,
     chunkIndex: 0,
+    rangeEndIndex: null,
     runToken: 0,
     activeEl: null,
     currentUtterance: null,
@@ -978,6 +979,28 @@
     return 0;
   }
 
+  function computePassageRangeEndIndex(startIdx) {
+    if (!bibleAudio.verses.length) return null;
+    if (typeof bibleState === 'undefined' || !bibleState || !bibleState.highlightEnd) return null;
+    const hlEnd = Number(bibleState.highlightEnd);
+    const hlStart = Number(bibleState.highlightStart || hlEnd);
+    if (!Number.isFinite(hlEnd) || hlEnd <= 0 || hlEnd < hlStart) return null;
+    const clampedStart = Math.max(0, Math.min(startIdx, bibleAudio.verses.length - 1));
+    const startItem = bibleAudio.verses[clampedStart];
+    if (!startItem || startItem.verseNum < hlStart || startItem.verseNum > hlEnd) {
+      return null;
+    }
+    let endIdx = -1;
+    for (let i = clampedStart; i < bibleAudio.verses.length; i += 1) {
+      if (bibleAudio.verses[i].verseNum <= hlEnd) {
+        endIdx = i;
+      } else {
+        break;
+      }
+    }
+    return endIdx >= clampedStart ? endIdx : null;
+  }
+
   function syncBibleAudioUI() {
     const bar = ensureBibleAudioBar();
     if (!bar) return;
@@ -1020,11 +1043,15 @@
         progEl.textContent = '';
       } else {
         const curVerse = bibleAudio.verses[Math.min(bibleAudio.verseIndex, bibleAudio.verses.length - 1)];
+        const boundedEndItem = (bibleAudio.rangeEndIndex !== null && bibleAudio.verses[bibleAudio.rangeEndIndex])
+          ? bibleAudio.verses[bibleAudio.rangeEndIndex]
+          : null;
         const totalVerses = bibleAudio.verses[bibleAudio.verses.length - 1].verseNum;
+        const targetEndNum = boundedEndItem ? boundedEndItem.verseNum : totalVerses;
         if (bibleAudio.playing || bibleAudio.paused) {
           progEl.textContent = isKo
-            ? `${curVerse.verseNum}절 / ${totalVerses}절`
-            : `v.${curVerse.verseNum} / ${totalVerses}`;
+            ? `${curVerse.verseNum}절 / ${targetEndNum}절`
+            : `v.${curVerse.verseNum} / ${targetEndNum}`;
         } else {
           progEl.textContent = isKo ? `총 ${totalVerses}절` : `${totalVerses} verses`;
         }
@@ -1084,6 +1111,7 @@
     bibleAudio.paused = false;
     bibleAudio.verseIndex = 0;
     bibleAudio.chunkIndex = 0;
+    bibleAudio.rangeEndIndex = null;
     clearActiveHighlight();
     syncBibleAudioUI();
   }
@@ -1149,7 +1177,10 @@
     const rate = bibleAudio.rate;
     let queued = 0;
 
-    for (let v = startVerseIdx; v < bibleAudio.verses.length && queued < PREFETCH_AHEAD_COUNT; v += 1) {
+    const maxVerseIdx = (bibleAudio.rangeEndIndex !== null && bibleAudio.rangeEndIndex >= startVerseIdx)
+      ? Math.min(bibleAudio.rangeEndIndex, bibleAudio.verses.length - 1)
+      : (bibleAudio.verses.length - 1);
+    for (let v = startVerseIdx; v <= maxVerseIdx && queued < PREFETCH_AHEAD_COUNT; v += 1) {
       const txt = getVerseSpokenText(bibleAudio.verses[v]);
       if (!txt) continue;
       const chunks = chunkTextBySentence(txt, MAX_CHUNK_CHARS);
@@ -1163,18 +1194,22 @@
 
   function advanceAfterVerseChunk(vIdx, cIdx, chunksLen, token) {
     if (token !== bibleAudio.runToken) return;
+    const boundedEnd = (bibleAudio.rangeEndIndex !== null && bibleAudio.rangeEndIndex < bibleAudio.verses.length)
+      ? bibleAudio.rangeEndIndex
+      : null;
+    const lastVerseIdx = boundedEnd !== null ? boundedEnd : (bibleAudio.verses.length - 1);
     if (cIdx + 1 < chunksLen) {
       speakBibleVerseChunk(vIdx, cIdx + 1, token, false);
-    } else if (vIdx + 1 < bibleAudio.verses.length) {
+    } else if (vIdx + 1 <= lastVerseIdx) {
       speakBibleVerseChunk(vIdx + 1, 0, token, false);
-    } else if (bibleAudio.autoNext && typeof window.stepBibleChapter === 'function') {
+    } else if (boundedEnd === null && bibleAudio.autoNext && typeof window.stepBibleChapter === 'function') {
       const advanced = window.stepBibleChapter(1);
       if (advanced) {
         Promise.resolve(advanced).then(() => {
           if (token !== bibleAudio.runToken) return;
           scanBibleDrawerVerses();
           if (bibleAudio.verses.length > 0) {
-            startBiblePlaybackAt(0, 0);
+            startBiblePlaybackAt(0, 0, { forceFullChapter: true });
           } else {
             stopBibleAudio();
           }
@@ -1187,6 +1222,7 @@
       bibleAudio.paused = false;
       bibleAudio.verseIndex = 0;
       bibleAudio.chunkIndex = 0;
+      bibleAudio.rangeEndIndex = null;
       clearActiveHighlight();
       syncBibleAudioUI();
     } else {
@@ -1194,6 +1230,7 @@
       bibleAudio.paused = false;
       bibleAudio.verseIndex = 0;
       bibleAudio.chunkIndex = 0;
+      bibleAudio.rangeEndIndex = null;
       clearActiveHighlight();
       syncBibleAudioUI();
     }
@@ -1348,10 +1385,16 @@
     speakWithWebSpeech(chunkText, langCode, clampedV, clampedC, chunks.length, token, needsCancelFirst, false);
   }
 
-  function startBiblePlaybackAt(vIdx, cIdx) {
+  function startBiblePlaybackAt(vIdx, cIdx, opts) {
     try { window.dispatchEvent(new CustomEvent('bsfa:tts-start')); } catch (_) {}
     if (!bibleAudio.verses.length) scanBibleDrawerVerses();
     if (!bibleAudio.verses.length) return;
+
+    if (opts && opts.forceFullChapter) {
+      bibleAudio.rangeEndIndex = null;
+    } else if (!(opts && opts.preserveRange)) {
+      bibleAudio.rangeEndIndex = computePassageRangeEndIndex(vIdx);
+    }
 
     ensureHtmlAudio();
     haltEngines();
@@ -1384,7 +1427,7 @@
     if (bibleAudio.htmlAudio && bibleAudio.htmlAudio.src && bibleAudio.htmlAudio.paused && !bibleAudio.htmlAudio.ended) {
       bibleAudio.htmlAudio.playbackRate = bibleAudio.rate;
       bibleAudio.htmlAudio.play().catch(() => {
-        startBiblePlaybackAt(bibleAudio.verseIndex, bibleAudio.chunkIndex);
+        startBiblePlaybackAt(bibleAudio.verseIndex, bibleAudio.chunkIndex, { preserveRange: true });
       });
       syncBibleAudioUI();
       return;
@@ -1398,7 +1441,7 @@
       } catch (_) {}
     }
 
-    startBiblePlaybackAt(bibleAudio.verseIndex, bibleAudio.chunkIndex);
+    startBiblePlaybackAt(bibleAudio.verseIndex, bibleAudio.chunkIndex, { preserveRange: true });
   }
 
   function toggleBibleAudio() {
@@ -1426,7 +1469,7 @@
     bibleAudio.rate = normalizeAudioRate(rate);
     try { localStorage.setItem(AUDIO_RATE_KEY, String(bibleAudio.rate)); } catch (_) {}
     if (bibleAudio.playing && !bibleAudio.paused) {
-      startBiblePlaybackAt(bibleAudio.verseIndex, bibleAudio.chunkIndex);
+      startBiblePlaybackAt(bibleAudio.verseIndex, bibleAudio.chunkIndex, { preserveRange: true });
     } else {
       syncBibleAudioUI();
     }
@@ -1447,7 +1490,7 @@
     const cur = getSpokenBibleLangKey();
     bibleAudio.parallelVoiceLang = cur === 'km' ? 'em' : 'km';
     if (bibleAudio.playing && !bibleAudio.paused) {
-      startBiblePlaybackAt(bibleAudio.verseIndex, 0);
+      startBiblePlaybackAt(bibleAudio.verseIndex, 0, { preserveRange: true });
     } else {
       syncBibleAudioUI();
     }
