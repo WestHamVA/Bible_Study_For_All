@@ -2,6 +2,11 @@
 // 9. Boot, iOS/iPadOS PWA Update Sync & Service Worker Registration
 // =========================================================================
 (async function boot() {
+  try {
+    if (navigator.storage && typeof navigator.storage.persist === 'function') {
+      navigator.storage.persist().catch(() => {});
+    }
+  } catch (_) {}
   applyThemeAndFont();
   const params = new URLSearchParams(window.location.search);
   const deepId = params.get('id');

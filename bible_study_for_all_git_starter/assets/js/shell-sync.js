@@ -802,6 +802,10 @@
               </ul>
             </div>
             <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">수년에 걸쳐 성경 본문과 위 5가지 보수 정통 신학 자료를 직접 연구·묵상한 뒤, 저작권을 준수하여 모든 질문과 해설을 가족예배·소그룹용으로 새롭게 집필한 순수 창작 공과입니다.</p>
+            <div class="left-about-box" style="margin-bottom:12px;">
+              <div class="left-about-heading">💾 업데이트 및 묵상 노트 보관 안내</div>
+              <p style="margin:0;font-size:0.82rem;color:var(--text-muted);line-height:1.58;">이 사이트는 더 나은 예배와 묵상을 위해 지속적으로 업데이트되고 있습니다. <strong>앱 업데이트는 저장된 묵상 노트를 절대 삭제하지 않습니다.</strong> 항상 같은 브라우저나 홈 화면 앱 아이콘으로 열거나, <strong>☁️ 클라우드 동기화 코드</strong>를 연결해 두시면 기기 변경이나 재설치 후에도 모든 노트가 안전하게 유지됩니다.</p>
+            </div>
             <p class="left-about-doxology">모든 영광을 성삼위 하나님께 올려드립니다.</p>
           `
           : `
@@ -818,6 +822,10 @@
               </ul>
             </div>
             <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">Independently researched and written over nearly a few years from Scripture and these five conservative theological references—all study questions, outlines, and commentary notes are original creative works crafted in full respect of copyright.</p>
+            <div class="left-about-box" style="margin-bottom:12px;">
+              <div class="left-about-heading">💾 Updates &amp; Note Storage</div>
+              <p style="margin:0;font-size:0.82rem;color:var(--text-muted);line-height:1.58;">This site is continuously updated to serve your family worship. <strong>Updates never delete your saved notes.</strong> Opening from the same browser or Home Screen icon—or linking your <strong>☁️ Cloud Sync Code</strong>—keeps your notes safe across devices and reinstalls.</p>
+            </div>
             <p class="left-about-doxology">All glory to the Triune God.</p>
           `;
       }
@@ -1617,28 +1625,47 @@
             showToast(isKo ? '클라우드 연결이 해제되었습니다. (기기 노트는 유지됩니다)' : 'Disconnected. Local notes are kept.');
           });
         } else {
+          let isEmptyDevice = true;
+          try {
+            const existingNotes = JSON.parse(localStorage.getItem('bsfa_notes_v2') || '{}');
+            const existingBms = JSON.parse(localStorage.getItem('bsfa_bookmarks_v1') || '[]');
+            isEmptyDevice = Object.keys(existingNotes || {}).length === 0 && (!Array.isArray(existingBms) || existingBms.length === 0);
+          } catch (_) {}
+          const restoreBlock = `
+              <div style="padding:12px 13px;border-radius:12px;border:1.5px solid rgba(181,82,57,0.35);background:rgba(181,82,57,0.06);display:flex;flex-direction:column;gap:8px;">
+                <label for="inp-cloud-sync-code" style="display:block;font-size:0.9rem;font-weight:800;color:var(--text);margin:0;">
+                  🔑 ${isKo ? '기존 고유번호(동기화 코드)로 복원' : 'Restore with Existing Sync Code'}
+                </label>
+                <p style="margin:0;font-size:0.8rem;color:var(--text-muted);line-height:1.48;">
+                  ${isKo
+                    ? '이미 사용하던 코드가 있다면 <strong>새 코드를 만들지 말고</strong> 아래에 기존 코드를 입력해 저장된 노트를 복원하세요.'
+                    : 'Returning user or new browser? Enter your existing Sync Code below instead of creating a new empty code.'}
+                </p>
+                <input id="inp-cloud-sync-code" type="text" placeholder="GRACE-4829" autocomplete="off" style="width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:14.5px;font-weight:700;text-transform:uppercase;" />
+                <button type="button" id="btn-cloud-connect-code" class="v31-submit-btn" style="width:100%;padding:12px 16px;font-size:14.5px;font-weight:800;background:#B55239;">
+                  🔑 ${isKo ? '기존 고유번호(동기화 코드)로 복원' : 'Restore with Existing Sync Code'}
+                </button>
+              </div>`;
+          const createBlock = `
+              <div style="padding:12px 13px;border-radius:12px;border:1.5px solid var(--border);background:var(--bg);display:flex;flex-direction:column;gap:8px;">
+                <div style="font-size:0.9rem;font-weight:800;color:var(--text);">
+                  ✨ ${isKo ? '처음 시작하기 · 새 동기화 코드 만들기' : 'First Time? Create a New Sync Code'}
+                </div>
+                <p style="margin:0;font-size:0.8rem;color:var(--text-muted);line-height:1.48;">
+                  ${isKo
+                    ? '기존 코드가 없으신 분만 눌러주세요. 1초 만에 암호화 동기화 코드가 생성됩니다.'
+                    : 'Only choose this if you have never created a Sync Code before. Generates your private code in 1 second.'}
+                </p>
+                <button type="button" id="btn-cloud-create-code" class="v31-submit-btn" style="width:100%;padding:12px 16px;font-size:14.5px;font-weight:800;background:#35505B;">
+                  ✨ ${isKo ? '새 동기화 코드 만들기 (1초 시작)' : 'Create New Sync Code'}
+                </button>
+              </div>`;
           body.innerHTML = `
             <div style="display:flex;flex-direction:column;gap:12px;">
-              <p style="margin:0;font-size:0.88rem;color:var(--text-muted);line-height:1.55;">
-                ${isKo ? '구글 로그인이나 회원가입 없이 <strong>나만의 동기화 코드</strong> 하나로 어디서나 내 묵상 노트와 Q.T. 진도를 이어서 보세요.' : 'See your notes and Q.T. progress <strong>everywhere</strong> with one personal <strong>Sync Code</strong>—no Google login, email, or password needed.'}
+              <p style="margin:0;font-size:0.86rem;color:var(--text-muted);line-height:1.52;">
+                ${isKo ? '구글 로그인이나 회원가입 없이 <strong>나만의 동기화 코드</strong> 하나로 어디서나 내 묵상 노트와 Q.T. 진도를 안전하게 이어서 보세요.' : 'Keep your notes and Q.T. progress synced <strong>everywhere</strong> with one personal <strong>Sync Code</strong>—no account or password needed.'}
               </p>
-              <div class="cloud-steps-box">
-                <div class="cloud-step-row"><span class="cloud-step-num">1</span><span>${isKo ? '아래 버튼을 눌러 <strong>나만의 코드</strong>(예: GRACE-4829)를 1초 만에 만들어요.' : 'Tap below to generate your personal <strong>Sync Code</strong> (e.g. GRACE-4829) in 1 second.'}</span></div>
-                <div class="cloud-step-row"><span class="cloud-step-num">2</span><span>${isKo ? '노트와 Q.T. 진도가 암호화되어 클라우드에 자동 저장됩니다.' : 'Your notes, favorites, and Q.T. progress auto-save with private encryption.'}</span></div>
-                <div class="cloud-step-row"><span class="cloud-step-num">3</span><span>${isKo ? '새 기기에서 그 코드만 입력하면 모든 기록이 그대로 복원돼요.' : 'Enter that code on any phone, tablet, or PC to see everything instantly.'}</span></div>
-              </div>
-              <button type="button" id="btn-cloud-create-code" class="v31-submit-btn" style="width:100%;padding:13px 16px;font-size:15px;font-weight:800;background:#35505B;">
-                ✨ ${isKo ? '내 동기화 코드 만들기 (1초 시작)' : 'Create My Sync Code'}
-              </button>
-              <div style="border-top:1px solid var(--border);padding-top:12px;">
-                <label for="inp-cloud-sync-code" style="display:block;font-size:0.82rem;font-weight:700;color:var(--text);margin-bottom:6px;">
-                  ${isKo ? '이미 동기화 코드가 있으신가요?' : 'Already have a Sync Code?'}
-                </label>
-                <div style="display:flex;gap:8px;">
-                  <input id="inp-cloud-sync-code" type="text" placeholder="GRACE-4829" autocomplete="off" style="flex:1;padding:10px 12px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:14px;font-weight:700;text-transform:uppercase;" />
-                  <button type="button" id="btn-cloud-connect-code" class="v31-submit-btn" style="padding:10px 14px;font-size:13.5px;white-space:nowrap;background:#B55239;">🔗 ${isKo ? '연결' : 'Connect'}</button>
-                </div>
-              </div>
+              ${isEmptyDevice ? (restoreBlock + createBlock) : (createBlock + restoreBlock)}
               <div style="display:flex;justify-content:center;gap:14px;padding-top:6px;border-top:1px solid var(--border);">
                 <button type="button" id="btn-cloud-export-json" style="background:none;border:none;color:var(--text-muted);font-size:0.8rem;text-decoration:underline;cursor:pointer;">💾 ${isKo ? '파일 백업 (.json)' : 'Export File'}</button>
                 <button type="button" id="btn-cloud-import-json" style="background:none;border:none;color:var(--text-muted);font-size:0.8rem;text-decoration:underline;cursor:pointer;">📂 ${isKo ? '파일 복원' : 'Import File'}</button>
@@ -1674,6 +1701,9 @@
             showToast(pullRes.empty
               ? (isKo ? `✓ 새 코드(${norm})로 클라우드 동기화를 시작했습니다!` : `✓ Started cloud sync with ${norm}!`)
               : (isKo ? `✓ 클라우드 노트를 성공적으로 복원했습니다!` : `✓ Notes restored & synced!`));
+          });
+          document.getElementById('inp-cloud-sync-code')?.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter') { ev.preventDefault(); document.getElementById('btn-cloud-connect-code')?.click(); }
           });
         }
 
