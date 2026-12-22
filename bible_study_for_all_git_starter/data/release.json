@@ -1,44 +1,34 @@
 {
-  "version": "0.1.0",
+  "version": "0.0.7",
   "userFacing": true,
   "releaseDate": "2026-12-22",
   "releasedAt": "2026-12-22",
-  "titleKo": "v0.1.0 플래그십 릴리즈 — 4탭 셸, 시스템 다크모드 & 가정예배 개선",
-  "titleEn": "v0.1.0 Flagship Release — 4-Tab Shell, System Dark Mode & Worship Polish",
-  "messageKo": "4탭 내비게이션과 차분한 '오늘' 홈, 시스템 다크모드 자동 연동, 상단 테마 토글, 여는 기도 우선 배치 가정예배 등 완성도를 높인 v0.1.0 정식 개편을 선보입니다.",
-  "messageEn": "Introducing the flagship v0.1.0 revamp with the 4-tab shell, calm 'Today' Home, System Dark Mode auto-follow, top-right theme toggle, Opening Prayer first in Family Worship, and refined visual craft.",
+  "titleKo": "안내: 잠시 후 오전 11시(EST) v0.1.0 대규모 개편 업데이트",
+  "titleEn": "Heads Up: Full v0.1.0 Revamp Launching at 11:00 AM EST",
+  "messageKo": "오늘 오전 11시(EST)경 Bible Study For All v0.1.0 대규모 개편을 배포합니다. 반영까지 5분 이상 걸릴 수 있으며, 기존 노트·즐겨찾기·스트릭은 100% 안전하게 유지됩니다.",
+  "messageEn": "We're rolling out the full Bible Study For All v0.1.0 revamp around 11:00 AM EST today. Deployment may take 5+ minutes — all your saved notes, bookmarks, and streaks are 100% safe.",
   "highlightsKo": [
-    "🧭 4탭 내비게이션 & 차분한 '오늘' 홈: 오늘 · 성경·공과 · 기록 · 더보기 탭과 Q.T.·이어서 읽기·가정예배 3카드 홈으로 간결하게 시작합니다.",
-    "🌗 시스템 다크모드 자동 연동 & 상단 토글: OS 다크모드를 즉시 따라가며(자동 옵션 지원), 첫 화면 깜빡임 없이 상단 Sun/Moon 버튼으로 전환할 수 있습니다.",
-    "🙏 가정예배 '여는 기도' 최상단 배치: 1단계를 여는 기도 → 찬송 순서로 다듬고, 4단계는 감사·회개·중보와 주기도문에 집중하도록 정리했습니다.",
-    "↺ 이어서 읽기 제목 정확도 개선: 내부 파일명/ID 대신 '창세기 1장' 같은 읽기 쉬운 본문 제목과 모드를 즉시 표시합니다.",
-    "✨ 완성도 높은 화면 디테일: 반투명 상·하단 바, 선명한 포커스·터치 피드백, 다크모드 그라데이션 및 예배 프레젠터 밑줄 탭을 적용했습니다."
+    "✨ 새로운 4탭 구성(오늘 · 성경·공과 · 기록 · 더보기)으로 훨씬 깔끔하고 한눈에 들어오는 화면으로 개편됩니다.",
+    "🌙 스마트폰 시스템 다크 모드 자동 연동과 우측 상단 라이트/다크 전환 버튼이 추가됩니다.",
+    "🙏 가정예배에서 '여는 기도문'이 맨 첫 순서로 올라오고, 홈 화면에서는 랜덤 본문으로 4단계 가정예배를 바로 시작할 수 있습니다.",
+    "🔒 기존에 작성하신 모든 노트, 즐겨찾기, 진도 기록은 그대로 유지됩니다."
   ],
   "highlightsEn": [
-    "🧭 4-Tab Shell & Calm 'Today' Home: Clean Today, Study, Journal, and More navigation paired with a serene 3-card Home for Q.T., Resume, and Family Worship.",
-    "🌗 System Dark Mode Auto-Follow & Top-Right Toggle: Automatically follows your device's Dark Mode ('Auto' option in More) with zero-flash boot and a crisp monochrome Sun/Moon toggle in the topbar.",
-    "🙏 Opening Prayer First in Family Worship: Moved the passage's Opening Prayer to the top of Step 1 above the Opening Hymn, keeping Step 4 focused on Thanksgiving/Confession/Intercession prompts and The Lord's Prayer.",
-    "↺ Continue Reading Title Fix: Resolves clean, human-readable passage titles (e.g., Genesis 1) and study mode instead of raw filenames or internal IDs.",
-    "✨ Paid-App Visual Craft: Frosted chrome fallbacks, crisp focus-visible rings, subtle press feedback, obsidian-bronze dark-mode card depth, Notion-style underline step tabs, and full serif reader continuity."
+    "✨ Clean new 4-tab layout (Today · Study · Journal · More) designed to feel calm and effortless.",
+    "🌙 Automatic system Dark Mode sync plus a quick Sun/Moon toggle in the top-right header.",
+    "🙏 Opening Prayer now leads Step 1 of Family Worship, and Home launches a random passage straight into 4-step worship.",
+    "🔒 All existing notes, bookmarks, and progress streaks remain 100% intact."
   ],
   "changesKo": [
-    "버전 및 sw.js 캐시를 0.1.0 (bsfa-v0-1-0)으로 통일했습니다.",
-    "index.html <head> 인라인 테마 부트스트랩에 prefers-color-scheme 동기 판별 및 theme-color 즉시 갱신을 추가했습니다.",
-    "상단바(#bsfa-v1-topbar) 우측에 Sun/Moon 테마 토글(#bsfa-v1-theme-btn)을 배치하고 더보기 탭에 '자동(Auto)' 옵션을 추가했습니다.",
-    "shell-router.js에서 bsfa_lastRead를 로드된 카탈로그(state.studiesByLang)와 매칭해 읽기 쉬운 제목을 표시하도록 수정했습니다.",
-    "worship-search.js에서 여는 기도(기도문)를 1단계 최상단으로 이동하고 4단계 중복을 제거했으며 worship-mode-open 클래스를 연동했습니다."
+    "오전 11시(EST) 전후로 v0.1.0 배포가 진행되며, 완료까지 5분 이상 소요될 수 있습니다."
   ],
   "changesEn": [
-    "Unified release version and sw.js cache name to 0.1.0 (bsfa-v0-1-0).",
-    "Updated index.html <head> inline theme bootstrap for synchronous prefers-color-scheme resolution and immediate meta theme-color updates.",
-    "Added the monochrome Sun/Moon toggle (#bsfa-v1-theme-btn) to the top-right of #bsfa-v1-topbar and added the 'Auto' option in the More tab.",
-    "Fixed shell-router.js Continue Reading resolution using loaded catalog metadata (state.studiesByLang) with clean fallback formatting and library observer refresh.",
-    "Updated worship-search.js to place Opening Prayer at the top of Step 1, remove duplicate prayer text from Step 4, and toggle body.worship-mode-open."
+    "v0.1.0 rollout begins around 11:00 AM EST and may take 5+ minutes to propagate."
   ],
   "notesKo": [
-    "sw.js 캐시 버전이 bsfa-v0-1-0으로 업데이트되었습니다."
+    "업데이트가 반영되지 않으면 잠시 후 앱을 새로고침해 주세요."
   ],
   "notesEn": [
-    "sw.js cache name updated to bsfa-v0-1-0."
+    "If you don't see the new layout right after 11:00 AM EST, wait a few minutes and refresh."
   ]
 }
