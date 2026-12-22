@@ -1,0 +1,28 @@
+{
+  "version": "0.1.4",
+  "userFacing": true,
+  "releaseDate": "2026-12-22",
+  "titleKo": "v0.1.4 앱 사용 가이드 전면 개편",
+  "titleEn": "v0.1.4 Complete Interactive App Guide Revamp",
+  "messageKo": "화면 위를 뛰어다니던 기존 말풍선 투어 대신, 새 디자인에 맞춘 깔끔한 인터랙티브 앱 사용 가이드 시트로 전면 개편했습니다.",
+  "messageEn": "Replaced the legacy spotlight tour with a calm, scrollable interactive App Guide sheet matching the new 4-tab design — with 1-tap Try It shortcuts to every feature.",
+  "changesKo": [
+    "앱 사용 가이드를 4개 탭(오늘·공과·기록·더보기) 한눈에 보기와 6가지 핵심 기능 카드 시트로 전면 리뉴얼했습니다.",
+    "각 가이드 카드에서 [오늘 탭 보기], [가정예배 열기], [공과 둘러보기], [기록 탭 열기], [동기화 열기] 등 바로 실행 버튼을 제공합니다.",
+    "라이트·세피아·다크 모든 테마와 모바일 뒤로가기 버튼에 완벽히 대응합니다."
+  ],
+  "changesEn": [
+    "Rebuilt the App Guide as a calm editorial sheet with a visual 4-tab map and 6 interactive feature cards.",
+    "Added 1-tap shortcut buttons on every guide card to jump straight into Today, Family Worship, Study, Journal, or Cloud Sync.",
+    "Full Light, Sepia, and Dark theme parity with smooth mobile Back-button dismissal."
+  ],
+  "highlightsKo": [
+    "깔끔한 인터랙티브 앱 사용 가이드 시트 전면 리뉴얼",
+    "가이드에서 바로 기능을 여는 1-탭 바로가기 버튼 추가"
+  ],
+  "highlightsEn": [
+    "Complete editorial App Guide sheet replacing the legacy spotlight tour",
+    "1-tap Try It shortcuts directly inside every guide card"
+  ],
+  "updatedAt": "2026-12-22T16:28:00Z"
+}
