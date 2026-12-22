@@ -1,5 +1,5 @@
 /* =========================================================================
-   Bible Study For All — v0.0.7 Semantic Design Tokens (Phase 1)
+   Bible Study For All — v0.1.0 Semantic Design Tokens (Flagship Release)
    Light / Sepia / Dark + High-Contrast Senior Mode + Radius Discipline
    ========================================================================= */
 
@@ -87,4 +87,25 @@ html[data-theme="sepia"][data-contrast="high"] {
 html[data-theme="dark"][data-contrast="high"] {
   --v1-border: #EAEAEF;
   --v1-muted: #CFCFD8;
+}
+
+/* System Dark Mode fallback when data-theme has not been set yet */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --v1-bg: #121212;
+    --v1-surface: #1B1B1E;
+    --v1-surface-alt: #242428;
+    --v1-text: #EAEAEF;
+    --v1-muted: #9D9DA6;
+    --v1-border: #2C2C32;
+    --v1-accent: #D4A373;
+    --v1-accent-hover: #E0B488;
+    --v1-accent-soft: rgba(212, 163, 115, 0.14);
+    --v1-accent-contrast: #1A140F;
+    --v1-dock-bg: rgba(18, 18, 18, 0.84);
+    --v1-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+    --v1-shadow-card: 0 2px 12px rgba(0, 0, 0, 0.28);
+    --v1-success: #5EB885;
+    --v1-success-soft: rgba(94, 184, 133, 0.15);
+  }
 }

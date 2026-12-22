@@ -1,7 +1,8 @@
 /* =========================================================================
-   Bible Study For All — v0.0.7 Strangler-Shell Router (Phase 1)
+   Bible Study For All — v0.1.0 Strangler-Shell Router (Flagship Release)
    Manages 4-Tab Navigation (Today / Study / Journal / More), calm 3-card
-   Today Home, bilingual KM/EM sync, and zero-conflict proxies to legacy engines.
+   Today Home, System Dark Mode auto-follow, bilingual KM/EM sync, and
+   zero-conflict proxies to legacy engines.
    ========================================================================= */
 (function initBsfaV1Shell() {
   'use strict';
@@ -10,6 +11,10 @@
   let activeTab = 'today';
   let qtDataCache = { living_life: null, maeil: null };
   let qtLoading = false;
+  let lastCatalogRefreshKey = '';
+
+  const SUN_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+  const MOON_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
 
   const I18N = {
     km: {
@@ -36,9 +41,9 @@
       continueStartCta: '창세기 1장부터 시작하기',
       continueStudyCta: '공과 계속하기',
       continueBiblePrefix: '성경 · ',
-      worshipSteps: '1. 찬송 · 2. 말씀 · 3. 나눔 · 4. 기도',
+      worshipSteps: '1. 기도·찬송 · 2. 말씀 · 3. 나눔 · 4. 기도',
       worshipTitle: '오늘 밤 가정예배',
-      worshipSub: '찬송부터 주기도문까지, 온 가족이 4단계로 함께 예배드려요.',
+      worshipSub: '오늘의 랜덤 구절로 여는 기도부터 주기도문까지, 온 가족이 4단계로 함께 예배드려요.',
       worshipCta: '가정예배 시작하기',
       browseAllBooks: '66권 성경·공과 둘러보기 →',
       studyLibTab: '공과 66권',
@@ -54,9 +59,12 @@
       countStreak: '일',
       moreGroupDisplay: '읽기 및 화면',
       moreTheme: '화면 테마',
+      themeAuto: '자동',
       themeLight: '라이트',
       themeSepia: '세피아',
       themeDark: '다크',
+      themeToLight: '라이트 모드로 전환',
+      themeToDark: '다크 모드로 전환',
       moreLang: '언어',
       moreSenior: '큰 글씨 · 고대비',
       moreGroupSync: '동기화 및 알림',
@@ -66,7 +74,7 @@
       moreNoti: '매일 Q.T. 알림',
       moreGroupApp: '앱 및 지원',
       moreTips: '앱 사용 가이드 (TIPS)',
-      moreUpdates: '업데이트 소식 (v0.0.7)',
+      moreUpdates: '업데이트 소식 (v0.1.0)',
       moreAbout: '앱 소개 및 주석 출처',
       moreFeedback: '피드백 보내기',
       moreInstall: '앱 설치 가이드',
@@ -98,9 +106,9 @@
       continueStartCta: 'Start from Genesis 1',
       continueStudyCta: 'Resume Study',
       continueBiblePrefix: 'Bible · ',
-      worshipSteps: '1. Hymn · 2. Word · 3. Share · 4. Prayer',
+      worshipSteps: '1. Prayer & Hymn · 2. Word · 3. Share · 4. Prayer',
       worshipTitle: "Tonight's Family Worship",
-      worshipSub: 'Gather together in 4 guided steps from opening hymn to closing prayer.',
+      worshipSub: 'Gather in 4 guided steps with a random passage from opening prayer to closing prayer.',
       worshipCta: 'Start Family Worship',
       browseAllBooks: 'Browse all 66 books →',
       studyLibTab: 'Study Library',
@@ -116,9 +124,12 @@
       countStreak: 'd',
       moreGroupDisplay: 'Reading & Display',
       moreTheme: 'Theme',
+      themeAuto: 'Auto',
       themeLight: 'Light',
       themeSepia: 'Sepia',
       themeDark: 'Dark',
+      themeToLight: 'Switch to Light Mode',
+      themeToDark: 'Switch to Dark Mode',
       moreLang: 'Language',
       moreSenior: 'Large Text · High Contrast',
       moreGroupSync: 'Sync & Alerts',
@@ -128,7 +139,7 @@
       moreNoti: 'Daily Notifications',
       moreGroupApp: 'App & Support',
       moreTips: 'Tips Guide',
-      moreUpdates: "What's New (v0.0.7)",
+      moreUpdates: "What's New (v0.1.0)",
       moreAbout: 'About & Sources',
       moreFeedback: 'Send Feedback',
       moreInstall: 'Install App Guide',
@@ -149,14 +160,55 @@
     return 'km';
   }
 
-  function getTheme() {
-    const attr = document.documentElement.getAttribute('data-theme');
-    if (attr === 'light' || attr === 'sepia' || attr === 'dark') return attr;
+  function getSystemPrefersDark() {
+    try {
+      return Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  let memoryThemePref = null;
+
+  function getThemePref() {
     try {
       const saved = localStorage.getItem('bsfa_theme');
       if (saved === 'light' || saved === 'sepia' || saved === 'dark') return saved;
-    } catch (_) {}
-    return 'light';
+      if (saved === 'auto' || saved === 'system') return 'auto';
+      if (!saved && memoryThemePref) return memoryThemePref;
+    } catch (_) {
+      if (memoryThemePref) return memoryThemePref;
+    }
+    return memoryThemePref || 'auto';
+  }
+
+  function resolveThemeFromPref(pref) {
+    if (pref === 'light' || pref === 'sepia' || pref === 'dark') return pref;
+    return getSystemPrefersDark() ? 'dark' : 'light';
+  }
+
+  function getTheme() {
+    const attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'light' || attr === 'sepia' || attr === 'dark') return attr;
+    return resolveThemeFromPref(getThemePref());
+  }
+
+  function syncMetaThemeColor(resolvedTheme) {
+    const meta = document.getElementById('meta-theme-color');
+    if (!meta) return;
+    const map = { dark: '#121212', sepia: '#F4ECD8', light: '#FAF9F6' };
+    meta.setAttribute('content', map[resolvedTheme] || '#FAF9F6');
+  }
+
+  function syncTopbarThemeBtn(resolvedTheme, lang) {
+    const btn = document.getElementById('bsfa-v1-theme-btn');
+    if (!btn) return;
+    const t = I18N[lang];
+    const isDark = resolvedTheme === 'dark';
+    btn.innerHTML = isDark ? SUN_SVG : MOON_SVG;
+    const label = isDark ? t.themeToLight : t.themeToDark;
+    btn.setAttribute('aria-label', label);
+    btn.title = label;
   }
 
   function getActivePlan() {
@@ -332,9 +384,72 @@
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
+  function formatModeLabel(mode, lang) {
+    const m = String(mode || '').toLowerCase();
+    if (!m) return '';
+    if (typeof UI_TEXT !== 'undefined' && UI_TEXT[lang] && UI_TEXT[lang].modes && UI_TEXT[lang].modes[m]) {
+      return UI_TEXT[lang].modes[m];
+    }
+    const fallbackKm = { chapter: '장별', disect: '구절별', story: '스토리', kids: '어린이', youth: '청소년', theology: '신학', leader: '리더' };
+    const fallbackEn = { chapter: 'Chapter', disect: 'Verse-by-Verse', story: 'Story', kids: 'Kids', youth: 'Youth', theology: 'Theology', leader: 'Leader' };
+    return (lang === 'km' ? fallbackKm[m] : fallbackEn[m]) || '';
+  }
+
+  function formatFallbackStudyTitle(rawId, lang) {
+    const cleaned = String(rawId || '')
+      .replace(/\.html?$/i, '')
+      .replace(/^(?:km|em)[-_]/i, '')
+      .trim();
+    if (!cleaned) return '';
+    const parts = cleaned.split(/[-_]+/).filter(Boolean);
+    const knownModes = new Set(['chapter', 'disect', 'story', 'kids', 'youth', 'theology', 'leader', 'study']);
+    let mode = '';
+    if (parts.length > 1 && knownModes.has(parts[0].toLowerCase())) {
+      mode = parts.shift().toLowerCase();
+    }
+    const title = parts
+      .map((p) => (/^\d+$/.test(p) ? p : p.charAt(0).toUpperCase() + p.slice(1)))
+      .join(' ');
+    return { title: title || (lang === 'km' ? '최근 공과' : 'Recent Study'), modeLabel: formatModeLabel(mode, lang) };
+  }
+
+  function resolveLastReadDisplay(lastRead, lang) {
+    if (!lastRead) return null;
+    const rawId = lastRead.id || lastRead.studyId || '';
+    const catalog = (typeof state !== 'undefined' && state && state.studiesByLang && Array.isArray(state.studiesByLang[lang]))
+      ? state.studiesByLang[lang]
+      : null;
+    if (catalog && rawId) {
+      const canon = String(rawId).replace(/^(?:km|em)[-_]/i, '').toLowerCase();
+      const match = catalog.find((s) => s && (
+        s.id === rawId ||
+        String(s.id || '').replace(/^(?:km|em)[-_]/i, '').toLowerCase() === canon
+      ));
+      if (match && match.label) {
+        const modeLabel = formatModeLabel(match.mode, lang);
+        return {
+          title: match.label,
+          sub: modeLabel || match.subtitle || match.book || ''
+        };
+      }
+    }
+    if (lastRead.title && !/\.html?$/i.test(lastRead.title) && !/^(?:km|em)-/i.test(lastRead.title)) {
+      return {
+        title: lastRead.title,
+        sub: lastRead.ref || lastRead.book || ''
+      };
+    }
+    if (rawId) {
+      const fb = formatFallbackStudyTitle(rawId, lang);
+      return { title: fb.title, sub: fb.modeLabel || '' };
+    }
+    return null;
+  }
+
   function renderAll() {
     const lang = getLang();
-    const theme = getTheme();
+    const themePref = getThemePref();
+    const resolvedTheme = getTheme();
     const plan = getActivePlan();
     const t = I18N[lang];
     const counts = computeCounts();
@@ -345,7 +460,8 @@
     setText('bsfa-v1-rail-brand-sub', t.brandSub);
     setText('bsfa-v1-rail-search-lbl', t.search);
     setText('bsfa-v1-rail-lang-btn', lang === 'km' ? '한 / EN' : 'EN / 한');
-    setText('bsfa-v1-rail-theme-btn', theme === 'dark' ? t.themeDark : (theme === 'sepia' ? t.themeSepia : t.themeLight));
+    syncTopbarThemeBtn(resolvedTheme, lang);
+    syncMetaThemeColor(resolvedTheme);
 
     VALID_TABS.forEach((key) => {
       setText(`bsfa-v1-nav-lbl-${key}`, t.nav[key]);
@@ -393,9 +509,10 @@
 
     setText('bsfa-continue-label', t.continueLabel);
     const bibleChip = document.getElementById('bsfa-continue-bible-btn');
-    if (lastRead && (lastRead.title || lastRead.id)) {
-      setText('bsfa-continue-title', lastRead.title || lastRead.id);
-      setText('bsfa-continue-sub', lastRead.ref || lastRead.book || '');
+    const resolvedLast = resolveLastReadDisplay(lastRead, lang);
+    if (resolvedLast && resolvedLast.title) {
+      setText('bsfa-continue-title', resolvedLast.title);
+      setText('bsfa-continue-sub', resolvedLast.sub || '');
       setText('bsfa-continue-study-btn', t.continueStudyCta);
     } else {
       setText('bsfa-continue-title', t.continueWelcomeTitle);
@@ -439,11 +556,12 @@
     // More tab
     setText('bsfa-more-lbl-display', t.moreGroupDisplay);
     setText('bsfa-more-lbl-theme', t.moreTheme);
+    setText('bsfa-more-theme-auto', t.themeAuto);
     setText('bsfa-more-theme-light', t.themeLight);
     setText('bsfa-more-theme-sepia', t.themeSepia);
     setText('bsfa-more-theme-dark', t.themeDark);
     document.querySelectorAll('[data-v1-theme]').forEach((b) => {
-      b.classList.toggle('is-active', b.getAttribute('data-v1-theme') === theme);
+      b.classList.toggle('is-active', b.getAttribute('data-v1-theme') === themePref);
     });
     setText('bsfa-more-lbl-lang', t.moreLang);
     document.querySelectorAll('[data-v1-lang]').forEach((b) => {
@@ -470,15 +588,27 @@
     setText('bsfa-more-lbl-install', t.moreInstall);
   }
 
-  function applyTheme(nextTheme) {
-    if (typeof state !== 'undefined' && state) state.theme = nextTheme;
-    try { localStorage.setItem('bsfa_theme', nextTheme); } catch (_) {}
+  function applyTheme(nextPref) {
+    const pref = (nextPref === 'auto' || nextPref === 'system' || nextPref === 'light' || nextPref === 'sepia' || nextPref === 'dark')
+      ? (nextPref === 'system' ? 'auto' : nextPref)
+      : 'auto';
+    memoryThemePref = pref;
+    const resolved = resolveThemeFromPref(pref);
+    if (typeof state !== 'undefined' && state) state.theme = resolved;
+    try { localStorage.setItem('bsfa_theme', pref); } catch (_) {}
+    document.documentElement.dataset.theme = resolved;
+    syncMetaThemeColor(resolved);
     if (typeof applyThemeAndFont === 'function') {
       applyThemeAndFont();
-    } else {
-      document.documentElement.setAttribute('data-theme', nextTheme);
+      document.documentElement.dataset.theme = resolved;
+      syncMetaThemeColor(resolved);
     }
     renderAll();
+  }
+
+  function toggleThemeQuick() {
+    const current = getTheme();
+    applyTheme(current === 'dark' ? 'light' : 'dark');
   }
 
   function toggleLang() {
@@ -532,8 +662,8 @@
         const studies = await loadLanguageCatalog(lang);
         let match = null;
         if (lastRead && lastRead.id) {
-          const canon = String(lastRead.id).replace(/^(?:km|em)-/i, '').toLowerCase();
-          match = studies.find((s) => s.id === lastRead.id || s.id.replace(/^(?:km|em)-/i, '').toLowerCase() === canon);
+          const canon = String(lastRead.id).replace(/^(?:km|em)[-_]/i, '').toLowerCase();
+          match = studies.find((s) => s.id === lastRead.id || String(s.id || '').replace(/^(?:km|em)[-_]/i, '').toLowerCase() === canon);
         }
         if (!match) {
           match = studies.find((s) => Number(s.bookOrder) === 1) || studies[0];
@@ -562,11 +692,28 @@
   }
 
   async function openFamilyWorshipFromHome() {
+    const lang = getLang();
+    if (typeof loadLanguageCatalog === 'function' && typeof openStudy === 'function') {
+      try {
+        const studies = await loadLanguageCatalog(lang);
+        if (Array.isArray(studies) && studies.length > 0) {
+          const disectStudies = studies.filter((s) => s && String(s.mode || '').toLowerCase() === 'disect');
+          const pool = disectStudies.length > 0 ? disectStudies : studies;
+          const picked = pool[Math.floor(Math.random() * pool.length)];
+          if (picked) {
+            await openStudy(picked, studies.filter((s) => s.mode === picked.mode));
+            setTimeout(() => {
+              document.getElementById('btn-worship-mode')?.click();
+            }, 180);
+            return;
+          }
+        }
+      } catch (_) {}
+    }
     if (typeof state !== 'undefined' && state && state.currentStudy) {
       document.getElementById('btn-worship-mode')?.click();
       return;
     }
-    // Load lastRead, Today's Q.T., or Genesis 1 before opening the presenter modal
     await launchContinueStudy();
     setTimeout(() => {
       document.getElementById('btn-worship-mode')?.click();
@@ -586,13 +733,30 @@
     document.getElementById('bsfa-v1-rail-search-btn')?.addEventListener('click', () => {
       document.getElementById('btn-global-search')?.click();
     });
+    document.getElementById('bsfa-v1-theme-btn')?.addEventListener('click', toggleThemeQuick);
     document.getElementById('bsfa-v1-lang-btn')?.addEventListener('click', toggleLang);
     document.getElementById('bsfa-v1-rail-lang-btn')?.addEventListener('click', toggleLang);
-    document.getElementById('bsfa-v1-rail-theme-btn')?.addEventListener('click', () => {
-      const order = ['light', 'sepia', 'dark'];
-      const next = order[(order.indexOf(getTheme()) + 1) % order.length];
-      applyTheme(next);
-    });
+
+    // Live OS Dark Mode listener when preference is 'auto' / unset
+    try {
+      const mql = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+      if (mql) {
+        const onSchemeChange = () => {
+          if (getThemePref() === 'auto') {
+            const resolved = mql.matches ? 'dark' : 'light';
+            if (typeof state !== 'undefined' && state) state.theme = resolved;
+            document.documentElement.dataset.theme = resolved;
+            syncMetaThemeColor(resolved);
+            renderAll();
+          }
+        };
+        if (typeof mql.addEventListener === 'function') {
+          mql.addEventListener('change', onSchemeChange);
+        } else if (typeof mql.addListener === 'function') {
+          mql.addListener(onSchemeChange);
+        }
+      }
+    } catch (_) {}
 
     // Today Q.T. hero
     document.getElementById('bsfa-qt-pill-living')?.addEventListener('click', () => switchQtPlan('living_life'));
@@ -666,6 +830,22 @@
       new MutationObserver(syncReaderState).observe(reader, { attributes: true, attributeFilter: ['class'] });
     }
 
+    // Observe #library-content so Continue Reading resolves exact manifest titles immediately after load
+    const libContent = document.getElementById('library-content');
+    if (libContent && typeof MutationObserver !== 'undefined') {
+      new MutationObserver(() => {
+        const lang = getLang();
+        const catLen = (typeof state !== 'undefined' && state && state.studiesByLang && Array.isArray(state.studiesByLang[lang]))
+          ? state.studiesByLang[lang].length
+          : 0;
+        const key = `${lang}:${catLen}`;
+        if (catLen > 0 && key !== lastCatalogRefreshKey) {
+          lastCatalogRefreshKey = key;
+          renderAll();
+        }
+      }).observe(libContent, { childList: true });
+    }
+
     // Observe language / theme / contrast changes on <html>
     if (typeof MutationObserver !== 'undefined') {
       new MutationObserver(() => renderAll()).observe(document.documentElement, {
@@ -680,10 +860,17 @@
 
   function init() {
     document.body.classList.add('bsfa-v1-shell');
+    const resolved = resolveThemeFromPref(getThemePref());
+    if (typeof state !== 'undefined' && state) state.theme = resolved;
+    document.documentElement.dataset.theme = resolved;
+    syncMetaThemeColor(resolved);
     bind();
     syncReaderState();
     setTab('today');
     ensureQtData();
+    if (typeof loadLanguageCatalog === 'function') {
+      loadLanguageCatalog(getLang()).then(() => renderAll()).catch(() => {});
+    }
   }
 
   window.BSFA_Shell = {

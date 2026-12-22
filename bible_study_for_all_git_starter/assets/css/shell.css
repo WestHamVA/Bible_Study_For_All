@@ -1,5 +1,5 @@
 /* =========================================================================
-   Bible Study For All — v0.0.7 Flagship 4-Tab Shell (Strangler-Shell)
+   Bible Study For All — v0.1.0 Flagship 4-Tab Shell (Strangler-Shell)
    Scoped cleanly under body.bsfa-v1-shell so legacy reader & modals stay intact.
    ========================================================================= */
 
@@ -92,7 +92,7 @@ body.bsfa-v1-shell:not(.bsfa-in-reader) #app-main {
 }
 
 /* -------------------------------------------------------------------------
-   2. Minimal 2-Icon Frosted Topbar (#bsfa-v1-topbar)
+   2. Minimal Frosted Topbar (#bsfa-v1-topbar)
    ------------------------------------------------------------------------- */
 #bsfa-v1-topbar {
   position: fixed;
@@ -101,12 +101,20 @@ body.bsfa-v1-shell:not(.bsfa-in-reader) #app-main {
   right: 0;
   height: var(--v1-topbar-h);
   z-index: 420;
+  background: var(--v1-bg);
   background: var(--v1-dock-bg);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border-bottom: 1px solid var(--v1-border);
   display: flex;
   align-items: center;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #bsfa-v1-topbar,
+  #bsfa-v1-nav {
+    background: var(--v1-bg);
+  }
 }
 
 .bsfa-v1-topbar-inner {
@@ -192,6 +200,7 @@ body.bsfa-v1-shell:not(.bsfa-in-reader) #app-main {
   left: 0;
   right: 0;
   bottom: 0;
+  background: var(--v1-bg);
   background: var(--v1-dock-bg);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
@@ -937,5 +946,174 @@ html[data-contrast="high"] .bsfa-more-group {
   .bsfa-v1-seg-btn {
     padding: 6px 9px;
     font-size: 0.75rem;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   9. v0.1.0 Paid-App Premium Visual Craft
+   ------------------------------------------------------------------------- */
+
+/* Topbar Sun/Moon Theme Toggle Icon Sizing */
+#bsfa-v1-theme-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Crisp focus-visible rings on all interactive shell controls */
+.bsfa-v1-icon-btn:focus-visible,
+.bsfa-v1-lang-btn:focus-visible,
+.bsfa-v1-nav-btn:focus-visible,
+.bsfa-v1-rail-search:focus-visible,
+.bsfa-v1-rail-chip:focus-visible,
+.bsfa-v1-seg-btn:focus-visible,
+.bsfa-v1-primary-btn:focus-visible,
+.bsfa-v1-ghost-btn:focus-visible,
+.bsfa-today-footer-link:focus-visible,
+.bsfa-journal-card:focus-visible,
+.bsfa-more-row:focus-visible,
+.bsfa-wp-step-pill:focus-visible {
+  outline: 2px solid var(--v1-accent);
+  outline-offset: 2px;
+}
+
+/* Tactile press feedback */
+.bsfa-v1-icon-btn,
+.bsfa-v1-lang-btn,
+.bsfa-v1-nav-btn,
+.bsfa-v1-ghost-btn,
+.bsfa-v1-primary-btn,
+.bsfa-journal-card,
+.bsfa-v1-card {
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+}
+
+.bsfa-v1-icon-btn:active,
+.bsfa-v1-lang-btn:active,
+.bsfa-v1-nav-btn:active,
+.bsfa-v1-ghost-btn:active,
+.bsfa-v1-primary-btn:active,
+.bsfa-journal-card:active,
+.bsfa-more-row:active {
+  transform: scale(0.985);
+}
+
+/* Dark-Mode Richness: warm obsidian-bronze gradient on Family Worship Card */
+html[data-theme="dark"] .bsfa-worship-card {
+  background: linear-gradient(155deg, #211D18 0%, #1B1B1E 56%, #18161A 100%);
+  border-color: rgba(212, 163, 115, 0.22);
+}
+
+/* Refined Today Home typography & whitespace rhythm */
+#bsfa-v1-today .bsfa-today-hero-head {
+  padding: 16px 2px 22px;
+}
+#bsfa-v1-today .bsfa-today-greeting {
+  font-size: 1.72rem;
+  letter-spacing: -0.025em;
+  line-height: 1.24;
+}
+#bsfa-v1-today .bsfa-v1-card {
+  margin-bottom: 16px;
+}
+
+/* Guarantees Notes FAB is hidden inside Family Worship Presenter Mode */
+body.worship-mode-open #btn-fab-notes {
+  display: none !important;
+}
+
+/* Presenter Mode (#bsfa-worship-modal) Polish */
+@keyframes bsfaWpFadeRise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+#bsfa-worship-modal .bsfa-wp-card {
+  animation: bsfaWpFadeRise 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Borderless Notion-style underline step tabs */
+#bsfa-worship-modal .bsfa-wp-step-pill {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 10px 6px !important;
+  color: var(--v1-muted);
+  font-weight: 600;
+}
+
+#bsfa-worship-modal .bsfa-wp-step-pill:hover {
+  color: var(--v1-text);
+  background: transparent !important;
+}
+
+#bsfa-worship-modal .bsfa-wp-step-pill.active {
+  color: var(--v1-accent) !important;
+  border-bottom-color: var(--v1-accent) !important;
+  background: transparent !important;
+}
+
+/* Edge-to-edge full-bleed mobile presenter card */
+@media (max-width: 640px) {
+  #bsfa-worship-modal .bsfa-wp-card {
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    margin-left: -16px;
+    margin-right: -16px;
+    width: calc(100% + 32px);
+    box-shadow: none;
+  }
+}
+
+/* Reader Serif Continuity */
+.reader-body h1,
+.reader-body h2,
+.reader-body h3 {
+  font-family: 'Newsreader', 'Gowun Batang', Georgia, serif;
+}
+
+html[data-lang="km"] .reader-body h1,
+html[data-lang="km"] .reader-body h2,
+html[data-lang="km"] .reader-body h3 {
+  font-family: 'Gowun Batang', 'Newsreader', Georgia, serif;
+  word-break: keep-all;
+}
+
+/* Reduced motion guard */
+@media (prefers-reduced-motion: reduce) {
+  .bsfa-v1-icon-btn,
+  .bsfa-v1-lang-btn,
+  .bsfa-v1-nav-btn,
+  .bsfa-v1-ghost-btn,
+  .bsfa-v1-primary-btn,
+  .bsfa-journal-card,
+  .bsfa-v1-card,
+  .bsfa-more-row {
+    transition: none !important;
+  }
+  .bsfa-v1-icon-btn:active,
+  .bsfa-v1-lang-btn:active,
+  .bsfa-v1-nav-btn:active,
+  .bsfa-v1-ghost-btn:active,
+  .bsfa-v1-primary-btn:active,
+  .bsfa-journal-card:active,
+  .bsfa-more-row:active {
+    transform: none !important;
+  }
+  #bsfa-worship-modal .bsfa-wp-card {
+    animation: none !important;
   }
 }
