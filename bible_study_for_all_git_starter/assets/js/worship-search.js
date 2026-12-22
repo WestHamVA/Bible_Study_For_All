@@ -525,7 +525,6 @@
     BSFA_AudioBus.stopAllYoutube();
     inlineYtState.studyOpenId = null;
     inlineYtState.worshipOpenId = null;
-    BSFA_AudioBus.stopAllPiano();
     const [bookData] = await Promise.all([loadBookHymns(lang, slug), loadHymnYtMap(lang)]);
     // Ensure user hasn't navigated to a different study while fetching
     if (!state.currentStudy || state.currentStudy.id !== study.id) return;
