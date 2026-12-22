@@ -1,5 +1,5 @@
 /* =========================================================================
-   Bible Study For All — v0.1.1 Strangler-Shell Router
+   Bible Study For All — v0.1.2 Strangler-Shell Router
    Manages 4-Tab Navigation (Today / Study / Journal / More), calm 3-card
    Today Home, Past Q.T. History, Slim Reader Topbar & TOC Sheet, mobile
    Back-button tab history, System Dark Mode auto-follow, and zero-conflict
@@ -79,7 +79,7 @@
       moreNoti: '매일 Q.T. 알림',
       moreGroupApp: '앱 및 지원',
       moreTips: '앱 사용 가이드 (TIPS)',
-      moreUpdates: '업데이트 소식 (v0.1.1)',
+      moreUpdates: '업데이트 소식 (v0.1.2)',
       moreAbout: '앱 소개 및 주석 출처',
       moreFeedback: '피드백 보내기',
       moreInstall: '앱 설치 가이드',
@@ -152,7 +152,7 @@
       moreNoti: 'Daily Notifications',
       moreGroupApp: 'App & Support',
       moreTips: 'Tips Guide',
-      moreUpdates: "What's New (v0.1.1)",
+      moreUpdates: "What's New (v0.1.2)",
       moreAbout: 'About & Sources',
       moreFeedback: 'Send Feedback',
       moreInstall: 'Install App Guide',
@@ -644,7 +644,7 @@
     setText('bsfa-more-lbl-feedback', t.moreFeedback);
     setText('bsfa-more-lbl-install', t.moreInstall);
 
-    // v0.1.1 Q.T. History, Reader Topbar & TOC Sheet
+    // v0.1.2 Q.T. History, Reader Topbar & TOC Sheet
     setText('bsfa-qt-history-btn-lbl', t.qtHistoryBtn);
     setText('bsfa-qt-hist-title', t.qtHistoryTitle);
     setText('bsfa-qt-hist-tab-living', t.qtLiving);
@@ -788,7 +788,7 @@
   }
 
   // -------------------------------------------------------------------------
-  // v0.1.1 Q.T. History Drawer (living_life.json / maeil_bible.json)
+  // v0.1.2 Q.T. History Drawer (living_life.json / maeil_bible.json)
   // -------------------------------------------------------------------------
   function formatQtHistoryDate(dateStr, lang) {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ''));
@@ -966,7 +966,7 @@
   }
 
   // -------------------------------------------------------------------------
-  // v0.1.1 Reader Section Quick-Jump TOC Sheet
+  // v0.1.2 Reader Section Quick-Jump TOC Sheet
   // -------------------------------------------------------------------------
   function renderTocSheet() {
     const listEl = document.getElementById('bsfa-toc-list');
@@ -1077,7 +1077,7 @@
     document.getElementById('bsfa-v1-lang-btn')?.addEventListener('click', toggleLang);
     document.getElementById('bsfa-v1-rail-lang-btn')?.addEventListener('click', toggleLang);
 
-    // Slim Reader Topbar proxies (v0.1.1)
+    // Slim Reader Topbar proxies (v0.1.2)
         const goReaderHome = () => {
       closeTocSheet();
       const reader = document.getElementById('view-reader');
@@ -1144,11 +1144,16 @@
       if (e.target && e.target.id === 'bsfa-toc-sheet') closeTocSheet();
     });
 
-    // Hardware Back / Android edge-swipe handler (v0.1.1)
+    // Hardware Back / Android edge-swipe handler (v0.1.2)
     window.addEventListener('popstate', () => {
       const qtModal = document.getElementById('bsfa-qt-history-modal');
       if (qtModal && !qtModal.classList.contains('hidden')) {
         closeQtHistory({ fromPopState: true });
+        return;
+      }
+      const nudge = document.getElementById('bsfa-web-install-nudge');
+      if (nudge && !nudge.classList.contains('hidden')) {
+        dismissWebInstallNudge();
         return;
       }
       const tocModal = document.getElementById('bsfa-toc-sheet');
@@ -1304,6 +1309,138 @@
     window.addEventListener('storage', () => renderAll());
   }
 
+
+  // v0.1.2 Normalize inconsistent bold HTML inside study reader (all 10,384 files)
+  function normalizeStudyTypography() {
+    const body = document.getElementById('reader-body');
+    if (!body) return;
+    const cards = body.querySelectorAll('.worship-card.card-questions, .worship-card.card-thinking, .worship-card.card-narrative');
+    cards.forEach((card) => {
+      const isQ = card.classList.contains('card-questions') || card.classList.contains('card-thinking');
+      card.querySelectorAll('strong, b').forEach((el) => {
+        if (el.closest('h1, h2, h3, h4, button, .q-bible-chip, .q-answer-chip')) return;
+        const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (!txt) return;
+        if (/^(?:Q\s*\d+\.?|\d+\.|\[[^\]]{1,24}\])$/i.test(txt)) {
+          el.classList.add('bsfa-norm-label');
+          el.classList.remove('bsfa-norm-unbold');
+        } else if (isQ || txt.length >= 24) {
+          el.classList.add('bsfa-norm-unbold');
+          el.classList.remove('bsfa-norm-label');
+        }
+      });
+    });
+  }
+
+  // v0.1.2 Smart OS-Aware Web Install Nudge (Apple iOS vs Android vs Desktop; hidden when installed)
+  const INSTALL_NUDGE_KEY = 'bsfa_install_nudge_dismissed_at';
+  const INSTALL_NUDGE_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
+
+  function detectClientOs() {
+    const ua = navigator.userAgent || '';
+    const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    const isKakao = /KAKAOTALK/i.test(ua);
+    const isIos = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isAndroid = /Android/i.test(ua);
+    const os = isIos ? 'ios' : (isAndroid ? 'android' : 'desktop');
+    return { os, isStandalone, isKakao };
+  }
+
+  function dismissWebInstallNudge() {
+    const el = document.getElementById('bsfa-web-install-nudge');
+    if (el) el.classList.add('hidden');
+    try { localStorage.setItem(INSTALL_NUDGE_KEY, String(Date.now())); } catch (_) {}
+  }
+
+  function showWebInstallNudge() {
+    const el = document.getElementById('bsfa-web-install-nudge');
+    if (!el) return;
+    const info = detectClientOs();
+    if (info.isStandalone) return;
+    if (document.body.classList.contains('bsfa-in-reader')) return;
+    if (isAnyBlockingOverlayOpen()) return;
+    try {
+      const last = Number(localStorage.getItem(INSTALL_NUDGE_KEY) || '0');
+      if (last && Date.now() - last < INSTALL_NUDGE_SNOOZE_MS) return;
+    } catch (_) {}
+
+    const isKo = getLang() === 'km';
+    const badge = document.getElementById('bsfa-in-badge');
+    const title = document.getElementById('bsfa-in-title');
+    const desc = document.getElementById('bsfa-in-desc');
+    const steps = document.getElementById('bsfa-in-steps');
+    const primary = document.getElementById('bsfa-in-primary');
+    const dismiss = document.getElementById('bsfa-in-dismiss');
+    if (!badge || !title || !desc || !steps || !primary || !dismiss) return;
+
+    dismiss.textContent = isKo ? '나중에 (7일 동안 숨기기)' : 'Maybe later (hide for 7 days)';
+
+    if (info.os === 'ios') {
+      badge.textContent = info.isKakao ? (isKo ? 'iPhone · 카카오톡' : 'iPhone · KakaoTalk') : 'iPhone · iPad';
+      title.textContent = isKo ? '홈 화면에 앱으로 추가하세요' : 'Add to your iPhone Home Screen';
+      desc.textContent = isKo
+        ? 'Safari에서 한 번만 추가하면 다음부터 앱 아이콘으로 전체 화면에서 빠르게 열 수 있습니다.'
+        : 'Add once from Safari for instant full-screen access right from your Home Screen.';
+      steps.classList.remove('hidden');
+      steps.textContent = isKo
+        ? 'Safari 하단 공유(↑) → 홈 화면에 추가(＋) → 추가'
+        : 'Safari Share (↑) → Add to Home Screen (＋) → Add';
+      primary.textContent = isKo ? '아이폰 설치 가이드 보기' : 'See iPhone Install Steps';
+      primary.onclick = () => {
+        dismissWebInstallNudge();
+        document.getElementById('left-nav-install')?.click();
+      };
+    } else if (info.os === 'android') {
+      const hasNative = Boolean(window.__bsfaDeferredPrompt);
+      badge.textContent = info.isKakao ? (isKo ? 'Android · 카카오톡' : 'Android · KakaoTalk') : 'Android';
+      title.textContent = isKo ? '휴대폰에 앱으로 설치하세요' : 'Install the App on Android';
+      desc.textContent = hasNative
+        ? (isKo ? '버튼 한 번으로 홈 화면에 앱이 바로 설치됩니다.' : 'Tap once to install Bible Study For All directly to your Home Screen.')
+        : (isKo ? 'Chrome 또는 삼성 인터넷에서 홈 화면에 추가하면 앱처럼 편하게 볼 수 있습니다.' : 'Add to your Home Screen from Chrome or Samsung Internet for quick app access.');
+      steps.classList.add('hidden');
+      primary.textContent = hasNative
+        ? (isKo ? '지금 앱 설치하기' : 'Install App Now')
+        : (isKo ? '안드로이드 설치 가이드 보기' : 'See Android Install Steps');
+      primary.onclick = async () => {
+        const dp = window.__bsfaDeferredPrompt;
+        if (dp && typeof dp.prompt === 'function') {
+          try {
+            dp.prompt();
+            await dp.userChoice;
+          } catch (_) {}
+          window.__bsfaDeferredPrompt = null;
+          dismissWebInstallNudge();
+        } else {
+          dismissWebInstallNudge();
+          document.getElementById('left-nav-install')?.click();
+        }
+      };
+    } else {
+      badge.textContent = isKo ? '데스크톱 웹' : 'Desktop Web';
+      title.textContent = isKo ? '브라우저에서 앱처럼 쓰기' : 'Install on Your Computer';
+      desc.textContent = isKo
+        ? 'Chrome 또는 Edge 주소창 오른쪽의 설치 아이콘(⊕)을 누르거나 북마크해 두면 언제든 빠르게 열 수 있습니다.'
+        : 'Click the install icon (⊕) in the Chrome/Edge address bar, or bookmark this page for quick access.';
+      steps.classList.add('hidden');
+      primary.textContent = isKo ? '확인' : 'Got it';
+      primary.onclick = dismissWebInstallNudge;
+    }
+
+    el.classList.remove('hidden');
+  }
+
+  function initWebInstallNudge() {
+    document.getElementById('bsfa-in-close')?.addEventListener('click', dismissWebInstallNudge);
+    document.getElementById('bsfa-in-dismiss')?.addEventListener('click', dismissWebInstallNudge);
+    document.getElementById('bsfa-web-install-nudge')?.addEventListener('click', (e) => {
+      if (e.target && e.target.id === 'bsfa-web-install-nudge') dismissWebInstallNudge();
+    });
+    const info = detectClientOs();
+    if (!info.isStandalone) {
+      setTimeout(showWebInstallNudge, 2400);
+    }
+  }
+
   function init() {
     document.body.classList.add('bsfa-v1-shell');
     const resolved = resolveThemeFromPref(getThemePref());
@@ -1314,6 +1451,12 @@
     syncReaderState();
     setTab('today', { silentHistory: true });
     ensureQtData();
+    normalizeStudyTypography();
+    const rb = document.getElementById('reader-body');
+    if (rb && typeof MutationObserver === 'function') {
+      new MutationObserver(() => normalizeStudyTypography()).observe(rb, { childList: true, subtree: true });
+    }
+    initWebInstallNudge();
     if (typeof loadLanguageCatalog === 'function') {
       loadLanguageCatalog(getLang()).then(() => renderAll()).catch(() => {});
     }
@@ -1324,7 +1467,10 @@
     refresh: renderAll,
     openFamilyWorshipFromHome,
     openQtHistory,
-    openTocSheet
+    openTocSheet,
+    normalizeStudyTypography,
+    detectClientOs,
+    showWebInstallNudge
   };
 
   if (document.readyState === 'loading') {

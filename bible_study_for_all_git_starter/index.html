@@ -58,7 +58,7 @@
           <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For All" />
           <span class="brand-update-dot hidden" id="brand-update-dot" aria-hidden="true"></span>
         </span>
-        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v0.1.1</span>
+        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v0.1.2</span>
         <span class="brand-sub hidden" id="brand-sub" aria-hidden="true">Family Worship Guide</span>
       </div>
       <div class="topbar-qt-center">
@@ -175,7 +175,7 @@
         </nav>
 
         <div class="left-drawer-foot">
-          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v0.1.1</div>
+          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v0.1.2</div>
         </div>
       </div>
 
@@ -292,7 +292,7 @@
     </div>
   </header>
 
-  <!-- v0.1.1 Slim Frosted Reader Topbar (48px, auto-hiding) + Flush 2px Scroll Progress Bar -->
+  <!-- v0.1.2 Slim Frosted Reader Topbar (48px, auto-hiding) + Flush 2px Scroll Progress Bar -->
   <header id="bsfa-reader-topbar" role="banner" aria-label="Reader Top Bar">
     <div class="bsfa-rt-inner">
       <div class="bsfa-rt-left">
@@ -519,7 +519,7 @@
         <button type="button" class="bsfa-more-row" id="bsfa-more-updates-btn">
           <span class="bsfa-more-row-left">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1Z"/></svg>
-            <span id="bsfa-more-lbl-updates">업데이트 소식 (v0.1.1)</span>
+            <span id="bsfa-more-lbl-updates">업데이트 소식 (v0.1.2)</span>
           </span>
           <span class="bsfa-more-row-right"><span>›</span></span>
         </button>
@@ -546,7 +546,7 @@
         </button>
       </div>
 
-      <p class="bsfa-more-version-foot">Bible Study For All · v0.1.1</p>
+      <p class="bsfa-more-version-foot">Bible Study For All · v0.1.2</p>
     </section>
 
     <!-- Library View -->
@@ -1086,7 +1086,7 @@
     </div>
   </div>
 
-  <!-- v0.1.1 Past Q.T. History Bottom-Sheet / Modal -->
+  <!-- v0.1.2 Past Q.T. History Bottom-Sheet / Modal -->
   <div class="bsfa-sheet-backdrop hidden" id="bsfa-qt-history-modal" role="dialog" aria-modal="true" aria-labelledby="bsfa-qt-hist-title">
     <div class="bsfa-sheet-card">
       <div class="bsfa-sheet-head">
@@ -1103,7 +1103,7 @@
     </div>
   </div>
 
-  <!-- v0.1.1 Reader Section Quick-Jump TOC Sheet -->
+  <!-- v0.1.2 Reader Section Quick-Jump TOC Sheet -->
   <div class="bsfa-sheet-backdrop hidden" id="bsfa-toc-sheet" role="dialog" aria-modal="true" aria-labelledby="bsfa-toc-title">
     <div class="bsfa-sheet-card">
       <div class="bsfa-sheet-head">
@@ -1129,5 +1129,23 @@
   <script src="./assets/js/motion.js" defer></script>
   <script defer src="./assets/js/telemetry.js"></script>
 <!-- Cloudflare Web Analytics (Production Only) --><script>(function(){if(location.hostname==='westhamva.github.io'){var s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "32e1d4627f8b41409ece809b0e4626b2"}');document.body.appendChild(s);}})();</script><!-- End Cloudflare Web Analytics -->
+  <!-- v0.1.2 Smart OS-Aware Web Install Nudge (hidden when installed as standalone PWA) -->
+  <div class="bsfa-install-nudge-backdrop hidden" id="bsfa-web-install-nudge" role="dialog" aria-modal="true" aria-labelledby="bsfa-in-title">
+    <div class="bsfa-install-nudge-card">
+      <div class="bsfa-in-head">
+        <div>
+          <span class="bsfa-in-badge" id="bsfa-in-badge">Web</span>
+          <h3 class="bsfa-in-title" id="bsfa-in-title">홈 화면에 앱 추가하기</h3>
+        </div>
+        <button type="button" class="bsfa-in-close" id="bsfa-in-close" aria-label="Close">✕</button>
+      </div>
+      <p class="bsfa-in-desc" id="bsfa-in-desc"></p>
+      <div class="bsfa-in-steps hidden" id="bsfa-in-steps"></div>
+      <div class="bsfa-in-actions">
+        <button type="button" class="bsfa-in-primary" id="bsfa-in-primary"></button>
+        <button type="button" class="bsfa-in-dismiss" id="bsfa-in-dismiss">나중에 (7일 동안 숨기기)</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

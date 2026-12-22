@@ -1,40 +1,25 @@
 {
-  "version": "0.1.1",
+  "version": "0.1.2",
   "userFacing": true,
   "releaseDate": "2026-12-22",
-  "releasedAt": "2026-12-22",
-  "titleKo": "v0.1.1 읽기 화면 개편 — 에디토리얼 리더, 지난 Q.T. 보기 & 뒤로가기 수정",
-  "titleEn": "v0.1.1 Study Reader Revamp — Editorial Canvas, Q.T. History & Back-Nav Fix",
-  "messageKo": "Apple Books 스타일의 차분한 읽기 화면(reader.css), 지난 Q.T. 기록 보기, 슬림 리더 상단바와 목차 시트, 모바일 뒤로가기 수정이 포함된 v0.1.1 업데이트입니다.",
-  "messageEn": "Introducing v0.1.1 with a calm Apple Books-inspired editorial reader, Past Q.T. History drawer, slim frosted reader topbar with TOC jump sheet, and mobile Back navigation fix.",
+  "titleKo": "v0.1.2 본문 굵기 통일, 섹션 구분 개선 & 기기별 앱 설치 안내",
+  "titleEn": "v0.1.2 Study Typography Normalization, Refined Sections & Smart OS Install Prompt",
+  "messageKo": "말씀 질문 등 섹션의 들쭉날쭉한 굵은 글씨를 전체 스터디에서 깔끔하게 통일하고, 섹션 간 시각적 구분을 다듬었으며, 브라우저 접속 시 아이폰·안드로이드·데스크톱을 자동 구분해 설치 안내를 제공합니다.",
+  "messageEn": "Normalized inconsistent bold formatting across all study guides, restored calm visual separation between narrative and Q&A sections, and added a smart OS-aware Web install prompt (iPhone/iPad, Android, Desktop) hidden inside the installed app.",
   "highlightsKo": [
-    "📖 에디토리얼 읽기 화면 개편: 불필요한 박스·그림자를 덜어내고 넓은 여백과 세리프 타이포그래피로 본문 집중도를 높였으며, 세피아 모드 색상을 완벽히 통일했습니다.",
-    "🕰️ 지난 Q.T. 보기 추가: 오늘 홈 Q.T. 카드에서 '지난 Q.T. 보기 →'를 눌러 생명의 삶·매일성경 지난 날짜와 완료 여부·노트 유무를 확인하고 바로 열 수 있습니다.",
-    "🧭 슬림 리더 상단바 & 목차 시트: 48px 반투명 상단바, 실시간 2px 읽기 진행 바, 제목 탭 목차 이동 시트(#bsfa-toc-sheet)와 찬송가 기본 접힘을 적용했습니다.",
-    "↩️ 모바일 뒤로가기 수정: 성경·공과, 기록, 더보기 탭에서 휴대폰 뒤로가기/스와이프 시 앱이 종료되지 않고 '오늘' 홈으로 자연스럽게 돌아갑니다."
+    "전체 스터디의 말씀 질문·생각해 보기 굵은 글씨(bold)를 일정한 가독성으로 자동 정리했습니다.",
+    "서사(상단 구분선)와 질문·묵상(부드러운 카드 표면)의 시각적 구분을 되살려 읽기 흐름이 한결 뚜렷해졌습니다.",
+    "브라우저에서 접속한 사용자에게만 아이폰(Safari 공유 → 홈 화면 추가), 안드로이드(원클릭 설치/삼성 인터넷), 데스크톱을 자동 구분해 안내합니다."
   ],
   "highlightsEn": [
-    "📖 Editorial Reading Canvas: Removed heavy card borders and drop shadows in favor of generous measure, unified serif/sans typography, sage prayer accents, and full Sepia parity.",
-    "🕰️ Past Q.T. History Drawer: Browse all Living Life and Daily Bible dates from the Today card with completion badges, note dots, and one-tap session opening.",
-    "🧭 Slim Frosted Reader Topbar & TOC Sheet: Added a 48px auto-hiding reader topbar with a live 2px scroll progress bar, section-jump TOC sheet, and collapsed-by-default opening hymn.",
-    "↩️ Mobile Back-Navigation Fix: Pressing hardware Back or Android edge-swipe from Study, Journal, or More now returns cleanly to Today instead of exiting the PWA."
-  ],
-  "changesKo": [
-    "assets/css/reader.css를 신규 분리하여 리더 스타일, Q.T. 기록 시트, TOC 시트, 하단 독을 --v1-* 토큰으로 정리했습니다.",
-    "sw.js 캐시를 bsfa-v0-1-1로 올리고 ./assets/css/reader.css를 CORE_ASSETS에 추가했습니다.",
-    "worship-search.js에서 여는 찬송가 카드 기본값을 접힘(collapsed: true)으로 변경해 본문이 더 빨리 보이게 했습니다.",
-    "shell-router.js에 지난 Q.T. 기록 모달, 리더 상단바/TOC 시트 동기화 및 자동 숨김, 비-오늘 탭 history.pushState/popstate 복귀 처리를 추가했습니다."
-  ],
-  "changesEn": [
-    "Added modular assets/css/reader.css using --v1-* tokens for the editorial reading canvas, Q.T. History sheet, TOC sheet, and frosted bottom dock.",
-    "Bumped sw.js CACHE_NAME to bsfa-v0-1-1 and precached ./assets/css/reader.css in CORE_ASSETS.",
-    "Defaulted the opening hymn card to collapsed (collapsed: true) in assets/js/worship-search.js so study prose starts higher above the fold.",
-    "Added Past Q.T. History drawer, slim reader topbar/TOC sheet syncing with auto-hide, and non-Today tab history pushState/popstate handling in shell-router.js."
+    "Automatically normalized overly bold question sentences across all study guides for consistent, calm readability.",
+    "Restored subtle visual hierarchy with top-ruled narrative prose and soft tinted cards for Q&A and reflection sections.",
+    "Added a browser-only install nudge that detects Apple iOS, Android, and Desktop separately (auto-hidden in standalone PWA mode)."
   ],
   "notesKo": [
-    "sw.js 캐시 버전이 bsfa-v0-1-1로 업데이트되었습니다."
+    "sw.js 캐시 버전이 bsfa-v0-1-2로 업데이트되었습니다."
   ],
   "notesEn": [
-    "sw.js cache name updated to bsfa-v0-1-1."
+    "sw.js cache name updated to bsfa-v0-1-2."
   ]
 }
