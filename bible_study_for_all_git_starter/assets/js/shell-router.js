@@ -632,8 +632,6 @@
     if (plan !== 'living_life' && plan !== 'maeil') return;
     try { localStorage.setItem('bsfa_qt_plan', plan); } catch (_) {}
     if (typeof state !== 'undefined' && state) state.activeQtPlan = plan;
-    const legacyPill = document.getElementById(plan === 'living_life' ? 'topbar-qt-pill-ll' : 'topbar-qt-pill-maeil');
-    if (legacyPill) legacyPill.click();
     renderAll();
   }
 

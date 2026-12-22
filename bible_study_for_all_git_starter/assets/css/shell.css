@@ -1117,3 +1117,10 @@ html[data-lang="km"] .reader-body h3 {
     animation: none !important;
   }
 }
+
+/* Hide redundant bottom Leader's Commentary & Answers section (answers are inline per question) */
+body.bsfa-v1-shell .leader-section,
+body.bsfa-v1-shell .bsfa-wp-leader-wrap,
+body.bsfa-v1-shell #bsfa-wp-s3-leader {
+  display: none !important;
+}
