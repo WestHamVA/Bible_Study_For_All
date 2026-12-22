@@ -2683,6 +2683,10 @@
       }
 
       function openTipsTour(startIdx) {
+        if (window.BSFA_Shell && typeof window.BSFA_Shell.openAppGuide === 'function') {
+          window.BSFA_Shell.openAppGuide();
+          return;
+        }
         tipsTourIdx = Number(startIdx) || 0;
         const ov = document.getElementById('tips-tour-overlay');
         if (!ov) return;
