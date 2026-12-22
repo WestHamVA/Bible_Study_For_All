@@ -27,8 +27,18 @@
         document.documentElement.style.fontSize = rootPx + 'px';
         document.documentElement.style.setProperty('--reader-size', fs + 'px');
         document.documentElement.setAttribute('data-app-scale', scaleTag);
-        var th = localStorage.getItem('bsfa_theme');
-        if (th) document.documentElement.setAttribute('data-theme', th);
+        var thPref = localStorage.getItem('bsfa_theme');
+        var prefersDark = false;
+        try { prefersDark = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); } catch (_) {}
+        var resolvedTh = (!thPref || thPref === 'system' || thPref === 'auto')
+          ? (prefersDark ? 'dark' : 'light')
+          : (thPref === 'dark' || thPref === 'sepia' || thPref === 'light' ? thPref : (prefersDark ? 'dark' : 'light'));
+        document.documentElement.dataset.theme = resolvedTh;
+        var metaTc = document.getElementById('meta-theme-color');
+        if (metaTc) {
+          var tcMap = { dark: '#121212', sepia: '#F4ECD8', light: '#FAF9F6' };
+          metaTc.setAttribute('content', tcMap[resolvedTh] || '#FAF9F6');
+        }
         var savedLang = localStorage.getItem('bsfa_lang');
         var initLang = (savedLang === 'km' || savedLang === 'em')
           ? savedLang
@@ -47,7 +57,7 @@
           <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For All" />
           <span class="brand-update-dot hidden" id="brand-update-dot" aria-hidden="true"></span>
         </span>
-        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v0.0.7</span>
+        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v0.1.0</span>
         <span class="brand-sub hidden" id="brand-sub" aria-hidden="true">Family Worship Guide</span>
       </div>
       <div class="topbar-qt-center">
@@ -164,7 +174,7 @@
         </nav>
 
         <div class="left-drawer-foot">
-          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v0.0.7</div>
+          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v0.1.0</div>
         </div>
       </div>
 
@@ -265,7 +275,7 @@
     </div>
   </div>
 
-  <!-- v0.0.7 Minimal 2-Icon Frosted Topbar -->
+  <!-- v0.1.0 Minimal Frosted Topbar -->
   <header id="bsfa-v1-topbar" role="banner">
     <div class="bsfa-v1-topbar-inner">
       <h1 class="bsfa-v1-topbar-title" id="bsfa-v1-topbar-title">오늘</h1>
@@ -273,12 +283,15 @@
         <button type="button" class="bsfa-v1-icon-btn" id="bsfa-v1-search-btn" aria-label="Search">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         </button>
+        <button type="button" class="bsfa-v1-icon-btn" id="bsfa-v1-theme-btn" aria-label="다크 모드로 전환">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
         <button type="button" class="bsfa-v1-lang-btn" id="bsfa-v1-lang-btn" aria-label="Switch Language">EN</button>
       </div>
     </div>
   </header>
 
-  <!-- v0.0.7 4-Tab Nav (Bottom Bar <=768px / 228px Left Rail >768px) -->
+  <!-- v0.1.0 4-Tab Nav (Bottom Bar <=768px / 228px Left Rail >768px) -->
   <nav id="bsfa-v1-nav" aria-label="Primary Navigation">
     <div class="bsfa-v1-rail-brand">
       <img src="./icons/icon-192.png" alt="Bible Study For All" />
@@ -314,14 +327,13 @@
     </div>
     <div class="bsfa-v1-rail-foot">
       <div class="bsfa-v1-rail-row">
-        <button type="button" class="bsfa-v1-rail-chip" id="bsfa-v1-rail-theme-btn">라이트</button>
         <button type="button" class="bsfa-v1-rail-chip" id="bsfa-v1-rail-lang-btn">한 / EN</button>
       </div>
     </div>
   </nav>
 
   <main id="app-main">
-    <!-- v0.0.7 Calm 3-Card Today Home -->
+    <!-- v0.1.0 Calm 3-Card Today Home -->
     <section id="bsfa-v1-today" class="bsfa-v1-screen is-active" aria-label="Today">
       <div class="bsfa-today-hero-head">
         <p class="bsfa-today-eyebrow" id="bsfa-today-eyebrow">12월 22일 · 오늘</p>
@@ -358,16 +370,16 @@
 
       <!-- Card 3: Tonight's Family Worship Card -->
       <article class="bsfa-v1-card bsfa-worship-card">
-        <p class="bsfa-worship-steps" id="bsfa-worship-steps">1. 찬송 · 2. 말씀 · 3. 나눔 · 4. 기도</p>
+        <p class="bsfa-worship-steps" id="bsfa-worship-steps">1. 기도·찬송 · 2. 말씀 · 3. 나눔 · 4. 기도</p>
         <h3 class="bsfa-worship-title" id="bsfa-worship-title">오늘 밤 가정예배</h3>
-        <p class="bsfa-worship-sub" id="bsfa-worship-sub">찬송부터 주기도문까지, 온 가족이 4단계로 함께 예배드려요.</p>
+        <p class="bsfa-worship-sub" id="bsfa-worship-sub">오늘의 랜덤 구절로 여는 기도부터 주기도문까지, 온 가족이 4단계로 함께 예배드려요.</p>
         <button type="button" class="bsfa-v1-ghost-btn" id="bsfa-worship-start-btn">가정예배 시작하기</button>
       </article>
 
       <button type="button" class="bsfa-today-footer-link" id="bsfa-browse-all-btn">66권 성경·공과 둘러보기 →</button>
     </section>
 
-    <!-- v0.0.7 Study Tab Segmented Header -->
+    <!-- v0.1.0 Study Tab Segmented Header -->
     <div id="bsfa-v1-study-bar" class="bsfa-v1-screen">
       <div class="bsfa-study-seg-wrap">
         <div class="bsfa-v1-seg" role="tablist" aria-label="Study or Bible">
@@ -377,7 +389,7 @@
       </div>
     </div>
 
-    <!-- v0.0.7 Journal Tab -->
+    <!-- v0.1.0 Journal Tab -->
     <section id="bsfa-v1-journal" class="bsfa-v1-screen" aria-label="Journal">
       <div class="bsfa-journal-grid">
         <button type="button" class="bsfa-journal-card" id="bsfa-journal-notes-card">
@@ -409,7 +421,7 @@
       </div>
     </section>
 
-    <!-- v0.0.7 More Tab (Apple-Settings Grouped Cards) -->
+    <!-- v0.1.0 More Tab (Apple-Settings Grouped Cards) -->
     <section id="bsfa-v1-more" class="bsfa-v1-screen" aria-label="More">
       <div class="bsfa-more-group-label" id="bsfa-more-lbl-display">읽기 및 화면</div>
       <div class="bsfa-more-group">
@@ -419,7 +431,8 @@
             <span id="bsfa-more-lbl-theme">화면 테마</span>
           </span>
           <div class="bsfa-v1-seg" role="group" aria-label="Theme">
-            <button type="button" class="bsfa-v1-seg-btn is-active" data-v1-theme="light" id="bsfa-more-theme-light">라이트</button>
+            <button type="button" class="bsfa-v1-seg-btn is-active" data-v1-theme="auto" id="bsfa-more-theme-auto">자동</button>
+            <button type="button" class="bsfa-v1-seg-btn" data-v1-theme="light" id="bsfa-more-theme-light">라이트</button>
             <button type="button" class="bsfa-v1-seg-btn" data-v1-theme="sepia" id="bsfa-more-theme-sepia">세피아</button>
             <button type="button" class="bsfa-v1-seg-btn" data-v1-theme="dark" id="bsfa-more-theme-dark">다크</button>
           </div>
@@ -473,7 +486,7 @@
         <button type="button" class="bsfa-more-row" id="bsfa-more-updates-btn">
           <span class="bsfa-more-row-left">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1Z"/></svg>
-            <span id="bsfa-more-lbl-updates">업데이트 소식 (v0.0.7)</span>
+            <span id="bsfa-more-lbl-updates">업데이트 소식 (v0.1.0)</span>
           </span>
           <span class="bsfa-more-row-right"><span>›</span></span>
         </button>
@@ -500,7 +513,7 @@
         </button>
       </div>
 
-      <p class="bsfa-more-version-foot">Bible Study For All · v0.0.7</p>
+      <p class="bsfa-more-version-foot">Bible Study For All · v0.1.0</p>
     </section>
 
     <!-- Library View -->
