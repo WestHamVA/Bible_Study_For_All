@@ -2518,51 +2518,64 @@
       function getTipsTourSteps(isKo) {
         return [
           {
-            selector: '#btn-home',
+            selector: '#bsfa-qt-start-btn',
+            tab: 'today',
             scrollTop: true,
-            title: isKo ? '☰ 메뉴 버튼 (항상 상단 고정)' : '☰ Menu Button (Always Pinned)',
+            kicker: isKo ? 'STEP 1 · 오늘의 Q.T.' : "STEP 1 · TODAY'S Q.T.",
+            title: isKo ? '생명의 삶 · 매일성경 & 지난 Q.T.' : 'Living Life, Daily Bible & Past Q.T.',
             desc: isKo
-              ? '왼쪽 위 <strong>☰ + 성경 아이콘</strong>은 스크롤해도 항상 고정되어 있어요. 여기서 <strong>📊 나의 말씀 기록</strong>, <strong>☁️ 클라우드 동기화</strong>, <strong>사용 가이드(TIPS)</strong>를 언제든 열 수 있어요!'
-              : 'The <strong>☰ + Bible icon</strong> stays pinned at the top-left. Open <strong>📊 Progress Calendar</strong>, <strong>☁️ Cloud Sync</strong>, and this <strong>Tips Tour</strong> anytime!'
+              ? '상단에서 <strong>생명의 삶</strong>과 <strong>매일성경</strong>을 전환해 본문을 미리 보고, 준비되면 <strong>오늘의 Q.T. 시작</strong>을 누르세요. <strong>지난 Q.T.</strong>에서 이전 날짜 말씀도 언제든 다시 열 수 있어요.'
+              : 'Preview <strong>Living Life</strong> or <strong>Daily Bible</strong> right on Today, tap <strong>Start Today\'s Q.T.</strong> when ready, or open <strong>Past Q.T.</strong> to revisit earlier dates.'
           },
           {
-            selector: '#topbar-qt-btn',
-            scrollTop: true,
-            title: isKo ? '📖 오늘의 Q.T. (생명의 삶 · 매일성경)' : "📖 Today's Q.T. (Living Life & Daily Bible)",
-            desc: isKo
-              ? '상단 가운데 <strong>📖 오늘의 Q.T.</strong> 버튼을 누르면 언제든 <strong>생명의 삶</strong>과 <strong>매일성경</strong> 오늘 본문을 바로 열 수 있어요.'
-              : 'Tap <strong>📖 Today\'s Q.T.</strong> right at the top center anytime to open today\'s <strong>Living Life</strong> or <strong>Daily Bible</strong> passage.'
-          },
-          {
-            selector: '#dock-lang',
+            selector: '#bsfa-worship-start-btn',
+            tab: 'today',
             scrollTop: false,
-            title: isKo ? '🌐 하단 한/EN 원터치 전환' : '🌐 Instant 한/EN Switch Anywhere',
+            kicker: isKo ? 'STEP 2 · 가정예배' : 'STEP 2 · FAMILY WORSHIP',
+            title: isKo ? '한 번의 탭으로 여는 4단계 가정예배' : '4-Step Family Worship in One Tap',
             desc: isKo
-              ? '아래 바의 <strong>한/EN</strong> 버튼은 어느 화면이나 팝업이 열려 있어도 바로 누를 수 있고, 보던 위치 그대로 한국어와 영어가 즉시 전환돼요!'
-              : 'Tap <strong>한/EN</strong> in the bottom bar on any screen—even while popups are open—to switch Korean & English right in place without losing your spot!'
+              ? '<strong>가정예배 시작</strong>을 누르면 <strong>여는 기도·찬송 → 말씀 읽기 → 나눔 질문 → 주기도문</strong>까지 온 가족이 함께 보기 편한 집중 화면으로 진행됩니다.'
+              : 'Tap <strong>Start Family Worship</strong> for a calm 4-step flow: <strong>Opening Prayer &amp; Hymn → Scripture → Discussion → Lord\'s Prayer</strong>.'
           },
           {
-            selector: '#testament-switcher',
+            selector: '#bsfa-v1-nav',
+            tab: 'today',
+            scrollTop: false,
+            kicker: isKo ? 'STEP 3 · 읽기 화면 & 탐색' : 'STEP 3 · STUDY READER & TABS',
+            title: isKo ? '오늘 · 공과 · 기록 · 더보기 4개 탭' : '4 Simple Tabs & Calm Study Reader',
+            desc: isKo
+              ? '하단 탭으로 <strong>성경 66권 공과</strong>와 <strong>성경 본문</strong>을 오가세요. 공과를 읽을 때는 상단 제목을 눌러 원하는 섹션으로 이동하고, <strong>홈 아이콘</strong>으로 바로 돌아올 수 있어요.'
+              : 'Use the bottom tabs to move between <strong>Today, Study, Journal, and More</strong>. Inside any study, tap the passage title to jump sections or the <strong>Home icon</strong> to return.'
+          },
+          {
+            selector: '#bsfa-v1-nav-lbl-journal',
+            tab: 'today',
+            scrollTop: false,
+            kicker: isKo ? 'STEP 4 · 기록 & 묵상 노트' : 'STEP 4 · JOURNAL & NOTES',
+            title: isKo ? '실시간 노트 피드, 검색 & 빠른 메모' : 'Live Notes Feed, Search & Quick Memo',
+            desc: isKo
+              ? '<strong>기록</strong> 탭에서 그동안 적은 Q.T.·공과·메모를 바로 검색하고 필터링하세요. 상단 <strong>+ 새 메모</strong> 버튼으로 공과를 열지 않고도 즉시 기도와 묵상을 남길 수 있습니다.'
+              : 'Browse, search, and filter all your Q.T., study, and prayer notes right inside <strong>Journal</strong>, or tap <strong>+ Quick Note</strong> anytime.'
+          },
+          {
+            selector: '#bsfa-v1-topbar',
+            tab: 'today',
             scrollTop: true,
-            title: isKo ? '📚 성경 책 먼저 선택 → 깊이별 공부' : '📚 Pick a Book First → Go Deeper',
+            kicker: isKo ? 'STEP 5 · 테마 & 한/EN 전환' : 'STEP 5 · THEME & BILINGUAL',
+            title: isKo ? '라이트·세피아·다크 & 즉시 언어 전환' : 'Light, Sepia, Dark & Instant 한/EN',
             desc: isKo
-              ? '구약·신약에서 원하는 <strong>성경 책</strong>을 먼저 고르면 <strong>책 전체 나눔</strong>, <strong>장별 묵상</strong>, <strong>✦ 절별 깊이보기</strong>로 자연스럽게 이어지고, <strong>✓ 완료 표시</strong>로 66권 진도가 기록돼요.'
-              : 'Pick any <strong>Bible book</strong> first to explore its <strong>Book Overview</strong>, <strong>Chapters</strong>, and <strong>✦ Verse-by-Verse Deep Dive</strong>, and tap <strong>✓ Done</strong> to track your 66-book progress.'
+              ? '오른쪽 위 버튼으로 <strong>검색</strong>, <strong>다크/라이트 테마</strong>, <strong>한/EN</strong>을 즉시 전환할 수 있어요. <strong>더보기</strong>에서 기기 설정에 맞추는 <strong>자동</strong> 테마와 <strong>세피아</strong>도 선택할 수 있습니다.'
+              : 'Use the top-right bar for instant <strong>Search</strong>, <strong>Light/Dark theme</strong>, and <strong>한/EN</strong> switching. Pick <strong>Auto</strong> or <strong>Sepia</strong> inside <strong>More</strong>.'
           },
           {
-            selector: '#btn-brand-menu',
-            title: isKo ? '📝 묵상 노트 & ☁️ 모든 기기 동기화' : '📝 Study Notes & ☁️ Sync Everywhere',
+            selector: '#bsfa-v1-nav-lbl-more',
+            tab: 'today',
+            scrollTop: false,
+            kicker: isKo ? 'STEP 6 · 동기화 & 앱 설치' : 'STEP 6 · SYNC & INSTALL',
+            title: isKo ? '클라우드 동기화 & 홈 화면 추가' : 'Cloud Sync & Home Screen Install',
             desc: isKo
-              ? '각 질문 옆 <strong>📝 메모</strong> 버튼이나 왼쪽 <strong>☰ 메뉴 → 묵상 노트</strong>로 언제든 묵상을 적으세요. <strong>☁️ 클라우드 동기화 코드</strong> 하나로 로그인 없이 모든 기기에서 이어볼 수 있어요!'
-              : 'Tap <strong>📝 Note</strong> next to any question or open <strong>☰ Menu → Study Notes</strong> anytime. Use one <strong>☁️ Cloud Sync Code</strong> to sync everywhere—no login required!'
-          },
-          {
-            selector: '#btn-home',
-            scrollTop: true,
-            title: isKo ? '📲 홈 화면에 앱으로 설치하기' : '📲 Install onto Your Home Screen',
-            desc: isKo
-              ? '왼쪽 위 <strong>☰ 메뉴 → 📲 앱 설치 가이드</strong>를 눌러 Chrome이나 아이폰 Safari에서 <strong>화면에 설치</strong>해 두면, 바탕화면 아이콘을 한 번만 눌러 1초 만에 바로 열 수 있어요!'
-              : 'Open <strong>☰ Menu → 📲 Install Guide</strong> to <strong>install onto your Home Screen</strong> from Chrome or iPhone Safari for instant one-tap access anytime!'
+              ? '<strong>더보기</strong>에서 로그인 없이 <strong>클라우드 동기화 코드</strong> 하나로 휴대폰·태블릿·PC의 노트를 이어보고, <strong>앱 설치 가이드</strong>로 홈 화면에 바로 추가해 두세요.'
+              : 'Open <strong>More</strong> to link devices with one login-free <strong>Cloud Sync Code</strong> or add Bible Study For All to your Home Screen.'
           }
         ];
       }
@@ -2572,6 +2585,9 @@
         const ring = document.getElementById('tips-spotlight-ring');
         const card = document.getElementById('tips-tour-card');
         if (!ring || !card || !ov) return;
+        if (step && step.tab && window.BSFA_Shell && typeof window.BSFA_Shell.setTab === 'function') {
+          try { window.BSFA_Shell.setTab(step.tab, { silentHistory: true }); } catch (_) {}
+        }
         if (step && step.scrollTop) {
           try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (_) { window.scrollTo(0, 0); }
         }
@@ -2588,6 +2604,9 @@
             if (r2.width <= 0 || r2.height <= 0) {
               ov.classList.add('no-target');
               ring.classList.add('hidden');
+              card.style.bottom = 'auto';
+              card.style.top = '50%';
+              card.style.transform = 'translate(-50%, -50%)';
               return;
             }
             ov.classList.remove('no-target');
@@ -2599,33 +2618,20 @@
             ring.classList.remove('hidden');
             if (r2.top + r2.height / 2 < window.innerHeight * 0.48) {
               card.style.top = 'auto';
-              card.style.bottom = '18px';
+              card.style.bottom = '20px';
             } else {
               card.style.bottom = 'auto';
-              card.style.top = '18px';
+              card.style.top = '20px';
             }
             card.style.transform = 'translateX(-50%)';
           });
           return;
         }
-        if (false) {
-
-          if (r2.top + r2.height / 2 < window.innerHeight * 0.48) {
-            card.style.top = 'auto';
-            card.style.bottom = '18px';
-          } else {
-            card.style.bottom = 'auto';
-            card.style.top = '18px';
-          }
-        } else {
-          ov.classList.add('no-target');
-          ring.classList.add('hidden');
-          card.style.bottom = 'auto';
-          card.style.top = '50%';
-          card.style.transform = 'translate(-50%, -50%)';
-          return;
-        }
-        card.style.transform = 'translateX(-50%)';
+        ov.classList.add('no-target');
+        ring.classList.add('hidden');
+        card.style.bottom = 'auto';
+        card.style.top = '50%';
+        card.style.transform = 'translate(-50%, -50%)';
       }
 
       function renderTipsTourStep() {
@@ -2641,23 +2647,21 @@
 
         const dotsHtml = steps.map((_, i) => `<span class="tips-dot${i === tipsTourIdx ? ' active' : ''}"></span>`).join('');
         body.innerHTML = `
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
-            <span class="tips-big-badge">💡 TIPS! · ${tipsTourIdx + 1} / ${steps.length}</span>
-            <button type="button" id="btn-tips-skip" style="border:none;background:transparent;color:var(--text-muted);font-size:0.82rem;font-weight:700;cursor:pointer;text-decoration:underline;padding:4px 6px;">
-              ${isKo ? '건너뛰기 ✕' : 'Skip ✕'}
-            </button>
+          <div class="bsfa-guide-top">
+            <span class="bsfa-guide-kicker">${step.kicker}</span>
+            <button type="button" id="btn-tips-skip" class="bsfa-guide-skip">${isKo ? '닫기' : 'Close'}</button>
           </div>
-          <h3 id="lbl-tips-tour-title" style="margin:0 0 8px;font-size:1.08rem;font-weight:900;line-height:1.35;color:var(--text);">${step.title}</h3>
-          <p style="margin:0;font-size:0.86rem;line-height:1.58;color:var(--text-muted);">${step.desc}</p>
+          <h3 id="lbl-tips-tour-title" class="bsfa-guide-title">${step.title}</h3>
+          <p class="bsfa-guide-desc">${step.desc}</p>
           <div class="tips-dots">${dotsHtml}</div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            ${!isFirst ? `<button type="button" id="btn-tips-prev" style="flex:0.8;padding:11px 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font-size:0.86rem;font-weight:800;cursor:pointer;">← ${isKo ? '이전' : 'Back'}</button>` : ''}
-            <button type="button" id="btn-tips-next" class="v31-submit-btn" style="flex:1.5;padding:12px 14px;font-size:0.92rem;font-weight:800;background:${isLast ? '#B55239' : '#35505B'};">
-              ${isLast ? (isKo ? '✨ 시작하기!' : "✨ Let's Begin!") : (isKo ? '다음 →' : 'Next →')}
+          <div class="bsfa-guide-actions">
+            ${!isFirst ? `<button type="button" id="btn-tips-prev" class="bsfa-guide-prev">${isKo ? '이전' : 'Back'}</button>` : ''}
+            <button type="button" id="btn-tips-next" class="bsfa-guide-next ${isLast ? 'is-finish' : ''}">
+              ${isLast ? (isKo ? '시작하기' : 'Get Started') : (isKo ? '다음' : 'Next')}
             </button>
           </div>
-          <div style="text-align:center;font-size:0.73rem;color:var(--text-muted);margin-top:9px;">
-            ${isKo ? '언제든 ☰ 메뉴 → 💡 앱 사용 가이드(TIPS!)에서 다시 볼 수 있어요.' : 'Replay anytime from ☰ Menu → 💡 Quick Tips & Tour.'}
+          <div class="bsfa-guide-foot">
+            ${isKo ? '언제든 더보기 → 앱 사용 가이드에서 다시 볼 수 있어요.' : 'Replay anytime from More → App Guide.'}
           </div>
         `;
 

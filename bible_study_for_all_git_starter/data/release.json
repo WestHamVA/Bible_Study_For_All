@@ -2,24 +2,33 @@
   "version": "0.1.3",
   "userFacing": true,
   "releaseDate": "2026-12-22",
-  "titleKo": "v0.1.3 노트 & 기록 탭 개편 — 실시간 노트 피드, 검색·필터 & 에디토리얼 노트 서랍",
-  "titleEn": "v0.1.3 Notes & Journal Revamp — Live Notes Feed, Instant Search & Editorial Drawer",
-  "messageKo": "기록(Journal) 탭에서 최근 묵상 노트를 바로 보고 검색·필터링할 수 있으며, 새 메모 버튼과 깔끔한 에디토리얼 노트 서랍이 추가되었습니다. 기존 모든 노트와 클라우드 동기화 데이터는 100% 그대로 유지됩니다.",
-  "messageEn": "Browse, search, and filter all your notes right inside the Journal tab, jot down a Quick Note in one tap, and write inside a calm restyled Notes drawer matching Light, Sepia, and Dark themes — with 100% preservation of existing notes and Cloud Sync.",
+  "titleKo": "v0.1.3 노트·기록 개편, 앱 사용 가이드 리뉴얼 & 읽기 화면 개선",
+  "titleEn": "v0.1.3 Notes & Journal Revamp, Renewed App Guide & Reader Polish",
+  "messageKo": "기록 탭의 실시간 묵상 노트 피드, 새 디자인에 맞춘 앱 사용 가이드 리뉴얼, 전체 공과 본문 굵기 통일 및 기기별 웹 설치 안내가 포함된 v0.1.3 업데이트입니다.",
+  "messageEn": "Introducing v0.1.3 with a live searchable Journal notes feed, a renewed App Guide matching the new 4-tab layout, consistent study typography, and smart OS-aware Web install guidance.",
+  "changesKo": [
+    "기록(Journal) 탭에 실시간 최근 묵상 노트 피드, 제목·내용 즉시 검색, 전체·Q.T.·공과·메모 필터 및 [+ 새 메모] 버튼을 추가했습니다.",
+    "노트 서랍과 플로팅 노트 버튼을 모노크롬 SVG 아이콘과 라이트·세피아·다크 통합 디자인으로 깔끔하게 개편했습니다.",
+    "앱 사용 가이드(TIPS)를 새로운 4개 탭(오늘·공과·기록·더보기), 지난 Q.T., 4단계 가정예배 흐름에 맞춰 전면 리뉴얼했습니다.",
+    "전체 성경공부 공과의 들쭉날쭉한 굵은 글씨를 일정하게 정리하고, 서사와 말씀 질문 섹션 구분을 더욱 또렷하게 다듬었습니다.",
+    "웹 브라우저 접속 시 아이폰·안드로이드·데스크톱을 자동 구분해 맞춤형 앱 설치 안내를 제공합니다(설치된 앱에서는 자동 숨김)."
+  ],
+  "changesEn": [
+    "Added a live Journal notes feed with instant search, All / Q.T. / Study / Memo filters, and a 1-tap Quick Note button.",
+    "Restyled the Notes drawer and floating Notes button with monochrome SVG icons, underline tabs, and full Light/Sepia/Dark parity.",
+    "Renewed the interactive App Guide to match the new 4-tab layout, Past Q.T. history, 4-step Family Worship, and Journal flow.",
+    "Normalized inconsistent bold text across all study guides and refined visual separation between narrative and Q&A sections.",
+    "Added a smart browser-only install prompt distinguishing Apple iOS, Android, and Desktop (hidden inside the installed app)."
+  ],
   "highlightsKo": [
-    "기록(Journal) 탭에 실시간 최근 노트 피드, 제목·내용 즉시 검색, 전체·Q.T.·공과·메모 필터를 추가했습니다.",
-    "기록 탭 상단에 [+ 새 메모] 버튼을 추가해 공과를 열지 않고도 바로 묵상이나 기도를 적을 수 있습니다.",
-    "노트 서랍과 플로팅 노트 버튼의 이모지 UI를 모노크롬 SVG 아이콘과 라이트·세피아·다크 통합 테마로 깔끔하게 통일했습니다."
+    "기록 탭 실시간 노트 피드 · 검색 · 필터 & [+ 새 메모]",
+    "새 4개 탭 구조에 맞춘 앱 사용 가이드 전면 리뉴얼",
+    "전체 공과 굵기 통일, 섹션 구분 개선 & 기기별 웹 설치 안내"
   ],
   "highlightsEn": [
-    "Added a live Journal notes feed with instant search and All / Q.T. / Study / Memo filter pills.",
-    "Added a 1-tap Quick Note button right on the Journal tab for fast prayer or reflection jotting.",
-    "Restyled the Notes drawer and floating Notes button with crisp monochrome SVG icons, underline tabs, and full Light/Sepia/Dark token parity."
+    "Live Journal notes feed with search, filters & Quick Note",
+    "Renewed interactive App Guide matching the 4-tab layout",
+    "Normalized study typography, refined sections & OS-aware Web install prompt"
   ],
-  "notesKo": [
-    "sw.js 캐시 버전이 bsfa-v0-1-3으로 업데이트되었습니다."
-  ],
-  "notesEn": [
-    "sw.js cache name updated to bsfa-v0-1-3."
-  ]
+  "updatedAt": "2026-12-22T16:10:00Z"
 }

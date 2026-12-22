@@ -1453,3 +1453,113 @@ body.bsfa-v1-shell #notes-drawer-backdrop .bible-drawer-foot {
   border-top: 1px solid var(--v1-border) !important;
   color: var(--v1-muted) !important;
 }
+
+/* =========================================================================
+   v0.1.3 Revamped Editorial App Guide Tour Card
+   ========================================================================= */
+body.bsfa-v1-shell #tips-tour-card {
+  background: var(--v1-surface) !important;
+  color: var(--v1-text) !important;
+  border: 1px solid var(--v1-border) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.24) !important;
+  padding: 20px 20px 16px !important;
+}
+
+.bsfa-guide-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.bsfa-guide-kicker {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--v1-accent);
+  background: var(--v1-accent-soft);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.bsfa-guide-skip {
+  border: 0;
+  background: transparent;
+  color: var(--v1-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+
+.bsfa-guide-skip:hover {
+  color: var(--v1-text);
+}
+
+.bsfa-guide-title {
+  margin: 0 0 8px;
+  font-family: var(--v1-font-serif);
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.32;
+  color: var(--v1-text);
+}
+
+.bsfa-guide-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--v1-muted);
+}
+
+.bsfa-guide-desc strong {
+  color: var(--v1-text);
+  font-weight: 600;
+}
+
+.bsfa-guide-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.bsfa-guide-prev {
+  flex: 0.8;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--v1-border);
+  background: var(--v1-surface-alt);
+  color: var(--v1-text);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bsfa-guide-next {
+  flex: 1.5;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 0;
+  background: var(--v1-accent);
+  color: #FAF9F6;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bsfa-guide-next:active,
+.bsfa-guide-prev:active {
+  transform: scale(0.985);
+}
+
+.bsfa-guide-foot {
+  text-align: center;
+  font-size: 0.74rem;
+  color: var(--v1-muted);
+  margin-top: 10px;
+}
