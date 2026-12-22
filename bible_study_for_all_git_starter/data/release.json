@@ -1,50 +1,40 @@
 {
-  "version": "0.0.6",
+  "version": "0.0.7",
   "userFacing": true,
-  "releaseDate": "2026-12-21",
-  "releasedAt": "2026-12-21",
-  "titleKo": "v0.0.6 업데이트 — 한·영 66권 찬송가 앱 내 재생, 주기도문 가정예배, 말씀 카드 & 본문 반복 듣기",
-  "titleEn": "v0.0.6 Update — Inline KM/EM Hymns, Guided Family Prayer, Verse Image Cards & Passage Loop",
-  "messageKo": "645장 KM 찬송가 정제 및 66권 EM 여는 찬송 앱 내 재생, 가정예배 주기도문·기도 가이드, 1탭 말씀 카드 이미지 공유, 성경 본문 반복 듣기가 추가되었습니다.",
-  "messageEn": "Includes clean 645-hymn KM & 66-book EM inline Vocal/MR playback, guided closing prayer + Lord’s Prayer in Family Worship, 1-tap shareable Verse Image Cards, and Bible Audio Passage Loop.",
+  "releaseDate": "2026-12-22",
+  "releasedAt": "2026-12-22",
+  "titleKo": "v0.0.7 대규모 개편 — 4탭 내비게이션 & 차분한 '오늘' 홈",
+  "titleEn": "v0.0.7 Revamp — 4-Tab Shell & Calm 'Today' Home",
+  "messageKo": "모바일 하단 4탭(데스크톱 슬림 좌측 레일)과 3카드 '오늘' 홈 화면을 도입해 Q.T., 이어서 읽기, 가정예배를 1탭으로 시작할 수 있습니다.",
+  "messageEn": "Introducing the new 4-tab navigation shell (bottom bar on mobile, slim left rail on desktop) and a calm 3-card 'Today' Home for 1-tap Q.T., Resume, and Family Worship.",
   "highlightsKo": [
-    "🎤 한·영 66권 여는 찬송 앱 내 재생: KM 645장 보컬·순수 MR 100% 정제, EM 66권 Trinity Hymnal (1990) 인라인 보컬·MR 재생, 흰색→진한 선택 버튼 UX 통일.",
-    "🙏 가정예배 Step 4 강화: 감사·회개·중보 기도 가이드와 1탭 주기도문(함께 고백하기) 카드를 추가했습니다.",
-    "🖼️ 1탭 말씀 카드 이미지 공유 & 📖 성경 이어서 읽기: 선택한 말씀이나 오늘의 Q.T. 본문을 깔끔한 PNG 말씀 카드로 저장·공유하고, 홈에서 마지막 읽던 성경으로 바로 복귀합니다.",
-    "🔁 성경 오디오 본문 반복 듣기: Q.T.·공과 본문 구간이나 현재 장을 1탭으로 반복 재생할 수 있습니다."
+    "🧭 4탭 내비게이션: 오늘 · 성경·공과 · 기록 · 더보기 탭으로 모든 기능을 간결하게 정리했습니다.",
+    "☀️ 차분한 3카드 '오늘' 홈: 오늘의 10분 Q.T., 이어서 읽기, 오늘 밤 가정예배 카드를 한 화면에서 바로 시작합니다.",
+    "📚 정돈된 성경·공과 라이브러리: 66권 카드의 시각적 노이즈를 줄이고 상단 통합 검색 및 성경 전환을 깔끔하게 배치했습니다.",
+    "⚙️ 설정형 더보기 탭: 라이트/세피아/다크 테마, 언어 전환, 큰 글씨·고대비, 클라우드 동기화 및 알림을 한곳에 모았습니다."
   ],
   "highlightsEn": [
-    "🎤 Bilingual Inline Opening Hymns: 100% clean 645-hymn KM Vocal/MR + all 66 EM books (Trinity Hymnal 1990) with inline Vocal/MR playback and unified white-to-dark active button states.",
-    "🙏 Guided Family Worship Closing (Step 4): Added Thanksgiving · Confession · Intercession prompts and a 1-tap expandable Lord’s Prayer card.",
-    "🖼️ 1-Tap Shareable Verse Image Cards & 📖 Bible Resume: Generate a clean PNG verse card with proper attribution for family chat, plus a 1-tap Home shortcut to your last Bible chapter.",
-    "🔁 Bible Audio Passage Loop: Toggle 1-tap repeat on today’s study/Q.T. passage or current chapter."
+    "🧭 4-Tab Navigation: Cleanly organized into Today, Study, Journal, and More (bottom tab bar on mobile, 228px left rail on desktop).",
+    "☀️ Calm 3-Card 'Today' Home: Start Today's 10-Min Q.T., Continue Reading, or Tonight's Family Worship in one tap.",
+    "📚 Softened Study Library: Calmer 66-book cards with topbar Global Search and quick Holy Bible toggle.",
+    "⚙️ Settings-Style More Tab: Grouped controls for Light/Sepia/Dark themes, language, high-contrast large text, Cloud Vault sync, and alerts."
   ],
   "changesKo": [
-    "상단 통합 검색(#bsfa-global-search-modal, Cmd/Ctrl+K) 및 한/영 성경 구절 파서를 추가했습니다.",
-    "66권 공과별 여는 찬송 카드(#bsfa-opening-hymn-card) 및 YouTube 반주 연결을 추가했습니다.",
-    "4단계 가정예배 진행 모드(#bsfa-worship-modal)를 추가했습니다.",
-    "Q.T. 세션 다중 노트 병합 공유 및 개별 노트 '본문의 위치' 요약 공유를 적용했습니다.",
-    "ESV 24시간 캐시 제한, 단장 성경/학개 2장 50% 표시 제한, 다절 복사 저작권 표기, ESV 클라우드 AI TTS 제외를 적용했습니다.",
-    "sw.js 캐시(bsfa-v0-0-5)에 worship-search.js 및 /data/hymns/ 네트워크 우선 캐싱을 반영했습니다.",
-    "🎵 Phase 1 앱 내 찬송가 재생(YouTube 노쿠키 지연 임베드 + 성경 TTS 상호 음소거 BSFA_AudioBus + 이용약관·개인정보 링크)을 추가했습니다.",
-    "📱 모바일 뒤로가기 / Android 엣지 스와이프 시 PWA가 종료되지 않고 오버레이 → 본문/Q.T. → 성경 목차 → 홈 순으로 한 단계씩 복귀하도록 히스토리 스택을 정비했습니다.",
-    "📝 P1 수정: 오늘의 Q.T. 마침(#btn-finish-qt) 시 작성 중인 묵상 노트가 빈 완료 기록에 가려지지 않도록 단일 정규 ID(qt_{plan}_{date})로 통일하고 상세 노트 에디터(.notes-textarea)를 한국어 IME 포함 자동 플러시합니다."
+    "신규 디자인 토큰(assets/css/tokens.css) 및 4탭 셸 스타일(assets/css/shell.css)을 추가했습니다.",
+    "신규 Strangler-Shell 라우터(assets/js/shell-router.js)로 기존 11개 엔진과 100% 호환되게 연결했습니다.",
+    "레거시 assets/styles.css 9133·9141행 괄호 오타를 수정하고 버전 표기를 v0.0.7으로 통일했습니다.",
+    "sw.js 캐시를 bsfa-v0-0-7으로 업데이트하고 신규 셸 자산을 프리캐시에 추가했습니다."
   ],
   "changesEn": [
-    "Added Global Search (#bsfa-global-search-modal, Cmd/Ctrl+K) with bilingual Bible passage jump parser, study search, and note deep-linking.",
-    "Added 66-book Opening Hymn recommendation card (#bsfa-opening-hymn-card) with lazy-loaded metadata and 1-tap YouTube instrumental links.",
-    "Added 4-step Family Worship Presenter Mode (#bsfa-worship-modal) with large-text toggle and opt-in Leader's Commentary.",
-    "Added combine-and-share prompt for multi-part daily Q.T. notes and passage summary extraction for individual study note shares.",
-    "Hardened Crossway ESV API compliance (24h cache cap, <50% book display cap, multi-verse attribution, no Cloud AI TTS on ESV).",
-    "Updated sw.js (bsfa-v0-0-5) to precache worship-search.js and handle /data/hymns/ Network-First.",
-    "🎵 Added Phase 1 inline hymn playback (lazy-loaded youtube-nocookie.com embed >=200x200px, BSFA_AudioBus TTS mute coordination, and YouTube Terms/Privacy links).",
-    "📱 Fixed Android edge-swipe / mobile hardware Back closing the PWA by seeding a Home sentinel floor on boot/deep-link, registering all overlays in history, and unifying back navigation.",
-    "📝 P1 Fix: Unified Q.T. note IDs on canonical qt_{plan}_{date}, prioritized non-empty Q.T. notes over blank completedAt records, skipped hidden #qt-inline-textarea, and flushed #notes-detail-textarea (with Korean IME support) before #btn-finish-qt."
+    "Added semantic design tokens (assets/css/tokens.css) and v0.0.7 shell stylesheet (assets/css/shell.css).",
+    "Added Strangler-Shell router (assets/js/shell-router.js) preserving 100% compatibility with all existing JS engines and localStorage keys.",
+    "Fixed two stray parenthesis typos in assets/styles.css (lines 9133, 9141) and updated stale version labels to v0.0.7.",
+    "Bumped sw.js cache to bsfa-v0-0-7 and precached the new shell assets."
   ],
   "notesKo": [
-    "sw.js 캐시 버전은 bsfa-v0-0-5로 유지됩니다."
+    "sw.js 캐시 버전이 bsfa-v0-0-7으로 업데이트되었습니다."
   ],
   "notesEn": [
-    "sw.js cache name remains bsfa-v0-0-5."
+    "sw.js cache name updated to bsfa-v0-0-7."
   ]
 }
