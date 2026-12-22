@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="./assets/styles.css" />
   <link rel="stylesheet" href="./assets/css/tokens.css" />
   <link rel="stylesheet" href="./assets/css/shell.css" />
+  <link rel="stylesheet" href="./assets/css/reader.css" />
   <script>
     (function(){
       try {
@@ -57,7 +58,7 @@
           <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For All" />
           <span class="brand-update-dot hidden" id="brand-update-dot" aria-hidden="true"></span>
         </span>
-        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v0.1.0</span>
+        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v0.1.1</span>
         <span class="brand-sub hidden" id="brand-sub" aria-hidden="true">Family Worship Guide</span>
       </div>
       <div class="topbar-qt-center">
@@ -174,7 +175,7 @@
         </nav>
 
         <div class="left-drawer-foot">
-          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v0.1.0</div>
+          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v0.1.1</div>
         </div>
       </div>
 
@@ -291,6 +292,34 @@
     </div>
   </header>
 
+  <!-- v0.1.1 Slim Frosted Reader Topbar (48px, auto-hiding) + Flush 2px Scroll Progress Bar -->
+  <header id="bsfa-reader-topbar" role="banner" aria-label="Reader Top Bar">
+    <div class="bsfa-rt-inner">
+      <div class="bsfa-rt-left">
+        <button type="button" class="bsfa-rt-btn" id="bsfa-rt-back-btn" aria-label="Back">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          <span class="bsfa-rt-back-label" id="bsfa-rt-back-label">목록</span>
+        </button>
+        <button type="button" class="bsfa-rt-btn bsfa-rt-home-btn" id="bsfa-rt-home-btn" aria-label="Home">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+        </button>
+      </div>
+      <button type="button" class="bsfa-rt-title-btn" id="bsfa-rt-title-btn" aria-haspopup="dialog" aria-controls="bsfa-toc-sheet">
+        <span class="bsfa-rt-title-text" id="bsfa-rt-title-text"></span>
+        <span class="bsfa-rt-caret" aria-hidden="true">▾</span>
+      </button>
+      <div class="bsfa-rt-actions">
+        <button type="button" class="bsfa-rt-btn" id="bsfa-rt-aa-btn" aria-label="Font Size">
+          <span class="bsfa-rt-aa">Aa</span>
+        </button>
+        <button type="button" class="bsfa-rt-btn" id="bsfa-rt-more-btn" aria-label="More Tools">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="progress-bar" aria-hidden="true"></div>
+  </header>
+
   <!-- v0.1.0 4-Tab Nav (Bottom Bar <=768px / 228px Left Rail >768px) -->
   <nav id="bsfa-v1-nav" aria-label="Primary Navigation">
     <div class="bsfa-v1-rail-brand">
@@ -353,6 +382,10 @@
         <h3 class="bsfa-qt-title" id="bsfa-qt-title">오늘의 말씀 묵상</h3>
         <p class="bsfa-qt-theme" id="bsfa-qt-theme">10분간 말씀과 기도로 하루를 시작해 보세요.</p>
         <button type="button" class="bsfa-v1-primary-btn" id="bsfa-qt-start-btn">오늘의 Q.T. 시작하기</button>
+        <button type="button" class="bsfa-qt-history-btn" id="bsfa-qt-history-btn" aria-haspopup="dialog" aria-controls="bsfa-qt-history-modal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+          <span id="bsfa-qt-history-btn-lbl">지난 Q.T. 보기 →</span>
+        </button>
       </article>
 
       <!-- Card 2: Continue Reading Card -->
@@ -486,7 +519,7 @@
         <button type="button" class="bsfa-more-row" id="bsfa-more-updates-btn">
           <span class="bsfa-more-row-left">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1Z"/></svg>
-            <span id="bsfa-more-lbl-updates">업데이트 소식 (v0.1.0)</span>
+            <span id="bsfa-more-lbl-updates">업데이트 소식 (v0.1.1)</span>
           </span>
           <span class="bsfa-more-row-right"><span>›</span></span>
         </button>
@@ -513,7 +546,7 @@
         </button>
       </div>
 
-      <p class="bsfa-more-version-foot">Bible Study For All · v0.1.0</p>
+      <p class="bsfa-more-version-foot">Bible Study For All · v0.1.1</p>
     </section>
 
     <!-- Library View -->
@@ -617,6 +650,12 @@
             <button class="study-complete-pill" id="btn-toggle-study-complete" type="button">○ 완료 표시</button>
           </div>
           <button class="reader-nav-btn" id="dock-next" type="button"><span id="lbl-dock-next">Next</span> →</button>
+        </div>
+        <div class="bsfa-reader-home-row">
+          <button type="button" class="bsfa-reader-home-cta" id="bsfa-reader-footer-home-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+            <span id="bsfa-reader-footer-home-lbl">오늘 홈으로 돌아가기</span>
+          </button>
         </div>
 
       </div>
@@ -1044,6 +1083,34 @@
         <button type="button" class="bsfa-wp-nav-btn" id="bsfa-wp-prev">← 이전</button>
         <button type="button" class="bsfa-wp-nav-btn primary" id="bsfa-wp-next">다음 →</button>
       </footer>
+    </div>
+  </div>
+
+  <!-- v0.1.1 Past Q.T. History Bottom-Sheet / Modal -->
+  <div class="bsfa-sheet-backdrop hidden" id="bsfa-qt-history-modal" role="dialog" aria-modal="true" aria-labelledby="bsfa-qt-hist-title">
+    <div class="bsfa-sheet-card">
+      <div class="bsfa-sheet-head">
+        <h3 class="bsfa-sheet-title" id="bsfa-qt-hist-title">지난 Q.T. 보기</h3>
+        <button type="button" class="bsfa-sheet-close" id="bsfa-qt-hist-close" aria-label="Close">✕</button>
+      </div>
+      <div class="bsfa-qt-hist-seg-wrap">
+        <div class="bsfa-v1-seg" role="tablist" aria-label="Q.T. Plan History">
+          <button type="button" role="tab" class="bsfa-v1-seg-btn is-active" id="bsfa-qt-hist-tab-living" data-qt-hist-plan="living_life">생명의 삶</button>
+          <button type="button" role="tab" class="bsfa-v1-seg-btn" id="bsfa-qt-hist-tab-maeil" data-qt-hist-plan="maeil">매일성경</button>
+        </div>
+      </div>
+      <div class="bsfa-sheet-list" id="bsfa-qt-hist-list" role="list"></div>
+    </div>
+  </div>
+
+  <!-- v0.1.1 Reader Section Quick-Jump TOC Sheet -->
+  <div class="bsfa-sheet-backdrop hidden" id="bsfa-toc-sheet" role="dialog" aria-modal="true" aria-labelledby="bsfa-toc-title">
+    <div class="bsfa-sheet-card">
+      <div class="bsfa-sheet-head">
+        <h3 class="bsfa-sheet-title" id="bsfa-toc-title">목차 이동</h3>
+        <button type="button" class="bsfa-sheet-close" id="bsfa-toc-close" aria-label="Close">✕</button>
+      </div>
+      <div class="bsfa-sheet-list" id="bsfa-toc-list" role="list"></div>
     </div>
   </div>
 

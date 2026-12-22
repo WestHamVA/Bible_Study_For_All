@@ -1,34 +1,40 @@
 {
-  "version": "0.0.7",
+  "version": "0.1.1",
   "userFacing": true,
   "releaseDate": "2026-12-22",
   "releasedAt": "2026-12-22",
-  "titleKo": "안내: 잠시 후 오전 11시(EST) v0.1.0 대규모 개편 업데이트",
-  "titleEn": "Heads Up: Full v0.1.0 Revamp Launching at 11:00 AM EST",
-  "messageKo": "오늘 오전 11시(EST)경 Bible Study For All v0.1.0 대규모 개편을 배포합니다. 반영까지 5분 이상 걸릴 수 있으며, 기존 노트·즐겨찾기·스트릭은 100% 안전하게 유지됩니다.",
-  "messageEn": "We're rolling out the full Bible Study For All v0.1.0 revamp around 11:00 AM EST today. Deployment may take 5+ minutes — all your saved notes, bookmarks, and streaks are 100% safe.",
+  "titleKo": "v0.1.1 읽기 화면 개편 — 에디토리얼 리더, 지난 Q.T. 보기 & 뒤로가기 수정",
+  "titleEn": "v0.1.1 Study Reader Revamp — Editorial Canvas, Q.T. History & Back-Nav Fix",
+  "messageKo": "Apple Books 스타일의 차분한 읽기 화면(reader.css), 지난 Q.T. 기록 보기, 슬림 리더 상단바와 목차 시트, 모바일 뒤로가기 수정이 포함된 v0.1.1 업데이트입니다.",
+  "messageEn": "Introducing v0.1.1 with a calm Apple Books-inspired editorial reader, Past Q.T. History drawer, slim frosted reader topbar with TOC jump sheet, and mobile Back navigation fix.",
   "highlightsKo": [
-    "✨ 새로운 4탭 구성(오늘 · 성경·공과 · 기록 · 더보기)으로 훨씬 깔끔하고 한눈에 들어오는 화면으로 개편됩니다.",
-    "🌙 스마트폰 시스템 다크 모드 자동 연동과 우측 상단 라이트/다크 전환 버튼이 추가됩니다.",
-    "🙏 가정예배에서 '여는 기도문'이 맨 첫 순서로 올라오고, 홈 화면에서는 랜덤 본문으로 4단계 가정예배를 바로 시작할 수 있습니다.",
-    "🔒 기존에 작성하신 모든 노트, 즐겨찾기, 진도 기록은 그대로 유지됩니다."
+    "📖 에디토리얼 읽기 화면 개편: 불필요한 박스·그림자를 덜어내고 넓은 여백과 세리프 타이포그래피로 본문 집중도를 높였으며, 세피아 모드 색상을 완벽히 통일했습니다.",
+    "🕰️ 지난 Q.T. 보기 추가: 오늘 홈 Q.T. 카드에서 '지난 Q.T. 보기 →'를 눌러 생명의 삶·매일성경 지난 날짜와 완료 여부·노트 유무를 확인하고 바로 열 수 있습니다.",
+    "🧭 슬림 리더 상단바 & 목차 시트: 48px 반투명 상단바, 실시간 2px 읽기 진행 바, 제목 탭 목차 이동 시트(#bsfa-toc-sheet)와 찬송가 기본 접힘을 적용했습니다.",
+    "↩️ 모바일 뒤로가기 수정: 성경·공과, 기록, 더보기 탭에서 휴대폰 뒤로가기/스와이프 시 앱이 종료되지 않고 '오늘' 홈으로 자연스럽게 돌아갑니다."
   ],
   "highlightsEn": [
-    "✨ Clean new 4-tab layout (Today · Study · Journal · More) designed to feel calm and effortless.",
-    "🌙 Automatic system Dark Mode sync plus a quick Sun/Moon toggle in the top-right header.",
-    "🙏 Opening Prayer now leads Step 1 of Family Worship, and Home launches a random passage straight into 4-step worship.",
-    "🔒 All existing notes, bookmarks, and progress streaks remain 100% intact."
+    "📖 Editorial Reading Canvas: Removed heavy card borders and drop shadows in favor of generous measure, unified serif/sans typography, sage prayer accents, and full Sepia parity.",
+    "🕰️ Past Q.T. History Drawer: Browse all Living Life and Daily Bible dates from the Today card with completion badges, note dots, and one-tap session opening.",
+    "🧭 Slim Frosted Reader Topbar & TOC Sheet: Added a 48px auto-hiding reader topbar with a live 2px scroll progress bar, section-jump TOC sheet, and collapsed-by-default opening hymn.",
+    "↩️ Mobile Back-Navigation Fix: Pressing hardware Back or Android edge-swipe from Study, Journal, or More now returns cleanly to Today instead of exiting the PWA."
   ],
   "changesKo": [
-    "오전 11시(EST) 전후로 v0.1.0 배포가 진행되며, 완료까지 5분 이상 소요될 수 있습니다."
+    "assets/css/reader.css를 신규 분리하여 리더 스타일, Q.T. 기록 시트, TOC 시트, 하단 독을 --v1-* 토큰으로 정리했습니다.",
+    "sw.js 캐시를 bsfa-v0-1-1로 올리고 ./assets/css/reader.css를 CORE_ASSETS에 추가했습니다.",
+    "worship-search.js에서 여는 찬송가 카드 기본값을 접힘(collapsed: true)으로 변경해 본문이 더 빨리 보이게 했습니다.",
+    "shell-router.js에 지난 Q.T. 기록 모달, 리더 상단바/TOC 시트 동기화 및 자동 숨김, 비-오늘 탭 history.pushState/popstate 복귀 처리를 추가했습니다."
   ],
   "changesEn": [
-    "v0.1.0 rollout begins around 11:00 AM EST and may take 5+ minutes to propagate."
+    "Added modular assets/css/reader.css using --v1-* tokens for the editorial reading canvas, Q.T. History sheet, TOC sheet, and frosted bottom dock.",
+    "Bumped sw.js CACHE_NAME to bsfa-v0-1-1 and precached ./assets/css/reader.css in CORE_ASSETS.",
+    "Defaulted the opening hymn card to collapsed (collapsed: true) in assets/js/worship-search.js so study prose starts higher above the fold.",
+    "Added Past Q.T. History drawer, slim reader topbar/TOC sheet syncing with auto-hide, and non-Today tab history pushState/popstate handling in shell-router.js."
   ],
   "notesKo": [
-    "업데이트가 반영되지 않으면 잠시 후 앱을 새로고침해 주세요."
+    "sw.js 캐시 버전이 bsfa-v0-1-1로 업데이트되었습니다."
   ],
   "notesEn": [
-    "If you don't see the new layout right after 11:00 AM EST, wait a few minutes and refresh."
+    "sw.js cache name updated to bsfa-v0-1-1."
   ]
 }

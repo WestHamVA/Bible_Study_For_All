@@ -338,7 +338,7 @@
     lang: 'km',
     resolved: null,
     selectedIdx: 0,
-    collapsed: false
+    collapsed: true
   };
 
   function renderOpeningHymnCard() {
@@ -520,7 +520,7 @@
       lang,
       resolved: null,
       selectedIdx: 0,
-      collapsed: false
+      collapsed: true
     };
     BSFA_AudioBus.stopAllYoutube();
     inlineYtState.studyOpenId = null;

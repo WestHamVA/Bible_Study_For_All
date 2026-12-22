@@ -1,0 +1,972 @@
+/* =========================================================================
+   Bible Study For All — v0.1.1 Editorial Study Reader & Q.T. History
+   Apple Books / Readwise calm reading canvas using --v1-* semantic tokens.
+   Strictly scoped so legacy non-shell views and all localStorage/DOM stay intact.
+   ========================================================================= */
+
+/* Sage prayer accent across Light / Sepia / Dark */
+:root,
+html[data-theme="light"] {
+  --v1-prayer-accent: #4A6B5D;
+  --v1-prayer-soft: rgba(74, 107, 93, 0.10);
+}
+html[data-theme="sepia"] {
+  --v1-prayer-accent: #536B5E;
+  --v1-prayer-soft: rgba(83, 107, 94, 0.12);
+}
+html[data-theme="dark"] {
+  --v1-prayer-accent: #7BA896;
+  --v1-prayer-soft: rgba(123, 168, 150, 0.14);
+}
+
+/* -------------------------------------------------------------------------
+   1. Slim Frosted #bsfa-reader-topbar (48px) + Flush 2px #progress-bar
+   ------------------------------------------------------------------------- */
+#bsfa-reader-topbar {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 48px;
+  z-index: 440;
+  background: var(--v1-bg);
+  background: var(--v1-dock-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--v1-border);
+  transform: translateY(0);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  box-sizing: border-box;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #bsfa-reader-topbar {
+    background: var(--v1-bg);
+  }
+}
+
+body.bsfa-v1-shell.bsfa-in-reader #bsfa-reader-topbar {
+  display: flex;
+  align-items: center;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader #bsfa-reader-topbar.is-hidden {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bsfa-rt-inner {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+}
+
+.bsfa-rt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 40px;
+  height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--v1-radius-btn);
+  background: transparent;
+  color: var(--v1-text);
+  font-family: var(--v1-font-sans);
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.bsfa-rt-btn:hover {
+  background: var(--v1-accent-soft);
+  color: var(--v1-accent);
+}
+
+.bsfa-rt-btn:active {
+  transform: scale(0.96);
+}
+
+.bsfa-rt-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bsfa-rt-back-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 400px) {
+  .bsfa-rt-back-label {
+    display: none;
+  }
+}
+
+.bsfa-rt-title-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 420px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--v1-radius-btn);
+  background: transparent;
+  color: var(--v1-text);
+  font-family: var(--v1-font-serif);
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.bsfa-rt-title-btn:hover {
+  background: var(--v1-surface-alt);
+}
+
+.bsfa-rt-title-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bsfa-rt-caret {
+  font-size: 0.72rem;
+  color: var(--v1-muted);
+  flex-shrink: 0;
+}
+
+.bsfa-rt-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.bsfa-rt-aa {
+  font-family: var(--v1-font-serif);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Flush 2px progress bar at the bottom edge of #bsfa-reader-topbar */
+#bsfa-reader-topbar #progress-bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 0%;
+  background: var(--v1-accent);
+  border-radius: 0 2px 2px 0;
+  z-index: 2;
+  pointer-events: none;
+  transition: width 0.12s linear;
+}
+
+/* -------------------------------------------------------------------------
+   2. Reader Shell Reset & Hide Redundant Top Clutter
+   ------------------------------------------------------------------------- */
+body.bsfa-v1-shell.bsfa-in-reader {
+  --topbar-h: 48px;
+  background: var(--v1-bg);
+  color: var(--v1-text);
+}
+
+body.bsfa-v1-shell.bsfa-in-reader #reader-top-nav,
+body.bsfa-v1-shell.bsfa-in-reader #reader-sticky-pile {
+  display: none !important;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader #app-main {
+  padding-top: 48px !important;
+  padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  max-width: none !important;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader #view-reader {
+  background: var(--v1-bg);
+  min-height: calc(100vh - 48px);
+}
+
+body.bsfa-v1-shell.bsfa-in-reader .reader-container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 28px 20px 44px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  box-sizing: border-box;
+}
+
+@media (min-width: 769px) {
+  body.bsfa-v1-shell.bsfa-in-reader .reader-container {
+    padding: 40px 28px 56px;
+  }
+}
+
+/* Keep prose at a comfortable editorial measure (~66ch) */
+body.bsfa-v1-shell.bsfa-in-reader .reader-body {
+  max-width: 66ch;
+  margin: 0 auto;
+  color: var(--v1-text);
+  font-family: var(--v1-font-serif);
+  line-height: 1.78;
+}
+
+html[data-lang="km"] body.bsfa-v1-shell.bsfa-in-reader .reader-body {
+  line-height: 1.84;
+  word-break: keep-all;
+}
+
+/* -------------------------------------------------------------------------
+   3. Passage Header & Calm Inline Family Worship Pill
+   ------------------------------------------------------------------------- */
+body.bsfa-v1-shell.bsfa-in-reader .reader-header {
+  max-width: 66ch;
+  margin: 0 auto 28px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--v1-border);
+  text-align: left;
+  background: transparent;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader .reader-kicker {
+  display: inline-block;
+  font-family: var(--v1-font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--v1-accent);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0 0 8px;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader .reader-title {
+  font-family: 'Newsreader', 'Gowun Batang', Georgia, serif;
+  font-size: clamp(1.7rem, 4.8vw, 2.3rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--v1-text);
+  margin: 0 0 8px;
+}
+
+html[data-lang="km"] body.bsfa-v1-shell.bsfa-in-reader .reader-title {
+  font-family: 'Gowun Batang', 'Newsreader', Georgia, serif;
+  line-height: 1.32;
+  word-break: keep-all;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader .reader-subtitle {
+  font-family: var(--v1-font-serif);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--v1-muted);
+  margin: 0 0 14px;
+}
+
+/* Demote heavy solid black slab to a calm inline hairline pill */
+body.bsfa-v1-shell.bsfa-in-reader .bsfa-worship-launch-row {
+  display: flex;
+  justify-content: flex-start;
+  margin: 14px 0 0;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader .bsfa-worship-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: auto !important;
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 14px;
+  background: transparent !important;
+  border: 1px solid var(--v1-border) !important;
+  border-radius: 999px !important;
+  color: var(--v1-text) !important;
+  box-shadow: none !important;
+  font-family: var(--v1-font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader .bsfa-worship-trigger-btn:hover {
+  background: var(--v1-accent-soft) !important;
+  border-color: var(--v1-accent) !important;
+  color: var(--v1-accent) !important;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader .bsfa-worship-trigger-btn .bsfa-wp-launch-meta {
+  color: var(--v1-muted);
+  font-weight: 500;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader .bsfa-worship-trigger-btn .bsfa-wp-launch-icon {
+  color: var(--v1-accent);
+  width: 13px;
+  height: 13px;
+}
+
+/* -------------------------------------------------------------------------
+   4. Cohesive Opening Ritual Pair (Hymn + Opening Prayer)
+   ------------------------------------------------------------------------- */
+body.bsfa-v1-shell.bsfa-in-reader #bsfa-opening-hymn-card,
+body.bsfa-v1-shell.bsfa-in-reader #opening-prayer-card {
+  max-width: 66ch;
+  margin: 0 auto 14px;
+  background: var(--v1-surface-alt) !important;
+  border: 0 !important;
+  border-left: 0 !important;
+  border-radius: var(--v1-radius-card) !important;
+  box-shadow: none !important;
+  padding: 14px 18px;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader #bsfa-opening-hymn-card {
+  margin-bottom: 10px;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader #opening-prayer-card {
+  margin-bottom: 28px;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader #opening-prayer-card .prayer-toggle-title,
+body.bsfa-v1-shell.bsfa-in-reader #opening-prayer-card h2,
+body.bsfa-v1-shell.bsfa-in-reader #opening-prayer-card h3 {
+  color: var(--v1-prayer-accent) !important;
+}
+
+/* -------------------------------------------------------------------------
+   5. Kill Box Soup — Open Editorial Sections Directly on --v1-bg
+   ------------------------------------------------------------------------- */
+body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-narrative,
+body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-questions,
+body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-thinking {
+  background: transparent !important;
+  border: 0 !important;
+  border-left: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 0 2.4rem !important;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-narrative h2,
+body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-questions h2,
+body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-thinking h2,
+body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-narrative h3,
+body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-questions h3,
+body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-thinking h3 {
+  color: var(--v1-text);
+  letter-spacing: -0.015em;
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader .worship-card p {
+  color: var(--v1-text);
+}
+
+/* Scripture Blockquotes */
+body.bsfa-v1-shell.bsfa-in-reader .reader-body blockquote {
+  margin: 1.4rem 0;
+  padding: 0.25em 0 0.25em 1.25em;
+  border: 0;
+  border-left: 2px solid var(--v1-accent) !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-family: 'Newsreader', 'Gowun Batang', Georgia, serif;
+  color: var(--v1-text);
+}
+
+html[data-lang="km"] body.bsfa-v1-shell.bsfa-in-reader .reader-body blockquote {
+  font-family: 'Gowun Batang', 'Newsreader', Georgia, serif;
+}
+
+/* -------------------------------------------------------------------------
+   6. Hairline-Ruled Q&A List, Ghost Action Chips & Tinted Answer Insets
+   ------------------------------------------------------------------------- */
+body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-questions li,
+body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-thinking li,
+body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-questions .q-item {
+  border-bottom: 1px solid var(--v1-border);
+  padding-top: 0.9rem;
+  padding-bottom: 0.9rem;
+  margin-bottom: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-questions li:last-child,
+body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-thinking li:last-child,
+body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-questions .q-item:last-child {
+  border-bottom: 0;
+}
+
+/* Ghost text action chips (no rainbow pills) */
+body.bsfa-v1-shell.bsfa-in-reader .q-bible-chip,
+body.bsfa-v1-shell.bsfa-in-reader .q-answer-chip {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--v1-accent) !important;
+  padding: 3px 6px !important;
+  border-radius: 6px !important;
+  font-family: var(--v1-font-sans);
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader .q-bible-chip:hover,
+body.bsfa-v1-shell.bsfa-in-reader .q-answer-chip:hover {
+  background: var(--v1-accent-soft) !important;
+  transform: none !important;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader .q-answer-chip.is-open {
+  background: var(--v1-accent-soft) !important;
+  color: var(--v1-accent) !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Calm tinted inline answer inset */
+body.bsfa-v1-shell.bsfa-in-reader .q-answer-popover {
+  margin-top: 10px;
+  padding: 12px 15px !important;
+  background: var(--v1-surface-alt) !important;
+  border: 0 !important;
+  border-left: 2px solid var(--v1-accent) !important;
+  border-radius: 0 var(--v1-radius-btn) var(--v1-radius-btn) 0 !important;
+  box-shadow: none !important;
+  color: var(--v1-text) !important;
+}
+
+/* Ensure bottom leader section stays hidden */
+body.bsfa-v1-shell.bsfa-in-reader .leader-section {
+  display: none !important;
+}
+
+/* -------------------------------------------------------------------------
+   7. Act 4 Finale / Closing Prayer, Depth Bridge & Completion Pill
+   ------------------------------------------------------------------------- */
+body.bsfa-v1-shell.bsfa-in-reader .closing-prayer-card {
+  max-width: 66ch;
+  margin: 2.6rem auto 2rem !important;
+  padding: 2rem 1.25rem 0.5rem !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-left: 0 !important;
+  border-top: 1px solid var(--v1-border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  text-align: center;
+  position: relative;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader .closing-prayer-card::before {
+  content: "✦";
+  position: absolute;
+  top: -0.65em;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--v1-bg);
+  color: var(--v1-prayer-accent);
+  padding: 0 12px;
+  font-size: 0.85rem;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader .closing-prayer-title {
+  font-family: 'Newsreader', 'Gowun Batang', Georgia, serif;
+  color: var(--v1-prayer-accent) !important;
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader .closing-prayer-text {
+  font-family: var(--v1-font-serif);
+  color: var(--v1-text) !important;
+  font-size: 0.98rem;
+  line-height: 1.75;
+  max-width: 52ch;
+  margin: 0 auto;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader .reader-depth-bridge {
+  max-width: 66ch;
+  margin: 2rem auto 1.25rem;
+  background: var(--v1-surface-alt) !important;
+  border: 0 !important;
+  border-radius: var(--v1-radius-card) !important;
+  box-shadow: none !important;
+  color: var(--v1-text) !important;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader .reader-nav-footer {
+  max-width: 66ch;
+  margin: 2rem auto 0;
+  border-top: 1px solid var(--v1-border) !important;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader .study-complete-inline.is-done .study-complete-pill {
+  background: var(--v1-prayer-soft) !important;
+  color: var(--v1-prayer-accent) !important;
+  border-color: var(--v1-prayer-accent) !important;
+  box-shadow: none !important;
+}
+
+/* Override sticky pile sepia/white leak defensively even when hidden */
+body.bsfa-v1-shell.bsfa-in-reader .reader-sticky-pile {
+  background: var(--v1-bg) !important;
+  border-color: var(--v1-border) !important;
+}
+
+/* -------------------------------------------------------------------------
+   8. Cleaner Frosted #bottom-dock (42–44px Touch Targets)
+   ------------------------------------------------------------------------- */
+body.bsfa-v1-shell.bsfa-in-reader #bottom-dock {
+  background: var(--v1-bg) !important;
+  background: var(--v1-dock-bg) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--v1-border) !important;
+  border-radius: 999px !important;
+  box-shadow: var(--v1-shadow-card) !important;
+  bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
+  padding: 4px 8px !important;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body.bsfa-v1-shell.bsfa-in-reader #bottom-dock {
+    background: var(--v1-bg) !important;
+  }
+}
+
+body.bsfa-v1-shell.bsfa-in-reader #bottom-dock .reader-bar-inner {
+  gap: 2px;
+  align-items: center;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader #bottom-dock .dock-btn,
+body.bsfa-v1-shell.bsfa-in-reader #bottom-dock .dock-nav-chev {
+  min-width: 42px;
+  min-height: 42px;
+  border-radius: 999px;
+  color: var(--v1-text);
+  background: transparent;
+  border: 0;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader #bottom-dock .dock-btn:hover,
+body.bsfa-v1-shell.bsfa-in-reader #bottom-dock .dock-nav-chev:hover {
+  background: var(--v1-accent-soft);
+  color: var(--v1-accent);
+}
+
+/* -------------------------------------------------------------------------
+   9. Q.T. History Link in Today Card & Modal / Bottom-Sheet
+   ------------------------------------------------------------------------- */
+.bsfa-qt-history-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--v1-radius-btn);
+  background: transparent;
+  color: var(--v1-muted);
+  font-family: var(--v1-font-sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.bsfa-qt-history-btn:hover {
+  color: var(--v1-accent);
+  background: var(--v1-accent-soft);
+}
+
+.bsfa-qt-history-btn svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+/* Shared calm bottom-sheet / modal backdrop for Q.T. History & TOC Sheet */
+.bsfa-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 920;
+  background: rgba(18, 16, 14, 0.42);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  opacity: 1;
+  transition: opacity 0.18s ease;
+}
+
+.bsfa-sheet-backdrop.hidden {
+  display: none !important;
+}
+
+@media (min-width: 600px) {
+  .bsfa-sheet-backdrop {
+    align-items: center;
+    padding: 24px;
+  }
+}
+
+@keyframes bsfaSheetRise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bsfa-sheet-card {
+  width: 100%;
+  max-width: 480px;
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--v1-surface);
+  color: var(--v1-text);
+  border: 1px solid var(--v1-border);
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.18);
+  padding: 16px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  animation: bsfaSheetRise 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (min-width: 600px) {
+  .bsfa-sheet-card {
+    border-radius: 16px;
+    padding: 20px 22px 22px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.22);
+  }
+}
+
+.bsfa-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.bsfa-sheet-title {
+  margin: 0;
+  font-family: var(--v1-font-serif);
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--v1-text);
+}
+
+.bsfa-sheet-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--v1-border);
+  background: var(--v1-surface-alt);
+  color: var(--v1-text);
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bsfa-sheet-close:hover {
+  border-color: var(--v1-accent);
+  color: var(--v1-accent);
+}
+
+.bsfa-qt-hist-seg-wrap {
+  margin-bottom: 12px;
+}
+
+.bsfa-qt-hist-seg-wrap .bsfa-v1-seg {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.bsfa-qt-hist-seg-wrap .bsfa-v1-seg-btn {
+  text-align: center;
+  padding: 8px 10px;
+}
+
+.bsfa-sheet-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 -6px;
+  padding: 0 6px;
+}
+
+.bsfa-qt-hist-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--v1-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--v1-text);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease;
+  box-sizing: border-box;
+}
+
+.bsfa-qt-hist-row:last-child {
+  border-bottom: 0;
+}
+
+.bsfa-qt-hist-row:hover {
+  background: var(--v1-surface-alt);
+}
+
+.bsfa-qt-hist-main {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.bsfa-qt-hist-date {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--v1-accent);
+  margin: 0 0 2px;
+}
+
+.bsfa-qt-hist-ref {
+  font-family: var(--v1-font-serif);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--v1-text);
+  margin: 0;
+  line-height: 1.3;
+}
+
+.bsfa-qt-hist-title {
+  font-size: 0.8rem;
+  color: var(--v1-muted);
+  margin: 2px 0 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bsfa-qt-hist-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.bsfa-qt-hist-done {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--v1-prayer-accent);
+  background: var(--v1-prayer-soft);
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.bsfa-qt-hist-note-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--v1-muted);
+  white-space: nowrap;
+}
+
+.bsfa-qt-hist-note-dot::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--v1-accent);
+  display: inline-block;
+}
+
+.bsfa-sheet-empty {
+  padding: 24px 8px;
+  text-align: center;
+  color: var(--v1-muted);
+  font-size: 0.86rem;
+}
+
+/* TOC Sheet items */
+.bsfa-toc-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--v1-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--v1-text);
+  font-family: var(--v1-font-sans);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+  box-sizing: border-box;
+}
+
+.bsfa-toc-item:last-child {
+  border-bottom: 0;
+}
+
+.bsfa-toc-item:hover {
+  background: var(--v1-surface-alt);
+  color: var(--v1-accent);
+}
+
+/* Focus-visible accessibility */
+.bsfa-rt-btn:focus-visible,
+.bsfa-rt-title-btn:focus-visible,
+.bsfa-qt-history-btn:focus-visible,
+.bsfa-sheet-close:focus-visible,
+.bsfa-qt-hist-row:focus-visible,
+.bsfa-toc-item:focus-visible {
+  outline: 2px solid var(--v1-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #bsfa-reader-topbar,
+  #bsfa-reader-topbar #progress-bar,
+  .bsfa-sheet-card {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* 1-Tap Return to Home (Reader Topbar + Study End Footer) */
+.bsfa-rt-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.bsfa-rt-home-btn {
+  min-width: 36px;
+  padding: 0 8px;
+}
+
+.bsfa-reader-home-row {
+  display: none;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader .bsfa-reader-home-row {
+  display: flex;
+  justify-content: center;
+  margin: 18px 0 12px;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader .bsfa-reader-home-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: var(--v1-radius-btn, 10px);
+  border: 1px solid var(--v1-border);
+  background: var(--v1-surface);
+  color: var(--v1-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, transform 120ms ease;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader .bsfa-reader-home-cta:hover {
+  border-color: var(--v1-accent);
+  background: var(--v1-surface-alt);
+}
+
+body.bsfa-v1-shell.bsfa-in-reader .bsfa-reader-home-cta:active {
+  transform: scale(0.985);
+}
+
+body.bsfa-v1-shell.bsfa-in-reader .bsfa-reader-home-cta:focus-visible {
+  outline: 2px solid var(--v1-accent);
+  outline-offset: 2px;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader .bsfa-reader-home-cta svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
