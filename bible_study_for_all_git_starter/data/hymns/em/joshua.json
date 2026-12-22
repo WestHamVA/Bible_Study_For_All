@@ -1,0 +1,17 @@
+{
+  "bookKo": "여호수아",
+  "bookEn": "Joshua",
+  "bookSlug": "joshua",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 92,
+    "title": "A mighty fortress is our God",
+    "tune": "EIN FESTE BURG",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 92 A mighty fortress is our God accompaniment",
+    "reason": "Proclaims the Lord as our mighty fortress who wins every battle for His people."
+  },
+  "chapters": {}
+}

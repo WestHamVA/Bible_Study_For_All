@@ -1,0 +1,17 @@
+{
+  "bookKo": "디도서",
+  "bookEn": "Titus",
+  "bookSlug": "titus",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 465,
+    "title": "Marvelous grace of our loving Lord",
+    "tune": "MOODY",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 465 Marvelous grace of our loving Lord accompaniment",
+    "reason": "Celebrates the saving grace of God that trains us to live godly lives in this present age."
+  },
+  "chapters": {}
+}

@@ -739,6 +739,13 @@
       if (wasHidden && typeof window.bsfaPushOverlay === 'function') {
         window.bsfaPushOverlay('bible');
       }
+      try {
+        localStorage.setItem('bsfa_lastBible', JSON.stringify({
+          bookOrder: Number(bibleState.bookOrder) || 1,
+          chapter: Number(bibleState.chapter) || 1,
+          ts: Date.now()
+        }));
+      } catch (_) {}
       renderBibleDrawer();
     }
 

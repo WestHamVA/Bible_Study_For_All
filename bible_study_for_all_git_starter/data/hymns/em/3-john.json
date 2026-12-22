@@ -1,0 +1,17 @@
+{
+  "bookKo": "요한삼서",
+  "bookEn": "3 John",
+  "bookSlug": "3-john",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 353,
+    "title": "I love thy kingdom, Lord",
+    "tune": "ST. THOMAS",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 353 I love thy kingdom, Lord accompaniment",
+    "reason": "Celebrates faithful hospitality and joyful partnership for the sake of the truth."
+  },
+  "chapters": {}
+}

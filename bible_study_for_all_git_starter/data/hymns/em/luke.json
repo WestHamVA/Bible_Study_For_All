@@ -1,0 +1,17 @@
+{
+  "bookKo": "누가복음",
+  "bookEn": "Luke",
+  "bookSlug": "luke",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 460,
+    "title": "Amazing grace!– how sweet the sound",
+    "tune": "AMAZING GRACE",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 460 Amazing grace!– how sweet the sound accompaniment",
+    "reason": "Rejoices in the Savior who came to seek and save the lost with abundant grace."
+  },
+  "chapters": {}
+}

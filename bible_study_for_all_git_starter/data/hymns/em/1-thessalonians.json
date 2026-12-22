@@ -1,0 +1,17 @@
+{
+  "bookKo": "데살로니가전서",
+  "bookEn": "1 Thessalonians",
+  "bookSlug": "1-thessalonians",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 672,
+    "title": "When we walk with the Lord",
+    "tune": "TRUST AND OBEY",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 672 When we walk with the Lord accompaniment",
+    "reason": "Encourages faithful, watchful walking in holiness as we await the Lord's return."
+  },
+  "chapters": {}
+}

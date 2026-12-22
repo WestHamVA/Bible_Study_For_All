@@ -1,0 +1,17 @@
+{
+  "bookKo": "에스라",
+  "bookEn": "Ezra",
+  "bookSlug": "ezra",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 345,
+    "title": "Glorious things of thee are spoken",
+    "tune": "AUSTRIAN HYMN",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 345 Glorious things of thee are spoken accompaniment",
+    "reason": "Celebrates the Lord's gracious restoration of His city, temple, and worshipping community."
+  },
+  "chapters": {}
+}

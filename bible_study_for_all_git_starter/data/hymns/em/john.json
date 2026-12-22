@@ -1,0 +1,17 @@
+{
+  "bookKo": "요한복음",
+  "bookEn": "John",
+  "bookSlug": "john",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 455,
+    "title": "And can it be that I should gain",
+    "tune": "SAGINA",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 455 And can it be that I should gain accompaniment",
+    "reason": "Wonders at the incarnate Son of God who gives eternal life to all who believe in Him."
+  },
+  "chapters": {}
+}

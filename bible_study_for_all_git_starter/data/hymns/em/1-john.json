@@ -1,0 +1,17 @@
+{
+  "bookKo": "요한일서",
+  "bookEn": "1 John",
+  "bookSlug": "1-john",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 535,
+    "title": "O the deep, deep love of Jesus",
+    "tune": "EBENEZER (OR TON-Y-BOTEL)",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 535 O the deep, deep love of Jesus accompaniment",
+    "reason": "Abides in the astonishing love of the Father who calls us His children."
+  },
+  "chapters": {}
+}

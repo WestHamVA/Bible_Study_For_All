@@ -1,0 +1,17 @@
+{
+  "bookKo": "에베소서",
+  "bookEn": "Ephesians",
+  "bookSlug": "ephesians",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 55,
+    "title": "To God be the glory, great things he has done!",
+    "tune": "TO GOD BE THE GLORY",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 55 To God be the glory, great things he has done! accompaniment",
+    "reason": "Praises the Triune God for every spiritual blessing in Christ and our unity in His body."
+  },
+  "chapters": {}
+}

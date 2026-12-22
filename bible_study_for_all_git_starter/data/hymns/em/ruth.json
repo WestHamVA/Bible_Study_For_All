@@ -1,0 +1,17 @@
+{
+  "bookKo": "룻기",
+  "bookEn": "Ruth",
+  "bookSlug": "ruth",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 32,
+    "title": "Great is thy faithfulness, O God my Father",
+    "tune": "FAITHFULNESS",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 32 Great is thy faithfulness, O God my Father accompaniment",
+    "reason": "Rejoices in God's quiet providence and steadfast kindness through our Kinsman-Redeemer."
+  },
+  "chapters": {}
+}

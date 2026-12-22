@@ -1,0 +1,17 @@
+{
+  "bookKo": "히브리서",
+  "bookEn": "Hebrews",
+  "bookSlug": "hebrews",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 305,
+    "title": "Arise, my soul, arise",
+    "tune": "LENOX",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 305 Arise, my soul, arise accompaniment",
+    "reason": "Rejoices in Jesus our great High Priest who offered the once-for-all sacrifice for sin."
+  },
+  "chapters": {}
+}

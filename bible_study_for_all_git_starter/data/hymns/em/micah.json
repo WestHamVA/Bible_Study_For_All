@@ -1,0 +1,17 @@
+{
+  "bookKo": "미가",
+  "bookEn": "Micah",
+  "bookSlug": "micah",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 3,
+    "title": "Give to our God immortal praise",
+    "tune": "WARRINGTON",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 3 Give to our God immortal praise accompaniment",
+    "reason": "Gives immortal praise to the God who pardons iniquity and delights in steadfast love."
+  },
+  "chapters": {}
+}

@@ -1,0 +1,17 @@
+{
+  "bookKo": "예레미야애가",
+  "bookEn": "Lamentations",
+  "bookSlug": "lamentations",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 32,
+    "title": "Great is thy faithfulness, O God my Father",
+    "tune": "FAITHFULNESS",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 32 Great is thy faithfulness, O God my Father accompaniment",
+    "reason": "Directly echoes Lamentations 3:22-23—'Great is thy faithfulness' in the midst of sorrow."
+  },
+  "chapters": {}
+}

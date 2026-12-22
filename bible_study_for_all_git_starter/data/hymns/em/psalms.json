@@ -1,0 +1,17 @@
+{
+  "bookKo": "시편",
+  "bookEn": "Psalms",
+  "bookSlug": "psalms",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 731,
+    "title": "Praise God from whom all blessings flow",
+    "tune": "OLD HUNDREDTH",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 731 Praise God from whom all blessings flow accompaniment",
+    "reason": "Lifts the historic doxology of praise to the Triune God, echoing the heart of the Psalter."
+  },
+  "chapters": {}
+}

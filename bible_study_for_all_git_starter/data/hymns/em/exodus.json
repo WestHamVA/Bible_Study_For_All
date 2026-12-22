@@ -1,0 +1,17 @@
+{
+  "bookKo": "출애굽기",
+  "bookEn": "Exodus",
+  "bookSlug": "exodus",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 598,
+    "title": "Guide me, O thou great Jehovah",
+    "tune": "CWM RHONDDA",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 598 Guide me, O thou great Jehovah accompaniment",
+    "reason": "Echoes Israel's redemption from bondage and the Lord's faithful guidance through the wilderness."
+  },
+  "chapters": {}
+}

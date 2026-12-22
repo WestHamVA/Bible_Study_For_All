@@ -1,0 +1,17 @@
+{
+  "bookKo": "빌레몬서",
+  "bookEn": "Philemon",
+  "bookSlug": "philemon",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 529,
+    "title": "Love divine, all loves excelling",
+    "tune": "BEECHER",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 529 Love divine, all loves excelling accompaniment",
+    "reason": "Reflects Christ's reconciling love that transforms relationships into brotherhood in Him."
+  },
+  "chapters": {}
+}

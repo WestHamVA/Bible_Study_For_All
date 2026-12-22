@@ -1,0 +1,17 @@
+{
+  "bookKo": "베드로전서",
+  "bookEn": "1 Peter",
+  "bookSlug": "1-peter",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 499,
+    "title": "Rock of Ages, cleft for me",
+    "tune": "TOPLADY",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 499 Rock of Ages, cleft for me accompaniment",
+    "reason": "Rests in our living hope and the precious Cornerstone amid fiery trials."
+  },
+  "chapters": {}
+}

@@ -1,0 +1,17 @@
+{
+  "bookKo": "빌립보서",
+  "bookEn": "Philippians",
+  "bookSlug": "philippians",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 644,
+    "title": "May the mind of Christ my Savior",
+    "tune": "ST. LEONARDS",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 644 May the mind of Christ my Savior accompaniment",
+    "reason": "Prays for the humble, joyful mind of Christ in every circumstance."
+  },
+  "chapters": {}
+}

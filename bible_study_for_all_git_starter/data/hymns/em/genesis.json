@@ -1,0 +1,17 @@
+{
+  "bookKo": "창세기",
+  "bookEn": "Genesis",
+  "bookSlug": "genesis",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 32,
+    "title": "Great is thy faithfulness, O God my Father",
+    "tune": "FAITHFULNESS",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 32 Great is thy faithfulness, O God my Father accompaniment",
+    "reason": "Celebrates God's covenant faithfulness from creation through the lives of the patriarchs."
+  },
+  "chapters": {}
+}

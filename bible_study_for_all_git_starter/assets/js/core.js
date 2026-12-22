@@ -794,24 +794,58 @@
 
     function renderResumeCard(studies) {
       const slot = document.getElementById('resume-slot');
-      if (!state.lastRead || state.searchQuery || state.showBookmarksOnly || state.selectedBookOrder) {
+      if (state.searchQuery || state.showBookmarksOnly || state.selectedBookOrder) {
         slot.innerHTML = '';
         return;
       }
-      const match = studies.find(s => s.id === state.lastRead.id);
-      if (!match) { slot.innerHTML = ''; return; }
+      const match = state.lastRead ? studies.find(s => s.id === state.lastRead.id) : null;
+      let lastBible = null;
+      try { lastBible = JSON.parse(localStorage.getItem('bsfa_lastBible') || 'null'); } catch (_) {}
+      const bibleBookMeta = (lastBible && typeof BIBLE_BOOKS !== 'undefined' && Array.isArray(BIBLE_BOOKS))
+        ? BIBLE_BOOKS.find(b => Number(b.order) === Number(lastBible.bookOrder))
+        : null;
+      if (!match && !bibleBookMeta) {
+        slot.innerHTML = '';
+        return;
+      }
       const t = UI_TEXT[state.lang];
+      const isKo = state.lang === 'km';
+      const bibleLabel = bibleBookMeta
+        ? (isKo ? `${bibleBookMeta.ko} ${lastBible.chapter}장` : `${bibleBookMeta.en} ${lastBible.chapter}`)
+        : '';
+
       slot.innerHTML = `
-        <div class="resume-card resume-slim" id="resume-card-btn" role="button" tabindex="0">
-          <div class="resume-slim-left">
-            <span class="resume-slim-badge">↺ ${escapeHtml(t.continueReading)}</span>
-            <span class="resume-slim-title">${escapeHtml(match.label)}</span>
-            <span class="resume-slim-mode">· ${escapeHtml(t.modes[(match.mode || '').toLowerCase()] || match.mode)}</span>
-          </div>
-          <span class="resume-slim-arrow" aria-hidden="true">→</span>
+        <div class="resume-row-wrap">
+          ${match ? `
+            <div class="resume-card resume-slim" id="resume-card-btn" role="button" tabindex="0">
+              <div class="resume-slim-left">
+                <span class="resume-slim-badge">↺ ${escapeHtml(t.continueReading)}</span>
+                <span class="resume-slim-title">${escapeHtml(match.label)}</span>
+                <span class="resume-slim-mode">· ${escapeHtml(t.modes[(match.mode || '').toLowerCase()] || match.mode)}</span>
+              </div>
+              <span class="resume-slim-arrow" aria-hidden="true">→</span>
+            </div>
+          ` : ''}
+          ${bibleBookMeta ? `
+            <button type="button" class="resume-bible-pill" id="resume-bible-btn" title="${isKo ? '마지막 읽던 성경 바로 열기' : 'Resume last Bible chapter'}">
+              <span>📖 ${escapeHtml(bibleLabel)}</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          ` : ''}
         </div>
       `;
-      document.getElementById('resume-card-btn').onclick = () => openStudy(match, studies.filter(s => s.mode === match.mode));
+      if (match) {
+        const el = document.getElementById('resume-card-btn');
+        if (el) el.onclick = () => openStudy(match, studies.filter(s => s.mode === match.mode));
+      }
+      if (bibleBookMeta) {
+        const bEl = document.getElementById('resume-bible-btn');
+        if (bEl) bEl.onclick = () => {
+          if (typeof openBibleDrawer === 'function') {
+            openBibleDrawer(Number(lastBible.bookOrder), Number(lastBible.chapter) || 1);
+          }
+        };
+      }
     }
 
     async function renderLibrary() {

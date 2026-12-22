@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bsfa-v0-0-5';
+const CACHE_NAME = 'bsfa-v0-0-6';
 const CORE_ASSETS = [
   './', './index.html', './assets/styles.css', './assets/js/core.js',
   './assets/js/motion.js', './assets/js/pwa-release.js', './assets/js/qt.js',

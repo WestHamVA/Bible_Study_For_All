@@ -1,0 +1,17 @@
+{
+  "bookKo": "하박국",
+  "bookEn": "Habakkuk",
+  "bookSlug": "habakkuk",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 691,
+    "title": "When peace, like a river, attendeth my way",
+    "tune": "VILLE DU HAVRE",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 691 When peace, like a river, attendeth my way accompaniment",
+    "reason": "Chooses quiet faith and joy in the God of our salvation even when the fig tree does not blossom."
+  },
+  "chapters": {}
+}

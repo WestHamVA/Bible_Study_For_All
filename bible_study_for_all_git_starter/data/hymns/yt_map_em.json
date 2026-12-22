@@ -1,0 +1,567 @@
+{
+  "schemaVersion": 2,
+  "lang": "em",
+  "policy": "YouTube Data API v3 embeddable single-hymn vocal+inst (60s-540s, no shorts/compilations)",
+  "hymns": {
+    "1": {
+      "vocal": {
+        "ytId": "42_kOGDTpKg",
+        "title": "All People That On Earth Do Dwell (Tune: Old Hundredth - 5vv) [with lyrics for congregations]",
+        "channel": "Chet Valley Hymns and Songs",
+        "channelId": "UCT7nl0OsV_4ew1gRYhNbj1g"
+      },
+      "ytId": "42_kOGDTpKg",
+      "inst": {
+        "ytId": "3If-53guVdQ",
+        "title": "All People That on Earth Do Dwell - Instrumental Piano Hymn with Lyrics",
+        "channel": "Mukisa Serufusa",
+        "channelId": "UCM_rzNm-Hu2G3nuVx0sKvUA"
+      }
+    },
+    "2": {
+      "vocal": {
+        "ytId": "Mm4T5zx2rJk",
+        "title": "O Worship the King (with lyrics) - Beautiful Hymn",
+        "channel": "Rosemary Siemens",
+        "channelId": "UCg-bp5lbxZEOESbM6tIg4Mg"
+      },
+      "ytId": "Mm4T5zx2rJk",
+      "inst": {
+        "ytId": "aXY2R6ICdmQ",
+        "title": "O Worship the King - piano instrumental hymn with lyrics",
+        "channel": "Kaleb Brasee",
+        "channelId": "UCOuPaqHkKORFp-_9N-y-KLA"
+      }
+    },
+    "3": {
+      "vocal": {
+        "ytId": "cG8uvls3KDU",
+        "title": "106 SDA Hymn - Give to Our God Immortal Praise (Singing w/ Lyrics)",
+        "channel": "Melissa Oretade",
+        "channelId": "UCDG3r9PVHUUGpJJyASkT0jw"
+      },
+      "ytId": "cG8uvls3KDU",
+      "inst": {
+        "ytId": "o980dCLMaoo",
+        "title": "Give to Our God Immortal Praise | Piano | Accompaniment | Lyrics",
+        "channel": "Koleksyon ni Ri",
+        "channelId": "UCPyjddZRuPGyYRI3P1qr2DQ"
+      }
+    },
+    "32": {
+      "vocal": {
+        "ytId": "TLh2utBwHhA",
+        "title": "Great is Thy Faithfulness (With Lyrics) - Most BEAUTIFUL Hymn of all Time",
+        "channel": "Stacey Plays Hymns 🎵",
+        "channelId": "UCN5l6croJuWnkhW_GdIbk-A"
+      },
+      "ytId": "TLh2utBwHhA",
+      "inst": {
+        "ytId": "tFv_Yddsdmg",
+        "title": "Great Is Thy Faithfulness - piano instrumental hymn with lyrics",
+        "channel": "Kaleb Brasee",
+        "channelId": "UCOuPaqHkKORFp-_9N-y-KLA"
+      }
+    },
+    "34": {
+      "vocal": {
+        "ytId": "-JERM8iFzUk",
+        "title": "THE GOD OF ABRAHAM PRAISE Hymn Lyrics Words text Sing along song",
+        "channel": "SZABO MUSIC-Hymn&Old Song Singalong",
+        "channelId": "UClNhbPgFZsCHsNDfP4MisAA"
+      },
+      "ytId": "-JERM8iFzUk",
+      "inst": {
+        "ytId": "3YH74VPdtk0",
+        "title": "Hymn Piano Accompaniment:  \"The God of Abraham Praise\" UMH 116 (lyrics)",
+        "channel": "Borodino United Methodist Church",
+        "channelId": "UCYJA8kaA1qzy2mDC0cqLIXQ"
+      }
+    },
+    "38": {
+      "vocal": {
+        "ytId": "jGTtpDI_vZA",
+        "title": "Immortal, Invisible, God Only Wise | Favourite Gospel Hymn | With Lyrics on Screen | HH Music",
+        "channel": "Hadassah Hope Music",
+        "channelId": "UC3AWFPvGvbfRrc0OZIYuPsQ"
+      },
+      "ytId": "jGTtpDI_vZA",
+      "inst": {
+        "ytId": "UBaU0FuatjA",
+        "title": "Immortal, Invisible, God Only Wise - piano instrumental hymn with lyrics",
+        "channel": "Kaleb Brasee",
+        "channelId": "UCOuPaqHkKORFp-_9N-y-KLA"
+      }
+    },
+    "53": {
+      "vocal": {
+        "ytId": "BNq0WtMSmIY",
+        "title": "Praise to the Lord, the Almighty (Nockels, Hymn with Lyrics, Contemporary)",
+        "channel": "CelebratingHolidays",
+        "channelId": "UCqllTRI33ZixiTcjhLqeZtA"
+      },
+      "ytId": "BNq0WtMSmIY",
+      "inst": {
+        "ytId": "N8gNhUyvt_U",
+        "title": "Praise to the Lord, the Almighty - piano instrumental hymn with lyrics",
+        "channel": "Kaleb Brasee",
+        "channelId": "UCOuPaqHkKORFp-_9N-y-KLA"
+      }
+    },
+    "55": {
+      "vocal": {
+        "ytId": "0IRrqCCkkFo",
+        "title": "To God Be the Glory (WITH LYRICS) 🙏 Powerful Christian Hymn of Worship & Praise",
+        "channel": "Faithful Worship Music",
+        "channelId": "UC3t0HKRUHLYebBnzO7azRlg"
+      },
+      "ytId": "0IRrqCCkkFo",
+      "inst": {
+        "ytId": "hkXT29dYPWo",
+        "title": "To God Be the Glory - piano instrumental hymn with lyrics",
+        "channel": "Kaleb Brasee",
+        "channelId": "UCOuPaqHkKORFp-_9N-y-KLA"
+      }
+    },
+    "64": {
+      "vocal": {
+        "ytId": "o7gUuFq3Wqc",
+        "title": "GOD THE LORD A KING REMAINETH Hymn Lyrics Words text trending sing along song music",
+        "channel": "SZABO MUSIC-Hymn&Old Song Singalong",
+        "channelId": "UClNhbPgFZsCHsNDfP4MisAA"
+      },
+      "ytId": "o7gUuFq3Wqc",
+      "inst": {
+        "ytId": "u18DqTaViG8",
+        "title": "God, Our Lord, A King Remaining (Piano Accompaniment Track)",
+        "channel": "Robert Vert - Topic",
+        "channelId": "UChM047D_PXtxhOHHHPBROeg"
+      }
+    },
+    "92": {
+      "vocal": {
+        "ytId": "8XUYZoguhEQ",
+        "title": "A Mighty Fortress is our God  - Christian Hymns with Lyrics / Choir / Martin Luther / Psalm 46",
+        "channel": "Christian Sermons and Audio Books",
+        "channelId": "UCSK9NSk5bxOnJB9yNsuqyjQ"
+      },
+      "ytId": "8XUYZoguhEQ",
+      "inst": {
+        "ytId": "hVZBKL7OXrY",
+        "title": "A Mighty Fortress Is Our God - piano instrumental hymn with lyrics",
+        "channel": "Kaleb Brasee",
+        "channelId": "UCOuPaqHkKORFp-_9N-y-KLA"
+      }
+    },
+    "94": {
+      "vocal": {
+        "ytId": "J9xMaGrbe7c",
+        "title": "How Firm a Foundation - Hymn with Lyrics",
+        "channel": "Hymnal Library",
+        "channelId": "UCXnqN4YEtFNR4Ptfhkv2-Ng"
+      },
+      "ytId": "J9xMaGrbe7c",
+      "inst": {
+        "ytId": "2VdBtVBFXR8",
+        "title": "How Firm a Foundation - piano instrumental hymn with lyrics",
+        "channel": "Kaleb Brasee",
+        "channelId": "UCOuPaqHkKORFp-_9N-y-KLA"
+      }
+    },
+    "100": {
+      "vocal": {
+        "ytId": "VR-c7MSsbqs",
+        "title": "Holy, Holy, Holy! (Lord God Almighty) | Trinity Sunday Christian Hymn | NICAEA | Choir w/ Lyrics",
+        "channel": "Sunday 7pm Choir | Catholic & Christian Choral Music",
+        "channelId": "UCS4PpsEMJ9F2_AzQVVMFEFg"
+      },
+      "ytId": "VR-c7MSsbqs",
+      "inst": {
+        "ytId": "XsXPTBkhqfQ",
+        "title": "Holy, Holy, Holy - piano instrumental hymn with lyrics",
+        "channel": "Kaleb Brasee",
+        "channelId": "UCOuPaqHkKORFp-_9N-y-KLA"
+      }
+    },
+    "252": {
+      "vocal": {
+        "ytId": "bsZVzaHCq1E",
+        "title": "When I Survey the Wondrous Cross | Classic Christian Hymn | Choir & Organ with Lyrics | HAMBURG",
+        "channel": "Sunday 7pm Choir | Catholic & Christian Choral Music",
+        "channelId": "UCS4PpsEMJ9F2_AzQVVMFEFg"
+      },
+      "ytId": "bsZVzaHCq1E",
+      "inst": {
+        "ytId": "mkOb9zjStqU",
+        "title": "When I Survey the Wondrous Cross -  piano instrumental hymn with lyrics",
+        "channel": "Kaleb Brasee",
+        "channelId": "UCOuPaqHkKORFp-_9N-y-KLA"
+      }
+    },
+    "295": {
+      "vocal": {
+        "ytId": "Kc3UnhPHTOo",
+        "title": "Crown him with many crowns Hymn - Westminster Abbey (with lyrics)",
+        "channel": "yes",
+        "channelId": "UCZp7FmsopMCnMrWAVHaQJoQ"
+      },
+      "ytId": "Kc3UnhPHTOo",
+      "inst": {
+        "ytId": "4kRDfNnrtqU",
+        "title": "Crown Him With Many Crowns - piano instrumental hymn with lyrics",
+        "channel": "Kaleb Brasee",
+        "channelId": "UCOuPaqHkKORFp-_9N-y-KLA"
+      }
+    },
+    "305": {
+      "vocal": {
+        "ytId": "cN1JaweLj4A",
+        "title": "ARISE, MY SOUL, ARISE! A Capella Hymn (Charles Wesley, LENOX)",
+        "channel": "Michael Lining Music",
+        "channelId": "UCSNiKZEDP_fGg26ZjqF78mg"
+      },
+      "ytId": "cN1JaweLj4A",
+      "inst": {
+        "ytId": "4WSx05MKonw",
+        "title": "Arise, My Soul, Arise! | Piano Accompaniment with Lyrics | Hymn Instrumental Karaoke | Worship",
+        "channel": "S L Worship ",
+        "channelId": "UC5o228APfIWIp04oB8ZjTbA"
+      }
+    },
+    "332": {
+      "vocal": {
+        "ytId": "1b9rdXPZh54",
+        "title": "COME HOLY SPIRIT HEAVENLY DOVE Pentecost Hymn Lyrics Words text trending sing along song music",
+        "channel": "SZABO MUSIC-Hymn&Old Song Singalong",
+        "channelId": "UClNhbPgFZsCHsNDfP4MisAA"
+      },
+      "ytId": "1b9rdXPZh54",
+      "inst": {
+        "ytId": "KoDZE1WurHI",
+        "title": "Come, Holy Spirit, Heavenly Dove - PIANO and LYRICS",
+        "channel": "Hymns Made Fresh",
+        "channelId": "UCj8oRxqC3rWKf2J7WJjPTFQ"
+      }
+    },
+    "345": {
+      "vocal": {
+        "ytId": "yRYJXSISoWg",
+        "title": "The Royal Wedding - Glorious Things of Thee Are Spoken Hymn Lyrics",
+        "channel": "yes",
+        "channelId": "UCZp7FmsopMCnMrWAVHaQJoQ"
+      },
+      "ytId": "yRYJXSISoWg",
+      "inst": {
+        "ytId": "cCQ7YMtqvvk",
+        "title": "Glorious Things of Thee Are Spoken - piano instrumental hymn with lyrics",
+        "channel": "Kaleb Brasee",
+        "channelId": "UCOuPaqHkKORFp-_9N-y-KLA"
+      }
+    },
+    "347": {
+      "vocal": {
+        "ytId": "U3GzJlXa2fQ",
+        "title": "BEAUTIFUL Hymn- The Church's One Foundation (Sing Along with Lyrics)",
+        "channel": "Stacey Plays Hymns 🎵",
+        "channelId": "UCN5l6croJuWnkhW_GdIbk-A"
+      },
+      "ytId": "U3GzJlXa2fQ",
+      "inst": {
+        "ytId": "4qgiJCD6pjA",
+        "title": "The Church's One Foundation - piano instrumental hymn with lyrics",
+        "channel": "Kaleb Brasee",
+        "channelId": "UCOuPaqHkKORFp-_9N-y-KLA"
+      }
+    },
+    "353": {
+      "vocal": {
+        "ytId": "BXyC723FX0I",
+        "title": "I Love Thy Kingdom, Lord - acapella hymn with lyrics",
+        "channel": "John Rogers acapella Gospel Hymns",
+        "channelId": "UC8gdAkoxSiQVLv6mHF3_YVQ"
+      },
+      "ytId": "BXyC723FX0I",
+      "inst": {
+        "ytId": "k5teTy60qGs",
+        "title": "I Love Thy Kingdom, Lord / piano instrumental hymn with lyrics",
+        "channel": "Hymntasia",
+        "channelId": "UCGyQDcE4bjfEZha5I1OSCzQ"
+      }
+    },
+    "382": {
+      "vocal": {
+        "ytId": "dmimLJQKQNI",
+        "title": "003 SDA Hymn - God Himself Is With Us (Singing w/ Lyrics)",
+        "channel": "Melissa Oretade",
+        "channelId": "UCDG3r9PVHUUGpJJyASkT0jw"
+      },
+      "ytId": "dmimLJQKQNI",
+      "inst": {
+        "ytId": "K6xK0PV4y_0",
+        "title": "God Himself is With Us- piano accompaniment with lyrics- hymn instrumental- Yamaha P-71",
+        "channel": "S L Worship ",
+        "channelId": "UC5o228APfIWIp04oB8ZjTbA"
+      }
+    },
+    "402": {
+      "vocal": {
+        "ytId": "PzmvagnGTYY",
+        "title": "Abide With Me | Christian Church Hymn | Choral Version (SATB) with Lyrics | Sunday 7pm Choir",
+        "channel": "Sunday 7pm Choir | Catholic & Christian Choral Music",
+        "channelId": "UCS4PpsEMJ9F2_AzQVVMFEFg"
+      },
+      "ytId": "PzmvagnGTYY",
+      "inst": {
+        "ytId": "iOxYUN_JNW8",
+        "title": "Abide with Me - piano instrumental hymn with lyrics",
+        "channel": "Kaleb Brasee",
+        "channelId": "UCOuPaqHkKORFp-_9N-y-KLA"
+      }
+    },
+    "455": {
+      "vocal": {
+        "ytId": "V2qYFtN8ycg",
+        "title": "And Can It Be That I Should Gain (with lyrics) - Beautiful Easter Hymn",
+        "channel": "Rosemary Siemens",
+        "channelId": "UCg-bp5lbxZEOESbM6tIg4Mg"
+      },
+      "ytId": "V2qYFtN8ycg",
+      "inst": {
+        "ytId": "G4ySGzznNnY",
+        "title": "And Can It Be - piano instrumental hymn with lyrics",
+        "channel": "Kaleb Brasee",
+        "channelId": "UCOuPaqHkKORFp-_9N-y-KLA"
+      }
+    },
+    "457": {
+      "vocal": {
+        "ytId": "ax_NMWLEb6U",
+        "title": "Come Thou Fount Of Every Blessing (lyrics & chord) Chris Rice",
+        "channel": "LSwe1",
+        "channelId": "UCbHcALKYWflP7u_tzjDsx4g"
+      },
+      "ytId": "ax_NMWLEb6U",
+      "inst": {
+        "ytId": "TkqV-zIVUWo",
+        "title": "Come Thou Fount of Every Blessing - piano instrumental hymn with lyrics",
+        "channel": "Kaleb Brasee",
+        "channelId": "UCOuPaqHkKORFp-_9N-y-KLA"
+      }
+    },
+    "460": {
+      "vocal": {
+        "ytId": "Rw2VWje6tEo",
+        "title": "Amazing Grace (with lyrics) - The most BEAUTIFUL hymn!",
+        "channel": "Rosemary Siemens",
+        "channelId": "UCg-bp5lbxZEOESbM6tIg4Mg"
+      },
+      "ytId": "Rw2VWje6tEo",
+      "inst": {
+        "ytId": "KI33ItOO_M4",
+        "title": "Amazing Grace - piano instrumental hymn with lyrics",
+        "channel": "Kaleb Brasee",
+        "channelId": "UCOuPaqHkKORFp-_9N-y-KLA"
+      }
+    },
+    "465": {
+      "vocal": {
+        "ytId": "aIlo_tnbHuI",
+        "title": "Grace Greater Than Our Sin (with lyrics) - Beautiful Hymn",
+        "channel": "Rosemary Siemens",
+        "channelId": "UCg-bp5lbxZEOESbM6tIg4Mg"
+      },
+      "ytId": "aIlo_tnbHuI",
+      "inst": {
+        "ytId": "1_QWyEDZdWw",
+        "title": "Grace Greater Than Our Sin - piano instrumental hymn with lyrics",
+        "channel": "Kaleb Brasee",
+        "channelId": "UCOuPaqHkKORFp-_9N-y-KLA"
+      }
+    },
+    "499": {
+      "vocal": {
+        "ytId": "vdasrHCzvO0",
+        "title": "Rock of Ages (with lyrics) - The most BEAUTIFUL hymn!",
+        "channel": "Rosemary Siemens",
+        "channelId": "UCg-bp5lbxZEOESbM6tIg4Mg"
+      },
+      "ytId": "vdasrHCzvO0",
+      "inst": {
+        "ytId": "USQU1E86Yhw",
+        "title": "Rock of Ages - piano instrumental hymn with lyrics",
+        "channel": "Kaleb Brasee",
+        "channelId": "UCOuPaqHkKORFp-_9N-y-KLA"
+      }
+    },
+    "521": {
+      "vocal": {
+        "ytId": "TlX-m4KfD90",
+        "title": "My Hope Is Built On Nothing Less (with lyrics) - The most BEAUTIFUL hymn!",
+        "channel": "Rosemary Siemens",
+        "channelId": "UCg-bp5lbxZEOESbM6tIg4Mg"
+      },
+      "ytId": "TlX-m4KfD90",
+      "inst": {
+        "ytId": "Sp2DJWykWqc",
+        "title": "My Hope is Built on Nothing Less (The Solid Rock) - piano instrumental hymn with lyrics",
+        "channel": "Kaleb Brasee",
+        "channelId": "UCOuPaqHkKORFp-_9N-y-KLA"
+      }
+    },
+    "529": {
+      "vocal": {
+        "ytId": "UuS4ExjhXTA",
+        "title": "Love Divine, All Loves Excelling | HYFRYDOL | C. Wesley | Catholic Choir w/Lyrics | Wedding Hymn",
+        "channel": "Sunday 7pm Choir | Catholic & Christian Choral Music",
+        "channelId": "UCS4PpsEMJ9F2_AzQVVMFEFg"
+      },
+      "ytId": "UuS4ExjhXTA",
+      "inst": {
+        "ytId": "8U7eO_mTklk",
+        "title": "Love Divine, All Loves Excelling - piano instrumental hymn with lyrics",
+        "channel": "Kaleb Brasee",
+        "channelId": "UCOuPaqHkKORFp-_9N-y-KLA"
+      }
+    },
+    "535": {
+      "vocal": {
+        "ytId": "i0cnQLUvrro",
+        "title": "O The Deep Deep Love of Jesus (With Lyrics) - Most POWERFUL Hymn about God's Love",
+        "channel": "Stacey Plays Hymns 🎵",
+        "channelId": "UCN5l6croJuWnkhW_GdIbk-A"
+      },
+      "ytId": "i0cnQLUvrro",
+      "inst": {
+        "ytId": "4taLKxiSVPI",
+        "title": "Oh the Deep, Deep Love of Jesus - piano instrumental hymn with lyrics",
+        "channel": "Kaleb Brasee",
+        "channelId": "UCOuPaqHkKORFp-_9N-y-KLA"
+      }
+    },
+    "598": {
+      "vocal": {
+        "ytId": "1BEwDJj1l6g",
+        "title": "Guide Me, O Thy Great Jehovah| The sweetest Reggae Gospel Hymn with lyrics | Worship & Praise",
+        "channel": "Reggae Gospel Strings",
+        "channelId": "UC2IeygaxdTdcE2yVilejfmw"
+      },
+      "ytId": "1BEwDJj1l6g",
+      "inst": {
+        "ytId": "Jll6tnC3VYE",
+        "title": "Guide me, O Thou Great Jehovah - piano instrumental hymn with lyrics",
+        "channel": "Kaleb Brasee",
+        "channelId": "UCOuPaqHkKORFp-_9N-y-KLA"
+      }
+    },
+    "600": {
+      "vocal": {
+        "ytId": "eARj8qKkV2E",
+        "title": "He Leadeth Me (with lyrics) - The most Beautiful Hymn!",
+        "channel": "Rosemary Siemens",
+        "channelId": "UCg-bp5lbxZEOESbM6tIg4Mg"
+      },
+      "ytId": "eARj8qKkV2E",
+      "inst": {
+        "ytId": "jy8EEOCa534",
+        "title": "He Leadeth Me - piano instrumental hymn with lyrics",
+        "channel": "Kaleb Brasee",
+        "channelId": "UCOuPaqHkKORFp-_9N-y-KLA"
+      }
+    },
+    "642": {
+      "vocal": {
+        "ytId": "6CMclLT_Hjg",
+        "title": "Be thou my vision - (with lyrics)",
+        "channel": "Evolsiay Tulip",
+        "channelId": "UCFq2kcGi0mjQws1geRN8M1w"
+      },
+      "ytId": "6CMclLT_Hjg",
+      "inst": {
+        "ytId": "MbpPRoz9VWI",
+        "title": "Be Thou My Vision - piano instrumental hymn with lyrics",
+        "channel": "Kaleb Brasee",
+        "channelId": "UCOuPaqHkKORFp-_9N-y-KLA"
+      }
+    },
+    "644": {
+      "vocal": {
+        "ytId": "gE5fOXSymBc",
+        "title": "May the Mind of Christ My Saviour (Tune: St Leonard - 5vv) [with lyrics for congregations]",
+        "channel": "Chet Valley Hymns and Songs",
+        "channelId": "UCT7nl0OsV_4ew1gRYhNbj1g"
+      },
+      "ytId": "gE5fOXSymBc",
+      "inst": {
+        "ytId": "HM4DHoc57es",
+        "title": "May the Mind of Christ My Savior - Instrumental Hymn with Lyrics",
+        "channel": "Julie Ann Kitchen",
+        "channelId": "UC0tR3GAlTx_i8mLUJDzqxUQ"
+      }
+    },
+    "672": {
+      "vocal": {
+        "ytId": "KB4KcleYiWM",
+        "title": "Trust and Obey (Hymns with Lyrics)",
+        "channel": "VagleBrothers",
+        "channelId": "UCZPBkcU8BpE3HmyoSdxg5GA"
+      },
+      "ytId": "KB4KcleYiWM",
+      "inst": {
+        "ytId": "dkQxpJr9WTg",
+        "title": "Trust and Obey - piano instrumental hymn with lyrics",
+        "channel": "Kaleb Brasee",
+        "channelId": "UCOuPaqHkKORFp-_9N-y-KLA"
+      }
+    },
+    "689": {
+      "vocal": {
+        "ytId": "aFj68DbbHRI",
+        "title": "Be Still, My Soul | Traditional Christian Hymn of Healing & Comfort | FINLANDIA | Choir with Lyrics",
+        "channel": "Sunday 7pm Choir | Catholic & Christian Choral Music",
+        "channelId": "UCS4PpsEMJ9F2_AzQVVMFEFg"
+      },
+      "ytId": "aFj68DbbHRI",
+      "inst": {
+        "ytId": "UDNxo_aIZQw",
+        "title": "Be Still My Soul - piano instrumental hymn with lyrics",
+        "channel": "Kaleb Brasee",
+        "channelId": "UCOuPaqHkKORFp-_9N-y-KLA"
+      }
+    },
+    "691": {
+      "vocal": {
+        "ytId": "ZGFiS1wyzMQ",
+        "title": "It Is Well With my Soul Hymn #1003(With Lyrics)",
+        "channel": "Fun Follow Me",
+        "channelId": "UCqFGnOwV_OmyBB3lka0NMQw"
+      },
+      "ytId": "ZGFiS1wyzMQ",
+      "inst": {
+        "ytId": "xMnQIBtGEgw",
+        "title": "It is Well with My Soul - piano instrumental hymn with lyrics",
+        "channel": "Kaleb Brasee",
+        "channelId": "UCOuPaqHkKORFp-_9N-y-KLA"
+      }
+    },
+    "731": {
+      "vocal": {
+        "ytId": "UO-p7_1fyUs",
+        "title": "Doxology (Praise God from whom all blessings flow) | Hymn with Lyrics | Dementia friendly",
+        "channel": "Spiritual Eldercare",
+        "channelId": "UCJLkT0NkJ-O7KnmXIvm5H6A"
+      },
+      "ytId": "UO-p7_1fyUs",
+      "inst": {
+        "ytId": "bNd-tkaA5rw",
+        "title": "(#242) Praise God, from Whom All Blessings Flow (LDS Hymns - piano with lyrics)",
+        "channel": "LDS Hymns Channel",
+        "channelId": "UCiDyOo-PKgVqyB5JhEqw2Ew"
+      }
+    }
+  },
+  "updatedAt": "2026-12-22T03:02:55.182308+00:00",
+  "mappedCount": 37,
+  "vocalCount": 37,
+  "instCount": 37,
+  "bothCount": 37
+}

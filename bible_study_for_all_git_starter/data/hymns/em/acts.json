@@ -1,0 +1,17 @@
+{
+  "bookKo": "사도행전",
+  "bookEn": "Acts",
+  "bookSlug": "acts",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 347,
+    "title": "The church's one foundation",
+    "tune": "AURELIA",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 347 The church's one foundation accompaniment",
+    "reason": "Celebrates the risen Christ building His church to the ends of the earth by His Spirit."
+  },
+  "chapters": {}
+}

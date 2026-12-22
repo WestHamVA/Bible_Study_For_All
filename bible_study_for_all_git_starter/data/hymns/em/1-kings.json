@@ -1,0 +1,17 @@
+{
+  "bookKo": "열왕기상",
+  "bookEn": "1 Kings",
+  "bookSlug": "1-kings",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 2,
+    "title": "O Worship the King all glorious above",
+    "tune": "LYONS",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 2 O Worship the King all glorious above accompaniment",
+    "reason": "Worships the glorious King whose wisdom and sovereignty surpass every earthly throne."
+  },
+  "chapters": {}
+}

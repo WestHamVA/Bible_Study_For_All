@@ -9,6 +9,7 @@
 
   const AUDIO_RATE_KEY = 'bsfa_audio_rate';
   const AUDIO_AUTONEXT_KEY = 'bsfa_audio_autonext';
+  const AUDIO_LOOP_KEY = 'bsfa_bible_audio_loop';
   const SUPPORTED_RATES = [0.85, 1.0, 1.25];
   const MAX_CHUNK_CHARS = 180;
   const MAX_BLOB_CACHE_ENTRIES = 32;
@@ -256,10 +257,14 @@
     autoNext: (() => {
       try { return localStorage.getItem(AUDIO_AUTONEXT_KEY) === '1'; } catch (_) { return false; }
     })(),
+    loop: (() => {
+      try { return localStorage.getItem(AUDIO_LOOP_KEY) === '1'; } catch (_) { return false; }
+    })(),
     parallelVoiceLang: null, // null -> follows state.lang ('km' or 'em')
     verses: [],              // [{ verseNum, el, textKm, textEm, playBtn }]
     verseIndex: 0,
     chunkIndex: 0,
+    rangeStartIndex: null,
     rangeEndIndex: null,
     runToken: 0,
     activeEl: null,
@@ -604,6 +609,7 @@
         <button type="button" class="bible-audio-ctl" id="btn-bible-audio-prev" title="Previous verse">‹</button>
         <button type="button" class="bible-audio-ctl" id="btn-bible-audio-next" title="Next verse">›</button>
         <button type="button" class="bible-audio-ctl" id="btn-bible-audio-speed" title="Playback speed">1.0x 보통</button>
+        <button type="button" class="bible-audio-ctl" id="btn-audio-loop" aria-pressed="false" title="Repeat passage">🔁 반복</button>
         <button type="button" class="bible-audio-ctl" id="btn-audio-autonext" aria-pressed="false" title="Auto-play next chapter">이어듣기</button>
         <button type="button" class="bible-audio-ctl hidden" id="btn-bible-audio-stop" title="Stop audio">■</button>
       </div>
@@ -629,12 +635,25 @@
       }
       multiBtn.addEventListener('click', toggleMultiSelectMode);
     }
+    if (drawerFoot && !document.getElementById('btn-bible-verse-card-quick')) {
+      const cardBtn = document.createElement('button');
+      cardBtn.type = 'button';
+      cardBtn.id = 'btn-bible-verse-card-quick';
+      cardBtn.className = 'bible-copy-mode-btn';
+      cardBtn.title = 'Create shareable verse image card';
+      cardBtn.textContent = '🖼️ 말씀 카드';
+      const syncEl2 = document.getElementById('lbl-bible-sync');
+      if (syncEl2) drawerFoot.insertBefore(cardBtn, syncEl2);
+      else drawerFoot.appendChild(cardBtn);
+      cardBtn.addEventListener('click', () => shareVerseImageCard());
+    }
 
     document.getElementById('btn-bible-audio-play')?.addEventListener('click', toggleBibleAudio);
     document.getElementById('btn-bible-audio-restart')?.addEventListener('click', restartBibleChapter);
     document.getElementById('btn-bible-audio-prev')?.addEventListener('click', () => skipBibleVerse(-1));
     document.getElementById('btn-bible-audio-next')?.addEventListener('click', () => skipBibleVerse(1));
     document.getElementById('btn-bible-audio-speed')?.addEventListener('click', cycleBibleAudioRate);
+    document.getElementById('btn-audio-loop')?.addEventListener('click', toggleBibleLoop);
     document.getElementById('btn-audio-autonext')?.addEventListener('click', toggleBibleAutoNext);
     document.getElementById('btn-bible-audio-stop')?.addEventListener('click', stopBibleAudio);
     document.getElementById('btn-bible-audio-lang')?.addEventListener('click', toggleParallelVoiceLang);
@@ -657,6 +676,7 @@
     bar.innerHTML = `
       <span class="bible-multi-copy-label" id="lbl-bible-multi-selected"></span>
       <div class="bible-multi-copy-actions">
+        <button type="button" class="bible-multi-copy-cta" id="btn-bible-card-selected">🖼️ 카드</button>
         <button type="button" class="bible-multi-copy-cta" id="btn-bible-copy-selected">📋 복사</button>
         <button type="button" class="bible-audio-ctl" id="btn-bible-clear-selected" aria-label="Clear selection">✕</button>
       </div>
@@ -664,6 +684,7 @@
     drawer.insertBefore(bar, foot);
     verseSelection.barEl = bar;
 
+    document.getElementById('btn-bible-card-selected')?.addEventListener('click', () => shareVerseImageCard([...verseSelection.selectedVerses]));
     document.getElementById('btn-bible-copy-selected')?.addEventListener('click', copySelectedVerses);
     document.getElementById('btn-bible-clear-selected')?.addEventListener('click', () => {
       clearVerseSelection(true);
@@ -714,6 +735,15 @@
     if (modeBtn) {
       modeBtn.classList.toggle('active', verseSelection.multiMode || verseSelection.selectedVerses.size > 0);
       modeBtn.textContent = isKo ? '📋 여러절 복사' : '📋 Copy Range';
+    }
+    const quickCardBtn = document.getElementById('btn-bible-verse-card-quick');
+    if (quickCardBtn) {
+      quickCardBtn.textContent = isKo ? '🖼️ 말씀 카드' : '🖼️ Verse Card';
+    }
+    const selCardBtn = document.getElementById('btn-bible-card-selected');
+    if (selCardBtn) {
+      selCardBtn.textContent = isKo ? '🖼️ 카드' : '🖼️ Card';
+      selCardBtn.disabled = verseSelection.selectedVerses.size === 0;
     }
 
     bibleAudio.verses.forEach((v) => {
@@ -1017,6 +1047,7 @@
     const prevBtn = document.getElementById('btn-bible-audio-prev');
     const nextBtn = document.getElementById('btn-bible-audio-next');
     const speedBtn = document.getElementById('btn-bible-audio-speed');
+    const loopBtn = document.getElementById('btn-audio-loop');
     const autoNextBtn = document.getElementById('btn-audio-autonext');
     const stopBtn = document.getElementById('btn-bible-audio-stop');
     const hintEl = document.getElementById('lbl-bible-hint');
@@ -1072,6 +1103,12 @@
     if (speedBtn) {
       speedBtn.textContent = formatAudioRateLabel(bibleAudio.rate, isKo);
       speedBtn.classList.toggle('active', bibleAudio.rate !== 1.0);
+    }
+    if (loopBtn) {
+      loopBtn.textContent = isKo ? '🔁 반복' : '🔁 Loop';
+      loopBtn.title = isKo ? '현재 본문 반복 듣기' : 'Loop current passage or chapter';
+      loopBtn.classList.toggle('active', Boolean(bibleAudio.loop));
+      loopBtn.setAttribute('aria-pressed', bibleAudio.loop ? 'true' : 'false');
     }
     if (autoNextBtn) {
       autoNextBtn.textContent = isKo ? '이어듣기' : 'Auto-Next';
@@ -1202,6 +1239,16 @@
       speakBibleVerseChunk(vIdx, cIdx + 1, token, false);
     } else if (vIdx + 1 <= lastVerseIdx) {
       speakBibleVerseChunk(vIdx + 1, 0, token, false);
+    } else if (bibleAudio.loop) {
+      const loopStart = (boundedEnd !== null && bibleAudio.rangeStartIndex !== null && bibleAudio.rangeStartIndex >= 0 && bibleAudio.rangeStartIndex <= lastVerseIdx)
+        ? bibleAudio.rangeStartIndex
+        : 0;
+      clearTimers();
+      bibleAudio.pendingSpeakTimer = setTimeout(() => {
+        bibleAudio.pendingSpeakTimer = null;
+        if (token !== bibleAudio.runToken) return;
+        speakBibleVerseChunk(loopStart, 0, token, false);
+      }, 650);
     } else if (boundedEnd === null && bibleAudio.autoNext && typeof window.stepBibleChapter === 'function') {
       const advanced = window.stepBibleChapter(1);
       if (advanced) {
@@ -1391,9 +1438,11 @@
     if (!bibleAudio.verses.length) return;
 
     if (opts && opts.forceFullChapter) {
+      bibleAudio.rangeStartIndex = null;
       bibleAudio.rangeEndIndex = null;
     } else if (!(opts && opts.preserveRange)) {
       bibleAudio.rangeEndIndex = computePassageRangeEndIndex(vIdx);
+      bibleAudio.rangeStartIndex = bibleAudio.rangeEndIndex !== null ? vIdx : null;
     }
 
     ensureHtmlAudio();
@@ -1482,8 +1531,155 @@
 
   function toggleBibleAutoNext() {
     bibleAudio.autoNext = !bibleAudio.autoNext;
+    if (bibleAudio.autoNext && bibleAudio.loop) {
+      bibleAudio.loop = false;
+      try { localStorage.setItem(AUDIO_LOOP_KEY, '0'); } catch (_) {}
+    }
     try { localStorage.setItem(AUDIO_AUTONEXT_KEY, bibleAudio.autoNext ? '1' : '0'); } catch (_) {}
     syncBibleAudioUI();
+  }
+
+  function toggleBibleLoop() {
+    bibleAudio.loop = !bibleAudio.loop;
+    if (bibleAudio.loop && bibleAudio.autoNext) {
+      bibleAudio.autoNext = false;
+      try { localStorage.setItem(AUDIO_AUTONEXT_KEY, '0'); } catch (_) {}
+    }
+    try { localStorage.setItem(AUDIO_LOOP_KEY, bibleAudio.loop ? '1' : '0'); } catch (_) {}
+    syncBibleAudioUI();
+  }
+
+  async function shareVerseImageCard(explicitVerseNums) {
+    if (!bibleAudio.verses.length) scanBibleDrawerVerses();
+    if (!bibleAudio.verses.length) return;
+    const isKo = getUiLang() === 'km';
+    const view = getActiveBibleView();
+    let nums = Array.isArray(explicitVerseNums) && explicitVerseNums.length
+      ? [...new Set(explicitVerseNums.map(Number).filter(n => n > 0))].sort((a, b) => a - b)
+      : [];
+    if (!nums.length && typeof bibleState !== 'undefined' && bibleState && Number(bibleState.highlightStart) > 0) {
+      const sV = Number(bibleState.highlightStart);
+      const eV = Math.max(sV, Number(bibleState.highlightEnd) || sV);
+      nums = bibleAudio.verses.map(v => v.verseNum).filter(n => n >= sV && n <= eV);
+    }
+    if (!nums.length) {
+      nums = [bibleAudio.verses[0].verseNum];
+    }
+    nums = nums.slice(0, 6);
+
+    const header = getCurrentBibleRefHeader(nums);
+    const verseLines = nums.map((vNum) => {
+      const item = bibleAudio.verses.find(v => v.verseNum === vNum);
+      if (!item) return '';
+      const txt = view === 'km' ? (item.textKm || item.textEm) : (item.textEm || item.textKm);
+      return `${vNum}  ${(txt || '').trim()}`;
+    }).filter(Boolean);
+    if (!verseLines.length) return;
+
+    let bodyText = verseLines.join('\n\n');
+    if (bodyText.length > 680) bodyText = bodyText.slice(0, 677).trimEnd() + '…';
+
+    const W = 1080, H = 1350;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    ctx.fillStyle = '#FAF7F2';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(46, 111, 86, 0.24)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(48, 48, W - 96, H - 96);
+    ctx.strokeStyle = 'rgba(46, 111, 86, 0.12)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(64, 64, W - 128, H - 128);
+
+    ctx.fillStyle = '#2E6F56';
+    ctx.fillRect(108, 124, 96, 8);
+    ctx.fillStyle = '#2E6F56';
+    ctx.font = '700 30px "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, sans-serif';
+    ctx.fillText(isKo ? '오늘의 말씀' : 'TODAY’S SCRIPTURE', 108, 184);
+
+    ctx.fillStyle = '#1F2421';
+    ctx.font = '800 44px "Apple SD Gothic Neo", "Malgun Gothic", Georgia, serif';
+    ctx.fillText(header, 108, 250);
+
+    const maxW = W - 216;
+    const fontSize = bodyText.length > 420 ? 30 : (bodyText.length > 240 ? 35 : 42);
+    const lineH = Math.round(fontSize * 1.62);
+    ctx.fillStyle = '#262C28';
+    ctx.font = `500 ${fontSize}px "Apple SD Gothic Neo", "Malgun Gothic", Georgia, serif`;
+
+    const wrapped = [];
+    for (const para of bodyText.split('\n')) {
+      if (!para.trim()) { wrapped.push(''); continue; }
+      let cur = '';
+      for (const ch of para) {
+        const test = cur + ch;
+        if (ctx.measureText(test).width > maxW && cur) {
+          wrapped.push(cur.trimEnd());
+          cur = ch === ' ' ? '' : ch;
+        } else {
+          cur = test;
+        }
+      }
+      if (cur) wrapped.push(cur);
+    }
+
+    let y = 335;
+    const maxY = H - 220;
+    for (const ln of wrapped) {
+      if (y > maxY) {
+        ctx.fillText('…', 108, y);
+        break;
+      }
+      if (ln) ctx.fillText(ln, 108, y);
+      y += ln ? lineH : Math.round(lineH * 0.55);
+    }
+
+    ctx.strokeStyle = 'rgba(46, 111, 86, 0.22)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(108, H - 170);
+    ctx.lineTo(W - 108, H - 170);
+    ctx.stroke();
+
+    const enTag = window.__bsfaActiveEnTranslation || (typeof bibleState !== 'undefined' && bibleState && bibleState.activeEnTranslation) || 'ESV';
+    const copyNote = (view !== 'km' && enTag === 'ESV')
+      ? 'Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway.'
+      : (isKo ? '대한성서공회 개역한글 · Bible Study For All 가정예배' : 'Bible Study For All · Family Worship');
+    ctx.fillStyle = '#5C635E';
+    ctx.font = '500 22px "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, sans-serif';
+    ctx.fillText(copyNote, 108, H - 122, W - 216);
+    ctx.fillStyle = '#2E6F56';
+    ctx.font = '700 24px "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, sans-serif';
+    ctx.fillText('Bible Study For All', 108, H - 84);
+
+    canvas.toBlob(async (blob) => {
+      if (!blob) return;
+      const safeName = `bsfa-verse-${Date.now()}.png`;
+      try {
+        const file = new File([blob], safeName, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: header });
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = safeName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      if (typeof showToast === 'function') {
+        showToast(isKo ? '🖼️ 말씀 카드 이미지가 저장되었습니다.' : '🖼️ Verse card image saved.');
+      }
+    }, 'image/png');
   }
 
   function toggleParallelVoiceLang() {

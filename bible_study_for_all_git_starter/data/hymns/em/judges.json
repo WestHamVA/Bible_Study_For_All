@@ -1,0 +1,17 @@
+{
+  "bookKo": "사사기",
+  "bookEn": "Judges",
+  "bookSlug": "judges",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 457,
+    "title": "Come, thou fount of every blessing",
+    "tune": "NETTLETON",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 457 Come, thou fount of every blessing accompaniment",
+    "reason": "Confesses our proneness to wander and clings to the unchanging grace of our Redeemer."
+  },
+  "chapters": {}
+}

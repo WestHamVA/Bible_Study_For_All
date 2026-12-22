@@ -889,6 +889,7 @@
   // 3. FAMILY WORSHIP PRESENTER MODE (#bsfa-worship-modal)
   // =======================================================================
   const wpState = {
+    lordsPrayerOpen: false,
     step: 0,
     largeText: false,
     leaderVisible: false
@@ -897,9 +898,11 @@
   function syncWorshipTriggerLabel() {
     const isKo = isKoLang();
     const lbl = document.getElementById('lbl-worship-mode');
+    const meta = document.getElementById('lbl-worship-meta');
     const btn = document.getElementById('btn-worship-mode');
-    if (lbl) lbl.textContent = isKo ? '가정예배' : 'Worship Mode';
-    if (btn) btn.title = isKo ? '가정예배 진행 모드' : 'Family Worship Presenter Mode';
+    if (lbl) lbl.textContent = isKo ? '가정예배 시작' : 'Start Worship';
+    if (meta) meta.textContent = isKo ? '4단계 →' : '4 steps →';
+    if (btn) btn.title = isKo ? '찬송·말씀·나눔·기도 4단계 가정예배 시작' : 'Launch 4-step guided Family Worship';
   }
 
   function extractStudyContentForWorship() {
@@ -1055,11 +1058,11 @@
           ${active.reason ? `<p class="bsfa-wp-lead">${esc(active.reason)}</p>` : ''}
           <div class="bsfa-wp-cta-row">
             ${wpTracks.vocal ? `
-              <button type="button" class="bsfa-wp-primary-cta${wpVocalOpen ? ' is-playing' : ''}" data-bsfa-wp-play="vocal" aria-expanded="${wpVocalOpen}">
+              <button type="button" class="bsfa-wp-secondary-cta${wpVocalOpen ? ' is-playing' : ''}" data-bsfa-wp-play="vocal" aria-expanded="${wpVocalOpen}">
                 ${wpVocalOpen ? (isKo ? '⏹ 닫기' : '⏹ Close') : (isKo ? '🎤 찬양 듣기 (노래)' : '🎤 With Vocals')}
               </button>
             ` : `
-              <a class="bsfa-wp-primary-cta" href="${esc(wpVocalFallback)}" target="_blank" rel="noopener noreferrer">🎤 ${isKo ? '찬양 듣기 ↗' : 'With Vocals ↗'}</a>
+              <a class="bsfa-wp-secondary-cta" href="${esc(wpVocalFallback)}" target="_blank" rel="noopener noreferrer">🎤 ${isKo ? '찬양 듣기 ↗' : 'With Vocals ↗'}</a>
             `}
             ${wpTracks.inst ? `
               <button type="button" class="bsfa-wp-secondary-cta${wpInstOpen ? ' is-playing' : ''}" data-bsfa-wp-play="inst" aria-expanded="${wpInstOpen}">
@@ -1252,12 +1255,44 @@
             ? '오늘 나눈 말씀을 기억하며, 우리 가정이 주님의 뜻 안에서 서로 사랑하고 순종하게 하소서. 예수님의 이름으로 기도합니다. 아멘.'
             : 'Lord, help our family carry today’s Word into our daily lives, loving and encouraging one another in Your grace. In Jesus’ name we pray. Amen.'
           ];
+      const prayerPrompts = isKo ? [
+        { icon: '🙌', label: '감사', text: '오늘 말씀과 한 주간 지켜주신 은혜에 감사하기' },
+        { icon: '🕊️', label: '회개', text: '말씀에 비추어 돌이킬 마음과 태도를 고백하기' },
+        { icon: '❤️', label: '중보', text: '가족·교회·아픈 이웃을 위해 한마음으로 기도하기' }
+      ] : [
+        { icon: '🙌', label: 'Thanksgiving', text: 'Thank God for today’s Word and His faithfulness this week.' },
+        { icon: '🕊️', label: 'Confession', text: 'Ask the Lord to forgive and renew our hearts in light of Scripture.' },
+        { icon: '❤️', label: 'Intercession', text: 'Pray together for family members, church, and neighbors in need.' }
+      ];
+      const lordsPrayerText = isKo
+        ? '하늘에 계신 우리 아버지여,\n이름이 거룩히 여김을 받으시오며,\n나라가 임하시오며,\n뜻이 하늘에서 이루어진 것 같이\n땅에서도 이루어지이다.\n오늘 우리에게 일용할 양식을 주시옵고,\n우리가 우리에게 죄 지은 자를 사하여 준 것 같이\n우리 죄를 사하여 주시옵고,\n우리를 시험에 들게 하지 마시옵고\n다만 악에서 구하시옵소서.\n나라와 권세와 영광이 아버지께\n영원히 있사옵나이다. 아멘.'
+        : 'Our Father in heaven,\nhallowed be Your name.\nYour kingdom come,\nYour will be done,\non earth as it is in heaven.\nGive us this day our daily bread,\nand forgive us our debts,\nas we also have forgiven our debtors.\nAnd lead us not into temptation,\nbut deliver us from evil.\nFor Yours is the kingdom and the power\nand the glory forever. Amen.';
+
       body.innerHTML = `
         <div class="bsfa-wp-card">
           <div class="bsfa-wp-step-kicker">${isKo ? 'STEP 4 · 가정 기도 & 나눔 기록' : 'STEP 4 · CLOSING PRAYER & NOTES'}</div>
           <h2 class="bsfa-wp-passage-title">🙏 ${isKo ? '함께 드리는 기도' : 'Closing Family Prayer'}</h2>
+          <div class="bsfa-wp-prayer-prompts">
+            ${prayerPrompts.map(pr => `
+              <div class="bsfa-wp-prompt-chip">
+                <span class="bsfa-wp-prompt-head">${pr.icon} ${esc(pr.label)}</span>
+                <span class="bsfa-wp-prompt-desc">${esc(pr.text)}</span>
+              </div>
+            `).join('')}
+          </div>
           <div class="bsfa-wp-prayer-box">
             ${prayerTexts.map(p => `<p class="bsfa-wp-para">${esc(p)}</p>`).join('')}
+          </div>
+          <div class="bsfa-wp-lords-wrap">
+            <button type="button" class="bsfa-wp-lords-toggle${wpState.lordsPrayerOpen ? ' is-open' : ''}" id="bsfa-wp-lords-toggle" aria-expanded="${wpState.lordsPrayerOpen}">
+              <span>📖 ${isKo ? '주기도문 함께 고백하기' : 'Recite The Lord’s Prayer Together'}</span>
+              <span aria-hidden="true">${wpState.lordsPrayerOpen ? '▴' : '▾'}</span>
+            </button>
+            ${wpState.lordsPrayerOpen ? `
+              <div class="bsfa-wp-lords-body">
+                ${lordsPrayerText.split('\n').map(line => `<p>${esc(line)}</p>`).join('')}
+              </div>
+            ` : ''}
           </div>
           <div class="bsfa-wp-cta-row">
             <button type="button" class="bsfa-wp-primary-cta" id="bsfa-wp-open-notes">
@@ -1266,6 +1301,10 @@
           </div>
         </div>
       `;
+      body.querySelector('#bsfa-wp-lords-toggle')?.addEventListener('click', () => {
+        wpState.lordsPrayerOpen = !wpState.lordsPrayerOpen;
+        renderWorshipStep();
+      });
       body.querySelector('#bsfa-wp-open-notes')?.addEventListener('click', () => {
         if (typeof openNotesDrawer === 'function') {
           openNotesDrawer();
@@ -1282,6 +1321,7 @@
     const wasHidden = modal.classList.contains('hidden');
     wpState.step = 0;
     wpState.leaderVisible = false;
+    wpState.lordsPrayerOpen = false;
     modal.classList.remove('hidden');
     if (wasHidden && typeof window.bsfaPushOverlay === 'function') window.bsfaPushOverlay('worship');
     renderWorshipStep();
