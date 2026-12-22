@@ -1,8 +1,9 @@
 /* =========================================================================
-   Bible Study For All — v0.1.0 Strangler-Shell Router (Flagship Release)
+   Bible Study For All — v0.1.1 Strangler-Shell Router
    Manages 4-Tab Navigation (Today / Study / Journal / More), calm 3-card
-   Today Home, System Dark Mode auto-follow, bilingual KM/EM sync, and
-   zero-conflict proxies to legacy engines.
+   Today Home, Past Q.T. History, Slim Reader Topbar & TOC Sheet, mobile
+   Back-button tab history, System Dark Mode auto-follow, and zero-conflict
+   proxies to legacy engines.
    ========================================================================= */
 (function initBsfaV1Shell() {
   'use strict';
@@ -12,6 +13,10 @@
   let qtDataCache = { living_life: null, maeil: null };
   let qtLoading = false;
   let lastCatalogRefreshKey = '';
+  let qtHistoryPlan = 'living_life';
+  let qtHistoryPushed = false;
+  let tocSheetPushed = false;
+  let lastReaderScrollY = 0;
 
   const SUN_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
   const MOON_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
@@ -74,10 +79,18 @@
       moreNoti: '매일 Q.T. 알림',
       moreGroupApp: '앱 및 지원',
       moreTips: '앱 사용 가이드 (TIPS)',
-      moreUpdates: '업데이트 소식 (v0.1.0)',
+      moreUpdates: '업데이트 소식 (v0.1.1)',
       moreAbout: '앱 소개 및 주석 출처',
       moreFeedback: '피드백 보내기',
       moreInstall: '앱 설치 가이드',
+      qtHistoryBtn: '지난 Q.T. 보기 →',
+      qtHistoryTitle: '지난 Q.T. 보기',
+      qtHistoryDone: '완료 ✓',
+      qtHistoryHasNote: '노트 있음',
+      qtHistoryEmpty: '표시할 Q.T. 기록이 없습니다.',
+      readerBack: '목록',
+      tocTitle: '목차 이동',
+      tocEmpty: '이동할 섹션이 없습니다.',
       langToggleBtn: 'EN',
       on: '켜짐',
       off: '꺼짐'
@@ -139,10 +152,18 @@
       moreNoti: 'Daily Notifications',
       moreGroupApp: 'App & Support',
       moreTips: 'Tips Guide',
-      moreUpdates: "What's New (v0.1.0)",
+      moreUpdates: "What's New (v0.1.1)",
       moreAbout: 'About & Sources',
       moreFeedback: 'Send Feedback',
       moreInstall: 'Install App Guide',
+      qtHistoryBtn: 'Past Q.T. History →',
+      qtHistoryTitle: 'Q.T. History',
+      qtHistoryDone: 'Done ✓',
+      qtHistoryHasNote: 'Has Note',
+      qtHistoryEmpty: 'No past Q.T. entries found.',
+      readerBack: 'Back',
+      tocTitle: 'Jump to Section',
+      tocEmpty: 'No sections available.',
       langToggleBtn: '한',
       on: 'ON',
       off: 'OFF'
@@ -344,26 +365,62 @@
     renderAll();
   }
 
+  function syncReaderTopbarTitle() {
+    const titleEl = document.getElementById('bsfa-rt-title-text');
+    if (!titleEl) return;
+    const readerTitle = document.getElementById('reader-title');
+    const stickyTitle = document.getElementById('sticky-passage-title');
+    const txt = (stickyTitle && stickyTitle.textContent && stickyTitle.textContent.trim())
+      || (readerTitle && readerTitle.textContent && readerTitle.textContent.trim())
+      || '';
+    titleEl.textContent = txt;
+  }
+
   function syncReaderState() {
     const reader = document.getElementById('view-reader');
     const inReader = Boolean(reader && !reader.classList.contains('hidden'));
     document.body.classList.toggle('bsfa-in-reader', inReader);
+    const rt = document.getElementById('bsfa-reader-topbar');
+    if (inReader) {
+      if (rt) rt.classList.remove('is-hidden');
+      lastReaderScrollY = window.scrollY || 0;
+      syncReaderTopbarTitle();
+    } else if (rt) {
+      rt.classList.remove('is-hidden');
+    }
   }
 
-  function setTab(tab) {
+  function setTab(tab, opts) {
+    const fromPopState = Boolean(opts && opts.fromPopState);
+    const silentHistory = Boolean(opts && opts.silentHistory);
+    const prevTab = activeTab;
     const next = VALID_TABS.includes(tab) ? tab : 'today';
     activeTab = next;
     document.body.setAttribute('data-v1-tab', next);
 
     // If switching tabs while inside Reader, return to library/shell cleanly
     const reader = document.getElementById('view-reader');
-    if (reader && !reader.classList.contains('hidden')) {
+    const wasInReader = Boolean(reader && !reader.classList.contains('hidden'));
+    if (wasInReader) {
       const backBtn = document.getElementById('btn-back-library');
       if (backBtn) backBtn.click();
       reader.classList.add('hidden');
       const lib = document.getElementById('view-library');
       if (lib) lib.classList.remove('hidden');
       syncReaderState();
+    }
+
+    // Mobile Back-button history guard: keep exactly 1 entry above 'today'
+    if (!fromPopState && !silentHistory && !wasInReader) {
+      try {
+        if (prevTab === 'today' && next !== 'today') {
+          history.pushState({ bsfaV1Tab: next }, '');
+        } else if (prevTab !== 'today' && next !== 'today' && prevTab !== next) {
+          history.replaceState({ bsfaV1Tab: next }, '');
+        } else if (prevTab !== 'today' && next === 'today') {
+          history.replaceState({ bsfaView: 'home', bsfaSentinel: true, bsfaV1Tab: 'today' }, '');
+        }
+      } catch (_) {}
     }
 
     document.querySelectorAll('[data-v1-nav]').forEach((btn) => {
@@ -586,6 +643,18 @@
     setText('bsfa-more-lbl-about', t.moreAbout);
     setText('bsfa-more-lbl-feedback', t.moreFeedback);
     setText('bsfa-more-lbl-install', t.moreInstall);
+
+    // v0.1.1 Q.T. History, Reader Topbar & TOC Sheet
+    setText('bsfa-qt-history-btn-lbl', t.qtHistoryBtn);
+    setText('bsfa-qt-hist-title', t.qtHistoryTitle);
+    setText('bsfa-qt-hist-tab-living', t.qtLiving);
+    setText('bsfa-qt-hist-tab-maeil', t.qtMaeil);
+    setText('bsfa-rt-back-label', t.readerBack);
+    setText('bsfa-reader-footer-home-lbl', lang === 'km' ? '오늘 홈으로 돌아가기' : 'Back to Today Home');
+    const rtHome = document.getElementById('bsfa-rt-home-btn');
+    if (rtHome) rtHome.setAttribute('aria-label', lang === 'km' ? '오늘 홈' : 'Today Home');
+    setText('bsfa-toc-title', t.tocTitle);
+    syncReaderTopbarTitle();
   }
 
   function applyTheme(nextPref) {
@@ -718,6 +787,279 @@
     }, 180);
   }
 
+  // -------------------------------------------------------------------------
+  // v0.1.1 Q.T. History Drawer (living_life.json / maeil_bible.json)
+  // -------------------------------------------------------------------------
+  function formatQtHistoryDate(dateStr, lang) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ''));
+    if (!m) return String(dateStr || '');
+    const y = Number(m[1]);
+    const mo = Number(m[2]);
+    const day = Number(m[3]);
+    const dt = new Date(y, mo - 1, day);
+    if (lang === 'km') {
+      const wd = ['일', '월', '화', '수', '목', '금', '토'][dt.getDay()] || '';
+      return `${mo}월 ${day}일 (${wd})`;
+    }
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return `${months[mo - 1] || mo} ${day}`;
+  }
+
+  function hasNonEmptyNoteForKey(notesObj, key) {
+    if (!notesObj || typeof notesObj !== 'object') return false;
+    const v = notesObj[key];
+    if (!v) return false;
+    if (typeof v === 'string') return v.trim().length > 0;
+    return String(v.text || v.body || v.content || '').trim().length > 0;
+  }
+
+  function getQtCompletionAndNotes(plan) {
+    const doneSet = new Set();
+    let notesObj = {};
+    try {
+      notesObj = JSON.parse(localStorage.getItem('bsfa_notes_v2') || '{}') || {};
+    } catch (_) {}
+    try {
+      const prog = JSON.parse(localStorage.getItem('bsfa_progress_v1') || 'null');
+      if (prog && prog.qtDates && Array.isArray(prog.qtDates[plan])) {
+        prog.qtDates[plan].forEach((d) => doneSet.add(d));
+      }
+    } catch (_) {}
+    try {
+      const legPlan = localStorage.getItem(`bsfa_qt_done_${plan}`);
+      if (legPlan && /^\d{4}-\d{2}-\d{2}$/.test(legPlan)) doneSet.add(legPlan);
+      if (plan === 'living_life') {
+        const legDate = localStorage.getItem('bsfa_qt_done_date');
+        if (legDate && /^\d{4}-\d{2}-\d{2}$/.test(legDate)) doneSet.add(legDate);
+      }
+    } catch (_) {}
+    return { doneSet, notesObj };
+  }
+
+  async function launchQtDate(plan, dateStr) {
+    const lang = getLang();
+    if (typeof resolveQtSession === 'function' && typeof loadLanguageCatalog === 'function' && typeof openStudy === 'function') {
+      try {
+        const studies = await loadLanguageCatalog(lang);
+        const session = await resolveQtSession(plan, studies, dateStr);
+        if (session && session.parts && session.parts.length) {
+          await openStudy(session.parts[0], session.parts, { qtSession: session });
+          return;
+        }
+      } catch (_) {}
+    }
+    await launchTodayQt();
+  }
+
+  function renderQtHistory() {
+    const listEl = document.getElementById('bsfa-qt-hist-list');
+    if (!listEl) return;
+    const lang = getLang();
+    const t = I18N[lang];
+    document.getElementById('bsfa-qt-hist-tab-living')?.classList.toggle('is-active', qtHistoryPlan === 'living_life');
+    document.getElementById('bsfa-qt-hist-tab-maeil')?.classList.toggle('is-active', qtHistoryPlan === 'maeil');
+    setText('bsfa-qt-hist-title', t.qtHistoryTitle);
+    setText('bsfa-qt-hist-tab-living', t.qtLiving);
+    setText('bsfa-qt-hist-tab-maeil', t.qtMaeil);
+
+    const data = qtDataCache[qtHistoryPlan];
+    const entriesObj = (data && data.entries && typeof data.entries === 'object') ? data.entries : {};
+    const dates = Object.keys(entriesObj).sort((a, b) => b.localeCompare(a));
+
+    listEl.innerHTML = '';
+    if (!dates.length) {
+      const empty = document.createElement('div');
+      empty.className = 'bsfa-sheet-empty';
+      empty.textContent = t.qtHistoryEmpty;
+      listEl.appendChild(empty);
+      return;
+    }
+
+    const { doneSet, notesObj } = getQtCompletionAndNotes(qtHistoryPlan);
+    dates.forEach((dateKey) => {
+      const entry = entriesObj[dateKey];
+      if (!entry) return;
+      const d = entry.date || dateKey;
+      const noteKey = `qt_${qtHistoryPlan}_${d}`;
+      const hasNote = hasNonEmptyNoteForKey(notesObj, noteKey);
+      const isDone = doneSet.has(d);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'bsfa-qt-hist-row';
+      btn.setAttribute('role', 'listitem');
+
+      const main = document.createElement('div');
+      main.className = 'bsfa-qt-hist-main';
+
+      const dateEl = document.createElement('p');
+      dateEl.className = 'bsfa-qt-hist-date';
+      dateEl.textContent = formatQtHistoryDate(d, lang);
+      main.appendChild(dateEl);
+
+      const refEl = document.createElement('p');
+      refEl.className = 'bsfa-qt-hist-ref';
+      refEl.textContent = (lang === 'km' ? (entry.refKo || entry.refEn) : (entry.refEn || entry.refKo)) || d;
+      main.appendChild(refEl);
+
+      const titleTxt = lang === 'km' ? (entry.titleKo || '') : (entry.titleEn || entry.titleKo || '');
+      if (titleTxt) {
+        const subEl = document.createElement('p');
+        subEl.className = 'bsfa-qt-hist-title';
+        subEl.textContent = titleTxt;
+        main.appendChild(subEl);
+      }
+
+      btn.appendChild(main);
+
+      if (isDone || hasNote) {
+        const meta = document.createElement('div');
+        meta.className = 'bsfa-qt-hist-meta';
+        if (hasNote) {
+          const dot = document.createElement('span');
+          dot.className = 'bsfa-qt-hist-note-dot';
+          dot.textContent = t.qtHistoryHasNote;
+          meta.appendChild(dot);
+        }
+        if (isDone) {
+          const done = document.createElement('span');
+          done.className = 'bsfa-qt-hist-done';
+          done.textContent = t.qtHistoryDone;
+          meta.appendChild(done);
+        }
+        btn.appendChild(meta);
+      }
+
+      btn.addEventListener('click', () => {
+        closeQtHistory({ fromPopState: true, skipHistoryBack: true });
+        launchQtDate(qtHistoryPlan, d);
+      });
+
+      listEl.appendChild(btn);
+    });
+  }
+
+  async function openQtHistory() {
+    const modal = document.getElementById('bsfa-qt-history-modal');
+    if (!modal) return;
+    qtHistoryPlan = getActivePlan();
+    modal.classList.remove('hidden');
+    if (!qtHistoryPushed) {
+      qtHistoryPushed = true;
+      try { history.pushState({ bsfaSheet: 'qt-history' }, ''); } catch (_) {}
+    }
+    if (!qtDataCache.living_life || !qtDataCache.maeil) {
+      await ensureQtData();
+    }
+    renderQtHistory();
+  }
+
+  function closeQtHistory(opts) {
+    const modal = document.getElementById('bsfa-qt-history-modal');
+    if (!modal || modal.classList.contains('hidden')) return;
+    modal.classList.add('hidden');
+    const shouldBack = qtHistoryPushed && !(opts && opts.fromPopState) && !(opts && opts.skipHistoryBack);
+    qtHistoryPushed = false;
+    if (shouldBack) {
+      try { history.back(); } catch (_) {}
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // v0.1.1 Reader Section Quick-Jump TOC Sheet
+  // -------------------------------------------------------------------------
+  function renderTocSheet() {
+    const listEl = document.getElementById('bsfa-toc-list');
+    if (!listEl) return;
+    const lang = getLang();
+    const t = I18N[lang];
+    setText('bsfa-toc-title', t.tocTitle);
+    listEl.innerHTML = '';
+
+    const items = [];
+    const bodyEl = document.getElementById('reader-body');
+    const pileBtns = document.querySelectorAll('#reader-sticky-pile button');
+
+    if (pileBtns.length > 0) {
+      pileBtns.forEach((pBtn) => {
+        const label = (pBtn.textContent || '').trim();
+        if (!label || /리더|leader/i.test(label)) return;
+        items.push({
+          label,
+          action: () => pBtn.click()
+        });
+      });
+    } else if (bodyEl) {
+      bodyEl.querySelectorAll('.worship-card').forEach((card, idx) => {
+        if (card.classList.contains('leader-section')) return;
+        const h = card.querySelector('.prayer-toggle-title, h2, h3');
+        const label = (h && h.textContent ? h.textContent.trim() : '') || (lang === 'km' ? `섹션 ${idx + 1}` : `Section ${idx + 1}`);
+        items.push({
+          label,
+          action: () => card.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        });
+      });
+    }
+
+    if (!items.length) {
+      const empty = document.createElement('div');
+      empty.className = 'bsfa-sheet-empty';
+      empty.textContent = t.tocEmpty;
+      listEl.appendChild(empty);
+      return;
+    }
+
+    items.forEach((item) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'bsfa-toc-item';
+      btn.setAttribute('role', 'listitem');
+      btn.textContent = item.label;
+      btn.addEventListener('click', () => {
+        closeTocSheet({ skipHistoryBack: true });
+        setTimeout(() => item.action(), 40);
+      });
+      listEl.appendChild(btn);
+    });
+  }
+
+  function openTocSheet() {
+    const modal = document.getElementById('bsfa-toc-sheet');
+    if (!modal) return;
+    renderTocSheet();
+    modal.classList.remove('hidden');
+    if (!tocSheetPushed) {
+      tocSheetPushed = true;
+      try { history.pushState({ bsfaSheet: 'toc' }, ''); } catch (_) {}
+    }
+  }
+
+  function closeTocSheet(opts) {
+    const modal = document.getElementById('bsfa-toc-sheet');
+    if (!modal || modal.classList.contains('hidden')) return;
+    modal.classList.add('hidden');
+    const shouldBack = tocSheetPushed && !(opts && opts.fromPopState) && !(opts && opts.skipHistoryBack);
+    tocSheetPushed = false;
+    if (shouldBack) {
+      try { history.back(); } catch (_) {}
+    }
+  }
+
+  function isAnyBlockingOverlayOpen() {
+    const selectors = [
+      '.v31-modal-backdrop:not(.hidden)',
+      '.bible-drawer-backdrop:not(.hidden)',
+      '.left-drawer-backdrop:not(.hidden)',
+      '.qt-float-backdrop:not(.hidden)',
+      '.bsfa-worship-backdrop:not(.hidden)',
+      '.tips-tour-backdrop:not(.hidden)',
+      '.bsfa-sheet-backdrop:not(.hidden)',
+      '.modal-backdrop:not(.hidden)',
+      '.drawer-backdrop:not(.hidden)'
+    ];
+    return Boolean(document.querySelector(selectors.join(',')));
+  }
+
   function bind() {
     // 4-Tab Nav
     document.querySelectorAll('[data-v1-nav]').forEach((btn) => {
@@ -734,6 +1076,104 @@
     document.getElementById('bsfa-v1-theme-btn')?.addEventListener('click', toggleThemeQuick);
     document.getElementById('bsfa-v1-lang-btn')?.addEventListener('click', toggleLang);
     document.getElementById('bsfa-v1-rail-lang-btn')?.addEventListener('click', toggleLang);
+
+    // Slim Reader Topbar proxies (v0.1.1)
+        const goReaderHome = () => {
+      closeTocSheet();
+      const reader = document.getElementById('view-reader');
+      if (reader && !reader.classList.contains('hidden')) {
+        document.getElementById('btn-back-library')?.click();
+      }
+      setTab('today');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    document.getElementById('bsfa-rt-home-btn')?.addEventListener('click', goReaderHome);
+    document.getElementById('bsfa-reader-footer-home-btn')?.addEventListener('click', goReaderHome);
+    document.getElementById('bsfa-rt-back-btn')?.addEventListener('click', () => {
+      document.getElementById('btn-back-library')?.click();
+    });
+    document.getElementById('bsfa-rt-title-btn')?.addEventListener('click', openTocSheet);
+    document.getElementById('bsfa-rt-aa-btn')?.addEventListener('click', () => {
+      document.getElementById('dock-aa')?.click();
+    });
+    document.getElementById('bsfa-rt-more-btn')?.addEventListener('click', () => {
+      document.getElementById('dock-more')?.click();
+    });
+
+    // Reader Topbar auto-hide on downward scroll > 32px, reveal on upward or near top/bottom
+    window.addEventListener('scroll', () => {
+      if (!document.body.classList.contains('bsfa-in-reader')) return;
+      const rt = document.getElementById('bsfa-reader-topbar');
+      if (!rt) return;
+      const curY = Math.max(0, window.scrollY || 0);
+      const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      if (curY < 48 || curY >= maxY - 32) {
+        rt.classList.remove('is-hidden');
+        lastReaderScrollY = curY;
+        return;
+      }
+      const delta = curY - lastReaderScrollY;
+      if (delta > 32) {
+        rt.classList.add('is-hidden');
+        lastReaderScrollY = curY;
+      } else if (delta < -10) {
+        rt.classList.remove('is-hidden');
+        lastReaderScrollY = curY;
+      }
+    }, { passive: true });
+
+    // Q.T. History modal bindings
+    document.getElementById('bsfa-qt-history-btn')?.addEventListener('click', openQtHistory);
+    document.getElementById('bsfa-qt-hist-close')?.addEventListener('click', () => closeQtHistory());
+    document.getElementById('bsfa-qt-history-modal')?.addEventListener('click', (e) => {
+      if (e.target && e.target.id === 'bsfa-qt-history-modal') closeQtHistory();
+    });
+    document.querySelectorAll('[data-qt-hist-plan]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextPlan = btn.getAttribute('data-qt-hist-plan');
+        if (nextPlan === 'living_life' || nextPlan === 'maeil') {
+          qtHistoryPlan = nextPlan;
+          renderQtHistory();
+        }
+      });
+    });
+
+    // TOC Sheet bindings
+    document.getElementById('bsfa-toc-close')?.addEventListener('click', () => closeTocSheet());
+    document.getElementById('bsfa-toc-sheet')?.addEventListener('click', (e) => {
+      if (e.target && e.target.id === 'bsfa-toc-sheet') closeTocSheet();
+    });
+
+    // Hardware Back / Android edge-swipe handler (v0.1.1)
+    window.addEventListener('popstate', () => {
+      const qtModal = document.getElementById('bsfa-qt-history-modal');
+      if (qtModal && !qtModal.classList.contains('hidden')) {
+        closeQtHistory({ fromPopState: true });
+        return;
+      }
+      const tocModal = document.getElementById('bsfa-toc-sheet');
+      if (tocModal && !tocModal.classList.contains('hidden')) {
+        closeTocSheet({ fromPopState: true });
+        return;
+      }
+      if (!document.body.classList.contains('bsfa-in-reader') && !isAnyBlockingOverlayOpen() && activeTab !== 'today') {
+        setTab('today', { fromPopState: true });
+      }
+    });
+
+    // Escape closes Q.T. History or TOC Sheet
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const qtModal = document.getElementById('bsfa-qt-history-modal');
+      if (qtModal && !qtModal.classList.contains('hidden')) {
+        closeQtHistory();
+        return;
+      }
+      const tocModal = document.getElementById('bsfa-toc-sheet');
+      if (tocModal && !tocModal.classList.contains('hidden')) {
+        closeTocSheet();
+      }
+    });
 
     // Live OS Dark Mode listener when preference is 'auto' / unset
     try {
@@ -828,6 +1268,14 @@
       new MutationObserver(syncReaderState).observe(reader, { attributes: true, attributeFilter: ['class'] });
     }
 
+    // Observe #reader-title & #sticky-passage-title so slim reader topbar always stays synced
+    ['reader-title', 'sticky-passage-title'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && typeof MutationObserver !== 'undefined') {
+        new MutationObserver(syncReaderTopbarTitle).observe(el, { childList: true, characterData: true, subtree: true });
+      }
+    });
+
     // Observe #library-content so Continue Reading resolves exact manifest titles immediately after load
     const libContent = document.getElementById('library-content');
     if (libContent && typeof MutationObserver !== 'undefined') {
@@ -864,7 +1312,7 @@
     syncMetaThemeColor(resolved);
     bind();
     syncReaderState();
-    setTab('today');
+    setTab('today', { silentHistory: true });
     ensureQtData();
     if (typeof loadLanguageCatalog === 'function') {
       loadLanguageCatalog(getLang()).then(() => renderAll()).catch(() => {});
@@ -874,7 +1322,9 @@
   window.BSFA_Shell = {
     setTab,
     refresh: renderAll,
-    openFamilyWorshipFromHome
+    openFamilyWorshipFromHome,
+    openQtHistory,
+    openTocSheet
   };
 
   if (document.readyState === 'loading') {
