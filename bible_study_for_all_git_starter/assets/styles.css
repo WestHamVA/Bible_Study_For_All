@@ -9130,7 +9130,7 @@ html[data-contrast="high"] .bsfa-wp-q-item {
   gap: 8px;
   margin-bottom: 18px;
   padding-bottom: 14px;
-  border-bottom: 1px solid var(--border));
+  border-bottom: 1px solid var(--border);
 }
 .bsfa-wp-tool-pill {
   display: inline-flex;
@@ -9138,7 +9138,7 @@ html[data-contrast="high"] .bsfa-wp-q-item {
   gap: 6px;
   padding: 8px 14px;
   border-radius: 999px;
-  border: 1px solid var(--border));
+  border: 1px solid var(--border);
   background: var(--surface-alt);
   color: var(--text);
   font-size: 0.92rem;

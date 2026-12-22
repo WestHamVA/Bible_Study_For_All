@@ -16,6 +16,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/styles.css" />
+  <link rel="stylesheet" href="./assets/css/tokens.css" />
+  <link rel="stylesheet" href="./assets/css/shell.css" />
   <script>
     (function(){
       try {
@@ -25,8 +27,18 @@
         document.documentElement.style.fontSize = rootPx + 'px';
         document.documentElement.style.setProperty('--reader-size', fs + 'px');
         document.documentElement.setAttribute('data-app-scale', scaleTag);
-        var th = localStorage.getItem('bsfa_theme');
-        if (th) document.documentElement.setAttribute('data-theme', th);
+        var thPref = localStorage.getItem('bsfa_theme');
+        var prefersDark = false;
+        try { prefersDark = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); } catch (_) {}
+        var resolvedTh = (!thPref || thPref === 'system' || thPref === 'auto')
+          ? (prefersDark ? 'dark' : 'light')
+          : (thPref === 'dark' || thPref === 'sepia' || thPref === 'light' ? thPref : (prefersDark ? 'dark' : 'light'));
+        document.documentElement.dataset.theme = resolvedTh;
+        var metaTc = document.getElementById('meta-theme-color');
+        if (metaTc) {
+          var tcMap = { dark: '#121212', sepia: '#F4ECD8', light: '#FAF9F6' };
+          metaTc.setAttribute('content', tcMap[resolvedTh] || '#FAF9F6');
+        }
         var savedLang = localStorage.getItem('bsfa_lang');
         var initLang = (savedLang === 'km' || savedLang === 'em')
           ? savedLang
@@ -45,7 +57,7 @@
           <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For All" />
           <span class="brand-update-dot hidden" id="brand-update-dot" aria-hidden="true"></span>
         </span>
-        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v0.0.4</span>
+        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v0.1.0</span>
         <span class="brand-sub hidden" id="brand-sub" aria-hidden="true">Family Worship Guide</span>
       </div>
       <div class="topbar-qt-center">
@@ -162,7 +174,7 @@
         </nav>
 
         <div class="left-drawer-foot">
-          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v0.0.4</div>
+          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v0.1.0</div>
         </div>
       </div>
 
@@ -263,7 +275,247 @@
     </div>
   </div>
 
+  <!-- v0.1.0 Minimal Frosted Topbar -->
+  <header id="bsfa-v1-topbar" role="banner">
+    <div class="bsfa-v1-topbar-inner">
+      <h1 class="bsfa-v1-topbar-title" id="bsfa-v1-topbar-title">오늘</h1>
+      <div class="bsfa-v1-topbar-actions">
+        <button type="button" class="bsfa-v1-icon-btn" id="bsfa-v1-search-btn" aria-label="Search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <button type="button" class="bsfa-v1-icon-btn" id="bsfa-v1-theme-btn" aria-label="다크 모드로 전환">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button type="button" class="bsfa-v1-lang-btn" id="bsfa-v1-lang-btn" aria-label="Switch Language">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- v0.1.0 4-Tab Nav (Bottom Bar <=768px / 228px Left Rail >768px) -->
+  <nav id="bsfa-v1-nav" aria-label="Primary Navigation">
+    <div class="bsfa-v1-rail-brand">
+      <img src="./icons/icon-192.png" alt="Bible Study For All" />
+      <div class="bsfa-v1-rail-brand-text">
+        <span class="bsfa-v1-rail-brand-name">Bible Study For All</span>
+        <span class="bsfa-v1-rail-brand-sub" id="bsfa-v1-rail-brand-sub">가족예배 성경공부</span>
+      </div>
+    </div>
+    <button type="button" class="bsfa-v1-rail-search" id="bsfa-v1-rail-search-btn" aria-label="Search">
+      <span class="bsfa-v1-rail-search-left">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span id="bsfa-v1-rail-search-lbl">검색</span>
+      </span>
+      <span class="bsfa-v1-rail-kbd">⌘K</span>
+    </button>
+    <div class="bsfa-v1-nav-list">
+      <button type="button" class="bsfa-v1-nav-btn is-active" data-v1-nav="today" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <span id="bsfa-v1-nav-lbl-today">오늘</span>
+      </button>
+      <button type="button" class="bsfa-v1-nav-btn" data-v1-nav="study">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v17H4.5A2.5 2.5 0 0 0 2 22V5.5Z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v17h7.5a2.5 2.5 0 0 1 2.5 2V5.5Z"/></svg>
+        <span id="bsfa-v1-nav-lbl-study">성경·공과</span>
+      </button>
+      <button type="button" class="bsfa-v1-nav-btn" data-v1-nav="journal">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span id="bsfa-v1-nav-lbl-journal">기록</span>
+      </button>
+      <button type="button" class="bsfa-v1-nav-btn" data-v1-nav="more">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span id="bsfa-v1-nav-lbl-more">더보기</span>
+      </button>
+    </div>
+    <div class="bsfa-v1-rail-foot">
+      <div class="bsfa-v1-rail-row">
+        <button type="button" class="bsfa-v1-rail-chip" id="bsfa-v1-rail-lang-btn">한 / EN</button>
+      </div>
+    </div>
+  </nav>
+
   <main id="app-main">
+    <!-- v0.1.0 Calm 3-Card Today Home -->
+    <section id="bsfa-v1-today" class="bsfa-v1-screen is-active" aria-label="Today">
+      <div class="bsfa-today-hero-head">
+        <p class="bsfa-today-eyebrow" id="bsfa-today-eyebrow">12월 22일 · 오늘</p>
+        <h2 class="bsfa-today-greeting" id="bsfa-today-greeting">평안한 아침입니다</h2>
+      </div>
+
+      <!-- Card 1: Today's 10-Min Q.T. Hero Card -->
+      <article class="bsfa-v1-card bsfa-qt-hero-card">
+        <div class="bsfa-qt-hero-top">
+          <div class="bsfa-v1-seg" role="tablist" aria-label="Q.T. Plan">
+            <button type="button" role="tab" class="bsfa-v1-seg-btn is-active" id="bsfa-qt-pill-living">생명의 삶</button>
+            <button type="button" role="tab" class="bsfa-v1-seg-btn" id="bsfa-qt-pill-maeil">매일성경</button>
+          </div>
+          <span class="bsfa-qt-badge hidden" id="bsfa-qt-badge"></span>
+        </div>
+        <p class="bsfa-qt-kicker" id="bsfa-qt-kicker">오늘의 10분 Q.T.</p>
+        <h3 class="bsfa-qt-title" id="bsfa-qt-title">오늘의 말씀 묵상</h3>
+        <p class="bsfa-qt-theme" id="bsfa-qt-theme">10분간 말씀과 기도로 하루를 시작해 보세요.</p>
+        <button type="button" class="bsfa-v1-primary-btn" id="bsfa-qt-start-btn">오늘의 Q.T. 시작하기</button>
+      </article>
+
+      <!-- Card 2: Continue Reading Card -->
+      <article class="bsfa-v1-card bsfa-continue-card">
+        <div class="bsfa-continue-info">
+          <p class="bsfa-continue-label" id="bsfa-continue-label">이어서 읽기</p>
+          <h3 class="bsfa-continue-title" id="bsfa-continue-title">성경공부 여정을 시작해 보세요</h3>
+          <p class="bsfa-continue-sub" id="bsfa-continue-sub">창세기 1장부터 천천히 함께 읽어요.</p>
+        </div>
+        <div class="bsfa-continue-actions">
+          <button type="button" class="bsfa-v1-ghost-btn" id="bsfa-continue-study-btn">창세기 1장부터 시작하기</button>
+          <button type="button" class="bsfa-v1-ghost-btn hidden" id="bsfa-continue-bible-btn"></button>
+        </div>
+      </article>
+
+      <!-- Card 3: Tonight's Family Worship Card -->
+      <article class="bsfa-v1-card bsfa-worship-card">
+        <p class="bsfa-worship-steps" id="bsfa-worship-steps">1. 기도·찬송 · 2. 말씀 · 3. 나눔 · 4. 기도</p>
+        <h3 class="bsfa-worship-title" id="bsfa-worship-title">오늘 밤 가정예배</h3>
+        <p class="bsfa-worship-sub" id="bsfa-worship-sub">오늘의 랜덤 구절로 여는 기도부터 주기도문까지, 온 가족이 4단계로 함께 예배드려요.</p>
+        <button type="button" class="bsfa-v1-ghost-btn" id="bsfa-worship-start-btn">가정예배 시작하기</button>
+      </article>
+
+      <button type="button" class="bsfa-today-footer-link" id="bsfa-browse-all-btn">66권 성경·공과 둘러보기 →</button>
+    </section>
+
+    <!-- v0.1.0 Study Tab Segmented Header -->
+    <div id="bsfa-v1-study-bar" class="bsfa-v1-screen">
+      <div class="bsfa-study-seg-wrap">
+        <div class="bsfa-v1-seg" role="tablist" aria-label="Study or Bible">
+          <button type="button" role="tab" class="bsfa-v1-seg-btn is-active" id="bsfa-study-tab-lib">공과 66권</button>
+          <button type="button" role="tab" class="bsfa-v1-seg-btn" id="bsfa-study-tab-bible">성경</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- v0.1.0 Journal Tab -->
+    <section id="bsfa-v1-journal" class="bsfa-v1-screen" aria-label="Journal">
+      <div class="bsfa-journal-grid">
+        <button type="button" class="bsfa-journal-card" id="bsfa-journal-notes-card">
+          <span class="bsfa-journal-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </span>
+          <p class="bsfa-journal-stat" id="bsfa-journal-notes-stat">0개</p>
+          <h3 class="bsfa-journal-title" id="bsfa-journal-notes-title">내 노트</h3>
+          <p class="bsfa-journal-sub" id="bsfa-journal-notes-sub">묵상과 기도 메모 보기</p>
+        </button>
+
+        <button type="button" class="bsfa-journal-card" id="bsfa-journal-favs-card">
+          <span class="bsfa-journal-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9Z"/></svg>
+          </span>
+          <p class="bsfa-journal-stat" id="bsfa-journal-favs-stat">0개</p>
+          <h3 class="bsfa-journal-title" id="bsfa-journal-favs-title">즐겨찾기</h3>
+          <p class="bsfa-journal-sub" id="bsfa-journal-favs-sub">저장한 구절과 공과</p>
+        </button>
+
+        <button type="button" class="bsfa-journal-card" id="bsfa-journal-prog-card">
+          <span class="bsfa-journal-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          </span>
+          <p class="bsfa-journal-stat" id="bsfa-journal-prog-stat">0일</p>
+          <h3 class="bsfa-journal-title" id="bsfa-journal-prog-title">진도·스트릭</h3>
+          <p class="bsfa-journal-sub" id="bsfa-journal-prog-sub">Q.T. 달력과 66권 기록</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- v0.1.0 More Tab (Apple-Settings Grouped Cards) -->
+    <section id="bsfa-v1-more" class="bsfa-v1-screen" aria-label="More">
+      <div class="bsfa-more-group-label" id="bsfa-more-lbl-display">읽기 및 화면</div>
+      <div class="bsfa-more-group">
+        <div class="bsfa-more-row bsfa-more-row-static">
+          <span class="bsfa-more-row-left">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+            <span id="bsfa-more-lbl-theme">화면 테마</span>
+          </span>
+          <div class="bsfa-v1-seg" role="group" aria-label="Theme">
+            <button type="button" class="bsfa-v1-seg-btn is-active" data-v1-theme="auto" id="bsfa-more-theme-auto">자동</button>
+            <button type="button" class="bsfa-v1-seg-btn" data-v1-theme="light" id="bsfa-more-theme-light">라이트</button>
+            <button type="button" class="bsfa-v1-seg-btn" data-v1-theme="sepia" id="bsfa-more-theme-sepia">세피아</button>
+            <button type="button" class="bsfa-v1-seg-btn" data-v1-theme="dark" id="bsfa-more-theme-dark">다크</button>
+          </div>
+        </div>
+        <div class="bsfa-more-row bsfa-more-row-static">
+          <span class="bsfa-more-row-left">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+            <span id="bsfa-more-lbl-lang">언어</span>
+          </span>
+          <div class="bsfa-v1-seg" role="group" aria-label="Language">
+            <button type="button" class="bsfa-v1-seg-btn is-active" data-v1-lang="km">한국어</button>
+            <button type="button" class="bsfa-v1-seg-btn" data-v1-lang="em">English</button>
+          </div>
+        </div>
+        <button type="button" class="bsfa-more-row" id="bsfa-more-senior-btn">
+          <span class="bsfa-more-row-left">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="15" r="4"/><circle cx="18" cy="15" r="4"/><path d="M10 15h4M2 15l2-6M22 15l-2-6"/></svg>
+            <span id="bsfa-more-lbl-senior">큰 글씨 · 고대비</span>
+          </span>
+          <span class="bsfa-more-row-right"><span id="bsfa-more-senior-state">꺼짐</span> <span>›</span></span>
+        </button>
+      </div>
+
+      <div class="bsfa-more-group-label" id="bsfa-more-lbl-sync">동기화 및 알림</div>
+      <div class="bsfa-more-group">
+        <button type="button" class="bsfa-more-row" id="bsfa-more-cloud-btn">
+          <span class="bsfa-more-row-left">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19H7a4 4 0 0 1-.8-7.9A5.5 5.5 0 0 1 17 9a3.5 3.5 0 0 1 .5 10Z"/></svg>
+            <span id="bsfa-more-lbl-cloud">클라우드 노트 보관</span>
+          </span>
+          <span class="bsfa-more-row-right"><span class="bsfa-status-dot" id="bsfa-more-sync-dot"></span><span id="bsfa-more-sync-state">기기 저장 중</span> <span>›</span></span>
+        </button>
+        <button type="button" class="bsfa-more-row" id="bsfa-more-noti-btn">
+          <span class="bsfa-more-row-left">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span id="bsfa-more-lbl-noti">매일 Q.T. 알림</span>
+          </span>
+          <span class="bsfa-more-row-right"><span>›</span></span>
+        </button>
+      </div>
+
+      <div class="bsfa-more-group-label" id="bsfa-more-lbl-app">앱 및 지원</div>
+      <div class="bsfa-more-group">
+        <button type="button" class="bsfa-more-row" id="bsfa-more-tips-btn">
+          <span class="bsfa-more-row-left">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2h6c0-.8.4-1.5 1-2A7 7 0 0 0 12 2Z"/></svg>
+            <span id="bsfa-more-lbl-tips">앱 사용 가이드 (TIPS)</span>
+          </span>
+          <span class="bsfa-more-row-right"><span>›</span></span>
+        </button>
+        <button type="button" class="bsfa-more-row" id="bsfa-more-updates-btn">
+          <span class="bsfa-more-row-left">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1Z"/></svg>
+            <span id="bsfa-more-lbl-updates">업데이트 소식 (v0.1.0)</span>
+          </span>
+          <span class="bsfa-more-row-right"><span>›</span></span>
+        </button>
+        <button type="button" class="bsfa-more-row" id="bsfa-more-about-btn">
+          <span class="bsfa-more-row-left">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+            <span id="bsfa-more-lbl-about">앱 소개 및 주석 출처</span>
+          </span>
+          <span class="bsfa-more-row-right"><span>›</span></span>
+        </button>
+        <button type="button" class="bsfa-more-row" id="bsfa-more-feedback-btn">
+          <span class="bsfa-more-row-left">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1Z"/><path d="M4 22v-7"/></svg>
+            <span id="bsfa-more-lbl-feedback">피드백 보내기</span>
+          </span>
+          <span class="bsfa-more-row-right"><span>›</span></span>
+        </button>
+        <button type="button" class="bsfa-more-row" id="bsfa-more-install-btn">
+          <span class="bsfa-more-row-left">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            <span id="bsfa-more-lbl-install">앱 설치 가이드</span>
+          </span>
+          <span class="bsfa-more-row-right"><span>›</span></span>
+        </button>
+      </div>
+
+      <p class="bsfa-more-version-foot">Bible Study For All · v0.1.0</p>
+    </section>
+
     <!-- Library View -->
     <section id="view-library">
       <!-- v0.0.3 Inline Non-Overlapping Install Hint Banner -->
@@ -806,6 +1058,7 @@
   <script defer src="./assets/js/audio.js"></script>
   <script defer src="./assets/js/worship-search.js"></script>
   <script defer src="./assets/js/boot.js"></script>
+  <script defer src="./assets/js/shell-router.js"></script>
   <script src="./assets/js/motion.js" defer></script>
   <script defer src="./assets/js/telemetry.js"></script>
 <!-- Cloudflare Web Analytics (Production Only) --><script>(function(){if(location.hostname==='westhamva.github.io'){var s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "32e1d4627f8b41409ece809b0e4626b2"}');document.body.appendChild(s);}})();</script><!-- End Cloudflare Web Analytics -->

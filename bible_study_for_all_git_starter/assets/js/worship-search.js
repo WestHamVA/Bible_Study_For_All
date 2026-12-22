@@ -997,8 +997,8 @@
     if (fill) fill.style.width = `${(step + 1) * 25}%`;
 
     const stepLabels = isKo
-      ? ['1. 찬송', '2. 말씀', '3. 나눔', '4. 기도']
-      : ['1. Hymn', '2. Word', '3. Discuss', '4. Prayer'];
+      ? ['1. 기도·찬송', '2. 말씀', '3. 나눔', '4. 기도']
+      : ['1. Prayer & Hymn', '2. Word', '3. Discuss', '4. Prayer'];
     modal.querySelectorAll('[data-wp-step]').forEach((btn, idx) => {
       btn.textContent = stepLabels[idx] || '';
       const active = idx === step;
@@ -1020,6 +1020,12 @@
     const data = extractStudyContentForWorship();
 
     if (step === 0) {
+      const openingPrayerTexts = data.prayers.length > 0
+        ? data.prayers
+        : [isKo
+            ? '사랑의 하나님, 오늘 우리 가정이 한자리에 모여 주의 말씀을 듣습니다. 마음을 열어주시고 성령으로 인도하여 주시옵소서. 예수님의 이름으로 기도합니다. 아멘.'
+            : 'Gracious God, as our family gathers around Your Word today, open our hearts and guide us by Your Spirit. In Jesus’ name we pray. Amen.'
+          ];
       const resolved = currentHymnState.resolved;
       const defaultRecommended = isKo
         ? {
@@ -1049,7 +1055,11 @@
 
       body.innerHTML = `
         <div class="bsfa-wp-card">
-          <div class="bsfa-wp-step-kicker">${isKo ? 'STEP 1 · 여는 찬송' : 'STEP 1 · OPENING HYMN'}</div>
+          <div class="bsfa-wp-step-kicker">${isKo ? 'STEP 1 · 여는 기도 & 찬송' : 'STEP 1 · OPENING PRAYER & HYMN'}</div>
+          <div class="bsfa-wp-prayer-box" style="margin-bottom:18px;">
+            <h3 class="bsfa-wp-sec-title" style="margin-top:0;">🙏 ${isKo ? '여는 기도' : 'Opening Prayer'}</h3>
+            ${openingPrayerTexts.map(p => `<p class="bsfa-wp-para">${esc(p)}</p>`).join('')}
+          </div>
           <div class="bsfa-hymn-chips" style="margin-bottom:10px;">
             ${badge ? `<span class="bsfa-hymn-num-chip">${esc(badge)}</span>` : ''}
             ${active.legacyNumber ? `<span class="bsfa-hymn-legacy-chip">${esc(isKo ? `통일 ${active.legacyNumber}장` : `Legacy #${active.legacyNumber}`)}</span>` : ''}
@@ -1249,12 +1259,6 @@
         });
       });
     } else if (step === 3) {
-      const prayerTexts = data.prayers.length > 0
-        ? data.prayers
-        : [isKo
-            ? '오늘 나눈 말씀을 기억하며, 우리 가정이 주님의 뜻 안에서 서로 사랑하고 순종하게 하소서. 예수님의 이름으로 기도합니다. 아멘.'
-            : 'Lord, help our family carry today’s Word into our daily lives, loving and encouraging one another in Your grace. In Jesus’ name we pray. Amen.'
-          ];
       const prayerPrompts = isKo ? [
         { icon: '🙌', label: '감사', text: '오늘 말씀과 한 주간 지켜주신 은혜에 감사하기' },
         { icon: '🕊️', label: '회개', text: '말씀에 비추어 돌이킬 마음과 태도를 고백하기' },
@@ -1270,8 +1274,8 @@
 
       body.innerHTML = `
         <div class="bsfa-wp-card">
-          <div class="bsfa-wp-step-kicker">${isKo ? 'STEP 4 · 가정 기도 & 나눔 기록' : 'STEP 4 · CLOSING PRAYER & NOTES'}</div>
-          <h2 class="bsfa-wp-passage-title">🙏 ${isKo ? '함께 드리는 기도' : 'Closing Family Prayer'}</h2>
+          <div class="bsfa-wp-step-kicker">${isKo ? 'STEP 4 · 마무리 기도 & 나눔 기록' : 'STEP 4 · CLOSING PRAYER & NOTES'}</div>
+          <h2 class="bsfa-wp-passage-title">🙏 ${isKo ? '마무리 기도' : 'Closing Family Prayer'}</h2>
           <div class="bsfa-wp-prayer-prompts">
             ${prayerPrompts.map(pr => `
               <div class="bsfa-wp-prompt-chip">
@@ -1279,9 +1283,6 @@
                 <span class="bsfa-wp-prompt-desc">${esc(pr.text)}</span>
               </div>
             `).join('')}
-          </div>
-          <div class="bsfa-wp-prayer-box">
-            ${prayerTexts.map(p => `<p class="bsfa-wp-para">${esc(p)}</p>`).join('')}
           </div>
           <div class="bsfa-wp-lords-wrap">
             <button type="button" class="bsfa-wp-lords-toggle${wpState.lordsPrayerOpen ? ' is-open' : ''}" id="bsfa-wp-lords-toggle" aria-expanded="${wpState.lordsPrayerOpen}">
@@ -1323,6 +1324,7 @@
     wpState.leaderVisible = false;
     wpState.lordsPrayerOpen = false;
     modal.classList.remove('hidden');
+    document.body.classList.add('worship-mode-open');
     if (wasHidden && typeof window.bsfaPushOverlay === 'function') window.bsfaPushOverlay('worship');
     renderWorshipStep();
   }
@@ -1333,6 +1335,7 @@
     BSFA_AudioBus.stopAllYoutube();
     inlineYtState.worshipOpenId = null;
     modal.classList.add('hidden');
+    document.body.classList.remove('worship-mode-open');
     if (typeof window.bsfaPopOverlayIfTop === 'function') window.bsfaPopOverlayIfTop('worship', fromPopstate);
   }
   window.closeWorshipMode = closeWorshipMode;

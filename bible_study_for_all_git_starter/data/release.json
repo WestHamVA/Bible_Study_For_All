@@ -1,50 +1,34 @@
 {
-  "version": "0.0.6",
+  "version": "0.0.7",
   "userFacing": true,
-  "releaseDate": "2026-12-21",
-  "releasedAt": "2026-12-21",
-  "titleKo": "v0.0.6 업데이트 — 한·영 66권 찬송가 앱 내 재생, 주기도문 가정예배, 말씀 카드 & 본문 반복 듣기",
-  "titleEn": "v0.0.6 Update — Inline KM/EM Hymns, Guided Family Prayer, Verse Image Cards & Passage Loop",
-  "messageKo": "645장 KM 찬송가 정제 및 66권 EM 여는 찬송 앱 내 재생, 가정예배 주기도문·기도 가이드, 1탭 말씀 카드 이미지 공유, 성경 본문 반복 듣기가 추가되었습니다.",
-  "messageEn": "Includes clean 645-hymn KM & 66-book EM inline Vocal/MR playback, guided closing prayer + Lord’s Prayer in Family Worship, 1-tap shareable Verse Image Cards, and Bible Audio Passage Loop.",
+  "releaseDate": "2026-12-22",
+  "releasedAt": "2026-12-22",
+  "titleKo": "안내: 잠시 후 오전 11시(EST) v0.1.0 대규모 개편 업데이트",
+  "titleEn": "Heads Up: Full v0.1.0 Revamp Launching at 11:00 AM EST",
+  "messageKo": "오늘 오전 11시(EST)경 Bible Study For All v0.1.0 대규모 개편을 배포합니다. 반영까지 5분 이상 걸릴 수 있으며, 기존 노트·즐겨찾기·스트릭은 100% 안전하게 유지됩니다.",
+  "messageEn": "We're rolling out the full Bible Study For All v0.1.0 revamp around 11:00 AM EST today. Deployment may take 5+ minutes — all your saved notes, bookmarks, and streaks are 100% safe.",
   "highlightsKo": [
-    "🎤 한·영 66권 여는 찬송 앱 내 재생: KM 645장 보컬·순수 MR 100% 정제, EM 66권 Trinity Hymnal (1990) 인라인 보컬·MR 재생, 흰색→진한 선택 버튼 UX 통일.",
-    "🙏 가정예배 Step 4 강화: 감사·회개·중보 기도 가이드와 1탭 주기도문(함께 고백하기) 카드를 추가했습니다.",
-    "🖼️ 1탭 말씀 카드 이미지 공유 & 📖 성경 이어서 읽기: 선택한 말씀이나 오늘의 Q.T. 본문을 깔끔한 PNG 말씀 카드로 저장·공유하고, 홈에서 마지막 읽던 성경으로 바로 복귀합니다.",
-    "🔁 성경 오디오 본문 반복 듣기: Q.T.·공과 본문 구간이나 현재 장을 1탭으로 반복 재생할 수 있습니다."
+    "✨ 새로운 4탭 구성(오늘 · 성경·공과 · 기록 · 더보기)으로 훨씬 깔끔하고 한눈에 들어오는 화면으로 개편됩니다.",
+    "🌙 스마트폰 시스템 다크 모드 자동 연동과 우측 상단 라이트/다크 전환 버튼이 추가됩니다.",
+    "🙏 가정예배에서 '여는 기도문'이 맨 첫 순서로 올라오고, 홈 화면에서는 랜덤 본문으로 4단계 가정예배를 바로 시작할 수 있습니다.",
+    "🔒 기존에 작성하신 모든 노트, 즐겨찾기, 진도 기록은 그대로 유지됩니다."
   ],
   "highlightsEn": [
-    "🎤 Bilingual Inline Opening Hymns: 100% clean 645-hymn KM Vocal/MR + all 66 EM books (Trinity Hymnal 1990) with inline Vocal/MR playback and unified white-to-dark active button states.",
-    "🙏 Guided Family Worship Closing (Step 4): Added Thanksgiving · Confession · Intercession prompts and a 1-tap expandable Lord’s Prayer card.",
-    "🖼️ 1-Tap Shareable Verse Image Cards & 📖 Bible Resume: Generate a clean PNG verse card with proper attribution for family chat, plus a 1-tap Home shortcut to your last Bible chapter.",
-    "🔁 Bible Audio Passage Loop: Toggle 1-tap repeat on today’s study/Q.T. passage or current chapter."
+    "✨ Clean new 4-tab layout (Today · Study · Journal · More) designed to feel calm and effortless.",
+    "🌙 Automatic system Dark Mode sync plus a quick Sun/Moon toggle in the top-right header.",
+    "🙏 Opening Prayer now leads Step 1 of Family Worship, and Home launches a random passage straight into 4-step worship.",
+    "🔒 All existing notes, bookmarks, and progress streaks remain 100% intact."
   ],
   "changesKo": [
-    "상단 통합 검색(#bsfa-global-search-modal, Cmd/Ctrl+K) 및 한/영 성경 구절 파서를 추가했습니다.",
-    "66권 공과별 여는 찬송 카드(#bsfa-opening-hymn-card) 및 YouTube 반주 연결을 추가했습니다.",
-    "4단계 가정예배 진행 모드(#bsfa-worship-modal)를 추가했습니다.",
-    "Q.T. 세션 다중 노트 병합 공유 및 개별 노트 '본문의 위치' 요약 공유를 적용했습니다.",
-    "ESV 24시간 캐시 제한, 단장 성경/학개 2장 50% 표시 제한, 다절 복사 저작권 표기, ESV 클라우드 AI TTS 제외를 적용했습니다.",
-    "sw.js 캐시(bsfa-v0-0-5)에 worship-search.js 및 /data/hymns/ 네트워크 우선 캐싱을 반영했습니다.",
-    "🎵 Phase 1 앱 내 찬송가 재생(YouTube 노쿠키 지연 임베드 + 성경 TTS 상호 음소거 BSFA_AudioBus + 이용약관·개인정보 링크)을 추가했습니다.",
-    "📱 모바일 뒤로가기 / Android 엣지 스와이프 시 PWA가 종료되지 않고 오버레이 → 본문/Q.T. → 성경 목차 → 홈 순으로 한 단계씩 복귀하도록 히스토리 스택을 정비했습니다.",
-    "📝 P1 수정: 오늘의 Q.T. 마침(#btn-finish-qt) 시 작성 중인 묵상 노트가 빈 완료 기록에 가려지지 않도록 단일 정규 ID(qt_{plan}_{date})로 통일하고 상세 노트 에디터(.notes-textarea)를 한국어 IME 포함 자동 플러시합니다."
+    "오전 11시(EST) 전후로 v0.1.0 배포가 진행되며, 완료까지 5분 이상 소요될 수 있습니다."
   ],
   "changesEn": [
-    "Added Global Search (#bsfa-global-search-modal, Cmd/Ctrl+K) with bilingual Bible passage jump parser, study search, and note deep-linking.",
-    "Added 66-book Opening Hymn recommendation card (#bsfa-opening-hymn-card) with lazy-loaded metadata and 1-tap YouTube instrumental links.",
-    "Added 4-step Family Worship Presenter Mode (#bsfa-worship-modal) with large-text toggle and opt-in Leader's Commentary.",
-    "Added combine-and-share prompt for multi-part daily Q.T. notes and passage summary extraction for individual study note shares.",
-    "Hardened Crossway ESV API compliance (24h cache cap, <50% book display cap, multi-verse attribution, no Cloud AI TTS on ESV).",
-    "Updated sw.js (bsfa-v0-0-5) to precache worship-search.js and handle /data/hymns/ Network-First.",
-    "🎵 Added Phase 1 inline hymn playback (lazy-loaded youtube-nocookie.com embed >=200x200px, BSFA_AudioBus TTS mute coordination, and YouTube Terms/Privacy links).",
-    "📱 Fixed Android edge-swipe / mobile hardware Back closing the PWA by seeding a Home sentinel floor on boot/deep-link, registering all overlays in history, and unifying back navigation.",
-    "📝 P1 Fix: Unified Q.T. note IDs on canonical qt_{plan}_{date}, prioritized non-empty Q.T. notes over blank completedAt records, skipped hidden #qt-inline-textarea, and flushed #notes-detail-textarea (with Korean IME support) before #btn-finish-qt."
+    "v0.1.0 rollout begins around 11:00 AM EST and may take 5+ minutes to propagate."
   ],
   "notesKo": [
-    "sw.js 캐시 버전은 bsfa-v0-0-5로 유지됩니다."
+    "업데이트가 반영되지 않으면 잠시 후 앱을 새로고침해 주세요."
   ],
   "notesEn": [
-    "sw.js cache name remains bsfa-v0-0-5."
+    "If you don't see the new layout right after 11:00 AM EST, wait a few minutes and refresh."
   ]
 }
