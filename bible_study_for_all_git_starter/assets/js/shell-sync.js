@@ -2682,6 +2682,14 @@
         setTimeout(() => positionTipsSpotlight(step), 40);
       }
 
+      function openTipsTour(startIdx) {
+        tipsTourIdx = Number(startIdx) || 0;
+        const ov = document.getElementById('tips-tour-overlay');
+        if (!ov) return;
+        ov.classList.remove('hidden');
+        renderTipsTourStep();
+      }
+
       function finishTipsTour(chainCloudPrompt) {
         try { _origLocalStorageSetItem(TIPS_TOUR_DONE_KEY, '1'); } catch (_) {}
         document.getElementById('tips-tour-overlay')?.classList.add('hidden');
