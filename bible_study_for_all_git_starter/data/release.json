@@ -3,19 +3,21 @@
   "userFacing": true,
   "releaseDate": "2026-12-21",
   "releasedAt": "2026-12-21",
-  "titleKo": "v0.0.6 업데이트 — 무광고 오프라인 피아노 반주, 찬송가 음원 정제 & 영어(EM) 여는 찬송",
-  "titleEn": "v0.0.6 Update — Ad-Free Offline Piano Accompaniment, Clean Hymn Audio & EM Opening Hymns",
-  "messageKo": "퍼블릭 도메인 찬송가를 광고 없이 오프라인에서도 속도·조옮김 조절과 함께 피아노 반주로 부를 수 있습니다. 645장 찬송가 보컬·MR 음원도 전곡 정제되었습니다.",
-  "messageEn": "Sing Public-Domain hymns ad-free and offline with built-in piano accompaniment, senior-friendly tempo & key transpose controls, plus refined 645-hymn audio and EM Opening Hymns.",
+  "titleKo": "v0.0.6 업데이트 — 한·영 66권 찬송가 앱 내 재생, 주기도문 가정예배, 말씀 카드 & 본문 반복 듣기",
+  "titleEn": "v0.0.6 Update — Inline KM/EM Hymns, Guided Family Prayer, Verse Image Cards & Passage Loop",
+  "messageKo": "645장 KM 찬송가 정제 및 66권 EM 여는 찬송 앱 내 재생, 가정예배 주기도문·기도 가이드, 1탭 말씀 카드 이미지 공유, 성경 본문 반복 듣기가 추가되었습니다.",
+  "messageEn": "Includes clean 645-hymn KM & 66-book EM inline Vocal/MR playback, guided closing prayer + Lord’s Prayer in Family Worship, 1-tap shareable Verse Image Cards, and Bible Audio Passage Loop.",
   "highlightsKo": [
-    "🎼 무광고 오프라인 피아노 반주 (Phase 2): 저작권 검증 완료 퍼블릭 도메인 찬송가(393장, 305장, 1장, 8장, 478장 등)에 속도(느리게/보통/빠르게) 및 조옮김(-3~+3) 지원 내장 피아노 반주를 제공합니다.",
-    "🎤 645장 찬송가 보컬·반주(MR) 100% 정제: 숏츠·1시간 반복·모음 영상을 전곡 정규 찬양으로 교체하고, 645장 순수 반주(MR)를 완벽히 분리했습니다.",
-    "🎵 영어(EM) 여는 찬송 지원 준비: Trinity Hymnal 1990 기반 EM 여는 찬송 및 자동 동기화 파이프라인을 확장했습니다."
+    "🎤 한·영 66권 여는 찬송 앱 내 재생: KM 645장 보컬·순수 MR 100% 정제, EM 66권 Trinity Hymnal (1990) 인라인 보컬·MR 재생, 흰색→진한 선택 버튼 UX 통일.",
+    "🙏 가정예배 Step 4 강화: 감사·회개·중보 기도 가이드와 1탭 주기도문(함께 고백하기) 카드를 추가했습니다.",
+    "🖼️ 1탭 말씀 카드 이미지 공유 & 📖 성경 이어서 읽기: 선택한 말씀이나 오늘의 Q.T. 본문을 깔끔한 PNG 말씀 카드로 저장·공유하고, 홈에서 마지막 읽던 성경으로 바로 복귀합니다.",
+    "🔁 성경 오디오 본문 반복 듣기: Q.T.·공과 본문 구간이나 현재 장을 1탭으로 반복 재생할 수 있습니다."
   ],
   "highlightsEn": [
-    "🎼 Ad-Free Offline Piano Accompaniment (Phase 2): Built-in offline piano with tempo (Slow/Normal/Fast) and key transpose (-3 to +3) controls for dual-verified Public-Domain hymns.",
-    "🎤 100% Clean 645-Hymn Vocal & Pure MR Catalog: Replaced Shorts/compilations/1-hour loops with full single-hymn recordings and pure instrumental MR tracks.",
-    "🎵 English (EM) Opening Hymns Ready: Expanded Trinity Hymnal 1990 opening hymn & dual-track sync pipeline."
+    "🎤 Bilingual Inline Opening Hymns: 100% clean 645-hymn KM Vocal/MR + all 66 EM books (Trinity Hymnal 1990) with inline Vocal/MR playback and unified white-to-dark active button states.",
+    "🙏 Guided Family Worship Closing (Step 4): Added Thanksgiving · Confession · Intercession prompts and a 1-tap expandable Lord’s Prayer card.",
+    "🖼️ 1-Tap Shareable Verse Image Cards & 📖 Bible Resume: Generate a clean PNG verse card with proper attribution for family chat, plus a 1-tap Home shortcut to your last Bible chapter.",
+    "🔁 Bible Audio Passage Loop: Toggle 1-tap repeat on today’s study/Q.T. passage or current chapter."
   ],
   "changesKo": [
     "상단 통합 검색(#bsfa-global-search-modal, Cmd/Ctrl+K) 및 한/영 성경 구절 파서를 추가했습니다.",

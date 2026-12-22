@@ -9254,8 +9254,7 @@ body.qt-container-mode #btn-fab-notes.notes-fab {
   border: 1.5px solid var(--border, rgba(0,0,0,0.18));
 }
 .bsfa-hymn-inst-btn.is-playing,
-.bsfa-hymn-vocal-btn.is-playing,
-.bsfa-hymn-piano-btn.is-playing {
+.bsfa-hymn-vocal-btn.is-playing {
   background: var(--accent, #2e6f56);
   color: #fff;
   border-color: var(--accent, #2e6f56);
@@ -9306,142 +9305,94 @@ body.qt-container-mode #btn-fab-notes.notes-fab {
   gap: 8px;
 }
 
-
-/* =========================================================================
-   v0.0.6 Phase 2: Ad-Free Offline Built-In Piano Accompaniment Player
-   ========================================================================= */
-.bsfa-hymn-piano-btn {
-  background: var(--surface, #fff);
-  color: var(--text, #1f2421);
-  border: 1.5px solid var(--border, rgba(0,0,0,0.18));
+/* === v0.0.6 Family Worship Step 4 (Prayer Prompts + Lord's Prayer) & Home Bible Resume Pill === */
+.bsfa-wp-prayer-prompts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
 }
-.bsfa-hymn-piano-btn:hover {
-  background: var(--surface-2, #f5f2eb);
-  border-color: var(--accent, #2e6f56);
-}
-.bsfa-hymn-piano-btn.is-playing {
-  background: var(--accent, #2e6f56);
-  color: #fff;
-  border-color: var(--accent, #2e6f56);
-}
-.bsfa-wp-piano-cta {
-  background: var(--surface, #fff);
-  color: var(--text, #1f2421);
-  border-color: var(--border, rgba(0,0,0,0.18));
-}
-.bsfa-wp-piano-cta.is-playing {
-  background: var(--accent, #2e6f56);
-  color: #fff !important;
-  border-color: var(--accent, #2e6f56);
-}
-.bsfa-piano-player {
-  margin-top: 12px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  border: 1.5px solid rgba(45, 90, 76, 0.28);
-  background: var(--bg);
+.bsfa-wp-prompt-chip {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border, rgba(0,0,0,0.12));
+  background: var(--surface, #fff);
 }
-.bsfa-piano-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.bsfa-piano-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.bsfa-piano-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 9px;
-  border-radius: 999px;
-  font-size: 0.74rem;
+.bsfa-wp-prompt-head {
+  font-size: 0.84rem;
   font-weight: 800;
-  background: rgba(45, 90, 76, 0.14);
-  color: #1f4037;
+  color: var(--accent, #2e6f56);
 }
-[data-theme="dark"] .bsfa-piano-badge {
-  background: rgba(168, 224, 204, 0.16);
-  color: #a8e0cc;
+.bsfa-wp-prompt-desc {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--text-muted, #5c635e);
 }
-.bsfa-piano-tune {
-  font-size: 0.76rem;
-  color: var(--text-muted);
-  font-weight: 600;
-}
-.bsfa-piano-progress-track {
-  width: 100%;
-  height: 5px;
-  border-radius: 999px;
-  background: var(--border);
+.bsfa-wp-lords-wrap {
+  margin: 12px 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border, rgba(0,0,0,0.14));
+  background: var(--surface, #fff);
   overflow: hidden;
 }
-.bsfa-piano-progress-fill {
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg, #2d5a4c, #b55239);
-  transition: width 0.25s linear;
-}
-.bsfa-piano-controls {
+.bsfa-wp-lords-toggle {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 8px;
+  padding: 11px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--text, #1f2421);
+  font-size: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: left;
 }
-.bsfa-piano-transport,
-.bsfa-piano-group {
+.bsfa-wp-lords-toggle.is-open {
+  border-bottom: 1px solid var(--border, rgba(0,0,0,0.1));
+  color: var(--accent, #2e6f56);
+}
+.bsfa-wp-lords-body {
+  padding: 12px 16px;
+  background: var(--surface-2, #f8f5ee);
+  font-size: 0.94rem;
+  line-height: 1.7;
+  color: var(--text, #1f2421);
+}
+.bsfa-wp-lords-body p {
+  margin: 0;
+}
+.resume-row-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.resume-row-wrap .resume-card {
+  flex: 1 1 240px;
+  margin-bottom: 0;
+}
+.resume-bible-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  flex-wrap: wrap;
-}
-.bsfa-piano-lbl {
-  font-size: 0.76rem;
-  font-weight: 700;
-  color: var(--text-muted);
-}
-.bsfa-piano-ctrl-btn {
-  padding: 7px 12px;
-  border-radius: 10px;
-  border: 1.5px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 0.82rem;
+  padding: 9px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border, rgba(0,0,0,0.14));
+  background: var(--surface, #fff);
+  color: var(--text, #1f2421);
+  font-size: 0.86rem;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
 }
-.bsfa-piano-ctrl-btn.primary {
-  background: #2d5a4c;
-  border-color: #2d5a4c;
-  color: #fff;
-}
-.bsfa-piano-pill {
-  padding: 5px 9px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 0.78rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-.bsfa-piano-pill.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-}
-.bsfa-piano-key-val {
-  min-width: 34px;
-  text-align: center;
-  font-size: 0.8rem;
-  font-weight: 800;
-  color: var(--text);
+.resume-bible-pill:hover {
+  border-color: var(--accent, #2e6f56);
+  color: var(--accent, #2e6f56);
 }
