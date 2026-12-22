@@ -1,0 +1,17 @@
+{
+  "bookKo": "오바댜",
+  "bookEn": "Obadiah",
+  "bookSlug": "obadiah",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 64,
+    "title": "God, the Lord, a King remaineth",
+    "tune": "REGENT SQUARE",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 64 God, the Lord, a King remaineth accompaniment",
+    "reason": "Proclaims that the kingdom belongs to the Lord, who defends His people and judges pride."
+  },
+  "chapters": {}
+}

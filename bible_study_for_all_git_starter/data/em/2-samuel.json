@@ -1,0 +1,17 @@
+{
+  "bookKo": "사무엘하",
+  "bookEn": "2 Samuel",
+  "bookSlug": "2-samuel",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 34,
+    "title": "The God of Abraham praise",
+    "tune": "LEONI",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 34 The God of Abraham praise accompaniment",
+    "reason": "Praises the covenant God of Abraham and David whose kingdom endures forever."
+  },
+  "chapters": {}
+}

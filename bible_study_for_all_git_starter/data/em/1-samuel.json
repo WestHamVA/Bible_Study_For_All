@@ -1,0 +1,17 @@
+{
+  "bookKo": "사무엘상",
+  "bookEn": "1 Samuel",
+  "bookSlug": "1-samuel",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 38,
+    "title": "Immortal, invisible, God only wise",
+    "tune": "JOANNA (OR ST. DENIO)",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 38 Immortal, invisible, God only wise accompaniment",
+    "reason": "Adores the immortal, invisible King who looks on the heart and raises up His anointed."
+  },
+  "chapters": {}
+}

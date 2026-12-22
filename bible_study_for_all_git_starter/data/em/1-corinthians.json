@@ -1,0 +1,17 @@
+{
+  "bookKo": "고린도전서",
+  "bookEn": "1 Corinthians",
+  "bookSlug": "1-corinthians",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 252,
+    "title": "When I survey the wondrous cross",
+    "tune": "HAMBURG",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 252 When I survey the wondrous cross accompaniment",
+    "reason": "Resolves to know nothing except Jesus Christ and Him crucified, the power of God."
+  },
+  "chapters": {}
+}

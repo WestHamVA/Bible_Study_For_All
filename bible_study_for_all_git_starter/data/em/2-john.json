@@ -1,0 +1,17 @@
+{
+  "bookKo": "요한이서",
+  "bookEn": "2 John",
+  "bookSlug": "2-john",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 642,
+    "title": "Be thou my vision, O Lord of my heart",
+    "tune": "SLANE",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 642 Be thou my vision, O Lord of my heart accompaniment",
+    "reason": "Commits to walking together in truth and love according to Christ's command."
+  },
+  "chapters": {}
+}

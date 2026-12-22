@@ -1,0 +1,17 @@
+{
+  "bookKo": "이사야",
+  "bookEn": "Isaiah",
+  "bookSlug": "isaiah",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 100,
+    "title": "Holy, holy, holy! Lord God Almighty",
+    "tune": "NICAEA",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 100 Holy, holy, holy! Lord God Almighty accompaniment",
+    "reason": "Mirrors Isaiah's throne-room vision of the Lord high and lifted up, surrounded by 'Holy, holy, holy!'"
+  },
+  "chapters": {}
+}

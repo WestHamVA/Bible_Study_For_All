@@ -37,8 +37,9 @@
   let hymnIndexCache = undefined; // undefined = not fetched, null = unavailable
   const hymnBookCache = new Map(); // `${lang}:${slug}` -> object | null
   const hymnYtMapCache = new Map(); // lang -> { hymns: { "305": { ytId, title, channel } } } | null
+  let pdPianoManifestCache = undefined; // undefined = not loaded, null = unavailable
   const YT_ID_RE = /^[A-Za-z0-9_-]{11}$/;
-  const inlineYtState = { studyOpenId: null, studyMode: null, worshipOpenId: null, worshipMode: null };
+  const inlineYtState = { studyOpenId: null, studyMode: null, worshipOpenId: null, worshipMode: null, studyPianoOpen: false, worshipPianoOpen: false };
 
   // Phase 1 AudioBus: mutually exclusive playback between Bible TTS and inline YouTube hymn player
   const BSFA_AudioBus = window.BSFA_AudioBus || {
@@ -62,9 +63,140 @@
     }
   };
   window.BSFA_AudioBus = BSFA_AudioBus;
+  BSFA_AudioBus.stopAllPiano = function() {
+    try { if (window.BSFA_PianoSynth) window.BSFA_PianoSynth.stop(); } catch (_) {}
+  };
   window.addEventListener('bsfa:tts-start', () => {
     BSFA_AudioBus.stopAllYoutube();
+    BSFA_AudioBus.stopAllPiano();
   });
+  window.addEventListener('bsfa:piano-start', () => {
+    BSFA_AudioBus.stopAllYoutube();
+    inlineYtState.studyOpenId = null;
+    inlineYtState.studyMode = null;
+    inlineYtState.worshipOpenId = null;
+    inlineYtState.worshipMode = null;
+  });
+
+  async function loadPdPianoManifest() {
+    if (pdPianoManifestCache !== undefined) return pdPianoManifestCache;
+    try {
+      const res = await fetch('./data/hymns/pd_piano_manifest.json', { cache: 'no-cache' });
+      if (!res.ok) {
+        pdPianoManifestCache = null;
+        return null;
+      }
+      const data = await res.json();
+      pdPianoManifestCache = (data && Array.isArray(data.hymns)) ? data : null;
+      return pdPianoManifestCache;
+    } catch (_) {
+      pdPianoManifestCache = null;
+      return null;
+    }
+  }
+
+  function resolvePdPianoTrack(hymn, lang) {
+    if (!hymn || !hymn.number || !pdPianoManifestCache || !Array.isArray(pdPianoManifestCache.hymns)) return null;
+    const num = Number(hymn.number);
+    if (!Number.isFinite(num) || num <= 0) return null;
+    const keyField = lang === 'em' ? 'emNumber' : 'kmNumber';
+    return pdPianoManifestCache.hymns.find((item) => Number(item[keyField]) === num) || null;
+  }
+
+  function buildInlinePianoPlayerHtml(pdEntry, isKo, scope) {
+    if (!pdEntry || !window.BSFA_PianoSynth) return '';
+    const st = window.BSFA_PianoSynth.getState();
+    const isThis = st.hymnId === pdEntry.id;
+    const isPlaying = isThis && st.playing && !st.paused;
+    const isPaused = isThis && st.playing && st.paused;
+    const tempo = st.tempoMult || 1.0;
+    const tr = st.transpose || 0;
+    const pct = isThis ? st.progressPct : 0;
+    const keyText = tr === 0 ? (isKo ? '원키' : 'Orig') : (tr > 0 ? `+${tr}` : `${tr}`);
+    return `
+      <div class="bsfa-piano-player" data-bsfa-piano-scope="${scope}" data-bsfa-piano-id="${esc(pdEntry.id)}">
+        <div class="bsfa-piano-top">
+          <div class="bsfa-piano-meta">
+            <span class="bsfa-piano-badge">🎼 ${isKo ? '무광고 · 오프라인 피아노' : 'Ad-Free · Offline Piano'}</span>
+            <span class="bsfa-piano-tune">${esc(pdEntry.tune || '')} · ${esc(pdEntry.keyLabel || '')}</span>
+          </div>
+          <button type="button" class="bsfa-yt-close-btn" data-bsfa-piano-close="${scope}">${isKo ? '닫기 ✕' : 'Close ✕'}</button>
+        </div>
+        <div class="bsfa-piano-progress-track" aria-hidden="true"><div class="bsfa-piano-progress-fill" style="width:${pct}%;"></div></div>
+        <div class="bsfa-piano-controls">
+          <div class="bsfa-piano-transport">
+            <button type="button" class="bsfa-piano-ctrl-btn primary" data-bsfa-piano-toggle="${scope}">
+              ${isPlaying ? (isKo ? '⏸ 일시정지' : '⏸ Pause') : (isPaused ? (isKo ? '▶ 이어 듣기' : '▶ Resume') : (isKo ? '▶ 반주 재생' : '▶ Play'))}
+            </button>
+            <button type="button" class="bsfa-piano-ctrl-btn" data-bsfa-piano-stop="${scope}">⏹ ${isKo ? '정지' : 'Stop'}</button>
+          </div>
+          <div class="bsfa-piano-group" role="group" aria-label="${isKo ? '속도' : 'Tempo'}">
+            <span class="bsfa-piano-lbl">${isKo ? '속도' : 'Tempo'}</span>
+            <button type="button" class="bsfa-piano-pill${tempo < 0.92 ? ' active' : ''}" data-bsfa-piano-tempo="0.85">${isKo ? '느리게' : 'Slow'}</button>
+            <button type="button" class="bsfa-piano-pill${tempo >= 0.92 && tempo <= 1.08 ? ' active' : ''}" data-bsfa-piano-tempo="1.0">${isKo ? '보통' : 'Normal'}</button>
+            <button type="button" class="bsfa-piano-pill${tempo > 1.08 ? ' active' : ''}" data-bsfa-piano-tempo="1.15">${isKo ? '빠르게' : 'Fast'}</button>
+          </div>
+          <div class="bsfa-piano-group" role="group" aria-label="${isKo ? '조옮김' : 'Key'}">
+            <span class="bsfa-piano-lbl">${isKo ? '조옮김' : 'Key'}</span>
+            <button type="button" class="bsfa-piano-pill" data-bsfa-piano-tr="-1" aria-label="Lower key">−</button>
+            <span class="bsfa-piano-key-val">${esc(keyText)}</span>
+            <button type="button" class="bsfa-piano-pill" data-bsfa-piano-tr="1" aria-label="Raise key">+</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function wireInlinePianoControls(container, pdEntry, scope, onRerender) {
+    if (!container || !pdEntry || !window.BSFA_PianoSynth) return;
+    const sf3Url = (pdPianoManifestCache && pdPianoManifestCache.soundfontUrl) || window.BSFA_PIANO_SF3_URL || '';
+    container.querySelector(`[data-bsfa-piano-toggle="${scope}"]`)?.addEventListener('click', () => {
+      const st = window.BSFA_PianoSynth.getState();
+      if (st.hymnId === pdEntry.id && st.playing && !st.paused) {
+        window.BSFA_PianoSynth.pause();
+      } else if (st.hymnId === pdEntry.id && st.playing && st.paused) {
+        window.BSFA_PianoSynth.resume();
+      } else {
+        window.BSFA_PianoSynth.play(pdEntry, sf3Url);
+      }
+      onRerender();
+    });
+    container.querySelector(`[data-bsfa-piano-stop="${scope}"]`)?.addEventListener('click', () => {
+      window.BSFA_PianoSynth.stop();
+      onRerender();
+    });
+    container.querySelector(`[data-bsfa-piano-close="${scope}"]`)?.addEventListener('click', () => {
+      window.BSFA_PianoSynth.stop();
+      if (scope === 'study') inlineYtState.studyPianoOpen = false;
+      else inlineYtState.worshipPianoOpen = false;
+      onRerender();
+    });
+    container.querySelectorAll('[data-bsfa-piano-tempo]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        window.BSFA_PianoSynth.setTempo(Number(btn.dataset.bsfaPianoTempo) || 1.0);
+        onRerender();
+      });
+    });
+    container.querySelectorAll('[data-bsfa-piano-tr]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const delta = Number(btn.dataset.bsfaPianoTr) || 0;
+        const cur = window.BSFA_PianoSynth.getState().transpose || 0;
+        window.BSFA_PianoSynth.setTranspose(cur + delta);
+        onRerender();
+      });
+    });
+  }
+
+  if (window.BSFA_PianoSynth && typeof window.BSFA_PianoSynth.subscribe === 'function') {
+    window.BSFA_PianoSynth.subscribe((snap) => {
+      document.querySelectorAll('.bsfa-piano-player').forEach((box) => {
+        const fill = box.querySelector('.bsfa-piano-progress-fill');
+        if (fill && box.dataset.bsfaPianoId === snap.hymnId) {
+          fill.style.width = `${snap.progressPct}%`;
+        }
+      });
+    });
+  }
 
   async function loadHymnYtMap(lang) {
     const key = lang === 'em' ? 'em' : 'km';
@@ -388,6 +520,8 @@
       const active = options[activeIdx] || resolved.primary;
       const badge = formatHymnBadge(active, lang);
       const tracks = resolveHymnTracks(active, lang);
+      const pdPiano = resolvePdPianoTrack(active, lang);
+      const studyPianoOpen = Boolean(pdPiano && inlineYtState.studyPianoOpen);
       const activePlayId = inlineYtState.studyMode === 'vocal'
         ? (tracks.vocal && inlineYtState.studyOpenId === tracks.vocal ? tracks.vocal : null)
         : (inlineYtState.studyMode === 'inst' && tracks.inst && inlineYtState.studyOpenId === tracks.inst ? tracks.inst : null);
@@ -432,9 +566,16 @@
               ` : `
                 <a class="bsfa-hymn-yt-link-sec" href="${esc(instFallbackUrl)}" target="_blank" rel="noopener noreferrer">🎹 ${isKo ? '반주 (MR) ↗' : 'Instrumental ↗'}</a>
               `}
+              ${pdPiano ? `
+                <button type="button" class="bsfa-hymn-inline-btn bsfa-hymn-piano-btn${studyPianoOpen ? ' is-playing' : ''}" data-bsfa-study-piano="1" aria-expanded="${studyPianoOpen}">
+                  <span aria-hidden="true">${studyPianoOpen ? '⏹' : '🎼'}</span>
+                  <span>${studyPianoOpen ? (isKo ? '닫기' : 'Close') : (isKo ? '피아노 (무광고)' : 'Offline Piano')}</span>
+                </button>
+              ` : ''}
             </div>
           </div>
           ${activePlayId ? buildInlineYtPlayerHtml(activePlayId, active.title || 'Hymn', isKo, 'data-bsfa-yt-study-close') : ''}
+          ${studyPianoOpen ? buildInlinePianoPlayerHtml(pdPiano, isKo, 'study') : ''}
           ${options.length > 1 ? `
             <div class="bsfa-hymn-alts" role="group" aria-label="${isKo ? '다른 추천 찬송' : 'Alternate Hymns'}">
               ${options.map((opt, idx) => `
@@ -482,6 +623,9 @@
         } else {
           BSFA_AudioBus.stopTtsBeforeHymn();
           BSFA_AudioBus.stopAllYoutube();
+          BSFA_AudioBus.stopAllPiano();
+          inlineYtState.studyPianoOpen = false;
+          inlineYtState.worshipPianoOpen = false;
           inlineYtState.worshipOpenId = null;
           inlineYtState.worshipMode = null;
           inlineYtState.studyOpenId = vid;
@@ -496,6 +640,29 @@
       inlineYtState.studyMode = null;
       renderOpeningHymnCard();
     });
+    card.querySelector('[data-bsfa-study-piano]')?.addEventListener('click', () => {
+      const active = currentHymnState.resolved?.options?.[currentHymnState.selectedIdx] || currentHymnState.resolved?.primary;
+      const pd = resolvePdPianoTrack(active, currentHymnState.lang);
+      if (!pd || !window.BSFA_PianoSynth) return;
+      if (inlineYtState.studyPianoOpen) {
+        window.BSFA_PianoSynth.stop();
+        inlineYtState.studyPianoOpen = false;
+      } else {
+        BSFA_AudioBus.stopAllYoutube();
+        inlineYtState.studyOpenId = null;
+        inlineYtState.studyMode = null;
+        inlineYtState.worshipPianoOpen = false;
+        inlineYtState.studyPianoOpen = true;
+        const sf3Url = (pdPianoManifestCache && pdPianoManifestCache.soundfontUrl) || window.BSFA_PIANO_SF3_URL || '';
+        window.BSFA_PianoSynth.play(pd, sf3Url);
+      }
+      renderOpeningHymnCard();
+    });
+    if (inlineYtState.studyPianoOpen) {
+      const active = currentHymnState.resolved?.options?.[currentHymnState.selectedIdx] || currentHymnState.resolved?.primary;
+      const pd = resolvePdPianoTrack(active, currentHymnState.lang);
+      wireInlinePianoControls(card, pd, 'study', renderOpeningHymnCard);
+    }
 
     const emInput = card.querySelector('#bsfa-hymn-em-input');
     const emGo = card.querySelector('#bsfa-hymn-em-go');
@@ -525,7 +692,10 @@
     BSFA_AudioBus.stopAllYoutube();
     inlineYtState.studyOpenId = null;
     inlineYtState.worshipOpenId = null;
-    const [bookData] = await Promise.all([loadBookHymns(lang, slug), loadHymnYtMap(lang)]);
+    BSFA_AudioBus.stopAllPiano();
+    inlineYtState.studyPianoOpen = false;
+    inlineYtState.worshipPianoOpen = false;
+    const [bookData] = await Promise.all([loadBookHymns(lang, slug), loadHymnYtMap(lang), loadPdPianoManifest()]);
     // Ensure user hasn't navigated to a different study while fetching
     if (!state.currentStudy || state.currentStudy.id !== study.id) return;
     currentHymnState.resolved = resolveStudyHymns(bookData, study, lang);
@@ -1036,6 +1206,8 @@
       const active = resolved?.primary || resolved?.options?.[0] || defaultRecommended;
       const badge = formatHymnBadge(active, lang);
       const wpTracks = resolveHymnTracks(active, lang);
+      const wpPdPiano = resolvePdPianoTrack(active, lang);
+      const wpPianoOpen = Boolean(wpPdPiano && inlineYtState.worshipPianoOpen);
       const wpPlayId = inlineYtState.worshipMode === 'vocal'
         ? (wpTracks.vocal && inlineYtState.worshipOpenId === wpTracks.vocal ? wpTracks.vocal : null)
         : (inlineYtState.worshipMode === 'inst' && wpTracks.inst && inlineYtState.worshipOpenId === wpTracks.inst ? wpTracks.inst : null);
@@ -1068,8 +1240,14 @@
             ` : `
               <a class="bsfa-wp-secondary-cta" href="${esc(wpInstFallback)}" target="_blank" rel="noopener noreferrer">🎹 ${isKo ? '반주 (MR) ↗' : 'Instrumental ↗'}</a>
             `}
+            ${wpPdPiano ? `
+              <button type="button" class="bsfa-wp-secondary-cta bsfa-wp-piano-cta${wpPianoOpen ? ' is-playing' : ''}" data-bsfa-wp-piano="1" aria-expanded="${wpPianoOpen}">
+                ${wpPianoOpen ? (isKo ? '⏹ 닫기' : '⏹ Close') : (isKo ? '🎼 피아노 (무광고)' : '🎼 Offline Piano')}
+              </button>
+            ` : ''}
           </div>
           ${wpPlayId ? buildInlineYtPlayerHtml(wpPlayId, active.title || 'Hymn', isKo, 'data-bsfa-yt-wp-close') : ''}
+          ${wpPianoOpen ? buildInlinePianoPlayerHtml(wpPdPiano, isKo, 'worship') : ''}
         </div>
       `;
 
@@ -1085,6 +1263,9 @@
           } else {
             BSFA_AudioBus.stopTtsBeforeHymn();
             BSFA_AudioBus.stopAllYoutube();
+            BSFA_AudioBus.stopAllPiano();
+            inlineYtState.studyPianoOpen = false;
+            inlineYtState.worshipPianoOpen = false;
             inlineYtState.studyOpenId = null;
             inlineYtState.studyMode = null;
             inlineYtState.worshipOpenId = vid;
@@ -1099,6 +1280,25 @@
         inlineYtState.worshipMode = null;
         renderWorshipStep();
       });
+      body.querySelector('[data-bsfa-wp-piano]')?.addEventListener('click', () => {
+        if (!wpPdPiano || !window.BSFA_PianoSynth) return;
+        if (inlineYtState.worshipPianoOpen) {
+          window.BSFA_PianoSynth.stop();
+          inlineYtState.worshipPianoOpen = false;
+        } else {
+          BSFA_AudioBus.stopAllYoutube();
+          inlineYtState.worshipOpenId = null;
+          inlineYtState.worshipMode = null;
+          inlineYtState.studyPianoOpen = false;
+          inlineYtState.worshipPianoOpen = true;
+          const sf3Url = (pdPianoManifestCache && pdPianoManifestCache.soundfontUrl) || window.BSFA_PIANO_SF3_URL || '';
+          window.BSFA_PianoSynth.play(wpPdPiano, sf3Url);
+        }
+        renderWorshipStep();
+      });
+      if (wpPianoOpen) {
+        wireInlinePianoControls(body, wpPdPiano, 'worship', renderWorshipStep);
+      }
     } else if (step === 1) {
       const tup = getStudyPassageTuple(study);
       const bookOrder = Number(study?.bookOrder) || tup[0] || 1;

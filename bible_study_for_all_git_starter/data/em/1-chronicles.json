@@ -1,0 +1,17 @@
+{
+  "bookKo": "역대상",
+  "bookEn": "1 Chronicles",
+  "bookSlug": "1-chronicles",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 1,
+    "title": "All people that on earth do dwell",
+    "tune": "OLD HUNDREDTH",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 1 All people that on earth do dwell accompaniment",
+    "reason": "Calls all the earth to gather in joyful, reverent worship before the Lord."
+  },
+  "chapters": {}
+}

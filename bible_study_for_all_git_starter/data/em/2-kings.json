@@ -1,0 +1,17 @@
+{
+  "bookKo": "열왕기하",
+  "bookEn": "2 Kings",
+  "bookSlug": "2-kings",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 92,
+    "title": "A mighty fortress is our God",
+    "tune": "EIN FESTE BURG",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 92 A mighty fortress is our God accompaniment",
+    "reason": "Rests in God's unshakeable faithfulness even when earthly kingdoms falter."
+  },
+  "chapters": {}
+}

@@ -1,0 +1,17 @@
+{
+  "bookKo": "마가복음",
+  "bookEn": "Mark",
+  "bookSlug": "mark",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 252,
+    "title": "When I survey the wondrous cross",
+    "tune": "HAMBURG",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 252 When I survey the wondrous cross accompaniment",
+    "reason": "Beholds the Servant-King who came not to be served, but to give His life as a ransom."
+  },
+  "chapters": {}
+}

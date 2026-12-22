@@ -1,0 +1,17 @@
+{
+  "bookKo": "아모스",
+  "bookEn": "Amos",
+  "bookSlug": "amos",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 2,
+    "title": "O Worship the King all glorious above",
+    "tune": "LYONS",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 2 O Worship the King all glorious above accompaniment",
+    "reason": "Reveres the righteous King who calls His people to true justice and sincere worship."
+  },
+  "chapters": {}
+}

@@ -1,0 +1,17 @@
+{
+  "bookKo": "야고보서",
+  "bookEn": "James",
+  "bookSlug": "james",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 672,
+    "title": "When we walk with the Lord",
+    "tune": "TRUST AND OBEY",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 672 When we walk with the Lord accompaniment",
+    "reason": "Calls us to living faith expressed in humble obedience and trust in the Lord."
+  },
+  "chapters": {}
+}

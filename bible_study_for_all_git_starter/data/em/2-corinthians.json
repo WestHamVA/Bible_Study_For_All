@@ -1,0 +1,17 @@
+{
+  "bookKo": "고린도후서",
+  "bookEn": "2 Corinthians",
+  "bookSlug": "2-corinthians",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 94,
+    "title": "How firm a foundation, you saints of the Lord",
+    "tune": "FOUNDATION",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 94 How firm a foundation, you saints of the Lord accompaniment",
+    "reason": "Rests in God's sufficient grace made perfect in our weakness."
+  },
+  "chapters": {}
+}

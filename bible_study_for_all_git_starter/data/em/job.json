@@ -1,0 +1,17 @@
+{
+  "bookKo": "욥기",
+  "bookEn": "Job",
+  "bookSlug": "job",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 691,
+    "title": "When peace, like a river, attendeth my way",
+    "tune": "VILLE DU HAVRE",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 691 When peace, like a river, attendeth my way accompaniment",
+    "reason": "Confesses peace in the sovereign Lord even amid deep suffering and unanswered questions."
+  },
+  "chapters": {}
+}

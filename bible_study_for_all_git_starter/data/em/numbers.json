@@ -1,0 +1,17 @@
+{
+  "bookKo": "민수기",
+  "bookEn": "Numbers",
+  "bookSlug": "numbers",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 600,
+    "title": "He leadeth me: O blessed thought!",
+    "tune": "HE LEADETH ME",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 600 He leadeth me: O blessed thought! accompaniment",
+    "reason": "Trusts the Lord's sovereign leading through wilderness testing toward the promised inheritance."
+  },
+  "chapters": {}
+}

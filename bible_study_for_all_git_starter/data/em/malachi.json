@@ -1,0 +1,17 @@
+{
+  "bookKo": "말라기",
+  "bookEn": "Malachi",
+  "bookSlug": "malachi",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 53,
+    "title": "Praise to the Lord, the Almighty, the King of creation",
+    "tune": "LOBE DEN HERREN",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 53 Praise to the Lord, the Almighty, the King of creation accompaniment",
+    "reason": "Honors the unchanging Lord as we await the rising of the Sun of Righteousness."
+  },
+  "chapters": {}
+}

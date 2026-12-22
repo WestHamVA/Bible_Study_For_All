@@ -1,0 +1,17 @@
+{
+  "bookKo": "에스더",
+  "bookEn": "Esther",
+  "bookSlug": "esther",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 689,
+    "title": "Be still, my soul; the Lord is on your side",
+    "tune": "FINLANDIA",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 689 Be still, my soul; the Lord is on your side accompaniment",
+    "reason": "Rests in God's unseen providence working all things together for the deliverance of His people."
+  },
+  "chapters": {}
+}

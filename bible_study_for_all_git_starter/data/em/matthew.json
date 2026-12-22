@@ -1,0 +1,17 @@
+{
+  "bookKo": "마태복음",
+  "bookEn": "Matthew",
+  "bookSlug": "matthew",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 295,
+    "title": "Crown him with many crowns",
+    "tune": "DIADEMATA",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 295 Crown him with many crowns accompaniment",
+    "reason": "Hails Jesus Christ as the promised Messiah and King of Kings with all authority."
+  },
+  "chapters": {}
+}

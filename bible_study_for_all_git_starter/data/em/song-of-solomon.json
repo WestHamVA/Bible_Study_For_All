@@ -1,0 +1,17 @@
+{
+  "bookKo": "아가",
+  "bookEn": "Song of Solomon",
+  "bookSlug": "song-of-solomon",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 535,
+    "title": "O the deep, deep love of Jesus",
+    "tune": "EBENEZER (OR TON-Y-BOTEL)",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 535 O the deep, deep love of Jesus accompaniment",
+    "reason": "Marvels at the deep, unfailing love of Christ the Bridegroom for His people."
+  },
+  "chapters": {}
+}

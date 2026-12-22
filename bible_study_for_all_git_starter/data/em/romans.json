@@ -1,0 +1,17 @@
+{
+  "bookKo": "로마서",
+  "bookEn": "Romans",
+  "bookSlug": "romans",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 460,
+    "title": "Amazing grace!– how sweet the sound",
+    "tune": "AMAZING GRACE",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 460 Amazing grace!– how sweet the sound accompaniment",
+    "reason": "Exults in justification by grace alone through faith alone in Jesus Christ."
+  },
+  "chapters": {}
+}

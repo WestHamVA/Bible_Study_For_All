@@ -1,0 +1,17 @@
+{
+  "bookKo": "디모데전서",
+  "bookEn": "1 Timothy",
+  "bookSlug": "1-timothy",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 38,
+    "title": "Immortal, invisible, God only wise",
+    "tune": "JOANNA (OR ST. DENIO)",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 38 Immortal, invisible, God only wise accompaniment",
+    "reason": "Echoes Paul's doxology in 1 Timothy 1:17 to the King of the ages, immortal and invisible."
+  },
+  "chapters": {}
+}

@@ -1,0 +1,17 @@
+{
+  "bookKo": "요엘",
+  "bookEn": "Joel",
+  "bookSlug": "joel",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 332,
+    "title": "Come Holy Spirit, heav'nly Dove",
+    "tune": "ST. AGNES",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 332 Come Holy Spirit, heav'nly Dove accompaniment",
+    "reason": "Calls upon the Lord who pours out His Spirit and restores the years the locust has eaten."
+  },
+  "chapters": {}
+}

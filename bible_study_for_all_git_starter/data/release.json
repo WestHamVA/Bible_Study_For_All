@@ -1,25 +1,21 @@
 {
-  "version": "0.0.5",
-  "userFacing": false,
-  "releaseDate": "2026-12-18",
-  "releasedAt": "2026-12-18",
-  "titleKo": "v0.0.5 업데이트 — 통합 검색, 가정예배 모드, 66권 추천 찬송 & Q.T. 공유 개선",
-  "titleEn": "v0.0.5 Update — Global Search, Family Worship Mode, Opening Hymns & Q.T. Sharing",
-  "messageKo": "상단 통합 검색(Cmd/Ctrl+K)으로 공과·성경·내 노트를 한 번에 찾고, 4단계 가정예배 모드와 말씀별 추천 찬송을 바로 이용해 보세요. Q.T. 노트 합치기 공유와 ESV 정책 준수도 함께 강화되었습니다.",
-  "messageEn": "Search studies, Bible passages, and notes from anywhere (Cmd/Ctrl+K), lead family worship with the 4-step Presenter Mode and Opening Hymn recommendations, and enjoy combined Q.T. note sharing & hardened ESV compliance.",
+  "version": "0.0.6",
+  "userFacing": true,
+  "releaseDate": "2026-12-21",
+  "releasedAt": "2026-12-21",
+  "titleKo": "v0.0.6 업데이트 — 무광고 오프라인 피아노 반주, 찬송가 음원 정제 & 영어(EM) 여는 찬송",
+  "titleEn": "v0.0.6 Update — Ad-Free Offline Piano Accompaniment, Clean Hymn Audio & EM Opening Hymns",
+  "messageKo": "퍼블릭 도메인 찬송가를 광고 없이 오프라인에서도 속도·조옮김 조절과 함께 피아노 반주로 부를 수 있습니다. 645장 찬송가 보컬·MR 음원도 전곡 정제되었습니다.",
+  "messageEn": "Sing Public-Domain hymns ad-free and offline with built-in piano accompaniment, senior-friendly tempo & key transpose controls, plus refined 645-hymn audio and EM Opening Hymns.",
   "highlightsKo": [
-    "🔍 통합 검색 (Cmd/Ctrl+K): 상단 검색 버튼으로 공과, 성경 구절 바로 이동(예: 롬 8:28), 내 노트를 한 번에 검색합니다.",
-    "👨‍👩‍👧‍👦 가정예배 모드: 찬송 → 말씀 읽기 → 나눔 & 질문 → 기도의 4단계 집중 화면과 큰 글씨(A+) 토글을 제공합니다.",
-    "🎵 66권 여는 찬송 추천: 각 말씀 본문에 어울리는 새찬송가·통일찬송가 추천과 1탭 YouTube 반주 검색을 제공합니다.",
-    "✨ Q.T. 노트 하나로 합쳐서 공유 & 개별 노트 요약 공유: 여러 공과에 나눠 적은 오늘의 Q.T. 노트를 하나로 합쳐 공유하고, 개별 노트 공유 시 '본문의 위치' 요약을 함께 담습니다.",
-    "🛡️ ESV 저작권 정책(Crossway) 준수 강화: 단장 성경/학개 2장 50% 표시 제한, 24시간 클라이언트 캐시 제한, 다절 복사 출처 표기, ESV AI 음성 제외를 적용했습니다."
+    "🎼 무광고 오프라인 피아노 반주 (Phase 2): 저작권 검증 완료 퍼블릭 도메인 찬송가(393장, 305장, 1장, 8장, 478장 등)에 속도(느리게/보통/빠르게) 및 조옮김(-3~+3) 지원 내장 피아노 반주를 제공합니다.",
+    "🎤 645장 찬송가 보컬·반주(MR) 100% 정제: 숏츠·1시간 반복·모음 영상을 전곡 정규 찬양으로 교체하고, 645장 순수 반주(MR)를 완벽히 분리했습니다.",
+    "🎵 영어(EM) 여는 찬송 지원 준비: Trinity Hymnal 1990 기반 EM 여는 찬송 및 자동 동기화 파이프라인을 확장했습니다."
   ],
   "highlightsEn": [
-    "🔍 Global Search (Cmd/Ctrl+K): Search studies, jump straight to Bible passages (e.g., Rom 8:28), and find your saved notes from one modal.",
-    "👨‍👩‍👧‍👦 Family Worship Presenter Mode: Distraction-free 4-step flow (Hymn → Scripture → Discussion → Prayer) with large-text toggle (A+) and opt-in Leader's Commentary.",
-    "🎵 66-Book Opening Hymn Recommendations: Passage-matched hymn recommendations with 1-tap YouTube instrumental search.",
-    "✨ Combined Daily Q.T. & Summary Note Sharing: Merge multi-study daily Q.T. notes into one reflection when sharing, and include passage summaries on individual shares.",
-    "🛡️ Crossway ESV Compliance Hardening: Enforced <50% single-chapter/Haggai 2 display caps, 24h client cache cap, multi-verse ESV attribution, and excluded ESV from Cloud AI TTS."
+    "🎼 Ad-Free Offline Piano Accompaniment (Phase 2): Built-in offline piano with tempo (Slow/Normal/Fast) and key transpose (-3 to +3) controls for dual-verified Public-Domain hymns.",
+    "🎤 100% Clean 645-Hymn Vocal & Pure MR Catalog: Replaced Shorts/compilations/1-hour loops with full single-hymn recordings and pure instrumental MR tracks.",
+    "🎵 English (EM) Opening Hymns Ready: Expanded Trinity Hymnal 1990 opening hymn & dual-track sync pipeline."
   ],
   "changesKo": [
     "상단 통합 검색(#bsfa-global-search-modal, Cmd/Ctrl+K) 및 한/영 성경 구절 파서를 추가했습니다.",

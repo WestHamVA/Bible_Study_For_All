@@ -1,0 +1,17 @@
+{
+  "bookKo": "전도서",
+  "bookEn": "Ecclesiastes",
+  "bookSlug": "ecclesiastes",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 402,
+    "title": "Abide with me: fast falls the eventide",
+    "tune": "EVENTIDE (MONK)",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 402 Abide with me: fast falls the eventide accompaniment",
+    "reason": "Looks past fleeting earthly vanity to the unchanging presence of the eternal Lord."
+  },
+  "chapters": {}
+}

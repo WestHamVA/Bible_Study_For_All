@@ -1,0 +1,17 @@
+{
+  "bookKo": "요나",
+  "bookEn": "Jonah",
+  "bookSlug": "jonah",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 460,
+    "title": "Amazing grace!– how sweet the sound",
+    "tune": "AMAZING GRACE",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 460 Amazing grace!– how sweet the sound accompaniment",
+    "reason": "Celebrates the astonishing mercy of God who saves both wayward prophets and repentant nations."
+  },
+  "chapters": {}
+}

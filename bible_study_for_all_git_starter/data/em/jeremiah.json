@@ -1,0 +1,17 @@
+{
+  "bookKo": "예레미야",
+  "bookEn": "Jeremiah",
+  "bookSlug": "jeremiah",
+  "edition": "Trinity Hymnal (Rev. ed., 1990)",
+  "bookHymn": {
+    "chapter": 32,
+    "title": "Great is thy faithfulness, O God my Father",
+    "tune": "FAITHFULNESS",
+    "oldChapter": null,
+    "categoryKo": null,
+    "categoryEn": "Trinity Hymnal 1990",
+    "youtubeQuery": "Trinity Hymnal 32 Great is thy faithfulness, O God my Father accompaniment",
+    "reason": "Clings to the Lord's mercies that are new every morning even in seasons of lament."
+  },
+  "chapters": {}
+}
