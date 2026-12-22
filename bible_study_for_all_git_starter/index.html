@@ -318,9 +318,6 @@
       <div class="reader-container">
         <div class="reader-top-nav" id="reader-top-nav">
           <button type="button" class="reader-top-nav-btn" id="reader-top-prev" aria-label="Previous Passage">‹ <span id="lbl-top-prev">이전 말씀</span></button>
-          <button type="button" class="bsfa-worship-trigger-btn" id="btn-worship-mode" aria-label="Family Worship Mode">
-            <span aria-hidden="true">👨‍👩‍👧‍👦</span><span id="lbl-worship-mode">가정예배</span>
-          </button>
           <button type="button" class="reader-top-nav-btn" id="reader-top-next" aria-label="Next Passage"><span id="lbl-top-next">다음 말씀</span> ›</button>
         </div>
         <div class="breadcrumb hidden" style="margin-bottom:8px;" aria-hidden="true">
@@ -330,6 +327,15 @@
           <div class="reader-kicker" id="reader-kicker"></div>
           <h1 class="reader-title" id="reader-title"></h1>
           <p class="reader-subtitle hidden" id="reader-subtitle"></p>
+          <div class="bsfa-worship-launch-row">
+            <button type="button" class="bsfa-worship-trigger-btn" id="btn-worship-mode" aria-label="Start Family Worship Mode">
+              <span class="bsfa-wp-launch-left">
+                <svg class="bsfa-wp-launch-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+                <span id="lbl-worship-mode">가정예배 시작</span>
+              </span>
+              <span class="bsfa-wp-launch-meta" id="lbl-worship-meta">4단계 →</span>
+            </button>
+          </div>
         </div>
         <div id="qt-stepper-bar" class="qt-stepper-bar hidden"></div>
         <article class="reader-body" id="reader-body"></article>

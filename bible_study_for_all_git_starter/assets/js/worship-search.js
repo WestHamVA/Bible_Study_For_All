@@ -898,9 +898,11 @@
   function syncWorshipTriggerLabel() {
     const isKo = isKoLang();
     const lbl = document.getElementById('lbl-worship-mode');
+    const meta = document.getElementById('lbl-worship-meta');
     const btn = document.getElementById('btn-worship-mode');
-    if (lbl) lbl.textContent = isKo ? '가정예배' : 'Worship Mode';
-    if (btn) btn.title = isKo ? '가정예배 진행 모드' : 'Family Worship Presenter Mode';
+    if (lbl) lbl.textContent = isKo ? '가정예배 시작' : 'Start Worship';
+    if (meta) meta.textContent = isKo ? '4단계 →' : '4 steps →';
+    if (btn) btn.title = isKo ? '찬송·말씀·나눔·기도 4단계 가정예배 시작' : 'Launch 4-step guided Family Worship';
   }
 
   function extractStudyContentForWorship() {
