@@ -92,6 +92,7 @@
 
     function saveNotesV2(v2) {
       try { localStorage.setItem(NOTES_V2_KEY, JSON.stringify(v2)); } catch (_) {}
+      try { window.dispatchEvent(new CustomEvent('bsfa:noteschange')); } catch (_) {}
     }
 
     // Compatibility facade so all existing callers (Q.T. completion, Share, etc.) read/write seamlessly
@@ -486,9 +487,9 @@
       const setT = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
       setT('lbl-dock-notes', isKo ? '노트' : 'Notes');
       setT('lbl-notes-heading', isKo ? '묵상 노트' : 'Study Notes');
-      setT('tab-notes-passage', isKo ? '✏️ 지금 쓰기' : '✏️ Write');
+      setT('tab-notes-passage', isKo ? '작성' : 'Write');
       setT('tab-notes-qt', isKo ? 'Q.T. 기록' : 'Q.T. Log');
-      setT('tab-notes-all', isKo ? '🗂️ 내 노트함' : '🗂️ Archive');
+      setT('tab-notes-all', isKo ? '전체 노트' : 'Archive');
       setT('lbl-notes-foot-hint', isKo ? '이 기기에 자동 저장됩니다' : 'Auto-saved on this device');
       setT('btn-notes-copy-all', isKo ? '전체 복사' : 'Copy All');
       setT('btn-notes-export', isKo ? '전체 다운로드' : 'Download All');

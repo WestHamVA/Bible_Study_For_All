@@ -149,4 +149,53 @@
     window.addEventListener('load', () => setTimeout(() => sendTelemetryPing(), 1200), { once: true });
   }
   window.addEventListener('popstate', () => setTimeout(() => sendTelemetryPing(), 300));
+
+  // v0.1.3+ Zero-PII Foreground On-Screen Time Tracker (flushes on tab hide / pagehide)
+  let visibleSince = (typeof document !== 'undefined' && document.visibilityState === 'visible') ? Date.now() : 0;
+  let accumulatedMs = 0;
+
+  function flushOnscreenTime() {
+    try {
+      if (visibleSince > 0) {
+        accumulatedMs += Math.max(0, Date.now() - visibleSince);
+        visibleSince = 0;
+      }
+      const activeSec = Math.min(3600, Math.round(accumulatedMs / 1000));
+      if (activeSec < 5) return;
+      accumulatedMs = 0;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      if (typeof location !== 'undefined' && isLocalHost(location.hostname)) return;
+
+      const payload = JSON.stringify({
+        device_id: getOrCreateDeviceId(),
+        device_type: detectDeviceType(navigator.userAgent, window.innerWidth, navigator.maxTouchPoints),
+        lang: (typeof state !== 'undefined' && state && state.lang === 'em') ? 'em' : 'km',
+        route: normalizeRoute(location.pathname, location.search),
+        event: 'engagement',
+        active_sec: activeSec
+      });
+
+      if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+        const blob = new Blob([payload], { type: 'application/json' });
+        navigator.sendBeacon(DEFAULT_PING_ENDPOINT, blob);
+      } else if (typeof fetch === 'function') {
+        fetch(DEFAULT_PING_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+          keepalive: true,
+          mode: 'cors'
+        }).catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      visibleSince = Date.now();
+    } else {
+      flushOnscreenTime();
+    }
+  });
+  window.addEventListener('pagehide', flushOnscreenTime);
 })();
