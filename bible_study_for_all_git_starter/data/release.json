@@ -1,40 +1,44 @@
 {
-  "version": "0.0.7",
+  "version": "0.1.0",
   "userFacing": true,
   "releaseDate": "2026-12-22",
   "releasedAt": "2026-12-22",
-  "titleKo": "v0.0.7 대규모 개편 — 4탭 내비게이션 & 차분한 '오늘' 홈",
-  "titleEn": "v0.0.7 Revamp — 4-Tab Shell & Calm 'Today' Home",
-  "messageKo": "모바일 하단 4탭(데스크톱 슬림 좌측 레일)과 3카드 '오늘' 홈 화면을 도입해 Q.T., 이어서 읽기, 가정예배를 1탭으로 시작할 수 있습니다.",
-  "messageEn": "Introducing the new 4-tab navigation shell (bottom bar on mobile, slim left rail on desktop) and a calm 3-card 'Today' Home for 1-tap Q.T., Resume, and Family Worship.",
+  "titleKo": "v0.1.0 플래그십 릴리즈 — 4탭 셸, 시스템 다크모드 & 가정예배 개선",
+  "titleEn": "v0.1.0 Flagship Release — 4-Tab Shell, System Dark Mode & Worship Polish",
+  "messageKo": "4탭 내비게이션과 차분한 '오늘' 홈, 시스템 다크모드 자동 연동, 상단 테마 토글, 여는 기도 우선 배치 가정예배 등 완성도를 높인 v0.1.0 정식 개편을 선보입니다.",
+  "messageEn": "Introducing the flagship v0.1.0 revamp with the 4-tab shell, calm 'Today' Home, System Dark Mode auto-follow, top-right theme toggle, Opening Prayer first in Family Worship, and refined visual craft.",
   "highlightsKo": [
-    "🧭 4탭 내비게이션: 오늘 · 성경·공과 · 기록 · 더보기 탭으로 모든 기능을 간결하게 정리했습니다.",
-    "☀️ 차분한 3카드 '오늘' 홈: 오늘의 10분 Q.T., 이어서 읽기, 오늘 밤 가정예배 카드를 한 화면에서 바로 시작합니다.",
-    "📚 정돈된 성경·공과 라이브러리: 66권 카드의 시각적 노이즈를 줄이고 상단 통합 검색 및 성경 전환을 깔끔하게 배치했습니다.",
-    "⚙️ 설정형 더보기 탭: 라이트/세피아/다크 테마, 언어 전환, 큰 글씨·고대비, 클라우드 동기화 및 알림을 한곳에 모았습니다."
+    "🧭 4탭 내비게이션 & 차분한 '오늘' 홈: 오늘 · 성경·공과 · 기록 · 더보기 탭과 Q.T.·이어서 읽기·가정예배 3카드 홈으로 간결하게 시작합니다.",
+    "🌗 시스템 다크모드 자동 연동 & 상단 토글: OS 다크모드를 즉시 따라가며(자동 옵션 지원), 첫 화면 깜빡임 없이 상단 Sun/Moon 버튼으로 전환할 수 있습니다.",
+    "🙏 가정예배 '여는 기도' 최상단 배치: 1단계를 여는 기도 → 찬송 순서로 다듬고, 4단계는 감사·회개·중보와 주기도문에 집중하도록 정리했습니다.",
+    "↺ 이어서 읽기 제목 정확도 개선: 내부 파일명/ID 대신 '창세기 1장' 같은 읽기 쉬운 본문 제목과 모드를 즉시 표시합니다.",
+    "✨ 완성도 높은 화면 디테일: 반투명 상·하단 바, 선명한 포커스·터치 피드백, 다크모드 그라데이션 및 예배 프레젠터 밑줄 탭을 적용했습니다."
   ],
   "highlightsEn": [
-    "🧭 4-Tab Navigation: Cleanly organized into Today, Study, Journal, and More (bottom tab bar on mobile, 228px left rail on desktop).",
-    "☀️ Calm 3-Card 'Today' Home: Start Today's 10-Min Q.T., Continue Reading, or Tonight's Family Worship in one tap.",
-    "📚 Softened Study Library: Calmer 66-book cards with topbar Global Search and quick Holy Bible toggle.",
-    "⚙️ Settings-Style More Tab: Grouped controls for Light/Sepia/Dark themes, language, high-contrast large text, Cloud Vault sync, and alerts."
+    "🧭 4-Tab Shell & Calm 'Today' Home: Clean Today, Study, Journal, and More navigation paired with a serene 3-card Home for Q.T., Resume, and Family Worship.",
+    "🌗 System Dark Mode Auto-Follow & Top-Right Toggle: Automatically follows your device's Dark Mode ('Auto' option in More) with zero-flash boot and a crisp monochrome Sun/Moon toggle in the topbar.",
+    "🙏 Opening Prayer First in Family Worship: Moved the passage's Opening Prayer to the top of Step 1 above the Opening Hymn, keeping Step 4 focused on Thanksgiving/Confession/Intercession prompts and The Lord's Prayer.",
+    "↺ Continue Reading Title Fix: Resolves clean, human-readable passage titles (e.g., Genesis 1) and study mode instead of raw filenames or internal IDs.",
+    "✨ Paid-App Visual Craft: Frosted chrome fallbacks, crisp focus-visible rings, subtle press feedback, obsidian-bronze dark-mode card depth, Notion-style underline step tabs, and full serif reader continuity."
   ],
   "changesKo": [
-    "신규 디자인 토큰(assets/css/tokens.css) 및 4탭 셸 스타일(assets/css/shell.css)을 추가했습니다.",
-    "신규 Strangler-Shell 라우터(assets/js/shell-router.js)로 기존 11개 엔진과 100% 호환되게 연결했습니다.",
-    "레거시 assets/styles.css 9133·9141행 괄호 오타를 수정하고 버전 표기를 v0.0.7으로 통일했습니다.",
-    "sw.js 캐시를 bsfa-v0-0-7으로 업데이트하고 신규 셸 자산을 프리캐시에 추가했습니다."
+    "버전 및 sw.js 캐시를 0.1.0 (bsfa-v0-1-0)으로 통일했습니다.",
+    "index.html <head> 인라인 테마 부트스트랩에 prefers-color-scheme 동기 판별 및 theme-color 즉시 갱신을 추가했습니다.",
+    "상단바(#bsfa-v1-topbar) 우측에 Sun/Moon 테마 토글(#bsfa-v1-theme-btn)을 배치하고 더보기 탭에 '자동(Auto)' 옵션을 추가했습니다.",
+    "shell-router.js에서 bsfa_lastRead를 로드된 카탈로그(state.studiesByLang)와 매칭해 읽기 쉬운 제목을 표시하도록 수정했습니다.",
+    "worship-search.js에서 여는 기도(기도문)를 1단계 최상단으로 이동하고 4단계 중복을 제거했으며 worship-mode-open 클래스를 연동했습니다."
   ],
   "changesEn": [
-    "Added semantic design tokens (assets/css/tokens.css) and v0.0.7 shell stylesheet (assets/css/shell.css).",
-    "Added Strangler-Shell router (assets/js/shell-router.js) preserving 100% compatibility with all existing JS engines and localStorage keys.",
-    "Fixed two stray parenthesis typos in assets/styles.css (lines 9133, 9141) and updated stale version labels to v0.0.7.",
-    "Bumped sw.js cache to bsfa-v0-0-7 and precached the new shell assets."
+    "Unified release version and sw.js cache name to 0.1.0 (bsfa-v0-1-0).",
+    "Updated index.html <head> inline theme bootstrap for synchronous prefers-color-scheme resolution and immediate meta theme-color updates.",
+    "Added the monochrome Sun/Moon toggle (#bsfa-v1-theme-btn) to the top-right of #bsfa-v1-topbar and added the 'Auto' option in the More tab.",
+    "Fixed shell-router.js Continue Reading resolution using loaded catalog metadata (state.studiesByLang) with clean fallback formatting and library observer refresh.",
+    "Updated worship-search.js to place Opening Prayer at the top of Step 1, remove duplicate prayer text from Step 4, and toggle body.worship-mode-open."
   ],
   "notesKo": [
-    "sw.js 캐시 버전이 bsfa-v0-0-7으로 업데이트되었습니다."
+    "sw.js 캐시 버전이 bsfa-v0-1-0으로 업데이트되었습니다."
   ],
   "notesEn": [
-    "sw.js cache name updated to bsfa-v0-0-7."
+    "sw.js cache name updated to bsfa-v0-1-0."
   ]
 }
