@@ -1227,11 +1227,11 @@
           ${active.reason ? `<p class="bsfa-wp-lead">${esc(active.reason)}</p>` : ''}
           <div class="bsfa-wp-cta-row">
             ${wpTracks.vocal ? `
-              <button type="button" class="bsfa-wp-primary-cta${wpVocalOpen ? ' is-playing' : ''}" data-bsfa-wp-play="vocal" aria-expanded="${wpVocalOpen}">
+              <button type="button" class="bsfa-wp-secondary-cta${wpVocalOpen ? ' is-playing' : ''}" data-bsfa-wp-play="vocal" aria-expanded="${wpVocalOpen}">
                 ${wpVocalOpen ? (isKo ? '⏹ 닫기' : '⏹ Close') : (isKo ? '🎤 찬양 듣기 (노래)' : '🎤 With Vocals')}
               </button>
             ` : `
-              <a class="bsfa-wp-primary-cta" href="${esc(wpVocalFallback)}" target="_blank" rel="noopener noreferrer">🎤 ${isKo ? '찬양 듣기 ↗' : 'With Vocals ↗'}</a>
+              <a class="bsfa-wp-secondary-cta" href="${esc(wpVocalFallback)}" target="_blank" rel="noopener noreferrer">🎤 ${isKo ? '찬양 듣기 ↗' : 'With Vocals ↗'}</a>
             `}
             ${wpTracks.inst ? `
               <button type="button" class="bsfa-wp-secondary-cta${wpInstOpen ? ' is-playing' : ''}" data-bsfa-wp-play="inst" aria-expanded="${wpInstOpen}">
