@@ -1,5 +1,5 @@
 /* =========================================================================
-   Bible Study For All — v0.1.2 Strangler-Shell Router
+   Bible Study For All — v0.1.3 Strangler-Shell Router
    Manages 4-Tab Navigation (Today / Study / Journal / More), calm 3-card
    Today Home, Past Q.T. History, Slim Reader Topbar & TOC Sheet, mobile
    Back-button tab history, System Dark Mode auto-follow, and zero-conflict
@@ -79,7 +79,7 @@
       moreNoti: '매일 Q.T. 알림',
       moreGroupApp: '앱 및 지원',
       moreTips: '앱 사용 가이드 (TIPS)',
-      moreUpdates: '업데이트 소식 (v0.1.2)',
+      moreUpdates: '업데이트 소식 (v0.1.3)',
       moreAbout: '앱 소개 및 주석 출처',
       moreFeedback: '피드백 보내기',
       moreInstall: '앱 설치 가이드',
@@ -152,7 +152,7 @@
       moreNoti: 'Daily Notifications',
       moreGroupApp: 'App & Support',
       moreTips: 'Tips Guide',
-      moreUpdates: "What's New (v0.1.2)",
+      moreUpdates: "What's New (v0.1.3)",
       moreAbout: 'About & Sources',
       moreFeedback: 'Send Feedback',
       moreInstall: 'Install App Guide',
@@ -609,6 +609,7 @@
     setText('bsfa-journal-prog-stat', `${counts.streak}${t.countStreak}`);
     setText('bsfa-journal-prog-title', t.journalProg);
     setText('bsfa-journal-prog-sub', t.journalProgSub);
+    renderJournalFeed();
 
     // More tab
     setText('bsfa-more-lbl-display', t.moreGroupDisplay);
@@ -644,7 +645,7 @@
     setText('bsfa-more-lbl-feedback', t.moreFeedback);
     setText('bsfa-more-lbl-install', t.moreInstall);
 
-    // v0.1.2 Q.T. History, Reader Topbar & TOC Sheet
+    // v0.1.3 Q.T. History, Reader Topbar & TOC Sheet
     setText('bsfa-qt-history-btn-lbl', t.qtHistoryBtn);
     setText('bsfa-qt-hist-title', t.qtHistoryTitle);
     setText('bsfa-qt-hist-tab-living', t.qtLiving);
@@ -788,7 +789,7 @@
   }
 
   // -------------------------------------------------------------------------
-  // v0.1.2 Q.T. History Drawer (living_life.json / maeil_bible.json)
+  // v0.1.3 Q.T. History Drawer (living_life.json / maeil_bible.json)
   // -------------------------------------------------------------------------
   function formatQtHistoryDate(dateStr, lang) {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ''));
@@ -966,7 +967,7 @@
   }
 
   // -------------------------------------------------------------------------
-  // v0.1.2 Reader Section Quick-Jump TOC Sheet
+  // v0.1.3 Reader Section Quick-Jump TOC Sheet
   // -------------------------------------------------------------------------
   function renderTocSheet() {
     const listEl = document.getElementById('bsfa-toc-list');
@@ -1077,7 +1078,7 @@
     document.getElementById('bsfa-v1-lang-btn')?.addEventListener('click', toggleLang);
     document.getElementById('bsfa-v1-rail-lang-btn')?.addEventListener('click', toggleLang);
 
-    // Slim Reader Topbar proxies (v0.1.2)
+    // Slim Reader Topbar proxies (v0.1.3)
         const goReaderHome = () => {
       closeTocSheet();
       const reader = document.getElementById('view-reader');
@@ -1144,7 +1145,7 @@
       if (e.target && e.target.id === 'bsfa-toc-sheet') closeTocSheet();
     });
 
-    // Hardware Back / Android edge-swipe handler (v0.1.2)
+    // Hardware Back / Android edge-swipe handler (v0.1.3)
     window.addEventListener('popstate', () => {
       const qtModal = document.getElementById('bsfa-qt-history-modal');
       if (qtModal && !qtModal.classList.contains('hidden')) {
@@ -1305,12 +1306,157 @@
       });
     }
 
+    document.getElementById('bsfa-jfeed-new-btn')?.addEventListener('click', openQuickNoteFromJournal);
+    document.getElementById('bsfa-jfeed-search')?.addEventListener('input', (e) => {
+      journalFeedQuery = (e.target && e.target.value) || '';
+      renderJournalFeed();
+    });
+    document.querySelectorAll('[data-jfeed-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        journalFeedFilter = btn.getAttribute('data-jfeed-filter') || 'all';
+        renderJournalFeed();
+      });
+    });
+    window.addEventListener('bsfa:noteschange', () => renderAll());
     window.addEventListener('bsfa:langchange', () => renderAll());
     window.addEventListener('storage', () => renderAll());
   }
 
 
-  // v0.1.2 Normalize inconsistent bold HTML inside study reader (all 10,384 files)
+
+  // v0.1.3 Live Journal Notes Feed (reads bsfa_notes_v2 safely without mutating schema)
+  let journalFeedFilter = 'all';
+  let journalFeedQuery = '';
+
+  function formatJournalDate(isoOrDate, lang) {
+    const raw = String(isoOrDate || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return '';
+    const parts = raw.split('-');
+    const m = Number(parts[1]);
+    const d = Number(parts[2]);
+    if (lang === 'km') return `${m}월 ${d}일`;
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return `${months[m - 1] || m} ${d}`;
+  }
+
+  function openSpecificNoteFromJournal(note) {
+    if (!note) return;
+    try {
+      if (typeof openNotesDrawer === 'function') {
+        openNotesDrawer('all');
+        if (typeof notesState !== 'undefined' && notesState) {
+          notesState.viewingNoteId = note.id;
+          if (typeof renderNotesDrawer === 'function') renderNotesDrawer();
+        }
+        return;
+      }
+    } catch (_) {}
+    document.getElementById('btn-fab-notes')?.click();
+  }
+
+  function openQuickNoteFromJournal() {
+    try {
+      if (typeof openNotesDrawer === 'function') {
+        openNotesDrawer('passage');
+        if (typeof createNewGeneralNote === 'function') {
+          createNewGeneralNote();
+        }
+        return;
+      }
+    } catch (_) {}
+    document.getElementById('btn-fab-notes')?.click();
+  }
+
+  function renderJournalFeed() {
+    const listEl = document.getElementById('bsfa-jfeed-list');
+    if (!listEl) return;
+    const lang = getLang();
+    const isKo = lang === 'km';
+
+    setText('bsfa-jfeed-heading', isKo ? '최근 묵상 노트' : 'Recent Notes');
+    setText('bsfa-jfeed-new-lbl', isKo ? '새 메모' : 'Quick Note');
+    setText('bsfa-jf-all', isKo ? '전체' : 'All');
+    setText('bsfa-jf-qt', 'Q.T.');
+    setText('bsfa-jf-study', isKo ? '공과' : 'Study');
+    setText('bsfa-jf-general', isKo ? '메모' : 'Memo');
+    const searchEl = document.getElementById('bsfa-jfeed-search');
+    if (searchEl) searchEl.placeholder = isKo ? '제목·내용 검색...' : 'Search notes...';
+
+    document.querySelectorAll('[data-jfeed-filter]').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.getAttribute('data-jfeed-filter') === journalFeedFilter);
+    });
+
+    let notes = [];
+    try {
+      const raw = JSON.parse(localStorage.getItem('bsfa_notes_v2') || 'null');
+      if (raw && Array.isArray(raw.notes)) {
+        notes = raw.notes.filter((n) => n && String(n.text || '').trim().length > 0);
+      }
+    } catch (_) {}
+
+    const q = journalFeedQuery.trim().toLowerCase();
+    const filtered = notes
+      .filter((n) => {
+        const type = n.type || 'general';
+        if (journalFeedFilter !== 'all' && type !== journalFeedFilter) return false;
+        if (!q) return true;
+        const hay = `${n.title || ''} ${n.text || ''} ${n.date || ''}`.toLowerCase();
+        return hay.includes(q);
+      })
+      .sort((a, b) => String(b.updatedAt || b.date || '').localeCompare(String(a.updatedAt || a.date || '')))
+      .slice(0, 40);
+
+    listEl.innerHTML = '';
+    if (!filtered.length) {
+      const empty = document.createElement('div');
+      empty.className = 'bsfa-jfeed-empty';
+      empty.textContent = q
+        ? (isKo ? '검색 결과가 없습니다.' : 'No matching notes found.')
+        : (isKo ? '아직 작성된 노트가 없습니다. 위의 [새 메모]를 눌러 첫 묵상을 남겨보세요.' : 'No notes yet. Tap Quick Note above to jot down a reflection or prayer.');
+      listEl.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach((n) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'bsfa-jfeed-item';
+
+      const meta = document.createElement('div');
+      meta.className = 'bsfa-jfeed-item-meta';
+
+      const pill = document.createElement('span');
+      pill.className = 'bsfa-jfeed-type';
+      const t = n.type || 'general';
+      pill.textContent = t === 'qt' ? 'Q.T.' : (t === 'study' ? (isKo ? '공과' : 'Study') : (isKo ? '메모' : 'Memo'));
+
+      const dt = document.createElement('span');
+      dt.className = 'bsfa-jfeed-date';
+      dt.textContent = formatJournalDate(n.updatedAt || n.date, lang);
+
+      meta.appendChild(pill);
+      meta.appendChild(dt);
+
+      const title = document.createElement('h3');
+      title.className = 'bsfa-jfeed-item-title';
+      const fallbackTitle = t === 'qt'
+        ? (isKo ? 'Q.T. 묵상' : 'Q.T. Reflection')
+        : (t === 'study' ? (isKo ? '말씀 노트' : 'Study Note') : (isKo ? '자유 메모' : 'Quick Memo'));
+      title.textContent = (n.title && !/\.html$/i.test(n.title)) ? n.title : fallbackTitle;
+
+      const snip = document.createElement('p');
+      snip.className = 'bsfa-jfeed-item-snippet';
+      snip.textContent = String(n.text || '').replace(/\s+/g, ' ').trim();
+
+      btn.appendChild(meta);
+      btn.appendChild(title);
+      btn.appendChild(snip);
+      btn.addEventListener('click', () => openSpecificNoteFromJournal(n));
+      listEl.appendChild(btn);
+    });
+  }
+
+  // v0.1.3 Normalize inconsistent bold HTML inside study reader (all 10,384 files)
   function normalizeStudyTypography() {
     const body = document.getElementById('reader-body');
     if (!body) return;
@@ -1332,7 +1478,7 @@
     });
   }
 
-  // v0.1.2 Smart OS-Aware Web Install Nudge (Apple iOS vs Android vs Desktop; hidden when installed)
+  // v0.1.3 Smart OS-Aware Web Install Nudge (Apple iOS vs Android vs Desktop; hidden when installed)
   const INSTALL_NUDGE_KEY = 'bsfa_install_nudge_dismissed_at';
   const INSTALL_NUDGE_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
 
