@@ -9137,21 +9137,29 @@ html[data-contrast="high"] .bsfa-wp-tool-pill {
   gap: 6px;
   padding: 9px 14px;
   border-radius: 999px;
-  border: 1px solid var(--accent, #2e6f56);
-  background: var(--accent, #2e6f56);
-  color: #fff;
+  border: 1.5px solid var(--border, rgba(0,0,0,0.18));
+  background: var(--surface, #fff);
+  color: var(--text, #1f2421);
   font-size: 0.88rem;
   font-weight: 700;
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
-  transition: transform 0.12s ease, opacity 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.bsfa-hymn-inline-btn:hover { opacity: 0.92; }
+.bsfa-hymn-inline-btn:hover {
+  background: var(--surface-2, #f5f2eb);
+  border-color: var(--accent, #2e6f56);
+}
 .bsfa-hymn-inline-btn.is-playing {
-  background: var(--surface-2, #f1ece3);
-  color: var(--text, #1f2421);
-  border-color: var(--border, rgba(0,0,0,0.16));
+  background: var(--accent, #2e6f56);
+  color: #fff;
+  border-color: var(--accent, #2e6f56);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.16);
+}
+.bsfa-hymn-inline-btn.is-playing:hover {
+  background: var(--accent, #2e6f56);
+  opacity: 0.94;
 }
 .bsfa-hymn-yt-link-sec {
   display: inline-flex;
@@ -9238,17 +9246,20 @@ body.qt-container-mode #btn-fab-notes.notes-fab {
   border-color: rgba(250, 247, 242, 0.4) !important;
 }
 
-/* === v0.0.5 Dual Vocal (🎤 찬양) + Instrumental (🎹 반주 MR) Hymn Controls === */
-.bsfa-hymn-inst-btn {
+/* === v0.0.6 Unified Hymn Mode Controls (Neutral White Default -> Darker Selected) === */
+.bsfa-hymn-inst-btn,
+.bsfa-hymn-vocal-btn {
   background: var(--surface, #fff);
-  color: var(--accent, #2e6f56);
-  border: 1.5px solid var(--accent, #2e6f56);
+  color: var(--text, #1f2421);
+  border: 1.5px solid var(--border, rgba(0,0,0,0.18));
 }
 .bsfa-hymn-inst-btn.is-playing,
-.bsfa-hymn-vocal-btn.is-playing {
-  background: var(--surface-2, #f1ece3);
-  color: var(--text, #1f2421);
-  border-color: var(--border, rgba(0,0,0,0.18));
+.bsfa-hymn-vocal-btn.is-playing,
+.bsfa-hymn-piano-btn.is-playing {
+  background: var(--accent, #2e6f56);
+  color: #fff;
+  border-color: var(--accent, #2e6f56);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.16);
 }
 .bsfa-wp-secondary-cta {
   display: inline-flex;
@@ -9257,19 +9268,25 @@ body.qt-container-mode #btn-fab-notes.notes-fab {
   gap: 6px;
   padding: 12px 18px;
   border-radius: 999px;
-  border: 1.5px solid var(--accent, #2e6f56);
+  border: 1.5px solid var(--border, rgba(0,0,0,0.18));
   background: var(--surface, #fff);
-  color: var(--accent, #2e6f56);
+  color: var(--text, #1f2421);
   font-size: 0.96rem;
   font-weight: 800;
   cursor: pointer;
   text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.bsfa-wp-secondary-cta:hover {
+  background: var(--surface-2, #f5f2eb);
+  border-color: var(--accent, #2e6f56);
 }
 .bsfa-wp-secondary-cta.is-playing,
 .bsfa-wp-primary-cta.is-playing {
-  background: var(--surface-2, #f1ece3);
-  color: var(--text, #1f2421);
-  border-color: var(--border, rgba(0,0,0,0.18));
+  background: var(--accent, #2e6f56);
+  color: #fff !important;
+  border-color: var(--accent, #2e6f56);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
 }
 .bsfa-yt-legal-bar {
   flex-direction: column;
@@ -9294,20 +9311,28 @@ body.qt-container-mode #btn-fab-notes.notes-fab {
    v0.0.6 Phase 2: Ad-Free Offline Built-In Piano Accompaniment Player
    ========================================================================= */
 .bsfa-hymn-piano-btn {
-  background: linear-gradient(135deg, #2d5a4c, #1f4037);
-  color: #fff;
-  border-color: rgba(45, 90, 76, 0.45);
+  background: var(--surface, #fff);
+  color: var(--text, #1f2421);
+  border: 1.5px solid var(--border, rgba(0,0,0,0.18));
 }
 .bsfa-hymn-piano-btn:hover {
-  filter: brightness(1.07);
+  background: var(--surface-2, #f5f2eb);
+  border-color: var(--accent, #2e6f56);
+}
+.bsfa-hymn-piano-btn.is-playing {
+  background: var(--accent, #2e6f56);
+  color: #fff;
+  border-color: var(--accent, #2e6f56);
 }
 .bsfa-wp-piano-cta {
-  border-color: rgba(45, 90, 76, 0.45);
-  color: #1f4037;
+  background: var(--surface, #fff);
+  color: var(--text, #1f2421);
+  border-color: var(--border, rgba(0,0,0,0.18));
 }
-[data-theme="dark"] .bsfa-wp-piano-cta {
-  color: #a8e0cc;
-  border-color: rgba(168, 224, 204, 0.35);
+.bsfa-wp-piano-cta.is-playing {
+  background: var(--accent, #2e6f56);
+  color: #fff !important;
+  border-color: var(--accent, #2e6f56);
 }
 .bsfa-piano-player {
   margin-top: 12px;
