@@ -27,8 +27,10 @@
     const ESV_HALF_BOOK_CAPS = { '31:1': 10, '57:1': 12, '63:1': 6, '64:1': 7, '65:1': 12, '37:2': 19 };
     const ESV_MANDATORY_COPYRIGHT = 'Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.';
     const ESV_ATTRIBUTION_URL = 'https://www.esv.org';
+    const NKRV_MANDATORY_COPYRIGHT_KO = "이 웹사이트에서 사용한 '성경전서 개역개정판'의 저작권은 재단법인 대한성서공회 소유이며 허락을 받고 사용하였음.";
+    const NKRV_MANDATORY_COPYRIGHT_EN = "Korean Bible text: 성경전서 개역개정 (NKRV), Copyright © Korean Bible Society ((재)대한성서공회). Used with permission.";
     const BSKOREA_READ_BASE = 'https://www.bskorea.or.kr/bible/korbibReadpage.php';
-    const BSKOREA_PLATFORM_URL = 'https://bible.bskorea.or.kr/';
+    const BSKOREA_PLATFORM_URL = 'https://www.bskorea.or.kr/';
 
     const bibleBookCache = new Map();
     const esvMemoryCache = new Map();
@@ -41,8 +43,10 @@
       highlightEnd: null,
       section: 'all',
       view: state.lang === 'km' ? 'km' : 'em',
+      activeKmTranslation: 'NKRV',
       activeEnTranslation: 'ESV'
     };
+    window.__bsfaActiveKmTranslation = 'NKRV';
     window.__bsfaActiveEnTranslation = 'ESV';
 
     function getBskoreaBookCode(bookOrder) {
@@ -446,6 +450,13 @@
       }
 
       const bookData = bibleBookCache.get(cacheKey);
+      if (langCode === 'km' && bookData) {
+        const kmTrans = bookData.translation === 'NKRV' ? 'NKRV' : 'KRV';
+        bibleState.activeKmTranslation = kmTrans;
+        window.__bsfaActiveKmTranslation = kmTrans;
+        const kmBtn = document.getElementById('btn-bible-view-km');
+        if (kmBtn) kmBtn.textContent = kmTrans === 'NKRV' ? '개역개정' : '개역한글';
+      }
       if (bookData && bookData.chapters && bookData.chapters[String(chap)]) {
         return bookData.chapters[String(chap)];
       }
@@ -749,16 +760,21 @@
       renderBibleDrawer();
     }
 
+    function getActiveKmLabel() {
+      return bibleState.activeKmTranslation === 'KRV' ? '개역한글' : '개역개정';
+    }
+
     function updateBibleTransBadge(view, activeEn, isFallback) {
       const badgeEl = document.getElementById('lbl-bible-trans-badge');
       if (!badgeEl) return;
       const isKo = state.lang === 'km';
+      const kmLabel = getActiveKmLabel();
       if (view === 'km') {
-        badgeEl.textContent = '개역한글';
+        badgeEl.textContent = kmLabel === '개역개정' ? '개역개정 · 대한성서공회' : '개역한글';
       } else if (view === 'em') {
         badgeEl.textContent = isFallback || activeEn === 'KJV' ? (isKo ? 'KJV (임시)' : 'KJV (Temp)') : 'ESV · Crossway';
       } else {
-        badgeEl.textContent = isFallback || activeEn === 'KJV' ? '개역한글 · KJV' : '개역한글 · ESV';
+        badgeEl.textContent = isFallback || activeEn === 'KJV' ? `${kmLabel} · KJV` : `${kmLabel} · ESV`;
       }
     }
 
@@ -914,14 +930,19 @@
           const isHl = bibleState.highlightStart && vNum >= bibleState.highlightStart && vNum <= (bibleState.highlightEnd || bibleState.highlightStart);
           row.className = 'bible-verse-row' + (isHl ? ' highlighted' : '');
           row.id = `bible-v-${vNum}`;
-          row.innerHTML = `<div class="bible-parallel-grid">
-            <div><span class="bible-vnum">${vNum}</span><span class="bible-vtext-ko">${escapeHtml(kv ? kv.text : '—')}</span></div>
+          const kvNumLabel = (kv && kv.vLabel) ? escapeHtml(kv.vLabel) : vNum;
+          const kvHeadingHtml = (kv && kv.heading)
+            ? `<div class="bible-sec-heading" style="font-size:0.78rem;font-weight:700;color:var(--accent);margin:6px 0 3px;">${escapeHtml(kv.heading)}</div>`
+            : '';
+          row.innerHTML = `${kvHeadingHtml}<div class="bible-parallel-grid">
+            <div><span class="bible-vnum">${kvNumLabel}</span><span class="bible-vtext-ko">${escapeHtml(kv ? kv.text : '—')}</span></div>
             <div><span class="bible-vnum">${vNum}</span><span class="bible-vtext-en">${escapeHtml(ev ? ev.text : '—')}</span></div>
           </div>`;
 
           row.addEventListener('click', () => {
             const bName = koUI ? bookMeta.ko : enBookName;
-            const parts = [`${bName} ${bibleState.chapter}:${vNum} (개역한글 · ${activeEnTag})`];
+            const kmLabel = getActiveKmLabel();
+            const parts = [`${bName} ${bibleState.chapter}:${(kv && kv.vLabel) || vNum} (${kmLabel} · ${activeEnTag})`];
             if (kv && kv.text) parts.push(kv.text);
             if (ev && ev.text) parts.push(ev.text);
             const txt = parts.join('\n');
@@ -941,14 +962,20 @@
           row.id = `bible-v-${vNum}`;
 
           if (view === 'km') {
-            row.innerHTML = `<span class="bible-vnum">${vNum}</span><span class="bible-vtext-ko">${escapeHtml(item ? item.text : '')}</span>`;
+            const vNumLabel = (item && item.vLabel) ? escapeHtml(item.vLabel) : vNum;
+            const secHeadingHtml = (item && item.heading)
+              ? `<div class="bible-sec-heading" style="font-size:0.8rem;font-weight:700;color:var(--accent);margin:8px 0 3px;width:100%;">${escapeHtml(item.heading)}</div>`
+              : '';
+            row.innerHTML = `${secHeadingHtml}<span class="bible-vnum">${vNumLabel}</span><span class="bible-vtext-ko">${escapeHtml(item ? item.text : '')}</span>`;
           } else {
             row.innerHTML = `<span class="bible-vnum">${vNum}</span><span class="bible-vtext-en">${escapeHtml(item ? item.text : '')}</span>`;
           }
 
           row.addEventListener('click', () => {
+            const kmLabel = getActiveKmLabel();
+            const vRefLabel = (item && item.vLabel) || vNum;
             const txt = view === 'km'
-              ? `${bookMeta.ko} ${bibleState.chapter}:${vNum} (개역한글) — ${item ? item.text : ''}`
+              ? `${bookMeta.ko} ${bibleState.chapter}:${vRefLabel} (${kmLabel}) — ${item ? item.text : ''}`
               : `${enBookName} ${bibleState.chapter}:${vNum} (${activeEnTag}) — ${item ? item.text : ''}`;
             if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
             showToast(koUI ? `${vNum}절 말씀이 복사되었습니다` : `Copied verse ${vNum}`);
@@ -958,6 +985,23 @@
       }
 
       bodyEl.appendChild(createBibleChapterNav(koUI));
+
+      // Mandatory Korean Bible Society ((재)대한성서공회) Attribution Footer whenever NKRV is rendered
+      if (needsKm && kmVerses && bibleState.activeKmTranslation === 'NKRV') {
+        const kmBookData = bibleBookCache.get(`km:${bibleState.bookOrder}`);
+        const nkrvCopyText = koUI
+          ? ((kmBookData && kmBookData.copyright) || NKRV_MANDATORY_COPYRIGHT_KO)
+          : NKRV_MANDATORY_COPYRIGHT_EN;
+        const kmFooter = document.createElement('footer');
+        kmFooter.className = 'bsfa-esv-footer bsfa-nkrv-footer';
+        kmFooter.innerHTML = `
+          <p class="bsfa-esv-copyright">
+            ${escapeHtml(nkrvCopyText)}
+            <a href="${escapeHtml(BSKOREA_PLATFORM_URL)}" target="_blank" rel="noopener noreferrer">${koUI ? '대한성서공회 ↗' : 'bskorea.or.kr ↗'}</a>
+          </p>
+        `;
+        bodyEl.appendChild(kmFooter);
+      }
 
       // Mandatory Crossway ESV Attribution Footer whenever ESV text is rendered
       if (needsEm && enResult && enResult.ok && enResult.translation === 'ESV') {
@@ -1254,7 +1298,7 @@
               const chapter = Number(chKey) || 0;
               chArr.forEach(item => {
                 if (item && item.text) {
-                  results.push({ lang, trans: lang === 'km' ? '개역한글' : 'EN', bookOrder, chapter, v: Number(item.v) || 1, text: String(item.text) });
+                  results.push({ lang, trans: lang === 'km' ? (val.translation === 'NKRV' ? '개역개정' : '개역한글') : 'EN', bookOrder, chapter, v: Number(item.v) || 1, text: String(item.text) });
                 }
               });
             });

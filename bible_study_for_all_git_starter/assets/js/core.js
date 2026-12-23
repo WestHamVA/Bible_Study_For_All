@@ -1877,6 +1877,21 @@
 
     // Centralized P2 History & Overlay Stack Helpers (Android Edge-Swipe / Mobile Back safe)
     window._bsfaIgnorePopstateCount = window._bsfaIgnorePopstateCount || 0;
+    window._bsfaPopstateHandledAt = 0;
+    window.bsfaMarkPopstateHandled = function bsfaMarkPopstateHandled() {
+      window._bsfaPopstateHandledAt = Date.now();
+    };
+    window.bsfaSafeHistoryBack = function bsfaSafeHistoryBack() {
+      try {
+        window._bsfaIgnorePopstateCount = (window._bsfaIgnorePopstateCount || 0) + 1;
+        setTimeout(() => {
+          if (window._bsfaIgnorePopstateCount > 0) window._bsfaIgnorePopstateCount -= 1;
+        }, 400);
+        history.back();
+      } catch (_) {
+        if (window._bsfaIgnorePopstateCount > 0) window._bsfaIgnorePopstateCount -= 1;
+      }
+    };
     window.bsfaPushOverlay = function bsfaPushOverlay(name) {
       if (!name) return;
       try {
@@ -1903,6 +1918,15 @@
       const checks = [
         ['qt-blessing-modal', () => window.closeQtBlessingModal && window.closeQtBlessingModal(fromPopstate)],
         ['bsfa-global-search-modal', () => window.closeGlobalSearch && window.closeGlobalSearch(fromPopstate)],
+        ['progress-modal', () => window.closeProgressModal ? window.closeProgressModal(fromPopstate) : document.getElementById('progress-modal')?.classList.add('hidden')],
+        ['cloud-sync-modal', () => window.closeCloudSyncModal ? window.closeCloudSyncModal(fromPopstate) : document.getElementById('cloud-sync-modal')?.classList.add('hidden')],
+        ['cloud-sync-prompt-modal', () => window.closeCloudSyncPromptModal ? window.closeCloudSyncPromptModal(fromPopstate) : document.getElementById('cloud-sync-prompt-modal')?.classList.add('hidden')],
+        ['ios-install-modal', () => window.closeSmartInstallGuide ? window.closeSmartInstallGuide(fromPopstate) : document.getElementById('ios-install-modal')?.classList.add('hidden')],
+        ['release-update-modal', () => window.closeWhatsNewSheet ? window.closeWhatsNewSheet(fromPopstate) : document.getElementById('release-update-modal')?.classList.add('hidden')],
+        ['report-modal', () => document.getElementById('report-modal')?.classList.add('hidden')],
+        ['noti-opt-modal', () => document.getElementById('noti-opt-modal')?.classList.add('hidden')],
+        ['tips-tour-overlay', () => document.getElementById('tips-tour-overlay')?.classList.add('hidden')],
+        ['kakao-escape-modal', () => document.getElementById('kakao-escape-modal')?.classList.add('hidden')],
         ['bible-drawer-backdrop', () => window.closeBibleDrawer && window.closeBibleDrawer(fromPopstate)],
         ['notes-drawer-backdrop', () => window.closeNotesDrawer && window.closeNotesDrawer(fromPopstate)],
         ['bsfa-worship-modal', () => window.closeWorshipMode && window.closeWorshipMode(fromPopstate)],

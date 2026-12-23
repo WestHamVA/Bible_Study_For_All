@@ -667,6 +667,21 @@
       renderNotesDrawer();
     }
 
+    // v0.1.5: Exposed general memo creator for Journal [+ 새 메모] / [+ Quick Note]
+    window.createNewGeneralNote = function createNewGeneralNote() {
+      const isKo = state.lang === 'km';
+      const todayStr = (typeof getDailyQtDateKey === 'function') ? getDailyQtDateKey() : new Date().toISOString().slice(0, 10);
+      const id = 'note_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+      openDraftEditorFromPreset({
+        id,
+        type: 'general',
+        date: todayStr,
+        title: isKo ? `개인 메모 (${todayStr})` : `Personal Note (${todayStr})`,
+        text: '',
+        updatedAt: new Date().toISOString()
+      });
+    };
+
     function createQtDraftFromSession(sess, customPlan) {
       const isKo = state.lang === 'km';
       const todayStr = (sess && sess.date) || getDailyQtDateKey();
@@ -1878,13 +1893,16 @@
       window.addEventListener('popstate', async (e) => {
         if (window._bsfaIgnorePopstateCount > 0) {
           window._bsfaIgnorePopstateCount -= 1;
+          window.bsfaMarkPopstateHandled?.();
           return;
         }
         if (bsfaIgnoreNextPopstate) {
           bsfaIgnoreNextPopstate = false;
+          window.bsfaMarkPopstateHandled?.();
           return;
         }
         if (typeof window.bsfaCloseTopActiveOverlay === 'function' && window.bsfaCloseTopActiveOverlay(true)) {
+          window.bsfaMarkPopstateHandled?.();
           return;
         }
 
@@ -1892,6 +1910,7 @@
         const inReader = !document.getElementById('view-reader').classList.contains('hidden');
 
         if (st.bsfaView === 'reader' && st.studyId) {
+          window.bsfaMarkPopstateHandled?.();
           if (!state.currentStudy || state.currentStudy.id !== st.studyId) {
             const match = await findStudyAcrossLanguages(st.studyId);
             if (match) {
@@ -1908,6 +1927,7 @@
         }
 
         if (st.bsfaView === 'book' && st.bookOrder != null) {
+          window.bsfaMarkPopstateHandled?.();
           if (st.mode) state.mode = st.mode;
           state.selectedBookOrder = Number(st.bookOrder);
           await renderLibrary();
@@ -1916,6 +1936,7 @@
 
         // Default: Library Home (close Reader/Q.T. if open, clear selectedBookOrder)
         if (inReader || state.selectedBookOrder !== null || state.qtSession) {
+          window.bsfaMarkPopstateHandled?.();
           if (state.qtSession && typeof flushAnyOpenNoteInputs === 'function') flushAnyOpenNoteInputs();
           state.qtSession = null;
           state.selectedBookOrder = null;

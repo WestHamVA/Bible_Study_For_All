@@ -365,6 +365,7 @@
           if (nextSess && nextSess.parts && nextSess.parts.length) {
             openLivingLifePart(nextSess, 0);
           } else {
+            if (window.BSFA_Shell && typeof window.BSFA_Shell.setTab === 'function') window.BSFA_Shell.setTab('study');
             renderLibrary();
           }
           return;

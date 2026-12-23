@@ -58,7 +58,7 @@
           <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For All" />
           <span class="brand-update-dot hidden" id="brand-update-dot" aria-hidden="true"></span>
         </span>
-        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v0.1.4</span>
+        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v0.1.5</span>
         <span class="brand-sub hidden" id="brand-sub" aria-hidden="true">Family Worship Guide</span>
       </div>
       <div class="topbar-qt-center">
@@ -175,7 +175,7 @@
         </nav>
 
         <div class="left-drawer-foot">
-          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v0.1.4</div>
+          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v0.1.5</div>
         </div>
       </div>
 
@@ -292,7 +292,7 @@
     </div>
   </header>
 
-  <!-- v0.1.4 Slim Frosted Reader Topbar (48px, auto-hiding) + Flush 2px Scroll Progress Bar -->
+  <!-- v0.1.5 Slim Frosted Reader Topbar (48px, auto-hiding) + Flush 2px Scroll Progress Bar -->
   <header id="bsfa-reader-topbar" role="banner" aria-label="Reader Top Bar">
     <div class="bsfa-rt-inner">
       <div class="bsfa-rt-left">
@@ -448,12 +448,12 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
           </span>
           <p class="bsfa-journal-stat" id="bsfa-journal-prog-stat">0일</p>
-          <h3 class="bsfa-journal-title" id="bsfa-journal-prog-title">진도·스트릭</h3>
+          <h3 class="bsfa-journal-title" id="bsfa-journal-prog-title">진도·연속 기록</h3>
           <p class="bsfa-journal-sub" id="bsfa-journal-prog-sub">Q.T. 달력과 66권 기록</p>
         </button>
       </div>
 
-      <!-- v0.1.4 Live Journal Notes Feed -->
+      <!-- v0.1.5 Live Journal Notes Feed -->
       <div class="bsfa-jfeed" id="bsfa-journal-feed-wrap">
         <div class="bsfa-jfeed-head">
           <h2 class="bsfa-jfeed-heading" id="bsfa-jfeed-heading">최근 묵상 노트</h2>
@@ -543,7 +543,7 @@
         <button type="button" class="bsfa-more-row" id="bsfa-more-updates-btn">
           <span class="bsfa-more-row-left">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1Z"/></svg>
-            <span id="bsfa-more-lbl-updates">업데이트 소식 (v0.1.4)</span>
+            <span id="bsfa-more-lbl-updates">업데이트 소식 (v0.1.5)</span>
           </span>
           <span class="bsfa-more-row-right"><span>›</span></span>
         </button>
@@ -570,7 +570,7 @@
         </button>
       </div>
 
-      <p class="bsfa-more-version-foot">Bible Study For All · v0.1.4</p>
+      <p class="bsfa-more-version-foot">Bible Study For All · v0.1.5</p>
     </section>
 
     <!-- Library View -->
@@ -1010,7 +1010,7 @@
 
   <!-- v5 Floating Anywhere-on-Screen Bible Quick Icon -->
 
-  <!-- v5 Slide-Over Holy Bible Drawer (개역한글 · ESV · 한/영) -->
+  <!-- v5 Slide-Over Holy Bible Drawer (개역개정 · ESV · 한/영) -->
   <div class="bible-drawer-backdrop hidden" id="bible-drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="lbl-bible-drawer-title">
     <div class="bible-drawer">
       <div class="bible-drawer-head">
@@ -1018,18 +1018,18 @@
           <h3 class="bible-drawer-title" id="lbl-bible-drawer-title">
             <span>📖</span>
             <span id="lbl-bible-heading">Holy Bible</span>
-            <span id="lbl-bible-trans-badge" style="font-size:0.72rem;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:999px;">ESV · Crossway</span>
+            <span id="lbl-bible-trans-badge" style="font-size:0.72rem;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:999px;">개역개정</span>
           </h3>
           <button class="v31-close-btn" id="btn-close-bible-drawer" type="button" aria-label="Close">✕</button>
         </div>
         <div class="bible-drawer-controls">
           <div class="bible-trans-row" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;">
             <div class="seg-control" role="group" aria-label="Bible Translation">
-              <button class="seg-btn active" data-bible-view="km" type="button">개역한글</button>
+              <button class="seg-btn active" data-bible-view="km" id="btn-bible-view-km" type="button">개역개정</button>
               <button class="seg-btn" data-bible-view="em" type="button">ESV</button>
               <button class="seg-btn" data-bible-view="parallel" type="button">한/영</button>
             </div>
-            <a class="bible-ext-chip" id="link-bible-nkrv" href="https://www.bskorea.or.kr/bible/korbibReadpage.php?version=GAE&book=gen&chap=1" target="_blank" rel="noopener noreferrer" title="대한성서공회 개역개정 바로 보기">개역개정 ↗</a>
+            <a class="bible-ext-chip" id="link-bible-nkrv" href="https://www.bskorea.or.kr/bible/korbibReadpage.php?version=GAE&book=gen&chap=1" target="_blank" rel="noopener noreferrer" title="대한성서공회 공식 사이트에서 보기">대한성서공회 ↗</a>
             <a class="bible-ext-chip hidden" id="link-bible-esv" href="https://www.esv.org/" target="_blank" rel="noopener noreferrer" title="ESV.org에서 보기">ESV ↗</a>
             <button type="button" class="bible-ext-chip" id="btn-toggle-bible-nav" aria-expanded="false" style="margin-left:auto;cursor:pointer;">
               <span id="lbl-bible-nav-cur">다른 본문 찾기</span> <span>▾</span>
@@ -1110,7 +1110,7 @@
     </div>
   </div>
 
-  <!-- v0.1.4 Past Q.T. History Bottom-Sheet / Modal -->
+  <!-- v0.1.5 Past Q.T. History Bottom-Sheet / Modal -->
   <div class="bsfa-sheet-backdrop hidden" id="bsfa-qt-history-modal" role="dialog" aria-modal="true" aria-labelledby="bsfa-qt-hist-title">
     <div class="bsfa-sheet-card">
       <div class="bsfa-sheet-head">
@@ -1127,7 +1127,7 @@
     </div>
   </div>
 
-  <!-- v0.1.4 Reader Section Quick-Jump TOC Sheet -->
+  <!-- v0.1.5 Reader Section Quick-Jump TOC Sheet -->
   <div class="bsfa-sheet-backdrop hidden" id="bsfa-toc-sheet" role="dialog" aria-modal="true" aria-labelledby="bsfa-toc-title">
     <div class="bsfa-sheet-card">
       <div class="bsfa-sheet-head">
@@ -1153,7 +1153,7 @@
   <script src="./assets/js/motion.js" defer></script>
   <script defer src="./assets/js/telemetry.js"></script>
 <!-- Cloudflare Web Analytics (Production Only) --><script>(function(){if(location.hostname==='westhamva.github.io'){var s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "32e1d4627f8b41409ece809b0e4626b2"}');document.body.appendChild(s);}})();</script><!-- End Cloudflare Web Analytics -->
-  <!-- v0.1.4 Smart OS-Aware Web Install Nudge (hidden when installed as standalone PWA) -->
+  <!-- v0.1.5 Smart OS-Aware Web Install Nudge (hidden when installed as standalone PWA) -->
   <div class="bsfa-install-nudge-backdrop hidden" id="bsfa-web-install-nudge" role="dialog" aria-modal="true" aria-labelledby="bsfa-in-title">
     <div class="bsfa-install-nudge-card">
       <div class="bsfa-in-head">
@@ -1171,12 +1171,12 @@
       </div>
     </div>
   </div>
-  <!-- v0.1.4 Editorial Interactive App Guide Modal -->
+  <!-- v0.1.5 Editorial Interactive App Guide Modal -->
   <div class="bsfa-guide-backdrop hidden" id="bsfa-app-guide-modal" role="dialog" aria-modal="true" aria-labelledby="bsfa-ag-title">
     <div class="bsfa-guide-sheet">
       <div class="bsfa-ag-head">
         <div>
-          <span class="bsfa-ag-badge" id="bsfa-ag-badge">GUIDE · v0.1.4</span>
+          <span class="bsfa-ag-badge" id="bsfa-ag-badge">GUIDE · v0.1.5</span>
           <h2 class="bsfa-ag-title" id="bsfa-ag-title">앱 사용 가이드</h2>
           <p class="bsfa-ag-sub" id="bsfa-ag-sub">1분 만에 핵심 기능을 익히고 바로 사용해 보세요.</p>
         </div>
