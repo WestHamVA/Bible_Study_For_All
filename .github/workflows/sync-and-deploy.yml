@@ -82,8 +82,9 @@ jobs:
         uses: actions/cache@v6
         with:
           path: bible_study_for_all_git_starter/data
-          key: bsfa-drive-data-${{ github.run_id }}
+          key: bsfa-drive-data-v2-${{ github.run_id }}
           restore-keys: |
+            bsfa-drive-data-v2-
             bsfa-drive-data-
 
       - name: Cold-cache guard for Fast UI Deploy
@@ -94,16 +95,21 @@ jobs:
             STUDIES=$(find bible_study_for_all_git_starter/data/studies -maxdepth 1 -name '*.json' 2>/dev/null | wc -l)
             BIBLE_KM=$(find bible_study_for_all_git_starter/data/bible/km -maxdepth 1 -name '*.json' 2>/dev/null | wc -l)
             BIBLE_EM=$(find bible_study_for_all_git_starter/data/bible/em -maxdepth 1 -name '*.json' 2>/dev/null | wc -l)
+            HAS_NKRV="false"
+            if [ -f bible_study_for_all_git_starter/data/bible/km/1.json ] && grep -q '"NKRV"' bible_study_for_all_git_starter/data/bible/km/1.json; then
+              HAS_NKRV="true"
+            fi
             if [ -f bible_study_for_all_git_starter/data/manifest.json ] \
               && [ "$STUDIES" -ge 100 ] \
               && [ "$BIBLE_KM" -ge 66 ] \
+              && [ "$HAS_NKRV" = "true" ] \
               && [ "$BIBLE_EM" -ge 66 ] \
               && [ -f bible_study_for_all_git_starter/data/living_life.json ] \
               && [ -f bible_study_for_all_git_starter/data/maeil_bible.json ]; then
               FAST="true"
-              echo "⚡ Fast UI Deploy enabled (warm cache: ${STUDIES} studies, 66/66 KM & EM Bible, QT feeds present)."
+              echo "⚡ Fast UI Deploy enabled (warm cache: ${STUDIES} studies, 66/66 NKRV & EM Bible, QT feeds present)."
             else
-              echo "Cold cache detected (studies=${STUDIES}, km=${BIBLE_KM}, em=${BIBLE_EM}); falling back to Full Sync."
+              echo "Cold or pre-NKRV cache detected (studies=${STUDIES}, km=${BIBLE_KM}, nkrv=${HAS_NKRV}, em=${BIBLE_EM}); falling back to Full Sync."
             fi
           fi
           echo "fast_deploy=${FAST}" >> "$GITHUB_OUTPUT"
@@ -146,8 +152,12 @@ jobs:
             echo "Split manifests already present in warm cache."
           fi
 
-      - name: Build static 66-book Bible data (KM + EM)
+      - name: Build static 66-book Bible data (KM NKRV + EM)
         if: steps.cache_guard.outputs.fast_deploy != 'true'
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          GOOGLE_DRIVE_API_KEY: ${{ secrets.GOOGLE_DRIVE_API_KEY }}
+          NKRV_DRIVE_FOLDER_ID: 1NgX7llMyuHqYK3Ufl_1rlZ2xnMBFvGWG
         run: python bible_study_for_all_git_starter/scripts/build_bible_data.py
 
       - name: Fetch Living Life (생명의 삶) passage metadata
