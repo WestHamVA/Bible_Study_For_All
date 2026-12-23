@@ -1,5 +1,5 @@
 /* =========================================================================
-   Bible Study For All — v0.1.4 Strangler-Shell Router
+   Bible Study For All — v0.1.5 Strangler-Shell Router
    Manages 4-Tab Navigation (Today / Study / Journal / More), calm 3-card
    Today Home, Past Q.T. History, Slim Reader Topbar & TOC Sheet, mobile
    Back-button tab history, System Dark Mode auto-follow, and zero-conflict
@@ -57,7 +57,7 @@
       journalNotesSub: '묵상과 기도 메모 보기',
       journalFavs: '즐겨찾기',
       journalFavsSub: '저장한 구절과 공과',
-      journalProg: '진도·스트릭',
+      journalProg: '진도·연속 기록',
       journalProgSub: 'Q.T. 달력과 66권 기록',
       countNotes: '개',
       countFavs: '개',
@@ -79,7 +79,7 @@
       moreNoti: '매일 Q.T. 알림',
       moreGroupApp: '앱 및 지원',
       moreTips: '앱 사용 가이드 (TIPS)',
-      moreUpdates: '업데이트 소식 (v0.1.4)',
+      moreUpdates: '업데이트 소식 (v0.1.5)',
       moreAbout: '앱 소개 및 주석 출처',
       moreFeedback: '피드백 보내기',
       moreInstall: '앱 설치 가이드',
@@ -152,7 +152,7 @@
       moreNoti: 'Daily Notifications',
       moreGroupApp: 'App & Support',
       moreTips: 'Tips Guide',
-      moreUpdates: "What's New (v0.1.4)",
+      moreUpdates: "What's New (v0.1.5)",
       moreAbout: 'About & Sources',
       moreFeedback: 'Send Feedback',
       moreInstall: 'Install App Guide',
@@ -645,7 +645,7 @@
     setText('bsfa-more-lbl-feedback', t.moreFeedback);
     setText('bsfa-more-lbl-install', t.moreInstall);
 
-    // v0.1.4 Q.T. History, Reader Topbar & TOC Sheet
+    // v0.1.5 Q.T. History, Reader Topbar & TOC Sheet
     setText('bsfa-qt-history-btn-lbl', t.qtHistoryBtn);
     setText('bsfa-qt-hist-title', t.qtHistoryTitle);
     setText('bsfa-qt-hist-tab-living', t.qtLiving);
@@ -789,7 +789,7 @@
   }
 
   // -------------------------------------------------------------------------
-  // v0.1.4 Q.T. History Drawer (living_life.json / maeil_bible.json)
+  // v0.1.5 Q.T. History Drawer (living_life.json / maeil_bible.json)
   // -------------------------------------------------------------------------
   function formatQtHistoryDate(dateStr, lang) {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ''));
@@ -962,12 +962,13 @@
     const shouldBack = qtHistoryPushed && !(opts && opts.fromPopState) && !(opts && opts.skipHistoryBack);
     qtHistoryPushed = false;
     if (shouldBack) {
-      try { history.back(); } catch (_) {}
+      if (typeof window.bsfaSafeHistoryBack === 'function') window.bsfaSafeHistoryBack();
+      else { try { history.back(); } catch (_) {} }
     }
   }
 
   // -------------------------------------------------------------------------
-  // v0.1.4 Reader Section Quick-Jump TOC Sheet
+  // v0.1.5 Reader Section Quick-Jump TOC Sheet
   // -------------------------------------------------------------------------
   function renderTocSheet() {
     const listEl = document.getElementById('bsfa-toc-list');
@@ -1042,7 +1043,8 @@
     const shouldBack = tocSheetPushed && !(opts && opts.fromPopState) && !(opts && opts.skipHistoryBack);
     tocSheetPushed = false;
     if (shouldBack) {
-      try { history.back(); } catch (_) {}
+      if (typeof window.bsfaSafeHistoryBack === 'function') window.bsfaSafeHistoryBack();
+      else { try { history.back(); } catch (_) {} }
     }
   }
 
@@ -1078,7 +1080,7 @@
     document.getElementById('bsfa-v1-lang-btn')?.addEventListener('click', toggleLang);
     document.getElementById('bsfa-v1-rail-lang-btn')?.addEventListener('click', toggleLang);
 
-    // Slim Reader Topbar proxies (v0.1.4)
+    // Slim Reader Topbar proxies (v0.1.5)
         const goReaderHome = () => {
       closeTocSheet();
       const reader = document.getElementById('view-reader');
@@ -1145,8 +1147,14 @@
       if (e.target && e.target.id === 'bsfa-toc-sheet') closeTocSheet();
     });
 
-    // Hardware Back / Android edge-swipe handler (v0.1.4)
+    // Hardware Back / Android edge-swipe handler (v0.1.5 — double-pop safe)
     window.addEventListener('popstate', () => {
+      if (window._bsfaPopstateHandledAt && (Date.now() - window._bsfaPopstateHandledAt) < 120) {
+        return;
+      }
+      if (window._bsfaIgnorePopstateCount > 0) {
+        return;
+      }
       const qtModal = document.getElementById('bsfa-qt-history-modal');
       if (qtModal && !qtModal.classList.contains('hidden')) {
         closeQtHistory({ fromPopState: true });
@@ -1155,11 +1163,6 @@
       const agModal = document.getElementById('bsfa-app-guide-modal');
       if (agModal && !agModal.classList.contains('hidden')) {
         closeAppGuide({ fromPopState: true });
-        return;
-      }
-      const nudge = document.getElementById('bsfa-web-install-nudge');
-      if (nudge && !nudge.classList.contains('hidden')) {
-        dismissWebInstallNudge();
         return;
       }
       const tocModal = document.getElementById('bsfa-toc-sheet');
@@ -1336,13 +1339,14 @@
 
 
 
-  // v0.1.4 Editorial Interactive App Guide Modal
+  // v0.1.5 Editorial Interactive App Guide Modal
   function closeAppGuide(opts) {
     const el = document.getElementById('bsfa-app-guide-modal');
     if (el) el.classList.add('hidden');
     try { localStorage.setItem('bsfa_tips_tour_done', '1'); } catch (_) {}
     if ((!opts || !opts.fromPopState) && history.state && history.state.bsfaAppGuide) {
-      try { history.back(); } catch (_) {}
+      if (typeof window.bsfaSafeHistoryBack === 'function') window.bsfaSafeHistoryBack();
+      else { try { history.back(); } catch (_) {} }
     }
   }
 
@@ -1352,17 +1356,10 @@
     if (!el || !body) return;
 
     const isKo = getLang() === 'km';
-    setText('bsfa-ag-badge', 'GUIDE · v0.1.4');
+    setText('bsfa-ag-badge', 'GUIDE · v0.1.5');
     setText('bsfa-ag-title', isKo ? '앱 사용 가이드' : 'App Guide');
     setText('bsfa-ag-sub', isKo ? '1분 만에 핵심 기능을 익히고 바로 사용해 보세요.' : 'Explore key features and jump straight in.');
     setText('bsfa-ag-done-btn', isKo ? '확인' : 'Got it');
-
-    const tabMap = [
-      { tab: 'today', label: isKo ? '오늘' : 'Today', sub: isKo ? 'Q.T.·예배' : 'Q.T. & Worship', svg: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/>' },
-      { tab: 'study', label: isKo ? '공과' : 'Study', sub: isKo ? '66권·성경' : '66 Books', svg: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>' },
-      { tab: 'journal', label: isKo ? '기록' : 'Journal', sub: isKo ? '노트·진도' : 'Notes & Log', svg: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>' },
-      { tab: 'more', label: isKo ? '더보기' : 'More', sub: isKo ? '테마·동기화' : 'Theme & Sync', svg: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>' }
-    ];
 
     const cards = [
       {
@@ -1423,21 +1420,6 @@
 
     body.innerHTML = '';
 
-    const mapEl = document.createElement('div');
-    mapEl.className = 'bsfa-ag-tabs-map';
-    tabMap.forEach((tm) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'bsfa-ag-tab-pill';
-      b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${tm.svg}</svg><strong>${tm.label}</strong><span>${tm.sub}</span>`;
-      b.addEventListener('click', () => {
-        closeAppGuide();
-        setTab(tm.tab);
-      });
-      mapEl.appendChild(b);
-    });
-    body.appendChild(mapEl);
-
     cards.forEach((c) => {
       const card = document.createElement('div');
       card.className = 'bsfa-ag-card';
@@ -1474,7 +1456,7 @@
     try { history.pushState({ bsfaAppGuide: true }, ''); } catch (_) {}
   }
 
-  // v0.1.4 Live Journal Notes Feed (reads bsfa_notes_v2 safely without mutating schema)
+  // v0.1.5 Live Journal Notes Feed (reads bsfa_notes_v2 safely without mutating schema)
   let journalFeedFilter = 'all';
   let journalFeedQuery = '';
 
@@ -1606,7 +1588,7 @@
     });
   }
 
-  // v0.1.4 Normalize inconsistent bold HTML inside study reader (all 10,384 files)
+  // v0.1.5 Normalize inconsistent bold HTML inside study reader (all 10,384 files)
   function normalizeStudyTypography() {
     const body = document.getElementById('reader-body');
     if (!body) return;
@@ -1628,7 +1610,7 @@
     });
   }
 
-  // v0.1.4 Smart OS-Aware Web Install Nudge (Apple iOS vs Android vs Desktop; hidden when installed)
+  // v0.1.5 Smart OS-Aware Web Install Nudge (Apple iOS vs Android vs Desktop; hidden when installed)
   const INSTALL_NUDGE_KEY = 'bsfa_install_nudge_dismissed_at';
   const INSTALL_NUDGE_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
 

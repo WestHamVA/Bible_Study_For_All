@@ -703,8 +703,9 @@
       : null;
     const bookName = bookMeta ? (isKo ? bookMeta.ko : bookMeta.en) : (isKo ? '성경' : 'Bible');
     const rangeStr = formatVerseRangeLabel(verseNums);
+    const kmTag = window.__bsfaActiveKmTranslation === 'KRV' ? '개역한글' : '개역개정';
     const enTag = window.__bsfaActiveEnTranslation || (typeof bibleState !== 'undefined' && bibleState && bibleState.activeEnTranslation) || 'ESV';
-    const transTag = view === 'km' ? '개역한글' : (view === 'em' ? enTag : `개역한글 · ${enTag}`);
+    const transTag = view === 'km' ? kmTag : (view === 'em' ? enTag : `${kmTag} · ${enTag}`);
     return `${bookName} ${ch}:${rangeStr} (${transTag})`;
   }
 
@@ -1645,10 +1646,13 @@
     ctx.lineTo(W - 108, H - 170);
     ctx.stroke();
 
+    const kmTag = window.__bsfaActiveKmTranslation === 'KRV' ? '개역한글' : '개역개정';
     const enTag = window.__bsfaActiveEnTranslation || (typeof bibleState !== 'undefined' && bibleState && bibleState.activeEnTranslation) || 'ESV';
     const copyNote = (view !== 'km' && enTag === 'ESV')
       ? 'Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway.'
-      : (isKo ? '대한성서공회 개역한글 · Bible Study For All 가정예배' : 'Bible Study For All · Family Worship');
+      : (isKo
+          ? (kmTag === '개역개정' ? '성경전서 개역개정 · 저작권 © (재)대한성서공회 (사용 허락)' : '대한성서공회 개역한글 · Bible Study For All 가정예배')
+          : 'Bible Study For All · Family Worship');
     ctx.fillStyle = '#5C635E';
     ctx.font = '500 22px "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, sans-serif';
     ctx.fillText(copyNote, 108, H - 122, W - 216);

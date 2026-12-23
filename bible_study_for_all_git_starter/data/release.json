@@ -1,28 +1,21 @@
 {
-  "version": "0.1.4",
+  "version": "0.1.5",
   "userFacing": true,
-  "releaseDate": "2026-12-22",
-  "titleKo": "v0.1.4 앱 사용 가이드 전면 개편",
-  "titleEn": "v0.1.4 Complete Interactive App Guide Revamp",
-  "messageKo": "화면 위를 뛰어다니던 기존 말풍선 투어 대신, 새 디자인에 맞춘 깔끔한 인터랙티브 앱 사용 가이드 시트로 전면 개편했습니다.",
-  "messageEn": "Replaced the legacy spotlight tour with a calm, scrollable interactive App Guide sheet matching the new 4-tab design — with 1-tap Try It shortcuts to every feature.",
+  "publishedAt": "2026-12-23T15:20:00Z",
+  "titleKo": "0.1.5 성경전서 개역개정 공식 적용 & 전체 동선 안정화",
+  "titleEn": "0.1.5 Official Korean NKRV (개역개정) & Navigation Polish",
+  "summaryKo": "(재)대한성서공회 정식 사용 허가를 받아 성경 뷰어에 '개역개정'을 적용했고, 진도표·뒤로가기·노트 등 앱 전반의 동선을 깔끔하게 고쳤어요.",
+  "summaryEn": "Added official Korean NKRV (개역개정) Scripture with permission from the Korean Bible Society, plus fixes for Progress book jump, Back-button tab retention, and Quick Notes.",
   "changesKo": [
-    "앱 사용 가이드를 4개 탭(오늘·공과·기록·더보기) 한눈에 보기와 6가지 핵심 기능 카드 시트로 전면 리뉴얼했습니다.",
-    "각 가이드 카드에서 [오늘 탭 보기], [가정예배 열기], [공과 둘러보기], [기록 탭 열기], [동기화 열기] 등 바로 실행 버튼을 제공합니다.",
-    "라이트·세피아·다크 모든 테마와 모바일 뒤로가기 버튼에 완벽히 대응합니다."
+    "성경 뷰어와 한/영 대조 화면에 '성경전서 개역개정'이 공식 적용되었어요. ((재)대한성서공회 저작권 사용 허가)",
+    "진도·연속 기록에서 성경책(예: 빌립보서)을 누르면 즉시 말씀 탭으로 이동해 해당 책의 공과가 바로 열리도록 수정했어요.",
+    "기록·말씀·더보기 탭에서 개인 노트나 팝업을 열었다가 뒤로가기를 눌러도 오늘 홈으로 튕기지 않고 원래 보던 화면으로 자연스럽게 돌아가요.",
+    "기록 탭의 '+ 새 메모' 버튼과 더보기 탭의 '앱 소개 및 주석 출처' 버튼이 바로 열리도록 연결하고, 모바일 뒤로가기 닫힘과 라벨 표현을 다듬었어요."
   ],
   "changesEn": [
-    "Rebuilt the App Guide as a calm editorial sheet with a visual 4-tab map and 6 interactive feature cards.",
-    "Added 1-tap shortcut buttons on every guide card to jump straight into Today, Family Worship, Study, Journal, or Cloud Sync.",
-    "Full Light, Sepia, and Dark theme parity with smooth mobile Back-button dismissal."
-  ],
-  "highlightsKo": [
-    "깔끔한 인터랙티브 앱 사용 가이드 시트 전면 리뉴얼",
-    "가이드에서 바로 기능을 여는 1-탭 바로가기 버튼 추가"
-  ],
-  "highlightsEn": [
-    "Complete editorial App Guide sheet replacing the legacy spotlight tour",
-    "1-tap Try It shortcuts directly inside every guide card"
-  ],
-  "updatedAt": "2026-12-22T16:28:00Z"
+    "Officially upgraded Korean Scripture to NKRV (성경전서 개역개정) across the Bible Drawer, parallel view, copy, and share cards (used with permission of the Korean Bible Society).",
+    "Tapping any Bible book (e.g., Philippians) inside Progress & Streak now switches straight to the Study tab and opens that book immediately.",
+    "Pressing Back from Personal Notes or any drawer/modal now returns cleanly to the exact tab you were viewing instead of jumping back to Today.",
+    "Fixed '+ Quick Note' in Journal and 'About & Commentary Sources' in More, and unified mobile Back-button dismissal across all modals."
+  ]
 }
