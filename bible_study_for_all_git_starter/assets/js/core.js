@@ -1324,12 +1324,14 @@
       document.getElementById('reader-kicker').textContent = state.qtSession
         ? `✦ ${getQtPlanDisplayName(state.qtSession.plan, state.lang === 'km')} Q.T. · ${state.qtSession.date}`
         : (t.modes[(study.mode || '').toLowerCase()] || study.mode);
-      document.getElementById('reader-title').textContent = study.label;
+      const _isUnifiedTitle = Boolean(state.qtSession && state.qtSession.unified !== false && state.qtSession.parts && state.qtSession.parts.length >= 2);
+      const _effectiveTitle = _isUnifiedTitle ? (state.qtSession.refLabel || study.label) : study.label;
+      document.getElementById('reader-title').textContent = _effectiveTitle;
       const _subReset = document.getElementById('reader-subtitle');
       if (_subReset) { _subReset.textContent = ''; _subReset.classList.add('hidden'); }
       if (typeof renderQtStepperBar === 'function') renderQtStepperBar(study);
       const stickyTitleEl = document.getElementById('sticky-passage-title');
-      if (stickyTitleEl) stickyTitleEl.textContent = study.label;
+      if (stickyTitleEl) stickyTitleEl.textContent = _effectiveTitle;
       document.getElementById('reader-crumb').textContent = study.book || '';
 
       const bodyEl = document.getElementById('reader-body');
@@ -1347,10 +1349,26 @@
       updateDockState();
       if (typeof syncStudyCompleteBox === 'function') syncStudyCompleteBox(study);
       const prevBodyH = opts.preserveScroll ? bodyEl.offsetHeight : 0;
-      const rawHtml = await fetchStudyHtml(study);
-      if (prevBodyH > 0) bodyEl.style.minHeight = prevBodyH + 'px';
-      bodyEl.innerHTML = '';
-      bodyEl.appendChild(buildStructuredReader(rawHtml));
+      const isUnifiedQt = Boolean(
+        state.qtSession &&
+        state.qtSession.unified !== false &&
+        Array.isArray(state.qtSession.parts) &&
+        state.qtSession.parts.length >= 2 &&
+        typeof buildUnifiedQtReader === 'function'
+      );
+      if (isUnifiedQt) {
+        const htmlList = await Promise.all(state.qtSession.parts.map(p => fetchStudyHtml(p)));
+        const partsWithHtml = state.qtSession.parts.map((p, idx) => ({ study: p, html: htmlList[idx] || '' }));
+        if (prevBodyH > 0) bodyEl.style.minHeight = prevBodyH + 'px';
+        bodyEl.innerHTML = '';
+        bodyEl.appendChild(buildUnifiedQtReader(state.qtSession, partsWithHtml));
+      } else {
+        window.__bsfaUnifiedQtData = null;
+        const rawHtml = await fetchStudyHtml(study);
+        if (prevBodyH > 0) bodyEl.style.minHeight = prevBodyH + 'px';
+        bodyEl.innerHTML = '';
+        bodyEl.appendChild(buildStructuredReader(rawHtml));
+      }
       bodyEl.style.opacity = '';
       wireLeaderControls();
       if (typeof syncQtCompleteBox === 'function') syncQtCompleteBox(study);

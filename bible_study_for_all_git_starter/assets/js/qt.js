@@ -180,15 +180,21 @@
       if (!entry) return null;
       const matched = matchOverlappingStudies(entry, catalog);
       const isKo = state.lang === 'km';
+      const normalizedRanges = Array.isArray(entry.ranges) && entry.ranges.length
+        ? entry.ranges.map(r => ({ chapter: Number(r.chapter || 1), start: Number(r.start || 1), end: Number(r.end || 999) }))
+        : [{ chapter: Number(entry.chapter || 1), start: 1, end: 999 }];
       return {
         plan: targetPlan,
         date: entry.date || dateKey,
+        bookOrder: Number(entry.bookOrder || 0),
+        ranges: normalizedRanges,
         refLabel: isKo ? (entry.refKo || entry.refEn) : (entry.refEn || entry.refKo),
         titleKo: entry.titleKo || '',
         titleEn: entry.titleEn || '',
         sourceUrl: entry.sourceUrl || (targetPlan === 'maeil' ? 'https://sum.su.or.kr:8888/bible/today' : 'https://www.duranno.com/qt/view/bible.asp'),
         isFallback: !!catData.isFallback,
         matchType: matched.matchType,
+        unified: matched.parts.length >= 2,
         parts: matched.parts
       };
     }
@@ -220,6 +226,443 @@
       await openStudy(study, modeList.length ? modeList : [study], { qtSession: null });
     }
 
+    function qtRangesOverlap(refs, qtRanges) {
+      if (!Array.isArray(refs) || !refs.length || !Array.isArray(qtRanges) || !qtRanges.length) return false;
+      return refs.some(ref => qtRanges.some(qr =>
+        Number(qr.chapter) === Number(ref.ch) &&
+        Number(ref.startV) <= Number(qr.end) &&
+        Number(ref.endV || ref.startV) >= Number(qr.start)
+      ));
+    }
+
+    function isStudyFullyInsideQtRanges(study, qtRanges) {
+      if (!study || !Array.isArray(qtRanges) || !qtRanges.length) return false;
+      const tup = parseVerseTuple(study);
+      const sCh = tup[1] || Number(study.chapter || 0);
+      const sStart = tup[2] || 1;
+      const sEnd = tup[3] || sStart;
+      return qtRanges.some(qr => Number(qr.chapter) === sCh && sStart >= Number(qr.start) && sEnd <= Number(qr.end));
+    }
+
+    function stripLeadingQNumHtml(htmlStr) {
+      let s = String(htmlStr || '').trim();
+      // Strip leading "1. " or "<strong>1. " or "Q1. " cleanly
+      s = s.replace(/^(<(?:strong|b)[^>]*>\s*)(?:Q\s*)?\d+\s*[.)\]:]\s*/i, '$1');
+      s = s.replace(/^(?:Q\s*)?\d+\s*[.)\]:]\s*/i, '');
+      return s.trim();
+    }
+
+    function extractQuestionsFromCard(cardEl, baseCh, leaderBucketMap, isThinking) {
+      const items = [];
+      if (!cardEl) return items;
+      const els = cardEl.querySelectorAll('li, p');
+      let seqIdx = 0;
+      els.forEach(el => {
+        const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (el.tagName === 'P' && el.closest('li')) return;
+        if (txt.length < 10) return;
+        const mQNum = txt.match(/^(?:Q\s*)?(\d+)\s*[.)\]:]/i);
+        const tagLower = el.tagName.toLowerCase();
+        if (!mQNum && tagLower === 'p') return;
+        if (!mQNum && tagLower === 'li' && el.parentElement && el.parentElement.tagName.toLowerCase() === 'ul') return;
+        seqIdx += 1;
+        const qNum = mQNum ? parseInt(mQNum[1], 10) : seqIdx;
+
+        let refs = [];
+        if (typeof extractVersesFromText === 'function') {
+          const leadStrong = el.querySelector(':scope > strong, :scope > b');
+          if (leadStrong) {
+            const strongParens = (leadStrong.textContent || '').match(/\([^()]+\)/g);
+            if (strongParens && strongParens.length) refs = extractVersesFromText(strongParens.join(' '), baseCh);
+          }
+          if (!refs.length) {
+            const trailMatch = txt.match(/\(([^()]+)\)\s*$/);
+            if (trailMatch) refs = extractVersesFromText(trailMatch[1], baseCh);
+          }
+        }
+        const answerHtml = (leaderBucketMap && leaderBucketMap.get(qNum)) || '';
+        items.push({
+          origNum: qNum,
+          innerHtml: el.innerHTML,
+          text: txt,
+          refs,
+          answerHtml,
+          isThinking: Boolean(isThinking)
+        });
+      });
+      return items;
+    }
+
+    function buildUnifiedQtReader(session, partsWithHtml) {
+      const isKo = state.lang === 'km';
+      const qtRanges = Array.isArray(session.ranges) && session.ranges.length
+        ? session.ranges
+        : [{ chapter: Number(partsWithHtml[0]?.study?.chapter || 1), start: 1, end: 999 }];
+
+      const prayerOptions = [];
+      const narrativeOptions = [];
+      const allFilteredQuestions = [];
+      const allFallbackQuestions = [];
+      const pickedThinking = [];
+
+      partsWithHtml.forEach((entry, partIdx) => {
+        const st = entry.study;
+        const rawHtml = entry.html || '';
+        const partLabel = typeof formatQtPartLabel === 'function'
+          ? formatQtPartLabel(st, state.lang)
+          : (st.verseRange || st.label || `${partIdx + 1}`);
+        const tup = parseVerseTuple(st);
+        const baseCh = tup[1] || Number(st.chapter || qtRanges[0]?.chapter || 1);
+
+        const tempHost = document.createElement('div');
+        tempHost.appendChild(buildStructuredReader(rawHtml));
+
+        // 1. Opening Prayer option
+        const pBody = tempHost.querySelector('#opening-prayer-card .prayer-collapsible-body');
+        if (pBody && (pBody.textContent || '').trim()) {
+          const pTexts = [...pBody.querySelectorAll('p')].map(p => (p.textContent || '').trim()).filter(Boolean);
+          prayerOptions.push({
+            idx: partIdx,
+            label: partLabel,
+            html: pBody.innerHTML,
+            texts: pTexts.length ? pTexts : [(pBody.textContent || '').trim()]
+          });
+        }
+
+        // 2. Narrative Connection option
+        const nCard = tempHost.querySelector('.worship-card.card-narrative');
+        if (nCard) {
+          const nClone = nCard.cloneNode(true);
+          nClone.querySelector('h2, h3')?.remove();
+          const nTexts = [...nClone.querySelectorAll('p, li')].map(n => (n.textContent || '').trim()).filter(Boolean);
+          if ((nClone.textContent || '').trim()) {
+            narrativeOptions.push({
+              idx: partIdx,
+              label: partLabel,
+              html: nClone.innerHTML,
+              texts: nTexts.length ? nTexts : [(nClone.textContent || '').trim()]
+            });
+          }
+        }
+
+        // 3. Leader answers map for THIS study before merging
+        const leaderEl = tempHost.querySelector('#leader-inner');
+        const leaderMap = typeof parseLeaderAnswersMap === 'function'
+          ? parseLeaderAnswersMap(leaderEl)
+          : { questions: new Map(), thinking: new Map() };
+
+        // 4. Scripture Questions filtered strictly to today's Q.T. 본문
+        const fullyInside = isStudyFullyInsideQtRanges(st, qtRanges);
+        const qCards = tempHost.querySelectorAll('.worship-card.card-questions');
+        const partQuestions = [];
+        qCards.forEach(qc => {
+          partQuestions.push(...extractQuestionsFromCard(qc, baseCh, leaderMap.questions, false));
+        });
+        const partHasAnyCitations = partQuestions.some(q => q.refs.length > 0);
+        partQuestions.forEach(q => {
+          const item = { ...q, partLabel, baseCh };
+          allFallbackQuestions.push(item);
+          if (q.refs.length > 0) {
+            if (qtRangesOverlap(q.refs, qtRanges)) {
+              allFilteredQuestions.push(item);
+            }
+          } else if (fullyInside || !partHasAnyCitations) {
+            allFilteredQuestions.push(item);
+          }
+        });
+
+        // 5. Critical Thinking: pick Question #1 from each study
+        const tCards = tempHost.querySelectorAll('.worship-card.card-thinking');
+        let pickedForPart = false;
+        tCards.forEach(tc => {
+          if (pickedForPart) return;
+          const tItems = extractQuestionsFromCard(tc, baseCh, leaderMap.thinking, true);
+          if (tItems.length > 0) {
+            pickedThinking.push({ ...tItems[0], partLabel, baseCh });
+            pickedForPart = true;
+          }
+        });
+      });
+
+      const finalQuestions = allFilteredQuestions.length > 0 ? allFilteredQuestions : allFallbackQuestions;
+
+      // Clear individual study subtitle so ONLY Q.T. title shows
+      const regSubEl = document.getElementById('reader-subtitle');
+      if (regSubEl) { regSubEl.textContent = ''; regSubEl.classList.add('hidden'); }
+      const qtSubEl = document.getElementById('qt-stepper-sub');
+      if (qtSubEl) { qtSubEl.textContent = ''; qtSubEl.classList.add('hidden'); }
+
+      // Expose unified data for Family Worship (가정예배) modal
+      const r0 = qtRanges[0] || { chapter: 1, start: 1, end: 999 };
+      window.__bsfaUnifiedQtData = {
+        refLabel: session.refLabel || '',
+        title: (isKo ? session.titleKo : session.titleEn) || '',
+        bookOrder: Number(session.bookOrder) || Number(partsWithHtml[0]?.study?.bookOrder) || 1,
+        chapter: Number(r0.chapter) || 1,
+        startV: Number(r0.start) || 1,
+        endV: r0.end < 999 ? Number(r0.end) : null,
+        prayers: prayerOptions,
+        narratives: narrativeOptions,
+        selectedPrayerIdx: 0,
+        selectedNarrativeIdx: 0
+      };
+
+      const frag = document.createDocumentFragment();
+
+      // --- A. Unified Collapsible Prayer Card with 1 / 2 / 3 Options ---
+      if (prayerOptions.length > 0) {
+        const pCard = document.createElement('div');
+        pCard.className = 'worship-card card-prayer prayer-collapsible prayer-collapsed';
+        pCard.id = 'opening-prayer-card';
+
+        const toggleBar = document.createElement('button');
+        toggleBar.type = 'button';
+        toggleBar.className = 'prayer-toggle-bar';
+        toggleBar.id = 'btn-opening-prayer-toggle';
+        toggleBar.setAttribute('aria-expanded', 'false');
+        const showLbl = isKo ? '기도문 보기 ▾' : 'Show Prayer ▾';
+        const hideLbl = isKo ? '기도문 숨기기 ▴' : 'Hide Prayer ▴';
+        const headingTxt = isKo
+          ? (prayerOptions.length > 1 ? `가족 기도문 (${prayerOptions.length}가지 선택)` : '가족 기도문')
+          : (prayerOptions.length > 1 ? `Family Prayer (${prayerOptions.length} Options)` : 'Family Prayer');
+        toggleBar.innerHTML = `<span class="prayer-toggle-title"><span>🙏</span><span>${escapeHtml(headingTxt)}</span></span><span class="prayer-toggle-pill">${escapeHtml(showLbl)}</span>`;
+
+        const bodyWrap = document.createElement('div');
+        bodyWrap.className = 'prayer-collapsible-body';
+
+        if (prayerOptions.length > 1) {
+          const pillRow = document.createElement('div');
+          pillRow.className = 'qt-opt-pills';
+          pillRow.setAttribute('role', 'tablist');
+          const contentSlot = document.createElement('div');
+          contentSlot.className = 'qt-opt-content';
+          contentSlot.innerHTML = prayerOptions[0].html;
+
+          prayerOptions.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'qt-opt-pill' + (i === 0 ? ' active' : '');
+            btn.setAttribute('role', 'tab');
+            btn.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+            btn.textContent = isKo ? `기도 ${i + 1} · ${opt.label}` : `Prayer ${i + 1} · ${opt.label}`;
+            btn.addEventListener('click', () => {
+              pillRow.querySelectorAll('.qt-opt-pill').forEach((b, bi) => {
+                b.classList.toggle('active', bi === i);
+                b.setAttribute('aria-selected', bi === i ? 'true' : 'false');
+              });
+              contentSlot.innerHTML = opt.html;
+              if (window.__bsfaUnifiedQtData) window.__bsfaUnifiedQtData.selectedPrayerIdx = i;
+            });
+            pillRow.appendChild(btn);
+          });
+          bodyWrap.appendChild(pillRow);
+          bodyWrap.appendChild(contentSlot);
+        } else {
+          bodyWrap.innerHTML = prayerOptions[0].html;
+        }
+
+        toggleBar.addEventListener('click', () => {
+          const isNowCollapsed = pCard.classList.toggle('prayer-collapsed');
+          toggleBar.setAttribute('aria-expanded', String(!isNowCollapsed));
+          const pill = toggleBar.querySelector('.prayer-toggle-pill');
+          if (pill) pill.textContent = isNowCollapsed ? showLbl : hideLbl;
+        });
+
+        pCard.appendChild(toggleBar);
+        pCard.appendChild(bodyWrap);
+        frag.appendChild(pCard);
+      }
+
+      // --- B. Unified Narrative Connection Card with 1 / 2 / 3 Options ---
+      if (narrativeOptions.length > 0) {
+        const nCard = document.createElement('div');
+        nCard.className = 'worship-card card-narrative';
+        const h2 = document.createElement('h2');
+        h2.textContent = isKo ? '🧭 서사 연결 & 본문 배경' : '🧭 Narrative Connection';
+        nCard.appendChild(h2);
+
+        if (narrativeOptions.length > 1) {
+          const pillRow = document.createElement('div');
+          pillRow.className = 'qt-opt-pills';
+          pillRow.setAttribute('role', 'tablist');
+          const contentSlot = document.createElement('div');
+          contentSlot.className = 'qt-opt-content';
+          contentSlot.innerHTML = narrativeOptions[0].html;
+
+          narrativeOptions.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'qt-opt-pill' + (i === 0 ? ' active' : '');
+            btn.setAttribute('role', 'tab');
+            btn.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+            btn.textContent = `${i + 1} · ${opt.label}`;
+            btn.addEventListener('click', () => {
+              pillRow.querySelectorAll('.qt-opt-pill').forEach((b, bi) => {
+                b.classList.toggle('active', bi === i);
+                b.setAttribute('aria-selected', bi === i ? 'true' : 'false');
+              });
+              contentSlot.innerHTML = opt.html;
+              if (window.__bsfaUnifiedQtData) window.__bsfaUnifiedQtData.selectedNarrativeIdx = i;
+            });
+            pillRow.appendChild(btn);
+          });
+          nCard.appendChild(pillRow);
+          nCard.appendChild(contentSlot);
+        } else {
+          const contentSlot = document.createElement('div');
+          contentSlot.innerHTML = narrativeOptions[0].html;
+          nCard.appendChild(contentSlot);
+        }
+        frag.appendChild(nCard);
+      }
+
+      // --- C. Unified Filtered Scripture Questions Card ---
+      if (finalQuestions.length > 0) {
+        const qCard = document.createElement('div');
+        qCard.className = 'worship-card card-questions';
+        const h2 = document.createElement('h2');
+        h2.textContent = isKo ? '📖 오늘의 말씀 질문' : "📖 Today's Scripture Questions";
+        qCard.appendChild(h2);
+        const subP = document.createElement('p');
+        subP.className = 'qt-unified-note';
+        subP.textContent = isKo
+          ? `오늘 Q.T. 본문(${session.refLabel})에 해당하는 ${finalQuestions.length}개 질문을 모았습니다.`
+          : `Showing ${finalQuestions.length} questions covering today's Q.T. passage (${session.refLabel}).`;
+        qCard.appendChild(subP);
+
+        const ol = document.createElement('ol');
+        finalQuestions.forEach((q) => {
+          const li = document.createElement('li');
+          li.innerHTML = stripLeadingQNumHtml(q.innerHtml);
+          ol.appendChild(li);
+        });
+        qCard.appendChild(ol);
+        frag.appendChild(qCard);
+      }
+
+      // --- D. Unified Critical Thinking Card (Q1 from each study) ---
+      if (pickedThinking.length > 0) {
+        const tCard = document.createElement('div');
+        tCard.className = 'worship-card card-thinking';
+        const h2 = document.createElement('h2');
+        h2.textContent = isKo ? '💡 삶을 성찰하기 (Critical Thinking)' : '💡 Critical Thinking';
+        tCard.appendChild(h2);
+        const subP = document.createElement('p');
+        subP.className = 'qt-unified-note';
+        subP.textContent = isKo
+          ? `각 공과별 핵심 성찰 질문 1번씩 총 ${pickedThinking.length}개를 모았습니다.`
+          : `Selected Q1 from each of the ${pickedThinking.length} matched study guides.`;
+        tCard.appendChild(subP);
+
+        const ol = document.createElement('ol');
+        ol.style.listStyle = 'none';
+        ol.style.paddingLeft = '0';
+        pickedThinking.forEach((tItem, idx) => {
+          const li = document.createElement('li');
+          li.innerHTML = `<strong>Q${idx + 1}.</strong> <span class="qt-part-inline-tag">${escapeHtml(tItem.partLabel)}</span> ${stripLeadingQNumHtml(tItem.innerHtml)}`;
+          ol.appendChild(li);
+        });
+        tCard.appendChild(ol);
+        frag.appendChild(tCard);
+      }
+
+      // --- E. Global Closing Prayer Card ---
+      {
+        const pCard = document.createElement('div');
+        pCard.className = 'closing-prayer-card';
+        pCard.innerHTML = `
+          <div class="closing-prayer-title">${isKo ? '🙏 마치는 기도' : '🙏 Closing Prayer'}</div>
+          <p class="closing-prayer-text">${
+            isKo
+              ? '오늘 나눈 말씀을 마음에 새기며, 함께 기도로 가족예배 및 성경공부를 마무리해 주세요.'
+              : 'Take a quiet moment to close this family worship and Bible study together in prayer.'
+          }</p>
+        `;
+        frag.appendChild(pCard);
+      }
+
+      // --- F. Unified Leader Commentary (1-to-1 matched with filtered Qs & picked Q1s) ---
+      const hasAnyLeader = finalQuestions.some(q => q.answerHtml) || pickedThinking.some(t => t.answerHtml);
+      if (hasAnyLeader) {
+        const t = UI_TEXT[state.lang];
+        const sec = document.createElement('section');
+        const showLeaderLbl = isKo ? '해설 보기 ▾' : 'Show Answers ▾';
+        sec.className = 'leader-section';
+        sec.innerHTML = `
+          <button class="leader-toggle-bar" id="btn-inline-leader" type="button" aria-expanded="false">
+            <span class="leader-toggle-title"><span>💡</span><span>${escapeHtml(t.leaderHeading)}</span></span>
+            <span class="leader-toggle-pill">${escapeHtml(showLeaderLbl)}</span>
+          </button>
+          <div class="leader-wrap" id="leader-wrap"><div class="leader-inner" id="leader-inner"></div></div>
+        `;
+        const leaderInner = sec.querySelector('#leader-inner');
+        if (finalQuestions.some(q => q.answerHtml)) {
+          const qHead = document.createElement('h3');
+          qHead.textContent = isKo ? '말씀 질문' : 'Scripture Questions';
+          leaderInner.appendChild(qHead);
+          finalQuestions.forEach((q, idx) => {
+            if (!q.answerHtml) return;
+            const wrap = document.createElement('div');
+            wrap.innerHTML = q.answerHtml;
+            const firstEl = wrap.firstElementChild;
+            if (firstEl) {
+              firstEl.innerHTML = `<strong>${idx + 1}.</strong> ` + stripLeadingQNumHtml(firstEl.innerHTML);
+              [...wrap.children].forEach(ch => leaderInner.appendChild(ch));
+            } else {
+              const p = document.createElement('p');
+              p.innerHTML = `<strong>${idx + 1}.</strong> ${q.answerHtml}`;
+              leaderInner.appendChild(p);
+            }
+          });
+        }
+        if (pickedThinking.some(tItem => tItem.answerHtml)) {
+          const tHead = document.createElement('h3');
+          tHead.textContent = isKo ? '삶을 성찰하기 (Critical Thinking)' : 'Critical Thinking';
+          leaderInner.appendChild(tHead);
+          pickedThinking.forEach((tItem, idx) => {
+            if (!tItem.answerHtml) return;
+            const wrap = document.createElement('div');
+            wrap.innerHTML = tItem.answerHtml;
+            const firstEl = wrap.firstElementChild;
+            if (firstEl) {
+              firstEl.innerHTML = `<strong>Q${idx + 1}.</strong> ` + stripLeadingQNumHtml(firstEl.innerHTML);
+              [...wrap.children].forEach(ch => leaderInner.appendChild(ch));
+            } else {
+              const p = document.createElement('p');
+              p.innerHTML = `<strong>Q${idx + 1}.</strong> ${tItem.answerHtml}`;
+              leaderInner.appendChild(p);
+            }
+          });
+        }
+        frag.appendChild(sec);
+      }
+
+      // --- G. Subtle Escape-Hatch Footer: View Individual Full Studies ---
+      const origFoot = document.createElement('div');
+      origFoot.className = 'qt-orig-studies-foot';
+      origFoot.innerHTML = `
+        <div class="qt-orig-studies-label">${escapeHtml(isKo ? '원본 공과 개별 보기' : 'Open Original Full Guides')}</div>
+        <div class="qt-opt-pills" style="margin:6px 0 0;">
+          ${partsWithHtml.map((entry, idx) => {
+            const lbl = typeof formatQtPartLabel === 'function' ? formatQtPartLabel(entry.study, state.lang) : (entry.study.label || `${idx + 1}`);
+            return `<button type="button" class="qt-opt-pill" data-qt-orig-idx="${idx}">${escapeHtml(lbl)} ↗</button>`;
+          }).join('')}
+        </div>
+      `;
+      origFoot.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-qt-orig-idx]');
+        if (!btn) return;
+        const idx = Number(btn.dataset.qtOrigIdx);
+        const target = partsWithHtml[idx]?.study;
+        if (target && typeof openRegularStudyFromQt === 'function') {
+          openRegularStudyFromQt(target);
+        }
+      });
+      frag.appendChild(origFoot);
+
+      return frag;
+    }
+
     async function renderDailyQtCard(studies) {
       const slot = document.getElementById('daily-qt-slot');
       if (!slot) return;
@@ -246,11 +689,15 @@
       const eyebrow = isKo
         ? `${planIcon} 오늘의 ${planTitle} · ${session.date}`
         : `${planIcon} Today's ${planTitle} · ${session.date}`;
-      const sub = session.parts.length
+      const sub = session.parts.length >= 2
         ? (isKo
-            ? `${session.parts.length}개의 말씀 공과가 오늘 본문과 연결됩니다 · Q.T. 중 노트가 자동 이어집니다`
-            : `${session.parts.length} study guide(s) match today's reading · Your Q.T. note carries across all parts`)
-        : (isKo ? '연결 가능한 공과를 찾는 중입니다.' : 'No matching study guide found for this passage yet.');
+            ? `오늘 본문에 맞춰 ${session.parts.length}개 공과를 하나로 통합해 드립니다 · Q.T. 노트가 자동 저장됩니다`
+            : `Unified from ${session.parts.length} guides for today's exact passage · Auto-saved Q.T. notes`)
+        : session.parts.length === 1
+          ? (isKo
+              ? '오늘 본문 공과가 바로 연결됩니다 · Q.T. 노트가 자동 저장됩니다'
+              : "Today's study guide is ready · Auto-saved Q.T. notes")
+          : (isKo ? '연결 가능한 공과를 찾는 중입니다.' : 'No matching study guide found for this passage yet.');
 
       const partsHtml = session.parts.map((p, idx) => `
         <button type="button" class="qt-part-chip" data-ll-part="${idx}">
@@ -340,7 +787,13 @@
           <h1 class="qt-stepper-title">${escapeHtml(sess.refLabel || study.label)}${(isKo ? sess.titleKo : sess.titleEn) ? ` <span class="qt-stepper-qt-name" style="font-size:0.86rem;font-weight:500;color:var(--text-muted);">— ${escapeHtml(isKo ? sess.titleKo : sess.titleEn)}</span>` : ''}</h1>
           <p class="qt-stepper-sub hidden" id="qt-stepper-sub"></p>
         </div>
-        ${sess.parts.length >= 1 ? `
+        ${sess.unified && sess.parts.length >= 2 ? `
+        <div class="qt-stepper-actions">
+          <div class="qt-plan-parts-row" style="margin-top:0;align-items:center;">
+            <span class="qt-unified-badge">✦ ${escapeHtml(isKo ? `통합 Q.T. (${sess.parts.length}개 공과)` : `Unified Q.T. (${sess.parts.length} guides)`)}</span>
+            <button type="button" class="qt-part-chip active" data-qt-open-bible="1">📖 ${escapeHtml(isKo ? `오늘 본문 (${sess.refLabel})` : `Read Passage (${sess.refLabel})`)}</button>
+          </div>
+        </div>` : (sess.parts.length >= 1 ? `
         <div class="qt-stepper-actions">
           <div class="qt-plan-parts-row" style="margin-top:0;">
             ${sess.parts.map((p, idx) => `
@@ -349,7 +802,7 @@
               </button>
             `).join('')}
           </div>
-        </div>` : ''}
+        </div>` : '')}
       `;
       bar.onclick = async (e) => {
         const switchBtn = e.target.closest('[data-qt-switch-plan]');
@@ -368,6 +821,17 @@
             if (window.BSFA_Shell && typeof window.BSFA_Shell.setTab === 'function') window.BSFA_Shell.setTab('study');
             renderLibrary();
           }
+          return;
+        }
+        const openBibleBtn = e.target.closest('[data-qt-open-bible]');
+        if (openBibleBtn && state.qtSession) {
+          e.preventDefault();
+          const r0 = (state.qtSession.ranges && state.qtSession.ranges[0]) || null;
+          const bOrd = Number(state.qtSession.bookOrder) || Number(study.bookOrder) || 1;
+          const ch = r0 ? Number(r0.chapter) : (Number(study.chapter) || 1);
+          const sV = r0 ? Number(r0.start) : null;
+          const eV = r0 && r0.end < 999 ? Number(r0.end) : sV;
+          if (typeof openBibleDrawer === 'function') openBibleDrawer(bOrd, ch, sV, eV);
           return;
         }
         const stepBtn = e.target.closest('[data-qt-step]');

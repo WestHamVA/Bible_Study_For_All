@@ -198,9 +198,9 @@
       return results.map(({ ch, startV, endV }) => ({ ch, startV, endV }));
     }
 
-    function parseLeaderAnswersMap() {
+    function parseLeaderAnswersMap(rootEl) {
       const result = { questions: new Map(), thinking: new Map() };
-      const leaderContent = document.getElementById('leader-inner') || document.querySelector('#leader-wrap .leader-inner') || document.getElementById('leader-wrap');
+      const leaderContent = rootEl || document.getElementById('leader-inner') || document.querySelector('#leader-wrap .leader-inner') || document.getElementById('leader-wrap');
       if (!leaderContent) return result;
 
       let bucket = 'questions';
