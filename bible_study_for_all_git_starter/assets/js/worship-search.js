@@ -909,12 +909,18 @@
     const bodyEl = document.getElementById('reader-body');
     const study = typeof state !== 'undefined' ? state.currentStudy : null;
     const isKo = isKoLang();
+    const uQt = (typeof window !== 'undefined' && window.__bsfaUnifiedQtData) || null;
     const out = {
-      title: study?.label || (isKo ? '가정예배' : 'Family Worship'),
-      subtitle: document.getElementById('reader-subtitle')?.textContent?.trim() || study?.subtitle || '',
+      title: (uQt && uQt.refLabel) || study?.label || (isKo ? '가정예배' : 'Family Worship'),
+      subtitle: (uQt ? uQt.title : (document.getElementById('reader-subtitle')?.textContent?.trim() || study?.subtitle || '')),
       narratives: [],
       questions: [],
       prayers: [],
+      prayerOptions: (uQt && Array.isArray(uQt.prayers)) ? uQt.prayers : [],
+      narrativeOptions: (uQt && Array.isArray(uQt.narratives)) ? uQt.narratives : [],
+      selectedPrayerIdx: (uQt && Number(uQt.selectedPrayerIdx)) || 0,
+      selectedNarrativeIdx: (uQt && Number(uQt.selectedNarrativeIdx)) || 0,
+      qtPassage: uQt ? { bookOrder: uQt.bookOrder, ch: uQt.chapter, startV: uQt.startV, endV: uQt.endV } : null,
       leaderHtml: ''
     };
     if (!bodyEl) return out;
@@ -1020,12 +1026,27 @@
     const data = extractStudyContentForWorship();
 
     if (step === 0) {
-      const openingPrayerTexts = data.prayers.length > 0
-        ? data.prayers
-        : [isKo
-            ? '사랑의 하나님, 오늘 우리 가정이 한자리에 모여 주의 말씀을 듣습니다. 마음을 열어주시고 성령으로 인도하여 주시옵소서. 예수님의 이름으로 기도합니다. 아멘.'
-            : 'Gracious God, as our family gathers around Your Word today, open our hearts and guide us by Your Spirit. In Jesus’ name we pray. Amen.'
-          ];
+      const hasPrayerOpts = data.prayerOptions && data.prayerOptions.length >= 2;
+      const activePrayerIdx = hasPrayerOpts
+        ? Math.max(0, Math.min(data.selectedPrayerIdx || 0, data.prayerOptions.length - 1))
+        : 0;
+      const openingPrayerTexts = hasPrayerOpts
+        ? (data.prayerOptions[activePrayerIdx]?.texts || data.prayers)
+        : (data.prayers.length > 0
+            ? data.prayers
+            : [isKo
+                ? '사랑의 하나님, 오늘 우리 가정이 한자리에 모여 주의 말씀을 듣습니다. 마음을 열어주시고 성령으로 인도하여 주시옵소서. 예수님의 이름으로 기도합니다. 아멘.'
+                : 'Gracious God, as our family gathers around Your Word today, open our hearts and guide us by Your Spirit. In Jesus’ name we pray. Amen.'
+              ]);
+      const prayerOptsHtml = hasPrayerOpts ? `
+        <div class="qt-opt-pills" role="tablist" style="margin:6px 0 10px;">
+          ${data.prayerOptions.map((opt, idx) => `
+            <button type="button" class="qt-opt-pill${idx === activePrayerIdx ? ' active' : ''}" data-wp-prayer-opt="${idx}" role="tab" aria-selected="${idx === activePrayerIdx}">
+              ${esc(isKo ? `기도 ${idx + 1} · ${opt.label}` : `Prayer ${idx + 1} · ${opt.label}`)}
+            </button>
+          `).join('')}
+        </div>
+      ` : '';
       const resolved = currentHymnState.resolved;
       const defaultRecommended = isKo
         ? {
@@ -1057,7 +1078,8 @@
         <div class="bsfa-wp-card">
           <div class="bsfa-wp-step-kicker">${isKo ? 'STEP 1 · 여는 기도 & 찬송' : 'STEP 1 · OPENING PRAYER & HYMN'}</div>
           <div class="bsfa-wp-prayer-box" style="margin-bottom:18px;">
-            <h3 class="bsfa-wp-sec-title" style="margin-top:0;">🙏 ${isKo ? '여는 기도' : 'Opening Prayer'}</h3>
+            <h3 class="bsfa-wp-sec-title" style="margin-top:0;">🙏 ${isKo ? (hasPrayerOpts ? `여는 기도 (${data.prayerOptions.length}가지 선택)` : '여는 기도') : (hasPrayerOpts ? `Opening Prayer (${data.prayerOptions.length} Options)` : 'Opening Prayer')}</h3>
+            ${prayerOptsHtml}
             ${openingPrayerTexts.map(p => `<p class="bsfa-wp-para">${esc(p)}</p>`).join('')}
           </div>
           <div class="bsfa-hymn-chips" style="margin-bottom:10px;">
@@ -1086,6 +1108,15 @@
         </div>
       `;
 
+      body.querySelectorAll('[data-wp-prayer-opt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.wpPrayerOpt);
+          if (window.__bsfaUnifiedQtData && !Number.isNaN(idx)) {
+            window.__bsfaUnifiedQtData.selectedPrayerIdx = idx;
+            renderWorshipStep();
+          }
+        });
+      });
       body.querySelectorAll('[data-bsfa-wp-play]').forEach(btn => {
         btn.addEventListener('click', () => {
           const mode = btn.dataset.bsfaWpPlay;
@@ -1114,10 +1145,10 @@
       });
     } else if (step === 1) {
       const tup = getStudyPassageTuple(study);
-      const bookOrder = Number(study?.bookOrder) || tup[0] || 1;
-      const ch = tup[1] || Number(study?.chapter) || 1;
-      const startV = tup[2] || null;
-      const endV = tup[3] || startV;
+      const bookOrder = Number(data.qtPassage?.bookOrder || study?.bookOrder) || tup[0] || 1;
+      const ch = Number(data.qtPassage?.ch) || tup[1] || Number(study?.chapter) || 1;
+      const startV = data.qtPassage ? data.qtPassage.startV : (tup[2] || null);
+      const endV = data.qtPassage ? (data.qtPassage.endV || startV) : (tup[3] || startV);
 
       body.innerHTML = `
         <div class="bsfa-wp-card">
@@ -1144,10 +1175,26 @@
       });
     } else if (step === 2) {
       const tup = getStudyPassageTuple(study);
-      const bookOrder = Number(study?.bookOrder) || tup[0] || 1;
-      const ch = tup[1] || Number(study?.chapter) || 1;
-      const startV = tup[2] || null;
-      const endV = tup[3] || startV;
+      const bookOrder = Number(data.qtPassage?.bookOrder || study?.bookOrder) || tup[0] || 1;
+      const ch = Number(data.qtPassage?.ch) || tup[1] || Number(study?.chapter) || 1;
+      const startV = data.qtPassage ? data.qtPassage.startV : (tup[2] || null);
+      const endV = data.qtPassage ? (data.qtPassage.endV || startV) : (tup[3] || startV);
+      const hasNarrOpts = data.narrativeOptions && data.narrativeOptions.length >= 2;
+      const activeNarrIdx = hasNarrOpts
+        ? Math.max(0, Math.min(data.selectedNarrativeIdx || 0, data.narrativeOptions.length - 1))
+        : 0;
+      const activeNarrTexts = hasNarrOpts
+        ? (data.narrativeOptions[activeNarrIdx]?.texts || data.narratives)
+        : data.narratives;
+      const narrOptsHtml = hasNarrOpts ? `
+        <div class="qt-opt-pills" role="tablist" style="margin:6px 0 10px;">
+          ${data.narrativeOptions.map((opt, idx) => `
+            <button type="button" class="qt-opt-pill${idx === activeNarrIdx ? ' active' : ''}" data-wp-narr-opt="${idx}" role="tab" aria-selected="${idx === activeNarrIdx}">
+              ${esc(`${idx + 1} · ${opt.label}`)}
+            </button>
+          `).join('')}
+        </div>
+      ` : '';
       let qFlatIdx = 0;
       const flatQMeta = [];
 
@@ -1163,10 +1210,11 @@
             ` : ''}
             <button type="button" class="bsfa-wp-tool-pill" id="bsfa-wp-s3-note">📝 ${isKo ? '메모' : 'Notes'}</button>
           </div>
-          ${data.narratives.length > 0 ? `
+          ${activeNarrTexts.length > 0 ? `
             <div class="bsfa-wp-section">
               <h3 class="bsfa-wp-sec-title">🧭 ${isKo ? '말씀의 흐름' : 'Narrative & Context'}</h3>
-              ${data.narratives.map(p => `<p class="bsfa-wp-para">${esc(p)}</p>`).join('')}
+              ${narrOptsHtml}
+              ${activeNarrTexts.map(p => `<p class="bsfa-wp-para">${esc(p)}</p>`).join('')}
             </div>
           ` : ''}
           ${data.questions.map(group => `
@@ -1211,6 +1259,15 @@
       `;
 
       // Wire top Step 3 quick toolbar (Bible / Commentary / Notes)
+      body.querySelectorAll('[data-wp-narr-opt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.wpNarrOpt);
+          if (window.__bsfaUnifiedQtData && !Number.isNaN(idx)) {
+            window.__bsfaUnifiedQtData.selectedNarrativeIdx = idx;
+            renderWorshipStep();
+          }
+        });
+      });
       body.querySelector('#bsfa-wp-s3-bible')?.addEventListener('click', () => {
         if (typeof openBibleDrawer === 'function') openBibleDrawer(bookOrder, ch, startV, endV);
       });
