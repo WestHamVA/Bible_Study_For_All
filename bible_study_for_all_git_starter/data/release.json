@@ -1,21 +1,17 @@
 {
-  "version": "0.1.6",
-  "userFacing": true,
-  "publishedAt": "2026-12-24T15:30:00Z",
-  "titleKo": "0.1.6 통합 Q.T. & 가정예배 선택형 기도문",
-  "titleEn": "0.1.6 Unified Q.T. View & Selectable Prayers",
-  "summaryKo": "오늘의 Q.T. 본문이 여러 공과에 걸쳐 있을 때, 하나의 깔끔한 화면으로 자동 통합해 보여주고 기도문과 배경을 1·2·3으로 골라 볼 수 있어요.",
-  "summaryEn": "Multi-guide Q.T. passages now merge into one unified study filtered strictly to today's verses, with selectable 1·2·3 prayer & context options in both Q.T. and Family Worship.",
+  "version": "0.1.7",
+  "userFacing": false,
+  "publishedAt": "2026-12-24T16:25:00Z",
+  "titleKo": "0.1.7 자동화 품질 게이트(E2E) 강화",
+  "titleEn": "0.1.7 Automated E2E Regression Gate",
+  "summaryKo": "모든 업데이트 전에 통합 Q.T., 가정예배, 개역개정 저작권 표시, 뒤로가기 동선을 자동으로 클릭 검증하는 CI 게이트를 추가했습니다.",
+  "summaryEn": "Added automated 6-journey E2E click-through regression checks and NKRV copyright hygiene guards to CI.",
   "changesKo": [
-    "오늘 Q.T. 본문이 2개 이상 공과에 걸쳐 있을 때, 각 공과에서 오늘 본문에 해당하는 말씀 질문만 골라 하나의 통합 Q.T. 화면으로 보여줘요.",
-    "삶을 성찰하기(Critical Thinking)는 여러 공과가 합쳐질 때 각 공과별 1번 핵심 질문만 모아서 부담 없이 묵상할 수 있게 했어요. (단일 공과 날은 전체 유지)",
-    "기도문과 서사 연결은 공과별로 1·2·3 선택 버튼으로 고를 수 있으며, '가정예배 시작' 화면에도 동일하게 적용되었어요.",
-    "각 질문의 '💡 해설'과 '📖 구절' 버튼이 통합 번호에 정확히 연결되며, 맨 아래에서 원본 공과도 언제든 개별 열람할 수 있어요."
+    "통합 Q.T., 가정예배 4단계, 개역개정 저작권 푸터, 노트 뒤로가기, 진도표 이동, 더보기 메뉴를 자동 검증하는 6단계 E2E 클릭 테스트 추가",
+    "대한성서공회 저작권 표시 누락 및 공개 저장소 성경 본문 커밋 방지 가드 추가"
   ],
   "changesEn": [
-    "When today's Q.T. spans 2+ study guides, questions are automatically filtered to today's exact verses and merged into one clean unified Q.T. page.",
-    "Critical Thinking picks Q1 from each matched guide on multi-guide Q.T. days to keep reflection focused (all questions stay as-is on single-guide days).",
-    "Prayer and Narrative Context offer clean 1·2·3 selector pills—both in the main Q.T. reader and inside Family Worship mode.",
-    "Every inline '💡 Answer' and '📖 Verse' chip stays 1-to-1 matched, with quick links at the bottom to open any original full study."
+    "Added 6-journey interactive E2E click-through regression gate covering Unified Q.T., Family Worship, NKRV footer, Back-button tab retention, Progress jump, and More sheets.",
+    "Added static NKRV copyright attribution and zero-committed-Bible-text hygiene checks to CI integrity gate."
   ]
 }
