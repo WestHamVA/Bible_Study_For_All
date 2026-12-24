@@ -387,7 +387,13 @@ try {
     const consoleErrors = [];
     const pageErrors = [];
     const localFailedResponses = [];
-
+    await context.addInitScript(() => {
+      try {
+        localStorage.setItem("bsfa_lang", "km");
+        localStorage.setItem("bsfa_tips_tour_done", "1");
+        localStorage.setItem("bsfa_sync_prompt_dismissed", "1");
+      } catch (_) {}
+    });
     const context = await browser.newContext({
       serviceWorkers: "block",
       viewport: { width: vp.width, height: vp.height }
