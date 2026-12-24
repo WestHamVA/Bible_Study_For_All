@@ -232,6 +232,26 @@ for (const key of ["mainHtml", "leaderHtml"]) {
   }
 }
 
+// 5. Official NKRV Copyright & Zero-Committed-Bible-Text Hygiene Guard
+const bibleJsText = fs.readFileSync(path.join(ASSETS_DIR, "js", "bible.js"), "utf8");
+const shellSyncText = fs.readFileSync(path.join(ASSETS_DIR, "js", "shell-sync.js"), "utf8");
+if (!bibleJsText.includes("대한성서공회") || !shellSyncText.includes("대한성서공회")) {
+  errors.push("Copyright Hygiene: Mandatory (재)대한성서공회 NKRV copyright attribution missing in bible.js or shell-sync.js");
+}
+const kmBibleDir = path.join(APP_DIR, "data", "bible", "km");
+if (fs.existsSync(kmBibleDir)) {
+  const committedKm = fs.readdirSync(kmBibleDir).filter(f => f.endsWith(".json"));
+  if (committedKm.length > 0) {
+    for (const f of committedKm.slice(0, 3)) {
+      const raw = fs.readFileSync(path.join(kmBibleDir, f), "utf8");
+      if (raw.includes('"NKRV"')) {
+        errors.push(`Copyright Hygiene: Copyrighted NKRV JSON (${f}) must never be committed to public git`);
+        break;
+      }
+    }
+  }
+}
+
 if (errors.length > 0) {
   console.error("CI INTEGRITY CHECK FAILED:\n- " + errors.join("\n- "));
   process.exit(1);

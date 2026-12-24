@@ -11,57 +11,175 @@ const VIEWPORTS = [
   { name: "desktop", width: 1280, height: 800 }
 ];
 
-function makeMockStudies(lang, count = 50) {
+const TODAY_ISO = new Date().toISOString().slice(0, 10);
+
+function makeMockStudies(lang) {
   const isKm = lang === "km";
-  return Array.from({ length: count }, (_, idx) => {
-    const verse = idx + 1;
-    return {
-      id: `${lang}_disect_gen_1_${verse}`,
+  const base = [
+    {
+      id: `${lang}_disect_gen_1_1_5`,
       lang,
       mode: "Disect",
       book: isKm ? "창세기" : "Genesis",
       bookOrder: 1,
       chapter: 1,
-      startVerse: verse,
-      endVerse: verse,
-      title: isKm ? `창세기 1:${verse}` : `Genesis 1:${verse}`,
-      path: `data/studies/${lang}_disect_gen_1_${verse}.json`
-    };
-  });
+      startVerse: 1,
+      endVerse: 5,
+      verseRange: "1:1-5",
+      label: isKm ? "창세기 1:1-5" : "Genesis 1:1-5",
+      title: isKm ? "창세기 1:1-5" : "Genesis 1:1-5",
+      path: `data/studies/${lang}_disect_gen_1_1_5.json`
+    },
+    {
+      id: `${lang}_disect_gen_1_6_12`,
+      lang,
+      mode: "Disect",
+      book: isKm ? "창세기" : "Genesis",
+      bookOrder: 1,
+      chapter: 1,
+      startVerse: 6,
+      endVerse: 12,
+      verseRange: "1:6-12",
+      label: isKm ? "창세기 1:6-12" : "Genesis 1:6-12",
+      title: isKm ? "창세기 1:6-12" : "Genesis 1:6-12",
+      path: `data/studies/${lang}_disect_gen_1_6_12.json`
+    }
+  ];
+  for (let v = 13; v <= 31; v++) {
+    base.push({
+      id: `${lang}_disect_gen_1_${v}`,
+      lang,
+      mode: "Disect",
+      book: isKm ? "창세기" : "Genesis",
+      bookOrder: 1,
+      chapter: 1,
+      startVerse: v,
+      endVerse: v,
+      verseRange: `1:${v}`,
+      label: isKm ? `창세기 1:${v}` : `Genesis 1:${v}`,
+      title: isKm ? `창세기 1:${v}` : `Genesis 1:${v}`,
+      path: `data/studies/${lang}_disect_gen_1_${v}.json`
+    });
+  }
+  return base;
 }
 
-const MOCK_KM = makeMockStudies("km", 50);
-const MOCK_EM = makeMockStudies("em", 50);
+const MOCK_KM = makeMockStudies("km");
+const MOCK_EM = makeMockStudies("em");
 const MOCK_MANIFEST_ALL = {
-  generatedAt: "2026-12-12T00:00:00Z",
+  generatedAt: "2026-12-24T00:00:00Z",
   studies: [...MOCK_KM, ...MOCK_EM]
 };
 
-const MOCK_STUDY = {
-  id: "em_disect_gen_1_1",
-  title: "Genesis 1:1",
-  mainHtml: "<article><h2>Genesis 1:1</h2><p>In the beginning God created the heaven and the earth.</p></article>",
+const MOCK_STUDIES_BY_ID = {
+  km_disect_gen_1_1_5: {
+    id: "km_disect_gen_1_1_5",
+    title: "창세기 1:1-5",
+    html: `
+      <h1>창세기 1:1-5</h1>
+      <h2>🙏 가족 기도문</h2>
+      <p>첫째 날 빛을 창조하신 하나님께 감사드립니다. (기도1)</p>
+      <h2>🧭 서사 연결</h2>
+      <p>태초에 하나님이 천지를 창조하신 첫째 날의 서사입니다. (배경1)</p>
+      <h2>📖 말씀 질문</h2>
+      <ol>
+        <li><strong>태초의 창조 (1-2절)</strong> 하나님은 혼돈과 공허 속에서 무엇을 하셨습니까?</li>
+        <li><strong>빛의 선포 (3-5절)</strong> 하나님이 빛을 보시고 무엇이라 평가하셨습니까?</li>
+      </ol>
+      <h2>💡 삶을 성찰하기</h2>
+      <ol>
+        <li><strong>Q1.</strong> 오늘 내 삶의 어두운 영역에 주님의 빛이 비추기를 기도해 봅시다.</li>
+        <li><strong>Q2.</strong> 두 번째 성찰 질문은 다중 통합 시 제외되어야 합니다.</li>
+      </ol>
+      <h2>리더용 해설</h2>
+      <h3>말씀 질문</h3>
+      <p><strong>1.</strong> 성령이 수면 위에 운행하시며 창조 질서를 세우셨습니다.</p>
+      <p><strong>2.</strong> 하나님이 보시기에 좋았더라 선언하셨습니다.</p>
+      <h3>삶을 성찰하기</h3>
+      <p><strong>Q1.</strong> 빛 되신 그리스도를 마음에 모시는 구체적 적용을 나눕니다.</p>
+    `
+  },
+  km_disect_gen_1_6_12: {
+    id: "km_disect_gen_1_6_12",
+    title: "창세기 1:6-12",
+    html: `
+      <h1>창세기 1:6-12</h1>
+      <h2>🙏 가족 기도문</h2>
+      <p>궁창과 땅과 바다를 나누신 주님을 찬양합니다. (기도2)</p>
+      <h2>🧭 서사 연결</h2>
+      <p>둘째 날과 셋째 날의 창조 질서를 보여줍니다. (배경2)</p>
+      <h2>📖 말씀 질문</h2>
+      <ol>
+        <li><strong>궁창을 만드심 (6-8절)</strong> 하나님은 물 가운데 무엇을 두셨습니까?</li>
+        <li><strong>범위 밖 구절 테스트 (12절)</strong> 이 질문은 1-10절 Q.T.에서 걸러져야 합니다.</li>
+      </ol>
+      <h2>💡 삶을 성찰하기</h2>
+      <ol>
+        <li><strong>Q1.</strong> 하나님의 질서 안에서 오늘 순종할 한 가지는 무엇입니까?</li>
+        <li><strong>Q2.</strong> 두 번째 성찰 질문(제외 대상)입니다.</li>
+      </ol>
+      <h2>리더용 해설</h2>
+      <h3>말씀 질문</h3>
+      <p><strong>1.</strong> 궁창을 만드사 윗물과 아랫물을 나누셨습니다.</p>
+      <p><strong>2.</strong> 12절 해설(제외 대상).</p>
+      <h3>삶을 성찰하기</h3>
+      <p><strong>Q1.</strong> 일상의 작은 순종 한 가지를 적고 기도합니다.</p>
+    `
+  }
+};
+
+const MOCK_DEFAULT_STUDY = {
+  id: "em_disect_gen_1_1_5",
+  title: "Genesis 1:1-5",
+  mainHtml: "<article><h2>Genesis 1:1-5</h2><p>In the beginning God created the heaven and the earth.</p></article>",
   leaderHtml: "<section><h3>Leader's Commentary & Answers</h3><p>Creation foundation verse.</p></section>"
 };
 
 const MOCK_LIVING_LIFE = {
   source: "duranno_living_life",
   sourceUrl: "https://www.duranno.com/qt/view/bible.asp",
-  updatedAt: "2026-12-12T16:00:00Z",
-  entries: {}
+  updatedAt: `${TODAY_ISO}T06:00:00Z`,
+  entries: {
+    [TODAY_ISO]: {
+      date: TODAY_ISO,
+      bookOrder: 1,
+      bookKo: "창세기",
+      bookEn: "Genesis",
+      refKo: "창세기 1:1~10",
+      refEn: "Genesis 1:1-10",
+      titleKo: "태초의 빛과 질서",
+      titleEn: "Light and Order in the Beginning",
+      ranges: [{ chapter: 1, start: 1, end: 10 }],
+      sourceUrl: "https://www.duranno.com/qt/view/bible.asp"
+    }
+  }
 };
 
 const MOCK_MAEIL_BIBLE = {
   source: "su_maeil_bible",
   sourceUrl: "https://sum.su.or.kr:8888/bible/today",
-  updatedAt: "2026-12-12T16:00:00Z",
-  entries: {}
+  updatedAt: `${TODAY_ISO}T06:00:00Z`,
+  entries: MOCK_LIVING_LIFE.entries
 };
 
-const MOCK_RELEASE = { version: "1.7.1", userFacing: false };
+const MOCK_RELEASE = { version: "0.1.7", userFacing: false };
 
-const MOCK_BIBLE_BOOK = {
+const MOCK_BIBLE_KM = {
   bookOrder: 1,
+  translation: "NKRV",
+  copyright: "이 웹사이트에서 사용한 '성경전서 개역개정판'의 저작권은 재단법인 대한성서공회 소유이며 허락을 받고 사용하였음.",
+  chapters: {
+    "1": [
+      { v: 1, heading: "천지 창조", text: "태초에 하나님이 천지를 창조하시니라" },
+      { v: 2, text: "땅이 혼돈하고 공허하며 흑암이 깊음 위에 있고 하나님의 영은 수면 위에 운행하시니라" },
+      { v: 3, text: "하나님이 이르시되 빛이 있으라 하시니 빛이 있었고" }
+    ]
+  }
+};
+
+const MOCK_BIBLE_EM = {
+  bookOrder: 1,
+  translation: "KJV",
   chapters: {
     "1": [{ v: 1, text: "In the beginning God created the heaven and the earth." }]
   }
@@ -98,12 +216,18 @@ const server = http.createServer((req, res) => {
     return res.end(JSON.stringify(MOCK_RELEASE));
   }
   if (urlPath.startsWith("/data/studies/") && urlPath.endsWith(".json")) {
+    const id = path.basename(urlPath, ".json");
+    const payload = MOCK_STUDIES_BY_ID[id] || MOCK_DEFAULT_STUDY;
     res.writeHead(200, { "Content-Type": "application/json" });
-    return res.end(JSON.stringify(MOCK_STUDY));
+    return res.end(JSON.stringify(payload));
   }
-  if (urlPath.startsWith("/data/bible/") && urlPath.endsWith(".json")) {
+  if (urlPath.startsWith("/data/bible/km/") && urlPath.endsWith(".json")) {
     res.writeHead(200, { "Content-Type": "application/json" });
-    return res.end(JSON.stringify(MOCK_BIBLE_BOOK));
+    return res.end(JSON.stringify(MOCK_BIBLE_KM));
+  }
+  if (urlPath.startsWith("/data/bible/em/") && urlPath.endsWith(".json")) {
+    res.writeHead(200, { "Content-Type": "application/json" });
+    return res.end(JSON.stringify(MOCK_BIBLE_EM));
   }
 
   const filePath = path.join(APP_DIR, urlPath === "/" ? "index.html" : urlPath);
@@ -130,13 +254,131 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(filePath).pipe(res);
 });
 
+async function runMobileInteractiveJourneys(page) {
+  const failures = [];
+  const assert = (cond, msg) => {
+    if (!cond) failures.push(msg);
+  };
+
+  // Journey 1: Unified Multi-Study Q.T. Flow (Today -> Unified Q.T. Reader)
+  await page.click("#bsfa-qt-start-btn");
+  await page.waitForTimeout(800);
+  const j1 = await page.evaluate(() => {
+    const badge = document.querySelector(".qt-unified-badge")?.textContent || "";
+    const prayerPills = document.querySelectorAll("#opening-prayer-card .qt-opt-pill").length;
+    const narrPills = document.querySelectorAll(".card-narrative .qt-opt-pill").length;
+    const qTexts = [...document.querySelectorAll(".card-questions li")].map(li => li.textContent || "");
+    const tItems = document.querySelectorAll(".card-thinking li").length;
+    return { badge, prayerPills, narrPills, qTexts, tItems };
+  });
+  assert(j1.badge.includes("통합 Q.T.") || j1.badge.includes("Unified Q.T."), `J1: Missing unified QT badge (${j1.badge})`);
+  assert(j1.prayerPills === 2, `J1: Expected 2 prayer option pills, got ${j1.prayerPills}`);
+  assert(j1.narrPills === 2, `J1: Expected 2 narrative option pills, got ${j1.narrPills}`);
+  assert(j1.qTexts.length === 3, `J1: Expected 3 verse-filtered questions (excluding v.12), got ${j1.qTexts.length}`);
+  assert(!j1.qTexts.some(t => t.includes("12절")), "J1: Out-of-range v.12 question leaked into unified Q.T.");
+  assert(j1.tItems === 2, `J1: Expected 2 Critical Thinking Q1 items (1 per study), got ${j1.tItems}`);
+
+  // Expand Prayer and switch to Option 2
+  await page.click("#btn-opening-prayer-toggle");
+  await page.click("#opening-prayer-card .qt-opt-pill:nth-child(2)");
+  const prayer2Text = await page.textContent("#opening-prayer-card .qt-opt-content");
+  assert((prayer2Text || "").includes("기도2"), "J1: Switching Prayer pill 2 did not render Prayer 2");
+
+  // Click inline 💡 해설 chip and verify popover opens
+  const ansChip = await page.$(".card-questions .q-answer-chip");
+  assert(Boolean(ansChip), "J1: Missing inline 💡 해설 chip on unified Q.T. question");
+  if (ansChip) {
+    await ansChip.click();
+    const popVisible = await page.isVisible(".q-answer-popover");
+    assert(popVisible, "J1: Clicking 💡 해설 chip did not open answer popover");
+  }
+
+  // Journey 2: Family Worship (가정예배) 4-Step Flow with Selectable Prayers
+  const wpBtn = await page.$("#btn-worship-mode");
+  if (wpBtn && (await wpBtn.isVisible())) {
+    await wpBtn.click();
+    await page.waitForTimeout(350);
+    const wpPrayerPills = await page.$$eval("#bsfa-worship-modal [data-wp-prayer-opt]", els => els.length);
+    assert(wpPrayerPills === 2, `J2: Family Worship Step 1 expected 2 prayer pills, got ${wpPrayerPills}`);
+    await page.click("#bsfa-wp-next");
+    await page.waitForTimeout(200);
+    await page.click("#bsfa-wp-next");
+    await page.waitForTimeout(200);
+    const wpNarrPills = await page.$$eval("#bsfa-worship-modal [data-wp-narr-opt]", els => els.length);
+    assert(wpNarrPills === 2, `J2: Family Worship Step 3 expected 2 narrative pills, got ${wpNarrPills}`);
+    await page.click("#bsfa-wp-close");
+    await page.waitForTimeout(200);
+  }
+
+  // Journey 3: Bible Drawer NKRV + Mandatory (재)대한성서공회 Copyright Footer
+  await page.evaluate(() => {
+    if (typeof openBibleDrawer === "function") openBibleDrawer(1, 1, 1, 3);
+  });
+  await page.waitForTimeout(500);
+  const j3 = await page.evaluate(() => {
+    const badge = document.getElementById("lbl-bible-trans-badge")?.textContent || "";
+    const footer = document.querySelector(".bsfa-nkrv-footer")?.textContent || "";
+    return { badge, footer };
+  });
+  assert(j3.badge.includes("개역개정"), `J3: Bible Drawer badge expected 개역개정, got "${j3.badge}"`);
+  assert(j3.footer.includes("대한성서공회"), `J3: Missing mandatory 대한성서공회 copyright footer`);
+  await page.click("#btn-close-bible-drawer");
+  await page.waitForTimeout(200);
+
+  // Journey 4: Journal Tab -> + 새 메모 -> Back Button Tab Retention
+  await page.evaluate(() => window.BSFA_Shell?.setTab("journal"));
+  await page.waitForTimeout(250);
+  await page.click("#bsfa-jfeed-new-btn");
+  await page.waitForTimeout(300);
+  const notesOpen = await page.evaluate(() => !document.getElementById("notes-drawer-backdrop")?.classList.contains("hidden"));
+  assert(notesOpen, "J4: Clicking + 새 메모 did not open Notes drawer");
+  await page.evaluate(() => history.back());
+  await page.waitForTimeout(350);
+  const j4After = await page.evaluate(() => ({
+    notesClosed: document.getElementById("notes-drawer-backdrop")?.classList.contains("hidden"),
+    activeTab: document.body.getAttribute("data-v1-tab")
+  }));
+  assert(j4After.notesClosed, "J4: Back button did not close Notes drawer");
+  assert(j4After.activeTab === "journal", `J4: Back button jumped away from journal to "${j4After.activeTab}"`);
+
+  // Journey 5: Progress Modal Book Click -> Switches to Study Tab
+  await page.click("#bsfa-journal-prog-card");
+  await page.waitForTimeout(350);
+  const progBookBtn = await page.$("#progress-modal-backdrop [data-prog-book], #progress-modal-backdrop .prog-book-card");
+  if (progBookBtn) {
+    await progBookBtn.click();
+    await page.waitForTimeout(350);
+    const activeTabAfterProg = await page.evaluate(() => document.body.getAttribute("data-v1-tab"));
+    assert(activeTabAfterProg === "study", `J5: Clicking book in Progress expected study tab, got "${activeTabAfterProg}"`);
+  }
+
+  // Journey 6: More Tab -> About (with 대한성서공회) & App Guide Modal
+  await page.evaluate(() => window.BSFA_Shell?.setTab("more"));
+  await page.waitForTimeout(250);
+  await page.click("#bsfa-more-about-btn");
+  await page.waitForTimeout(300);
+  const aboutText = await page.textContent("#left-about-content");
+  assert((aboutText || "").includes("대한성서공회"), "J6: More -> About panel missing 대한성서공회 copyright credit");
+  await page.evaluate(() => {
+    if (typeof window.closeLeftDrawer === "function") window.closeLeftDrawer(false);
+  });
+  await page.waitForTimeout(200);
+
+  await page.click("#bsfa-more-tips-btn");
+  await page.waitForTimeout(300);
+  const guideOpen = await page.evaluate(() => !document.getElementById("bsfa-app-guide-modal")?.classList.contains("hidden"));
+  assert(guideOpen, "J6: More -> App Guide button did not open #bsfa-app-guide-modal");
+
+  return failures;
+}
+
 let browser;
 try {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const { port } = server.address();
   const baseUrl = `http://127.0.0.1:${port}/`;
 
-  console.log("[smoke_test] Launching Chromium for 3-viewport gate...");
+  console.log("[smoke_test] Launching Chromium for 3-viewport + 6-journey E2E gate...");
   browser = await chromium.launch();
 
   const viewportFailures = [];
@@ -162,17 +404,15 @@ try {
 
     await page.route("https://westhamva.github.io/Bible_Study_For_All/data/**", (route) => {
       const reqUrl = route.request().url();
-      const payload = reqUrl.includes("living_life.json")
-        ? MOCK_LIVING_LIFE
-        : reqUrl.includes("maeil_bible.json")
-          ? MOCK_MAEIL_BIBLE
-          : reqUrl.includes("release.json")
-            ? MOCK_RELEASE
-            : reqUrl.includes("/studies/")
-              ? MOCK_STUDY
-              : reqUrl.includes("/bible/")
-                ? MOCK_BIBLE_BOOK
-                : MOCK_MANIFEST_ALL;
+      let payload = MOCK_MANIFEST_ALL;
+      if (reqUrl.includes("living_life.json")) payload = MOCK_LIVING_LIFE;
+      else if (reqUrl.includes("maeil_bible.json")) payload = MOCK_MAEIL_BIBLE;
+      else if (reqUrl.includes("release.json")) payload = MOCK_RELEASE;
+      else if (reqUrl.includes("/studies/")) {
+        const id = path.basename(reqUrl.split("?")[0], ".json");
+        payload = MOCK_STUDIES_BY_ID[id] || MOCK_DEFAULT_STUDY;
+      } else if (reqUrl.includes("/bible/km/")) payload = MOCK_BIBLE_KM;
+      else if (reqUrl.includes("/bible/em/")) payload = MOCK_BIBLE_EM;
       return route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -200,9 +440,15 @@ try {
       clientWidth: document.documentElement.clientWidth
     }));
 
+    let journeyFailures = [];
+    if (vp.name === "mobile") {
+      journeyFailures = await runMobileInteractiveJourneys(page);
+      console.log(`[smoke_test] mobile E2E 6-journey click-through: ${journeyFailures.length === 0 ? "PASS" : `FAIL (${journeyFailures.length})`}`);
+    }
+
     const overflowPx = metrics.scrollWidth - metrics.clientWidth;
     console.log(
-      `[smoke_test] ${vp.name} (${vp.width}x${vp.height}): stylesheets=${metrics.stylesheetCount}, overflow=${overflowPx}px, errors=${consoleErrors.length + pageErrors.length + localFailedResponses.length}`
+      `[smoke_test] ${vp.name} (${vp.width}x${vp.height}): stylesheets=${metrics.stylesheetCount}, overflow=${overflowPx}px, errors=${consoleErrors.length + pageErrors.length + localFailedResponses.length}, journeyFailures=${journeyFailures.length}`
     );
 
     if (
@@ -211,7 +457,8 @@ try {
       overflowPx > 2 ||
       consoleErrors.length > 0 ||
       pageErrors.length > 0 ||
-      localFailedResponses.length > 0
+      localFailedResponses.length > 0 ||
+      journeyFailures.length > 0
     ) {
       viewportFailures.push({
         viewport: `${vp.name} (${vp.width}x${vp.height})`,
@@ -219,7 +466,8 @@ try {
         overflowPx,
         consoleErrors,
         pageErrors,
-        localFailedResponses
+        localFailedResponses,
+        journeyFailures
       });
     }
     await context.close();
@@ -229,7 +477,7 @@ try {
     console.error("SMOKE TEST FAILED", JSON.stringify(viewportFailures, null, 2));
     process.exitCode = 1;
   } else {
-    console.log("PASS: 3-viewport headless smoke test (mobile 375x812, tablet 768x1024, desktop 1280x800) passed with 0 errors and 0 overflow.");
+    console.log("PASS: 3-viewport + 6-journey E2E click-through smoke test passed with 0 errors and 0 overflow.");
     process.exitCode = 0;
   }
 } catch (err) {
