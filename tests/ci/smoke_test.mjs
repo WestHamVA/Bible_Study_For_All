@@ -344,12 +344,17 @@ async function runMobileInteractiveJourneys(page) {
   // Journey 5: Progress Modal Book Click -> Switches to Study Tab
   await page.click("#bsfa-journal-prog-card");
   await page.waitForTimeout(350);
-  const progBookBtn = await page.$("#progress-modal-backdrop [data-prog-book], #progress-modal-backdrop .prog-book-card");
+  await page.click("#tab-prog-bible");
+  await page.waitForTimeout(300);
+  const progBookBtn = await page.$("#progress-modal [data-prog-book]");
+  assert(Boolean(progBookBtn), "J5: Missing [data-prog-book] button in Progress Bible tab");
   if (progBookBtn) {
     await progBookBtn.click();
     await page.waitForTimeout(350);
     const activeTabAfterProg = await page.evaluate(() => document.body.getAttribute("data-v1-tab"));
     assert(activeTabAfterProg === "study", `J5: Clicking book in Progress expected study tab, got "${activeTabAfterProg}"`);
+  } else {
+    await page.click("#btn-close-progress-modal");
   }
 
   // Journey 6: More Tab -> About (with 대한성서공회) & App Guide Modal
