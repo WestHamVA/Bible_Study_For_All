@@ -165,7 +165,6 @@
         }).observe(_bdSyncEl, { attributes: true, attributeFilter: ['class'] });
       }
       document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => setTimeout(syncV101Ui, 40)));
-      const _origOpenStudyV101 = openStudy;
       if (typeof MutationObserver !== 'undefined') {
         new MutationObserver(syncV101Ui).observe(document.body, { attributes: true, attributeFilter: ['class'] });
       }
@@ -606,10 +605,20 @@
         igShowManualAndroid = false;
         igActiveStep = 0;
         const modal = document.getElementById('ios-install-modal');
+        const wasHidden = modal && modal.classList.contains('hidden');
         if (modal) modal.classList.remove('hidden');
+        if (wasHidden && typeof window.bsfaPushOverlay === 'function') window.bsfaPushOverlay('ios-install');
         renderInstallGuideModal();
         restartIgLoop();
       }
+      function closeSmartInstallGuide(fromPopstate) {
+        stopIgLoop();
+        const modal = document.getElementById('ios-install-modal');
+        const wasOpen = modal && !modal.classList.contains('hidden');
+        modal?.classList.add('hidden');
+        if (wasOpen && typeof window.bsfaPopOverlayIfTop === 'function') window.bsfaPopOverlayIfTop('ios-install', fromPopstate);
+      }
+      window.closeSmartInstallGuide = closeSmartInstallGuide;
 
       document.getElementById('btn-ig-prev-step')?.addEventListener('click', () => {
         const curSteps = (getInstallGuideData(igActiveTab, state.lang === 'km').frames || []).length || 3;
@@ -639,11 +648,8 @@
           restartIgLoop();
         });
       });
-      document.getElementById('btn-done-ios-install')?.addEventListener('click', () => {
-        stopIgLoop();
-        document.getElementById('ios-install-modal')?.classList.add('hidden');
-      });
-      document.getElementById('btn-close-ios-install')?.addEventListener('click', stopIgLoop);
+      document.getElementById('btn-done-ios-install')?.addEventListener('click', () => closeSmartInstallGuide(false));
+      document.getElementById('btn-close-ios-install')?.addEventListener('click', () => closeSmartInstallGuide(false));
 
       // Enhance Hero Banner for KakaoTalk In-App Browser automatically
       function syncKakaoBannerUi() {
@@ -803,6 +809,11 @@
             </div>
             <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">수년에 걸쳐 성경 본문과 위 5가지 보수 정통 신학 자료를 직접 연구·묵상한 뒤, 저작권을 준수하여 모든 질문과 해설을 가족예배·소그룹용으로 새롭게 집필한 순수 창작 공과입니다.</p>
             <div class="left-about-box" style="margin-bottom:12px;">
+              <div class="left-about-heading">📖 성경 번역본 및 저작권 표시</div>
+              <p style="margin:0 0 6px;font-size:0.82rem;color:var(--text-muted);line-height:1.58;"><strong>한국어 (개역개정):</strong> 이 웹사이트에서 사용한 '성경전서 개역개정판'의 저작권은 재단법인 대한성서공회 소유이며 허락을 받고 사용하였음.</p>
+              <p style="margin:0;font-size:0.82rem;color:var(--text-muted);line-height:1.58;"><strong>English (ESV):</strong> Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.</p>
+            </div>
+            <div class="left-about-box" style="margin-bottom:12px;">
               <div class="left-about-heading">💾 업데이트 및 묵상 노트 보관 안내</div>
               <p style="margin:0;font-size:0.82rem;color:var(--text-muted);line-height:1.58;">이 사이트는 더 나은 예배와 묵상을 위해 지속적으로 업데이트되고 있습니다. <strong>앱 업데이트는 저장된 묵상 노트를 절대 삭제하지 않습니다.</strong> 항상 같은 브라우저나 홈 화면 앱 아이콘으로 열거나, <strong>☁️ 클라우드 동기화 코드</strong>를 연결해 두시면 기기 변경이나 재설치 후에도 모든 노트가 안전하게 유지됩니다.</p>
             </div>
@@ -822,6 +833,11 @@
               </ul>
             </div>
             <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">Independently researched and written over nearly a few years from Scripture and these five conservative theological references—all study questions, outlines, and commentary notes are original creative works crafted in full respect of copyright.</p>
+            <div class="left-about-box" style="margin-bottom:12px;">
+              <div class="left-about-heading">📖 Bible Translations &amp; Copyright</div>
+              <p style="margin:0 0 6px;font-size:0.82rem;color:var(--text-muted);line-height:1.58;"><strong>Korean (NKRV / 성경전서 개역개정):</strong> Copyright © Korean Bible Society ((재)대한성서공회). Used with permission.</p>
+              <p style="margin:0;font-size:0.82rem;color:var(--text-muted);line-height:1.58;"><strong>English (ESV®):</strong> Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.</p>
+            </div>
             <div class="left-about-box" style="margin-bottom:12px;">
               <div class="left-about-heading">💾 Updates &amp; Note Storage</div>
               <p style="margin:0;font-size:0.82rem;color:var(--text-muted);line-height:1.58;">This site is continuously updated to serve your family worship. <strong>Updates never delete your saved notes.</strong> Opening from the same browser or Home Screen icon—or linking your <strong>☁️ Cloud Sync Code</strong>—keeps your notes safe across devices and reinstalls.</p>
@@ -931,6 +947,9 @@
             history.pushState({ bsfaView: 'home', bsfaFromApp: true }, '', cleanUrl.pathname + cleanUrl.search);
           }
         } catch (_) {}
+        if (window.BSFA_Shell && typeof window.BSFA_Shell.setTab === 'function') {
+          window.BSFA_Shell.setTab('today');
+        }
         renderLibrary();
       }
       document.getElementById('left-nav-home')?.addEventListener('click', navigateToHome);
@@ -945,6 +964,7 @@
         if (sess && sess.parts && sess.parts.length) {
           openLivingLifePart(sess, 0);
         } else {
+          if (window.BSFA_Shell && typeof window.BSFA_Shell.setTab === 'function') window.BSFA_Shell.setTab('study');
           renderLibrary();
         }
       }
@@ -963,11 +983,16 @@
         const si = document.getElementById('search-input');
         if (si) si.value = '';
         state.showBookmarksOnly = true;
+        if (window.BSFA_Shell && typeof window.BSFA_Shell.setTab === 'function') window.BSFA_Shell.setTab('study');
         renderLibrary();
       });
 
       document.getElementById('left-nav-about')?.addEventListener('click', () => {
         renderLeftAboutContent();
+        if (leftBackdrop && leftBackdrop.classList.contains('hidden')) {
+          leftBackdrop.classList.remove('hidden');
+          if (typeof window.bsfaPushOverlay === 'function') window.bsfaPushOverlay('left-nav');
+        }
         leftMainPanel?.classList.add('hidden');
         leftAboutPanel?.classList.remove('hidden');
       });
@@ -989,16 +1014,18 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '0.0.4',
-          titleKo: 'v0.0.4 업데이트 — 원터치 큰 글씨·고대비, 선명한 알림 & 성경 읽기 공간 확장',
-          titleEn: 'v0.0.4 Update — 1-Tap Senior Reading Preset, Crisp Toasts & Expanded Bible View',
+          version: '0.1.10',
+          titleKo: 'v0.1.10 업데이트 — 원탭 공유 · 클라우드 상태 · 오프라인 안정화',
+          titleEn: 'v0.1.10 Update — 1-Tap Share, Sync Status & Offline Polish',
           highlightsKo: [
-            '👓 글자 크기(Aa)와 왼쪽 메뉴에서 한 번의 터치로 큰 글씨(150%)·고대비·천천히 듣기(0.85x)를 켤 수 있습니다.',
-            '📖 성경 서랍 바로가기 링크를 아래로 옮겨 말씀을 더 넓게 읽고, 복사 알림도 항상 선명하게 표시됩니다.'
+            'Q.T. 화면과 묵상 노트 카드마다 원탭 공유(↗ 공유) 버튼을 추가했습니다.',
+            '기록 탭 상단에 실시간 클라우드 동기화 상태 배지를 표시합니다.',
+            '오프라인 배너, 미저장 장 오프라인 안내, 기기 음성 전환 알림을 추가했습니다.'
           ],
           highlightsEn: [
-            '👓 1-tap Senior Reading Preset in Text Size (Aa) and Left Menu bundles 150% large text, high contrast, and 0.85x audio.',
-            '📖 Moved Bible drawer external links to the footer for taller reading space and unified layering for crisp toasts.'
+            'Added 1-tap Share buttons to the Q.T. Reader and every Journal note card.',
+            'Added a live Cloud Sync status pill in the Journal header.',
+            'Polished offline resilience with an offline banner, uncached-chapter notice, and device-voice fallback toast.'
           ],
           notesKo: [],
           notesEn: []
@@ -1008,7 +1035,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        const cleanVer = String(rel.version || '0.0.4').replace(/^v/i, '');
+        const cleanVer = String(rel.version || '0.1.10').replace(/^v/i, '');
         if (verEl) verEl.textContent = 'v' + cleanVer;
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
@@ -1049,16 +1076,24 @@
             ? (isKo ? '지금 최신 버전 적용' : 'Apply Update Now')
             : (isKo ? '확인' : 'OK');
         }
-        document.getElementById('release-update-modal')?.classList.remove('hidden');
+        const rm = document.getElementById('release-update-modal');
+        const wasHidden = rm && rm.classList.contains('hidden');
+        rm?.classList.remove('hidden');
+        if (wasHidden && typeof window.bsfaPushOverlay === 'function') window.bsfaPushOverlay('release-update');
       }
+      function closeWhatsNewSheet(fromPopstate) {
+        const rm = document.getElementById('release-update-modal');
+        const wasOpen = rm && !rm.classList.contains('hidden');
+        rm?.classList.add('hidden');
+        if (wasOpen && typeof window.bsfaPopOverlayIfTop === 'function') window.bsfaPopOverlayIfTop('release-update', fromPopstate);
+      }
+      window.closeWhatsNewSheet = closeWhatsNewSheet;
 
       document.getElementById('btn-topbar-update')?.addEventListener('click', openWhatsNewSheet);
       document.getElementById('left-nav-updates')?.addEventListener('click', () => { closeLeftDrawer(); openWhatsNewSheet(); });
-      document.getElementById('btn-close-release-modal')?.addEventListener('click', () => {
-        document.getElementById('release-update-modal')?.classList.add('hidden');
-      });
+      document.getElementById('btn-close-release-modal')?.addEventListener('click', () => closeWhatsNewSheet(false));
       document.getElementById('release-update-modal')?.addEventListener('click', (e) => {
-        if (e.target === e.currentTarget) e.currentTarget.classList.add('hidden');
+        if (e.target === e.currentTarget) closeWhatsNewSheet(false);
       });
 
       // Override "No, keep using browser" link inside Install Guide to remember choice for 7 days
@@ -1473,7 +1508,20 @@
         }
         if (notesBtn) notesBtn.classList.toggle('synced', linked);
         if (notesLbl) notesLbl.textContent = linked ? (isKo ? '동기화 중' : 'Synced') : (isKo ? '클라우드' : 'Sync');
+        const jPill = document.getElementById('bsfa-journal-sync-pill');
+        const jLbl = document.getElementById('bsfa-journal-sync-lbl');
+        const isOff = (typeof navigator !== 'undefined' && navigator.onLine === false);
+        if (jPill) {
+          jPill.classList.toggle('is-synced', linked && !isOff);
+          jPill.classList.toggle('is-offline', isOff);
+        }
+        if (jLbl) {
+          if (isOff) jLbl.textContent = isKo ? '오프라인' : 'Offline';
+          else if (linked) jLbl.textContent = isKo ? '동기화됨' : 'Synced';
+          else jLbl.textContent = isKo ? '클라우드 연결' : 'Cloud Sync';
+        }
       }
+      window.BSFA_UpdateSyncPill = updateCloudSyncIndicators;
 
       async function pullAndMergeCloudVault(codeOverride, silent = true) {
         const code = normalizeSyncCode(codeOverride || localStorage.getItem(SYNC_CODE_KEY) || '');
@@ -1628,7 +1676,7 @@
           let isEmptyDevice = true;
           try {
             const existingNotes = JSON.parse(localStorage.getItem('bsfa_notes_v2') || '{}');
-            const existingBms = JSON.parse(localStorage.getItem('bsfa_bookmarks_v1') || '[]');
+            const existingBms = JSON.parse(localStorage.getItem('bsfa_bookmarks') || localStorage.getItem('bsfa_bookmarks_v1') || '[]');
             isEmptyDevice = Object.keys(existingNotes || {}).length === 0 && (!Array.isArray(existingBms) || existingBms.length === 0);
           } catch (_) {}
           const restoreBlock = `
@@ -1725,11 +1773,18 @@
 
       function openCloudSyncModal() {
         renderCloudSyncModal();
-        document.getElementById('cloud-sync-modal')?.classList.remove('hidden');
+        const m = document.getElementById('cloud-sync-modal');
+        const wasHidden = m && m.classList.contains('hidden');
+        m?.classList.remove('hidden');
+        if (wasHidden && typeof window.bsfaPushOverlay === 'function') window.bsfaPushOverlay('cloud-sync');
       }
-      function closeCloudSyncModal() {
-        document.getElementById('cloud-sync-modal')?.classList.add('hidden');
+      function closeCloudSyncModal(fromPopstate) {
+        const m = document.getElementById('cloud-sync-modal');
+        const wasOpen = m && !m.classList.contains('hidden');
+        m?.classList.add('hidden');
+        if (wasOpen && typeof window.bsfaPopOverlayIfTop === 'function') window.bsfaPopOverlayIfTop('cloud-sync', fromPopstate);
       }
+      window.closeCloudSyncModal = closeCloudSyncModal;
 
       document.getElementById('btn-close-cloud-sync')?.addEventListener('click', closeCloudSyncModal);
       document.getElementById('cloud-sync-modal')?.addEventListener('click', (e) => {
@@ -1799,8 +1854,8 @@
             try { _origLocalStorageSetItem(SYNC_PROMPT_DISMISSED_KEY, '1'); } catch (_) {}
             closeCloudSyncPromptModal();
             showToast(isKo
-              ? '언제든 ☰ 메뉴 → ☁️ 노트 클라우드 동기화에서 켜실 수 있어요.'
-              : 'You can turn this on anytime in ☰ Menu → ☁️ Cloud Note Sync.', 4700);
+              ? '언제든 더보기 → 클라우드 노트 보관에서 켜실 수 있어요.'
+              : 'You can turn this on anytime in More → Cloud Note Sync.', 4700);
           });
         } else {
           body.innerHTML = `
@@ -1868,11 +1923,18 @@
       function openCloudSyncPromptModal() {
         cloudPromptStep = 'ask';
         renderCloudSyncPromptModal();
-        document.getElementById('cloud-sync-prompt-modal')?.classList.remove('hidden');
+        const m = document.getElementById('cloud-sync-prompt-modal');
+        const wasHidden = m && m.classList.contains('hidden');
+        m?.classList.remove('hidden');
+        if (wasHidden && typeof window.bsfaPushOverlay === 'function') window.bsfaPushOverlay('cloud-sync-prompt');
       }
-      function closeCloudSyncPromptModal() {
-        document.getElementById('cloud-sync-prompt-modal')?.classList.add('hidden');
+      function closeCloudSyncPromptModal(fromPopstate) {
+        const m = document.getElementById('cloud-sync-prompt-modal');
+        const wasOpen = m && !m.classList.contains('hidden');
+        m?.classList.add('hidden');
+        if (wasOpen && typeof window.bsfaPopOverlayIfTop === 'function') window.bsfaPopOverlayIfTop('cloud-sync-prompt', fromPopstate);
       }
+      window.closeCloudSyncPromptModal = closeCloudSyncPromptModal;
 
       function hasAnyBlockingModalOpen() {
         const ids = [
@@ -2454,11 +2516,14 @@
             btn.addEventListener('click', () => {
               const ord = Number(btn.dataset.progBook);
               const t = btn.dataset.progTestament;
-              closeProgressModal();
+              closeProgressModal(false);
               state.mode = progBibleMode;
               state.testament = t;
               state.selectedBookOrder = ord;
               state.showBookmarksOnly = false;
+              if (window.BSFA_Shell && typeof window.BSFA_Shell.setTab === 'function') {
+                window.BSFA_Shell.setTab('study');
+              }
               renderLibrary();
             });
           });
@@ -2478,12 +2543,19 @@
         progSelectedDate = getDailyQtDateKey();
         progCalPickerMode = false;
         renderProgressModal();
-        document.getElementById('progress-modal')?.classList.remove('hidden');
+        const pm = document.getElementById('progress-modal');
+        const wasHidden = pm && pm.classList.contains('hidden');
+        pm?.classList.remove('hidden');
+        if (wasHidden && typeof window.bsfaPushOverlay === 'function') window.bsfaPushOverlay('progress');
       }
-      function closeProgressModal() {
+      function closeProgressModal(fromPopstate) {
         progressOpenedFromQt = false;
-        document.getElementById('progress-modal')?.classList.add('hidden');
+        const pm = document.getElementById('progress-modal');
+        const wasOpen = pm && !pm.classList.contains('hidden');
+        pm?.classList.add('hidden');
+        if (wasOpen && typeof window.bsfaPopOverlayIfTop === 'function') window.bsfaPopOverlayIfTop('progress', fromPopstate);
       }
+      window.closeProgressModal = closeProgressModal;
 
       document.getElementById('btn-progress-back')?.addEventListener('click', () => {
         const shouldReturnToQt = progressOpenedFromQt;
@@ -2730,10 +2802,11 @@
         }, 70);
       }));
 
-      // Natural mobile left-edge swipe right to open the Left Panel
+      // Natural mobile left-edge swipe right to open the Left Panel (legacy shell only)
       (function initLeftEdgeSwipe() {
         let edgeStartX = 0, edgeStartY = 0, edgeActive = false;
         document.addEventListener('touchstart', (e) => {
+          if (document.body.classList.contains('bsfa-v1-shell')) return;
           if (!e.touches || e.touches.length !== 1) return;
           const t = e.touches[0];
           if (t.clientX <= 26 && !hasAnyBlockingModalOpen()) {
@@ -2934,11 +3007,11 @@
       });
       window.addEventListener('bsfa:langchange', () => {
         try {
-          const igModal = document.getElementById('modal-install-guide');
+          const igModal = document.getElementById('ios-install-modal');
           if (igModal && !igModal.classList.contains('hidden') && typeof renderInstallGuideModal === 'function') {
             renderInstallGuideModal();
           }
-          const progModal = document.getElementById('modal-progress');
+          const progModal = document.getElementById('progress-modal');
           if (progModal && !progModal.classList.contains('hidden') && typeof renderProgressModal === 'function') {
             renderProgressModal();
           }

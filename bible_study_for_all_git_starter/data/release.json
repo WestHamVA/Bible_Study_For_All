@@ -1,17 +1,19 @@
 {
-  "version": "0.1.7",
-  "userFacing": false,
-  "publishedAt": "2026-12-24T16:25:00Z",
-  "titleKo": "0.1.7 자동화 품질 게이트(E2E) 강화",
-  "titleEn": "0.1.7 Automated E2E Regression Gate",
-  "summaryKo": "모든 업데이트 전에 통합 Q.T., 가정예배, 개역개정 저작권 표시, 뒤로가기 동선을 자동으로 클릭 검증하는 CI 게이트를 추가했습니다.",
-  "summaryEn": "Added automated 6-journey E2E click-through regression checks and NKRV copyright hygiene guards to CI.",
-  "changesKo": [
-    "통합 Q.T., 가정예배 4단계, 개역개정 저작권 푸터, 노트 뒤로가기, 진도표 이동, 더보기 메뉴를 자동 검증하는 6단계 E2E 클릭 테스트 추가",
-    "대한성서공회 저작권 표시 누락 및 공개 저장소 성경 본문 커밋 방지 가드 추가"
+  "version": "0.1.10",
+  "userFacing": true,
+  "updatedAt": "2026-12-24T17:15:00Z",
+  "titleKo": "v0.1.10 업데이트 — 원탭 공유 · 클라우드 상태 · 오프라인 안정화",
+  "titleEn": "v0.1.10 Update — 1-Tap Share, Sync Status & Offline Polish",
+  "highlightsKo": [
+    "Q.T. 화면과 묵상 노트 카드마다 원탭 공유(↗ 공유) 버튼을 추가해 카카오톡·문자로 바로 나눌 수 있습니다.",
+    "기록 탭 상단에 실시간 클라우드 동기화 상태 배지(동기화됨 / 클라우드 연결 / 오프라인)를 표시합니다.",
+    "오프라인 상태 배너, 미저장 성경 장 오프라인 안내, 기기 음성 자동 전환 알림 등 오프라인 사용성을 다듬었습니다.",
+    "개역개정 저작권 표시 스타일과 북마크 동기화·다국어 모달 전환 버그를 함께 정리했습니다."
   ],
-  "changesEn": [
-    "Added 6-journey interactive E2E click-through regression gate covering Unified Q.T., Family Worship, NKRV footer, Back-button tab retention, Progress jump, and More sheets.",
-    "Added static NKRV copyright attribution and zero-committed-Bible-text hygiene checks to CI integrity gate."
+  "highlightsEn": [
+    "Added 1-tap Share buttons to the Q.T. Reader and every Journal note card with clean formatting and clipboard fallback.",
+    "Added a live Cloud Sync status pill (Synced / Cloud Sync / Offline) in the Journal header.",
+    "Polished offline resilience with a live offline banner, clear uncached-chapter offline guidance, and device-voice fallback notice.",
+    "Refined NKRV copyright footer styling and fixed bookmark sync & modal localization edge cases."
   ]
 }

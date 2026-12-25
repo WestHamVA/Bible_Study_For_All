@@ -870,13 +870,16 @@
       if (missingAll) {
         const bskUrl = buildBskoreaUrl(bibleState.bookOrder, bibleState.chapter);
         const esvDirectUrl = `${ESV_ATTRIBUTION_URL}/${encodeURIComponent(bookMeta.en + ' ' + bibleState.chapter)}/`;
+        const isOfflineNow = (typeof navigator !== 'undefined' && navigator.onLine === false);
         const card = document.createElement('div');
         card.className = 'bsfa-esv-status';
         card.innerHTML = `
-          <h4 class="bsfa-esv-status-title">${escapeHtml(koUI ? '성경 본문을 불러올 수 없습니다' : 'Unable to Load Bible Passage')}</h4>
-          <p class="bsfa-esv-status-msg">${escapeHtml(koUI
-            ? '인터넷 연결을 확인한 뒤 다시 시도해 주세요.'
-            : 'Please check your connection and try again.')}</p>
+          <h4 class="bsfa-esv-status-title">${escapeHtml(isOfflineNow
+            ? (koUI ? '오프라인 상태입니다' : "You're Offline")
+            : (koUI ? '성경 본문을 불러올 수 없습니다' : 'Unable to Load Bible Passage'))}</h4>
+          <p class="bsfa-esv-status-msg">${escapeHtml(isOfflineNow
+            ? (koUI ? '이 장은 아직 기기에 저장되지 않았습니다. 인터넷에 연결되면 바로 불러올 수 있습니다.' : "This chapter isn't saved offline yet. Reconnect to load it.")
+            : (koUI ? '인터넷 연결을 확인한 뒤 다시 시도해 주세요.' : 'Please check your connection and try again.'))}</p>
           <div class="bsfa-esv-status-actions">
             <button type="button" class="bsfa-esv-retry-btn" id="btn-bible-retry">${koUI ? '↻ 다시 시도' : '↻ Retry'}</button>
             <a class="bsfa-esv-ext-link" href="${escapeHtml(view === 'km' ? bskUrl : esvDirectUrl)}" target="_blank" rel="noopener noreferrer">${view === 'km' ? '개역개정 ↗' : 'ESV.org ↗'}</a>

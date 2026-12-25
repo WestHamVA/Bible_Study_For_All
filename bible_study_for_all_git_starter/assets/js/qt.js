@@ -792,15 +792,17 @@
           <div class="qt-plan-parts-row" style="margin-top:0;align-items:center;">
             <span class="qt-unified-badge">✦ ${escapeHtml(isKo ? `통합 Q.T. (${sess.parts.length}개 공과)` : `Unified Q.T. (${sess.parts.length} guides)`)}</span>
             <button type="button" class="qt-part-chip active" data-qt-open-bible="1">📖 ${escapeHtml(isKo ? `오늘 본문 (${sess.refLabel})` : `Read Passage (${sess.refLabel})`)}</button>
+            <button type="button" class="qt-part-chip qt-share-chip" data-qt-share="1">↗ ${escapeHtml(isKo ? '공유' : 'Share')}</button>
           </div>
         </div>` : (sess.parts.length >= 1 ? `
         <div class="qt-stepper-actions">
-          <div class="qt-plan-parts-row" style="margin-top:0;">
+          <div class="qt-plan-parts-row" style="margin-top:0;align-items:center;">
             ${sess.parts.map((p, idx) => `
               <button type="button" class="qt-part-chip ${p.id === study.id ? 'active' : ''}" data-qt-step="${idx}">
                 ${escapeHtml(formatQtPartLabel(p, state.lang))}
               </button>
             `).join('')}
+            <button type="button" class="qt-part-chip qt-share-chip" data-qt-share="1">↗ ${escapeHtml(isKo ? '공유' : 'Share')}</button>
           </div>
         </div>` : '')}
       `;
@@ -821,6 +823,12 @@
             if (window.BSFA_Shell && typeof window.BSFA_Shell.setTab === 'function') window.BSFA_Shell.setTab('study');
             renderLibrary();
           }
+          return;
+        }
+        const shareQtBtn = e.target.closest('[data-qt-share]');
+        if (shareQtBtn && state.qtSession) {
+          e.preventDefault();
+          if (typeof shareTodayQt === 'function') shareTodayQt(state.qtSession.date, state.qtSession.plan);
           return;
         }
         const openBibleBtn = e.target.closest('[data-qt-open-bible]');

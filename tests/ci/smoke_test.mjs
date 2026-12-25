@@ -162,7 +162,7 @@ const MOCK_MAEIL_BIBLE = {
   entries: MOCK_LIVING_LIFE.entries
 };
 
-const MOCK_RELEASE = { version: "0.1.7", userFacing: false };
+const MOCK_RELEASE = { version: "0.1.10", userFacing: false };
 
 const MOCK_BIBLE_KM = {
   bookOrder: 1,
@@ -263,6 +263,9 @@ async function runMobileInteractiveJourneys(page) {
   // Journey 1: Unified Multi-Study Q.T. Flow (Today -> Unified Q.T. Reader)
   await page.click("#bsfa-qt-start-btn");
   await page.waitForTimeout(800);
+  const qtShareVisible = await page.isVisible("#qt-stepper-bar [data-qt-share='1']");
+  assert(qtShareVisible, "J7a: Missing 1-tap Share button in Q.T. Reader action bar");
+
   const j1 = await page.evaluate(() => {
     const badge = document.querySelector(".qt-unified-badge")?.textContent || "";
     const prayerPills = document.querySelectorAll("#opening-prayer-card .qt-opt-pill").length;
@@ -373,6 +376,45 @@ async function runMobileInteractiveJourneys(page) {
   await page.waitForTimeout(300);
   const guideOpen = await page.evaluate(() => !document.getElementById("bsfa-app-guide-modal")?.classList.contains("hidden"));
   assert(guideOpen, "J6: More -> App Guide button did not open #bsfa-app-guide-modal");
+  await page.click("#bsfa-ag-done-btn");
+  await page.waitForTimeout(200);
+
+  // Journey 7: Journal Cloud Sync Pill + Seeded Note 1-Tap Share Button
+  await page.evaluate(() => {
+    localStorage.setItem("bsfa_notes_v2", JSON.stringify({
+      notes: [{
+        id: "e2e-note-1",
+        type: "qt",
+        title: "창세기 1:1-3 묵상",
+        text: "태초에 말씀으로 창조하신 하나님께 감사드립니다.",
+        date: "2026-12-24",
+        updatedAt: Date.now()
+      }]
+    }));
+    window.BSFA_Shell?.setTab("journal");
+  });
+  await page.waitForTimeout(300);
+  const j7 = await page.evaluate(() => ({
+    syncPillVisible: Boolean(document.getElementById("bsfa-journal-sync-pill")),
+    shareBtnCount: document.querySelectorAll("#bsfa-jfeed-list .bsfa-jfeed-share-btn").length
+  }));
+  assert(j7.syncPillVisible, "J7b: Missing live Cloud Sync status pill (#bsfa-journal-sync-pill) in Journal header");
+  assert(j7.shareBtnCount >= 1, `J7c: Expected >=1 inline Share button on Journal notes, got ${j7.shareBtnCount}`);
+
+  // Journey 8: Live Offline Banner toggles cleanly on offline/online events
+  const j8 = await page.evaluate(() => {
+    const orig = Object.getOwnPropertyDescriptor(Navigator.prototype, "onLine");
+    Object.defineProperty(navigator, "onLine", { configurable: true, get: () => false });
+    window.dispatchEvent(new Event("offline"));
+    const shownWhenOffline = !document.getElementById("bsfa-offline-banner")?.classList.contains("hidden");
+    Object.defineProperty(navigator, "onLine", { configurable: true, get: () => true });
+    window.dispatchEvent(new Event("online"));
+    const hiddenWhenOnline = document.getElementById("bsfa-offline-banner")?.classList.contains("hidden");
+    if (orig) Object.defineProperty(Navigator.prototype, "onLine", orig);
+    return { shownWhenOffline, hiddenWhenOnline };
+  });
+  assert(j8.shownWhenOffline, "J8: Offline banner did not appear on offline event");
+  assert(j8.hiddenWhenOnline, "J8: Offline banner did not hide on online event");
 
   return failures;
 }
@@ -383,7 +425,7 @@ try {
   const { port } = server.address();
   const baseUrl = `http://127.0.0.1:${port}/`;
 
-  console.log("[smoke_test] Launching Chromium for 3-viewport + 6-journey E2E gate...");
+  console.log("[smoke_test] Launching Chromium for 3-viewport + 8-journey E2E gate...");
   browser = await chromium.launch();
 
   const viewportFailures = [];
@@ -392,7 +434,7 @@ try {
     const consoleErrors = [];
     const pageErrors = [];
     const localFailedResponses = [];
-    
+
     const context = await browser.newContext({
       serviceWorkers: "block",
       viewport: { width: vp.width, height: vp.height }
@@ -455,7 +497,7 @@ try {
     let journeyFailures = [];
     if (vp.name === "mobile") {
       journeyFailures = await runMobileInteractiveJourneys(page);
-      console.log(`[smoke_test] mobile E2E 6-journey click-through: ${journeyFailures.length === 0 ? "PASS" : `FAIL (${journeyFailures.length})`}`);
+      console.log(`[smoke_test] mobile E2E 8-journey click-through: ${journeyFailures.length === 0 ? "PASS" : `FAIL (${journeyFailures.length})`}`);
     }
 
     const overflowPx = metrics.scrollWidth - metrics.clientWidth;
@@ -489,7 +531,7 @@ try {
     console.error("SMOKE TEST FAILED", JSON.stringify(viewportFailures, null, 2));
     process.exitCode = 1;
   } else {
-    console.log("PASS: 3-viewport + 6-journey E2E click-through smoke test passed with 0 errors and 0 overflow.");
+    console.log("PASS: 3-viewport + 8-journey E2E click-through smoke test passed with 0 errors and 0 overflow.");
     process.exitCode = 0;
   }
 } catch (err) {

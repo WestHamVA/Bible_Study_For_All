@@ -79,7 +79,7 @@
       moreNoti: '매일 Q.T. 알림',
       moreGroupApp: '앱 및 지원',
       moreTips: '앱 사용 가이드 (TIPS)',
-      moreUpdates: '업데이트 소식 (v0.1.5)',
+      moreUpdates: '업데이트 소식 (v0.1.10)',
       moreAbout: '앱 소개 및 주석 출처',
       moreFeedback: '피드백 보내기',
       moreInstall: '앱 설치 가이드',
@@ -152,7 +152,7 @@
       moreNoti: 'Daily Notifications',
       moreGroupApp: 'App & Support',
       moreTips: 'Tips Guide',
-      moreUpdates: "What's New (v0.1.5)",
+      moreUpdates: "What's New (v0.1.10)",
       moreAbout: 'About & Sources',
       moreFeedback: 'Send Feedback',
       moreInstall: 'Install App Guide',
@@ -1332,7 +1332,26 @@
       });
     });
     window.addEventListener('bsfa:noteschange', () => renderAll());
-    window.addEventListener('bsfa:langchange', () => renderAll());
+    const syncOfflineBanner = () => {
+      const banner = document.getElementById('bsfa-offline-banner');
+      const txt = document.getElementById('bsfa-offline-banner-text');
+      const isOff = (typeof navigator !== 'undefined' && navigator.onLine === false);
+      if (banner) banner.classList.toggle('hidden', !isOff);
+      if (txt) {
+        const isKo = getLang() === 'km';
+        txt.textContent = isKo
+          ? '오프라인 모드 · 저장된 말씀과 노트를 볼 수 있습니다'
+          : 'Offline · Saved studies & notes are available';
+      }
+      if (typeof window.BSFA_UpdateSyncPill === 'function') window.BSFA_UpdateSyncPill();
+    };
+    window.addEventListener('online', syncOfflineBanner);
+    window.addEventListener('offline', syncOfflineBanner);
+    document.getElementById('bsfa-journal-sync-pill')?.addEventListener('click', () => {
+      document.getElementById('bsfa-more-cloud-btn')?.click();
+    });
+    syncOfflineBanner();
+    window.addEventListener('bsfa:langchange', () => { renderAll(); syncOfflineBanner(); });
     window.addEventListener('storage', () => renderAll());
   }
 
@@ -1356,7 +1375,7 @@
     if (!el || !body) return;
 
     const isKo = getLang() === 'km';
-    setText('bsfa-ag-badge', 'GUIDE · v0.1.5');
+    setText('bsfa-ag-badge', 'GUIDE · v0.1.10');
     setText('bsfa-ag-title', isKo ? '앱 사용 가이드' : 'App Guide');
     setText('bsfa-ag-sub', isKo ? '1분 만에 핵심 기능을 익히고 바로 사용해 보세요.' : 'Explore key features and jump straight in.');
     setText('bsfa-ag-done-btn', isKo ? '확인' : 'Got it');
@@ -1550,9 +1569,10 @@
     }
 
     filtered.forEach((n) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'bsfa-jfeed-item';
+      const card = document.createElement('div');
+      card.setAttribute('role', 'button');
+      card.tabIndex = 0;
+      card.className = 'bsfa-jfeed-item';
 
       const meta = document.createElement('div');
       meta.className = 'bsfa-jfeed-item-meta';
@@ -1566,25 +1586,55 @@
       dt.className = 'bsfa-jfeed-date';
       dt.textContent = formatJournalDate(n.updatedAt || n.date, lang);
 
+      const shareBtn = document.createElement('button');
+      shareBtn.type = 'button';
+      shareBtn.className = 'bsfa-jfeed-share-btn';
+      shareBtn.setAttribute('aria-label', isKo ? '노트 공유' : 'Share Note');
+      shareBtn.textContent = isKo ? '↗ 공유' : '↗ Share';
+
       meta.appendChild(pill);
       meta.appendChild(dt);
+      meta.appendChild(shareBtn);
 
       const title = document.createElement('h3');
       title.className = 'bsfa-jfeed-item-title';
       const fallbackTitle = t === 'qt'
         ? (isKo ? 'Q.T. 묵상' : 'Q.T. Reflection')
         : (t === 'study' ? (isKo ? '말씀 노트' : 'Study Note') : (isKo ? '자유 메모' : 'Quick Memo'));
-      title.textContent = (n.title && !/\.html$/i.test(n.title)) ? n.title : fallbackTitle;
+      const resolvedTitle = (n.title && !/\.html$/i.test(n.title)) ? n.title : fallbackTitle;
+      title.textContent = resolvedTitle;
 
       const snip = document.createElement('p');
       snip.className = 'bsfa-jfeed-item-snippet';
-      snip.textContent = String(n.text || '').replace(/\s+/g, ' ').trim();
+      const cleanBody = String(n.text || '').trim();
+      snip.textContent = cleanBody.replace(/\s+/g, ' ');
 
-      btn.appendChild(meta);
-      btn.appendChild(title);
-      btn.appendChild(snip);
-      btn.addEventListener('click', () => openSpecificNoteFromJournal(n));
-      listEl.appendChild(btn);
+      shareBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const headerLine = dt.textContent ? `${resolvedTitle} (${dt.textContent})` : resolvedTitle;
+        const payload = `${headerLine}\n\n${cleanBody}\n\n— Bible Study For All`;
+        if (window.__bsfaQtShare && typeof window.__bsfaQtShare.shareTextWithFallback === 'function') {
+          window.__bsfaQtShare.shareTextWithFallback(
+            payload,
+            '묵상 노트가 복사되었습니다',
+            'Note copied to clipboard'
+          );
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(payload).catch(() => {});
+        }
+      });
+
+      card.appendChild(meta);
+      card.appendChild(title);
+      card.appendChild(snip);
+      card.addEventListener('click', () => openSpecificNoteFromJournal(n));
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openSpecificNoteFromJournal(n);
+        }
+      });
+      listEl.appendChild(card);
     });
   }
 

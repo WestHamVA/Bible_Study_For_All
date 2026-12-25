@@ -58,7 +58,7 @@
           <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For All" />
           <span class="brand-update-dot hidden" id="brand-update-dot" aria-hidden="true"></span>
         </span>
-        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v0.1.5</span>
+        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v0.1.10</span>
         <span class="brand-sub hidden" id="brand-sub" aria-hidden="true">Family Worship Guide</span>
       </div>
       <div class="topbar-qt-center">
@@ -175,7 +175,7 @@
         </nav>
 
         <div class="left-drawer-foot">
-          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v0.1.7</div>
+          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v0.1.10</div>
         </div>
       </div>
 
@@ -320,6 +320,12 @@
     <div id="progress-bar" aria-hidden="true"></div>
   </header>
 
+  <!-- v0.1.10 Live Offline Banner -->
+  <div id="bsfa-offline-banner" class="bsfa-offline-banner hidden" role="status" aria-live="polite">
+    <span class="bsfa-offline-dot" aria-hidden="true"></span>
+    <span id="bsfa-offline-banner-text">오프라인 모드 · 저장된 말씀과 노트를 볼 수 있습니다</span>
+  </div>
+
   <!-- v0.1.0 4-Tab Nav (Bottom Bar <=768px / 228px Left Rail >768px) -->
   <nav id="bsfa-v1-nav" aria-label="Primary Navigation">
     <div class="bsfa-v1-rail-brand">
@@ -457,10 +463,16 @@
       <div class="bsfa-jfeed" id="bsfa-journal-feed-wrap">
         <div class="bsfa-jfeed-head">
           <h2 class="bsfa-jfeed-heading" id="bsfa-jfeed-heading">최근 묵상 노트</h2>
-          <button type="button" class="bsfa-jfeed-new-btn" id="bsfa-jfeed-new-btn">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-            <span id="bsfa-jfeed-new-lbl">새 메모</span>
-          </button>
+          <div class="bsfa-jfeed-head-actions">
+            <button type="button" class="bsfa-jfeed-sync-pill" id="bsfa-journal-sync-pill" aria-label="Cloud Sync Status">
+              <span class="bsfa-jfeed-sync-dot" aria-hidden="true"></span>
+              <span id="bsfa-journal-sync-lbl">클라우드 연결</span>
+            </button>
+            <button type="button" class="bsfa-jfeed-new-btn" id="bsfa-jfeed-new-btn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              <span id="bsfa-jfeed-new-lbl">새 메모</span>
+            </button>
+          </div>
         </div>
         <div class="bsfa-jfeed-controls">
           <label class="bsfa-jfeed-search-wrap" for="bsfa-jfeed-search">
@@ -543,7 +555,7 @@
         <button type="button" class="bsfa-more-row" id="bsfa-more-updates-btn">
           <span class="bsfa-more-row-left">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1Z"/></svg>
-            <span id="bsfa-more-lbl-updates">업데이트 소식 (v0.1.5)</span>
+            <span id="bsfa-more-lbl-updates">업데이트 소식 (v0.1.10)</span>
           </span>
           <span class="bsfa-more-row-right"><span>›</span></span>
         </button>
@@ -570,7 +582,7 @@
         </button>
       </div>
 
-      <p class="bsfa-more-version-foot">Bible Study For All · v0.1.5</p>
+      <p class="bsfa-more-version-foot">Bible Study For All · v0.1.10</p>
     </section>
 
     <!-- Library View -->
@@ -1176,7 +1188,7 @@
     <div class="bsfa-guide-sheet">
       <div class="bsfa-ag-head">
         <div>
-          <span class="bsfa-ag-badge" id="bsfa-ag-badge">GUIDE · v0.1.5</span>
+          <span class="bsfa-ag-badge" id="bsfa-ag-badge">GUIDE · v0.1.10</span>
           <h2 class="bsfa-ag-title" id="bsfa-ag-title">앱 사용 가이드</h2>
           <p class="bsfa-ag-sub" id="bsfa-ag-sub">1분 만에 핵심 기능을 익히고 바로 사용해 보세요.</p>
         </div>

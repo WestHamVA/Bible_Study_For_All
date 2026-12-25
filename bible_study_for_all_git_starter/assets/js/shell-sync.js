@@ -165,7 +165,6 @@
         }).observe(_bdSyncEl, { attributes: true, attributeFilter: ['class'] });
       }
       document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => setTimeout(syncV101Ui, 40)));
-      const _origOpenStudyV101 = openStudy;
       if (typeof MutationObserver !== 'undefined') {
         new MutationObserver(syncV101Ui).observe(document.body, { attributes: true, attributeFilter: ['class'] });
       }
@@ -1015,16 +1014,18 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '0.0.4',
-          titleKo: 'v0.0.4 업데이트 — 원터치 큰 글씨·고대비, 선명한 알림 & 성경 읽기 공간 확장',
-          titleEn: 'v0.0.4 Update — 1-Tap Senior Reading Preset, Crisp Toasts & Expanded Bible View',
+          version: '0.1.10',
+          titleKo: 'v0.1.10 업데이트 — 원탭 공유 · 클라우드 상태 · 오프라인 안정화',
+          titleEn: 'v0.1.10 Update — 1-Tap Share, Sync Status & Offline Polish',
           highlightsKo: [
-            '👓 글자 크기(Aa)와 왼쪽 메뉴에서 한 번의 터치로 큰 글씨(150%)·고대비·천천히 듣기(0.85x)를 켤 수 있습니다.',
-            '📖 성경 서랍 바로가기 링크를 아래로 옮겨 말씀을 더 넓게 읽고, 복사 알림도 항상 선명하게 표시됩니다.'
+            'Q.T. 화면과 묵상 노트 카드마다 원탭 공유(↗ 공유) 버튼을 추가했습니다.',
+            '기록 탭 상단에 실시간 클라우드 동기화 상태 배지를 표시합니다.',
+            '오프라인 배너, 미저장 장 오프라인 안내, 기기 음성 전환 알림을 추가했습니다.'
           ],
           highlightsEn: [
-            '👓 1-tap Senior Reading Preset in Text Size (Aa) and Left Menu bundles 150% large text, high contrast, and 0.85x audio.',
-            '📖 Moved Bible drawer external links to the footer for taller reading space and unified layering for crisp toasts.'
+            'Added 1-tap Share buttons to the Q.T. Reader and every Journal note card.',
+            'Added a live Cloud Sync status pill in the Journal header.',
+            'Polished offline resilience with an offline banner, uncached-chapter notice, and device-voice fallback toast.'
           ],
           notesKo: [],
           notesEn: []
@@ -1034,7 +1035,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        const cleanVer = String(rel.version || '0.0.4').replace(/^v/i, '');
+        const cleanVer = String(rel.version || '0.1.10').replace(/^v/i, '');
         if (verEl) verEl.textContent = 'v' + cleanVer;
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
@@ -1507,7 +1508,20 @@
         }
         if (notesBtn) notesBtn.classList.toggle('synced', linked);
         if (notesLbl) notesLbl.textContent = linked ? (isKo ? '동기화 중' : 'Synced') : (isKo ? '클라우드' : 'Sync');
+        const jPill = document.getElementById('bsfa-journal-sync-pill');
+        const jLbl = document.getElementById('bsfa-journal-sync-lbl');
+        const isOff = (typeof navigator !== 'undefined' && navigator.onLine === false);
+        if (jPill) {
+          jPill.classList.toggle('is-synced', linked && !isOff);
+          jPill.classList.toggle('is-offline', isOff);
+        }
+        if (jLbl) {
+          if (isOff) jLbl.textContent = isKo ? '오프라인' : 'Offline';
+          else if (linked) jLbl.textContent = isKo ? '동기화됨' : 'Synced';
+          else jLbl.textContent = isKo ? '클라우드 연결' : 'Cloud Sync';
+        }
       }
+      window.BSFA_UpdateSyncPill = updateCloudSyncIndicators;
 
       async function pullAndMergeCloudVault(codeOverride, silent = true) {
         const code = normalizeSyncCode(codeOverride || localStorage.getItem(SYNC_CODE_KEY) || '');
@@ -1662,7 +1676,7 @@
           let isEmptyDevice = true;
           try {
             const existingNotes = JSON.parse(localStorage.getItem('bsfa_notes_v2') || '{}');
-            const existingBms = JSON.parse(localStorage.getItem('bsfa_bookmarks_v1') || '[]');
+            const existingBms = JSON.parse(localStorage.getItem('bsfa_bookmarks') || localStorage.getItem('bsfa_bookmarks_v1') || '[]');
             isEmptyDevice = Object.keys(existingNotes || {}).length === 0 && (!Array.isArray(existingBms) || existingBms.length === 0);
           } catch (_) {}
           const restoreBlock = `
@@ -2993,11 +3007,11 @@
       });
       window.addEventListener('bsfa:langchange', () => {
         try {
-          const igModal = document.getElementById('modal-install-guide');
+          const igModal = document.getElementById('ios-install-modal');
           if (igModal && !igModal.classList.contains('hidden') && typeof renderInstallGuideModal === 'function') {
             renderInstallGuideModal();
           }
-          const progModal = document.getElementById('modal-progress');
+          const progModal = document.getElementById('progress-modal');
           if (progModal && !progModal.classList.contains('hidden') && typeof renderProgressModal === 'function') {
             renderProgressModal();
           }
