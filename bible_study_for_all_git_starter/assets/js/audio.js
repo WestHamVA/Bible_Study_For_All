@@ -1405,6 +1405,14 @@
       fetchNeuralTtsBlobUrl(chunkText, langCode, bibleAudio.rate).then((blobUrl) => {
         if (token !== bibleAudio.runToken) return;
         if (!blobUrl) {
+          if (!bibleAudio._fallbackToastShown && typeof showToast === 'function') {
+            bibleAudio._fallbackToastShown = true;
+            const isKoUi = (typeof state !== 'undefined' && state && state.lang === 'km');
+            const isOff = (typeof navigator !== 'undefined' && navigator.onLine === false);
+            showToast(isOff
+              ? (isKoUi ? '오프라인 모드 — 기기 음성으로 읽어드립니다' : 'Offline — using device voice')
+              : (isKoUi ? '기기 음성으로 전환되었습니다' : 'Switched to device voice'));
+          }
           speakWithWebSpeech(chunkText, langCode, clampedV, clampedC, chunks.length, token, false, false);
           return;
         }
