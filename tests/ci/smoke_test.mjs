@@ -162,7 +162,7 @@ const MOCK_MAEIL_BIBLE = {
   entries: MOCK_LIVING_LIFE.entries
 };
 
-const MOCK_RELEASE = { version: "0.1.12", userFacing: false };
+const MOCK_RELEASE = { version: "0.1.13", userFacing: false };
 
 const MOCK_BIBLE_KM = {
   bookOrder: 1,
@@ -354,6 +354,16 @@ async function runMobileInteractiveJourneys(page) {
       assert(wpOverflow <= 2, `v0.1.12: Family Worship big-text xl caused horizontal overflow (${wpOverflow}px)`);
     }
 
+    // v0.1.13 (a): Family Worship Read-Aloud toggle
+    const wpListenVisible = await page.isVisible("#bsfa-worship-modal #bsfa-wp-listen-btn");
+    assert(wpListenVisible, "v0.1.13: Missing Family Worship Read-Aloud button (#bsfa-wp-listen-btn) inside #bsfa-worship-modal");
+    if (wpListenVisible) {
+      await page.click("#bsfa-worship-modal #bsfa-wp-listen-btn");
+      await page.waitForTimeout(200);
+      await page.click("#bsfa-worship-modal #bsfa-wp-listen-btn");
+      await page.waitForTimeout(150);
+    }
+
     await page.click("#bsfa-wp-next");
     await page.waitForTimeout(200);
     await page.click("#bsfa-wp-next");
@@ -396,6 +406,9 @@ async function runMobileInteractiveJourneys(page) {
   // Journey 4: Journal Tab -> + 새 메모 -> Back Button Tab Retention
   await page.evaluate(() => window.BSFA_Shell?.setTab("journal"));
   await page.waitForTimeout(250);
+  // v0.1.13 (b): Single canonical Journal search input (#bsfa-jfeed-search, zero duplicates)
+  const journalSearchCount = await page.evaluate(() => document.querySelectorAll('#bsfa-v1-journal input[type="search"]').length);
+  assert(journalSearchCount === 1, `v0.1.13: Expected exactly 1 Journal search input, got ${journalSearchCount}`);
   await page.click("#bsfa-jfeed-new-btn");
   await page.waitForTimeout(300);
   const notesOpen = await page.evaluate(() => !document.getElementById("notes-drawer-backdrop")?.classList.contains("hidden"));
@@ -435,6 +448,9 @@ async function runMobileInteractiveJourneys(page) {
   // Journey 6: More Tab -> About (with 대한성서공회) & App Guide Modal
   await page.evaluate(() => window.BSFA_Shell?.setTab("more"));
   await page.waitForTimeout(250);
+  // v0.1.13 (b): More Export Markdown button visible
+  const moreExportMdVisible = await page.isVisible("#bsfa-more-export-md-btn");
+  assert(moreExportMdVisible, "v0.1.13: Missing More Export Markdown button (#bsfa-more-export-md-btn) in More tab");
   await page.click("#bsfa-more-about-btn");
   await page.waitForTimeout(300);
   const aboutText = await page.textContent("#left-about-content");

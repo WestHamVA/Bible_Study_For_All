@@ -1014,18 +1014,18 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '0.1.12',
-          titleKo: 'v0.1.12 업데이트 — 7일 Q.T. 리듬 · 묵상 듣기 · 가정예배 큰 글씨',
-          titleEn: 'v0.1.12 Update — 7-Day Q.T. Rhythm, Read-Aloud & Worship Big Text',
+          version: '0.1.13',
+          titleKo: 'v0.1.13 업데이트 — 가정예배 듣기·스와이프 · 노트 검색·내보내기 · 읽기 위치 기억',
+          titleEn: 'v0.1.13 Update — Worship Read-Aloud & Swipe, Journal Search & Export, Scroll Resume',
           highlightsKo: [
-            '오늘 화면에 부담 없는 최근 7일 묵상 리듬 스트립을 추가해 한 주간의 묵상 흐름을 차분히 확인할 수 있습니다.',
-            'Q.T. 읽기 화면에 🔊 듣기 버튼을 추가해 신경망 음성(또는 기기 음성)으로 오늘의 말씀을 편안하게 들을 수 있습니다.',
-            '가정예배 화면 상단에 원탭 큰 글씨 전환(가 / 가+ / 가++)을 추가해 거실에서도 온 가족이 쉽게 읽을 수 있습니다.'
+            '가정예배 화면에 🔊 듣기 버튼과 좌우 스와이프 단계 이동을 추가해 온 가족이 더욱 편안하게 예배드릴 수 있습니다.',
+            "노트 화면에 빠른 검색창과 더보기의 '내 노트 백업 (.md)' 원탭 마크다운 내보내기를 추가해 묵상 기록을 쉽게 찾고 보관할 수 있습니다.",
+            '공과 읽기 중 스크롤 위치를 자동 기억해 다시 열 때 이어서 읽을 수 있으며, 즐겨찾기 저장소 호환성을 강화했습니다.'
           ],
           highlightsEn: [
-            'Added a calm 7-Day Q.T. Rhythm Strip on Today so you can see your weekly meditation flow at a glance with zero streak guilt.',
-            'Added a Listen button (🔊 Listen / ⏹ Stop) in the Q.T. Reader powered by Cloud Neural TTS with automatic device-voice fallback.',
-            'Added a 1-tap Living Room Big-Text cycle (Aa / Aa+ / Aa++) in Family Worship that scales body text up to 145% and persists across sessions.'
+            'Added a Listen button (🔊 / ⏹) and horizontal swipe navigation across steps in Family Worship for effortless hands-free devotion.',
+            'Added quick live search in Journal and a 1-tap Export Notes (.md) backup button in More so your reflections are easy to find and keep.',
+            'Added automatic study scroll-position resume when returning to a passage, plus unified bookmark storage compatibility.'
           ],
           notesKo: [],
           notesEn: []
@@ -1035,7 +1035,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        const cleanVer = String(rel.version || '0.1.12').replace(/^v/i, '');
+        const cleanVer = String(rel.version || '0.1.13').replace(/^v/i, '');
         if (verEl) verEl.textContent = 'v' + cleanVer;
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
@@ -1386,11 +1386,26 @@
         return { vaultId, aesKey, norm };
       }
 
+      function readUnifiedBookmarksLocal() {
+        let primary = [];
+        let legacy = [];
+        try { primary = JSON.parse(localStorage.getItem('bsfa_bookmarks') || '[]') || []; } catch (_) {}
+        try { legacy = JSON.parse(localStorage.getItem('bsfa_bookmarks_v1') || '[]') || []; } catch (_) {}
+        const merged = Array.from(new Set([
+          ...(Array.isArray(primary) ? primary : []),
+          ...(Array.isArray(legacy) ? legacy : [])
+        ]));
+        if (Array.isArray(legacy) && legacy.length > 0 && merged.length > (Array.isArray(primary) ? primary.length : 0)) {
+          try { _origLocalStorageSetItem('bsfa_bookmarks', JSON.stringify(merged)); } catch (_) {}
+        }
+        return merged;
+      }
+
       function collectLocalVaultPayload() {
         let notes = {};
         let bookmarks = [];
         try { notes = JSON.parse(localStorage.getItem('bsfa_notes_v2') || '{}') || {}; } catch (_) {}
-        try { bookmarks = JSON.parse(localStorage.getItem('bsfa_bookmarks') || '[]') || []; } catch (_) {}
+        bookmarks = readUnifiedBookmarksLocal();
         const qtDone = {};
         try {
           for (let i = 0; i < localStorage.length; i++) {
@@ -1420,9 +1435,8 @@
             changed = true;
           }
         }
-        // 2. Union bookmarks
-        let localBm = [];
-        try { localBm = JSON.parse(localStorage.getItem('bsfa_bookmarks') || '[]') || []; } catch (_) {}
+        // 2. Union bookmarks (canonical bsfa_bookmarks + legacy bsfa_bookmarks_v1)
+        const localBm = readUnifiedBookmarksLocal();
         const remoteBm = Array.isArray(remote.bookmarks) ? remote.bookmarks : [];
         const bmSet = new Set([...localBm, ...remoteBm]);
         if (bmSet.size !== localBm.length) changed = true;
