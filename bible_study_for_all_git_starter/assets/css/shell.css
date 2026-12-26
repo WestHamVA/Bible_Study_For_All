@@ -576,86 +576,49 @@ html[data-contrast="high"] .bsfa-v1-seg {
   letter-spacing: -0.02em;
 }
 
-/* 7-Day Q.T. Rhythm Strip (v0.1.12) */
+/* 7-Day Q.T. Rhythm Lights (inline inside Q.T. card, v0.1.12) */
 .bsfa-today-rhythm-strip {
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
+  align-items: center;
   gap: 10px;
-  padding: 14px 16px;
-  margin-bottom: 14px;
-  border-radius: 16px;
-  background: var(--v1-surface);
-  border: 1px solid var(--v1-border);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  margin: 0 0 14px;
+  padding: 0;
   cursor: pointer;
   max-width: 100%;
-  box-sizing: border-box;
 }
 .bsfa-rhythm-days {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
-  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
 }
 .bsfa-rhythm-day {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 6px 2px;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  color: var(--v1-muted);
-  font-family: inherit;
-  cursor: pointer;
-  min-width: 0;
-  transition: background 0.16s ease, transform 0.16s ease;
-}
-.bsfa-rhythm-day:hover {
-  background: var(--v1-surface-2, rgba(127, 127, 127, 0.08));
-}
-.bsfa-rhythm-weekday {
-  font-size: 0.72rem;
-  font-weight: 600;
-  line-height: 1;
-  color: var(--v1-muted);
-}
-.bsfa-rhythm-dot {
-  width: 28px;
-  height: 28px;
-  border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.82rem;
-  font-weight: 700;
-  border: 1.5px solid var(--v1-border);
-  background: transparent;
-  color: transparent;
-  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+.bsfa-rhythm-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  display: inline-block;
+  background: var(--v1-border);
+  border: 1.5px solid transparent;
+  transition: background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 .bsfa-rhythm-day.is-done .bsfa-rhythm-dot {
   background: var(--v1-accent);
-  border-color: var(--v1-accent);
-  color: #fff;
-}
-.bsfa-rhythm-day.is-today .bsfa-rhythm-weekday {
-  color: var(--v1-accent);
-  font-weight: 700;
+  box-shadow: 0 0 6px var(--v1-accent-soft);
 }
 .bsfa-rhythm-day.is-today .bsfa-rhythm-dot {
-  box-shadow: 0 0 0 3px var(--v1-accent-soft);
   border-color: var(--v1-accent);
+  box-shadow: 0 0 0 2.5px var(--v1-accent-soft);
 }
 .bsfa-rhythm-summary {
-  margin: 0;
-  font-size: 0.8rem;
-  font-weight: 500;
+  font-size: 0.74rem;
+  font-weight: 600;
   color: var(--v1-muted);
-  text-align: center;
-  line-height: 1.35;
+  letter-spacing: 0.01em;
+  line-height: 1;
 }
 
 /* Card 1: Q.T. Hero Card */

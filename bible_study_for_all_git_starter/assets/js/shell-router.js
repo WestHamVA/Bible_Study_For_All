@@ -529,17 +529,11 @@
       });
     }
 
-    const summary = isKo
-      ? `최근 7일 중 ${doneCount}일 묵상`
-      : `${doneCount} of 7 days meditated`;
+    const summary = isKo ? `7일 · ${doneCount}/7` : `7d · ${doneCount}/7`;
+    const ariaSummary = isKo ? `최근 7일 중 ${doneCount}일 묵상` : `${doneCount} of 7 days meditated`;
 
-    strip.setAttribute('aria-label', isKo ? `최근 7일 Q.T. 리듬: ${summary}` : `7-day Q.T. rhythm: ${summary}`);
-    strip.innerHTML = `<div class="bsfa-rhythm-days">${days.map((day) => `
-      <button type="button" class="bsfa-rhythm-day${day.isDone ? ' is-done' : ''}${day.isToday ? ' is-today' : ''}" data-rhythm-date="${day.key}"${day.isToday ? ' aria-current="date"' : ''} aria-label="${day.label}">
-        <span class="bsfa-rhythm-weekday">${day.weekday}</span>
-        <span class="bsfa-rhythm-dot" aria-hidden="true">${day.isDone ? '✓' : ''}</span>
-      </button>
-    `).join('')}</div><p class="bsfa-rhythm-summary">${summary}</p>`;
+    strip.setAttribute('aria-label', isKo ? `최근 7일 Q.T. 리듬: ${ariaSummary}` : `7-day Q.T. rhythm: ${ariaSummary}`);
+    strip.innerHTML = `<div class="bsfa-rhythm-days">${days.map((day) => `<span class="bsfa-rhythm-day${day.isDone ? ' is-done' : ''}${day.isToday ? ' is-today' : ''}" data-rhythm-date="${day.key}"${day.isToday ? ' aria-current="date"' : ''} title="${day.weekday} · ${day.label}" aria-label="${day.label}"><span class="bsfa-rhythm-dot" aria-hidden="true"></span></span>`).join('')}</div><span class="bsfa-rhythm-summary">${summary}</span>`;
 
     if (!strip.dataset.bsfaBound) {
       strip.dataset.bsfaBound = '1';
