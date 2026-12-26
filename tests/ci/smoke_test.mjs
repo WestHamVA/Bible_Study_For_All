@@ -294,8 +294,8 @@ async function runMobileInteractiveJourneys(page) {
   await page.waitForTimeout(800);
   const rtDoneVisible = await page.isVisible("#bsfa-rt-done-btn");
   assert(rtDoneVisible, "J1: Missing always-visible topbar completion pill (#bsfa-rt-done-btn)");
-  const qtDoneVisible = await page.isVisible("#qt-stepper-bar [data-qt-complete='1']");
-  assert(qtDoneVisible, "J1: Missing Q.T. header completion pill ([data-qt-complete='1'])");
+  const qtDoneCount = await page.$$eval("#qt-stepper-bar [data-qt-complete='1']", els => els.length);
+  assert(qtDoneCount === 0, "J1: Duplicate Q.T. header completion pill ([data-qt-complete='1']) should remain removed");
   const qtShareVisible = await page.isVisible("#qt-stepper-bar [data-qt-share='1']");
   assert(qtShareVisible, "J7a: Missing 1-tap Share button in Q.T. Reader action bar");
 
