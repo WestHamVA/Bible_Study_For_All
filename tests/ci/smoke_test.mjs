@@ -162,7 +162,7 @@ const MOCK_MAEIL_BIBLE = {
   entries: MOCK_LIVING_LIFE.entries
 };
 
-const MOCK_RELEASE = { version: "0.1.11", userFacing: false };
+const MOCK_RELEASE = { version: "0.1.12", userFacing: false };
 
 const MOCK_BIBLE_KM = {
   bookOrder: 1,
@@ -260,6 +260,12 @@ async function runMobileInteractiveJourneys(page) {
     if (!cond) failures.push(msg);
   };
 
+  // v0.1.12 (a): Today 7-Day Q.T. Rhythm Strip
+  const rhythmStripVisible = await page.isVisible("#bsfa-today-rhythm-strip");
+  assert(rhythmStripVisible, "v0.1.12: Missing Today 7-day Q.T. rhythm strip (#bsfa-today-rhythm-strip)");
+  const rhythmDayCount = await page.$$eval("#bsfa-today-rhythm-strip .bsfa-rhythm-day", els => els.length);
+  assert(rhythmDayCount === 7, `v0.1.12: Expected 7 .bsfa-rhythm-day elements, got ${rhythmDayCount}`);
+
   // Journey 1: Unified Multi-Study Q.T. Flow (Today -> Unified Q.T. Reader)
   await page.click("#bsfa-qt-start-btn");
   await page.waitForTimeout(800);
@@ -269,6 +275,16 @@ async function runMobileInteractiveJourneys(page) {
   assert(qtDoneVisible, "J1: Missing Q.T. header completion pill ([data-qt-complete='1'])");
   const qtShareVisible = await page.isVisible("#qt-stepper-bar [data-qt-share='1']");
   assert(qtShareVisible, "J7a: Missing 1-tap Share button in Q.T. Reader action bar");
+
+  // v0.1.12 (b): Q.T. Reader Read-Aloud Audio toggle
+  const qtListenVisible = await page.isVisible("#bsfa-qt-listen-btn");
+  assert(qtListenVisible, "v0.1.12: Missing Q.T. Reader Read-Aloud button (#bsfa-qt-listen-btn)");
+  if (qtListenVisible) {
+    await page.click("#bsfa-qt-listen-btn");
+    await page.waitForTimeout(200);
+    await page.click("#bsfa-qt-listen-btn");
+    await page.waitForTimeout(150);
+  }
 
   const j1 = await page.evaluate(() => {
     const badge = document.querySelector(".qt-unified-badge")?.textContent || "";
@@ -309,6 +325,35 @@ async function runMobileInteractiveJourneys(page) {
     assert(wpLocked, "J2: Opening Family Worship did not lock background body scroll for iPad");
     const wpPrayerPills = await page.$$eval("#bsfa-worship-modal [data-wp-prayer-opt]", els => els.length);
     assert(wpPrayerPills === 2, `J2: Family Worship Step 1 expected 2 prayer pills, got ${wpPrayerPills}`);
+
+    // v0.1.12 (c): Family Worship Living Room Big-Text Toggle
+    const bigTextVisible = await page.isVisible("#bsfa-worship-modal #bsfa-wp-bigtext-btn");
+    assert(bigTextVisible, "v0.1.12: Missing Family Worship big-text toggle (#bsfa-wp-bigtext-btn)");
+    if (bigTextVisible) {
+      const initialScale = await page.getAttribute("#bsfa-worship-modal", "data-wp-scale");
+      assert(initialScale === "md", `v0.1.12: Expected initial data-wp-scale="md", got "${initialScale}"`);
+      await page.click("#bsfa-wp-bigtext-btn");
+      await page.waitForTimeout(150);
+      const scaleLg = await page.getAttribute("#bsfa-worship-modal", "data-wp-scale");
+      const lsLg = await page.evaluate(() => localStorage.getItem("bsfa_worship_bigtext"));
+      assert(scaleLg === "lg", `v0.1.12: Expected data-wp-scale="lg" after 1st click, got "${scaleLg}"`);
+      assert(lsLg === "lg", `v0.1.12: Expected localStorage bsfa_worship_bigtext="lg", got "${lsLg}"`);
+      await page.click("#bsfa-wp-bigtext-btn");
+      await page.waitForTimeout(150);
+      const scaleXl = await page.getAttribute("#bsfa-worship-modal", "data-wp-scale");
+      const lsXl = await page.evaluate(() => localStorage.getItem("bsfa_worship_bigtext"));
+      assert(scaleXl === "xl", `v0.1.12: Expected data-wp-scale="xl" after 2nd click, got "${scaleXl}"`);
+      assert(lsXl === "xl", `v0.1.12: Expected localStorage bsfa_worship_bigtext="xl", got "${lsXl}"`);
+      const wpOverflow = await page.evaluate(() => {
+        const modal = document.getElementById("bsfa-worship-modal");
+        return Math.max(
+          document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          modal ? modal.scrollWidth - modal.clientWidth : 0
+        );
+      });
+      assert(wpOverflow <= 2, `v0.1.12: Family Worship big-text xl caused horizontal overflow (${wpOverflow}px)`);
+    }
+
     await page.click("#bsfa-wp-next");
     await page.waitForTimeout(200);
     await page.click("#bsfa-wp-next");

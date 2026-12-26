@@ -1805,14 +1805,203 @@
     refreshVoices();
   }
 
+  // Reusable custom read-aloud helper (Q.T. Reader, etc.) using the exact same
+  // Cloud Neural TTS + Web Speech fallback and bsfa:tts-start mutual exclusion.
+  const customTtsState = {
+    active: false,
+    token: 0,
+    htmlAudio: null,
+    onStateChange: null
+  };
+
+  function splitCustomTextChunks(rawText, maxLen) {
+    const cleaned = String(rawText || '').replace(/\s+/g, ' ').trim();
+    if (!cleaned) return [];
+    const limit = maxLen || 220;
+    const chunks = [];
+    const parts = cleaned.split(/(?<=[.!?。다요])\s+/);
+    let buf = '';
+    for (const part of parts) {
+      if (!part) continue;
+      if ((buf + ' ' + part).trim().length <= limit) {
+        buf = (buf + ' ' + part).trim();
+      } else {
+        if (buf) chunks.push(buf);
+        if (part.length <= limit) {
+          buf = part;
+        } else {
+          let rest = part;
+          while (rest.length > limit) {
+            let cut = rest.lastIndexOf(' ', limit);
+            if (cut < Math.floor(limit * 0.5)) cut = limit;
+            chunks.push(rest.slice(0, cut).trim());
+            rest = rest.slice(cut).trim();
+          }
+          buf = rest;
+        }
+      }
+    }
+    if (buf) chunks.push(buf);
+    return chunks;
+  }
+
+  function stopCustomReadAloud() {
+    const wasActive = customTtsState.active;
+    const cb = customTtsState.onStateChange;
+    customTtsState.token += 1;
+    customTtsState.active = false;
+    customTtsState.onStateChange = null;
+    if (customTtsState.htmlAudio) {
+      try {
+        customTtsState.htmlAudio.onended = null;
+        customTtsState.htmlAudio.onerror = null;
+        customTtsState.htmlAudio.pause();
+        customTtsState.htmlAudio.currentTime = 0;
+      } catch (_) {}
+    }
+    if (isSpeechSupported(window)) {
+      try {
+        const synth = window.speechSynthesis;
+        if (synth.speaking || synth.pending || synth.paused) {
+          synth.cancel();
+        }
+      } catch (_) {}
+    }
+    if (wasActive && typeof cb === 'function') {
+      try { cb(false); } catch (_) {}
+    }
+  }
+
+  function readAloudCustomText(rawText, opts) {
+    const o = opts || {};
+    const text = String(rawText || '').trim();
+    const onStateChange = typeof o.onStateChange === 'function' ? o.onStateChange : null;
+    if (!text) {
+      if (onStateChange) try { onStateChange(false); } catch (_) {}
+      return false;
+    }
+
+    stopBibleAudio();
+    stopCustomReadAloud();
+    try { window.dispatchEvent(new CustomEvent('bsfa:tts-start', { detail: { source: 'custom' } })); } catch (_) {}
+
+    const langKey = o.lang === 'em' || o.lang === 'km'
+      ? o.lang
+      : (typeof state !== 'undefined' && state && state.lang === 'em' ? 'em' : 'km');
+    const langCode = getSpeechLang(langKey);
+    const rate = normalizeAudioRate(o.rate || bibleAudio.rate || 1);
+    const chunks = splitCustomTextChunks(text, 220);
+    if (!chunks.length) {
+      if (onStateChange) try { onStateChange(false); } catch (_) {}
+      return false;
+    }
+
+    const token = ++customTtsState.token;
+    customTtsState.active = true;
+    customTtsState.onStateChange = onStateChange;
+    if (onStateChange) try { onStateChange(true); } catch (_) {}
+
+    const isLocal = typeof location !== 'undefined' && /^(127\.0\.0\.1|localhost)$/i.test(location.hostname || '');
+
+    const speakChunkWebSpeech = (idx) => {
+      if (token !== customTtsState.token || !customTtsState.active) return;
+      if (idx >= chunks.length) {
+        stopCustomReadAloud();
+        return;
+      }
+      if (!isSpeechSupported(window)) {
+        stopCustomReadAloud();
+        if (typeof showToast === 'function') {
+          showToast(langKey === 'km' ? '이 기기에서는 음성 읽기가 지원되지 않습니다' : 'Read-aloud is not supported on this device');
+        }
+        return;
+      }
+      try {
+        const synth = window.speechSynthesis;
+        const utt = new SpeechSynthesisUtterance(chunks[idx]);
+        utt.lang = langCode;
+        utt.rate = rate;
+        utt.onend = () => {
+          if (token !== customTtsState.token) return;
+          speakChunkWebSpeech(idx + 1);
+        };
+        utt.onerror = () => {
+          if (token !== customTtsState.token) return;
+          stopCustomReadAloud();
+        };
+        synth.speak(utt);
+      } catch (_) {
+        stopCustomReadAloud();
+      }
+    };
+
+    const playChunk = (idx) => {
+      if (token !== customTtsState.token || !customTtsState.active) return;
+      if (idx >= chunks.length) {
+        stopCustomReadAloud();
+        return;
+      }
+      const chunk = chunks[idx];
+      if (!isLocal && bibleAudio.neuralAvailable !== false) {
+        fetchNeuralTtsBlobUrl(chunk, langCode, rate).then((blobUrl) => {
+          if (token !== customTtsState.token || !customTtsState.active) return;
+          if (!blobUrl) {
+            speakChunkWebSpeech(idx);
+            return;
+          }
+          try {
+            if (!customTtsState.htmlAudio) {
+              customTtsState.htmlAudio = new Audio();
+              customTtsState.htmlAudio.preload = 'auto';
+            }
+            const a = customTtsState.htmlAudio;
+            a.src = blobUrl;
+            a.playbackRate = rate;
+            a.onended = () => {
+              if (token !== customTtsState.token) return;
+              playChunk(idx + 1);
+            };
+            a.onerror = () => {
+              if (token !== customTtsState.token) return;
+              speakChunkWebSpeech(idx);
+            };
+            a.play().catch(() => {
+              if (token !== customTtsState.token) return;
+              speakChunkWebSpeech(idx);
+            });
+          } catch (_) {
+            speakChunkWebSpeech(idx);
+          }
+        });
+        return;
+      }
+      speakChunkWebSpeech(idx);
+    };
+
+    playChunk(0);
+    return true;
+  }
+
+  window.addEventListener('bsfa:tts-start', (e) => {
+    const src = e && e.detail && e.detail.source;
+    if (src !== 'custom' && customTtsState.active) {
+      stopCustomReadAloud();
+    }
+  });
+
   // Compatibility hooks for core.js (study guide HTML reader never receives audio buttons)
   window.initSectionAudioButtons = function () {
     const readerBar = document.getElementById('reader-audio-bar');
     if (readerBar) readerBar.classList.add('hidden');
   };
-  window.stopReaderAudio = stopBibleAudio;
+  window.stopReaderAudio = function () {
+    stopBibleAudio();
+    stopCustomReadAloud();
+  };
   window.stopBibleAudio = stopBibleAudio;
   window.bsfaSetAudioRate = setBibleAudioRate;
+  window.bsfaReadAloudCustomText = readAloudCustomText;
+  window.bsfaStopCustomReadAloud = stopCustomReadAloud;
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', wireBibleDrawerAudioAndCopy);

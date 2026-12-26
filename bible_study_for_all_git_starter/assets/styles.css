@@ -9138,6 +9138,53 @@ body.worship-mode-open {
   line-height: 1.78;
 }
 
+/* v0.1.12 Family Worship 3-Step Living Room Big-Text (md 100% / lg 125% / xl 145%) */
+#bsfa-worship-modal[data-wp-scale="lg"] .bsfa-wp-body {
+  font-size: 125%;
+}
+#bsfa-worship-modal[data-wp-scale="lg"] .bsfa-wp-hymn-title,
+#bsfa-worship-modal[data-wp-scale="lg"] .bsfa-wp-passage-title,
+#bsfa-worship-modal[data-wp-scale="lg"] .bsfa-wp-body h2,
+#bsfa-worship-modal[data-wp-scale="lg"] .bsfa-wp-body h3 {
+  font-size: 1.65rem;
+  line-height: 1.38;
+}
+#bsfa-worship-modal[data-wp-scale="lg"] .bsfa-wp-lead,
+#bsfa-worship-modal[data-wp-scale="lg"] .bsfa-wp-para,
+#bsfa-worship-modal[data-wp-scale="lg"] .bsfa-wp-q-item,
+#bsfa-worship-modal[data-wp-scale="lg"] .bsfa-wp-guide-box,
+#bsfa-worship-modal[data-wp-scale="lg"] .bsfa-wp-prayer-box,
+#bsfa-worship-modal[data-wp-scale="lg"] .bsfa-wp-body p,
+#bsfa-worship-modal[data-wp-scale="lg"] .bsfa-wp-body li {
+  font-size: 1.25rem;
+  line-height: 1.75;
+  overflow-wrap: break-word;
+}
+#bsfa-worship-modal[data-wp-scale="xl"] .bsfa-wp-body {
+  font-size: 145%;
+}
+#bsfa-worship-modal[data-wp-scale="xl"] .bsfa-wp-hymn-title,
+#bsfa-worship-modal[data-wp-scale="xl"] .bsfa-wp-passage-title,
+#bsfa-worship-modal[data-wp-scale="xl"] .bsfa-wp-body h2,
+#bsfa-worship-modal[data-wp-scale="xl"] .bsfa-wp-body h3 {
+  font-size: 1.92rem;
+  line-height: 1.36;
+}
+#bsfa-worship-modal[data-wp-scale="xl"] .bsfa-wp-lead,
+#bsfa-worship-modal[data-wp-scale="xl"] .bsfa-wp-para,
+#bsfa-worship-modal[data-wp-scale="xl"] .bsfa-wp-q-item,
+#bsfa-worship-modal[data-wp-scale="xl"] .bsfa-wp-guide-box,
+#bsfa-worship-modal[data-wp-scale="xl"] .bsfa-wp-prayer-box,
+#bsfa-worship-modal[data-wp-scale="xl"] .bsfa-wp-body p,
+#bsfa-worship-modal[data-wp-scale="xl"] .bsfa-wp-body li {
+  font-size: 1.45rem;
+  line-height: 1.72;
+  overflow-wrap: break-word;
+}
+#bsfa-worship-modal .bsfa-wp-body {
+  overflow-x: hidden;
+}
+
 /* High-Contrast Senior Accessibility Support */
 html[data-contrast="high"] .bsfa-hymn-card,
 html[data-contrast="high"] .bsfa-wp-card,

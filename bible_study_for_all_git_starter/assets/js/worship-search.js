@@ -888,12 +888,51 @@
   // =======================================================================
   // 3. FAMILY WORSHIP PRESENTER MODE (#bsfa-worship-modal)
   // =======================================================================
+  const WP_BIGTEXT_KEY = 'bsfa_worship_bigtext';
+  const WP_SCALES = ['md', 'lg', 'xl'];
   const wpState = {
     lordsPrayerOpen: false,
     step: 0,
     largeText: false,
+    scale: 'md',
     leaderVisible: false
   };
+
+  function getSavedWorshipScale() {
+    try {
+      const s = localStorage.getItem(WP_BIGTEXT_KEY);
+      if (WP_SCALES.includes(s)) return s;
+    } catch (_) {}
+    return 'md';
+  }
+
+  function applyWorshipScale(scale, persist) {
+    const next = WP_SCALES.includes(scale) ? scale : 'md';
+    wpState.scale = next;
+    wpState.largeText = next !== 'md';
+    const modal = document.getElementById('bsfa-worship-modal');
+    if (modal) modal.setAttribute('data-wp-scale', next);
+    const shell = document.querySelector('#bsfa-worship-modal .bsfa-worship-shell');
+    if (shell) shell.classList.toggle('is-large', next !== 'md');
+    const isKo = isKoLang();
+    const btn = document.getElementById('bsfa-wp-bigtext-btn');
+    if (btn) {
+      const labelMap = isKo
+        ? { md: '가', lg: '가+', xl: '가++' }
+        : { md: 'Aa', lg: 'Aa+', xl: 'Aa++' };
+      const titleMap = isKo
+        ? { md: '글씨 크기: 기본 (100%)', lg: '글씨 크기: 크게 (125%)', xl: '글씨 크기: 아주 크게 (145%)' }
+        : { md: 'Text size: Standard (100%)', lg: 'Text size: Large (125%)', xl: 'Text size: Extra Large (145%)' };
+      btn.textContent = labelMap[next];
+      btn.title = titleMap[next];
+      btn.setAttribute('aria-label', titleMap[next]);
+      btn.setAttribute('aria-pressed', next !== 'md' ? 'true' : 'false');
+      btn.classList.toggle('active', next !== 'md');
+    }
+    if (persist) {
+      try { localStorage.setItem(WP_BIGTEXT_KEY, next); } catch (_) {}
+    }
+  }
 
   function syncWorshipTriggerLabel() {
     const isKo = isKoLang();
@@ -999,6 +1038,7 @@
     wpState.step = step;
 
     if (titleEl) titleEl.textContent = isKo ? '가정예배' : 'Family Worship';
+    applyWorshipScale(wpState.scale, false);
     if (counter) counter.textContent = `${step + 1} / 4`;
     if (fill) fill.style.width = `${(step + 1) * 25}%`;
 
@@ -1391,6 +1431,7 @@
       document.body.style.width = '100%';
     }
     modal.classList.remove('hidden');
+    applyWorshipScale(getSavedWorshipScale(), false);
     if (wasHidden && typeof window.bsfaPushOverlay === 'function') window.bsfaPushOverlay('worship');
     renderWorshipStep();
   }
@@ -1452,12 +1493,12 @@
     // Worship Presenter events
     document.getElementById('btn-worship-mode')?.addEventListener('click', openWorshipMode);
     document.getElementById('bsfa-wp-close')?.addEventListener('click', () => closeWorshipMode(false));
-    document.getElementById('bsfa-wp-font-toggle')?.addEventListener('click', (e) => {
-      wpState.largeText = !wpState.largeText;
-      const shell = document.querySelector('#bsfa-worship-modal .bsfa-worship-shell');
-      if (shell) shell.classList.toggle('is-large', wpState.largeText);
-      e.currentTarget.classList.toggle('active', wpState.largeText);
-      e.currentTarget.setAttribute('aria-pressed', wpState.largeText ? 'true' : 'false');
+    document.getElementById('bsfa-wp-bigtext-btn')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const idx = WP_SCALES.indexOf(wpState.scale);
+      const next = WP_SCALES[(idx + 1) % WP_SCALES.length];
+      applyWorshipScale(next, true);
     });
     document.querySelectorAll('[data-wp-step]').forEach(btn => {
       btn.addEventListener('click', () => {
