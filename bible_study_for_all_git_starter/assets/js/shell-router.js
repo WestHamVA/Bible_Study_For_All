@@ -79,7 +79,7 @@
       moreNoti: '매일 Q.T. 알림',
       moreGroupApp: '앱 및 지원',
       moreTips: '앱 사용 가이드 (TIPS)',
-      moreUpdates: '업데이트 소식 (v0.1.10)',
+      moreUpdates: '업데이트 소식 (v0.1.11)',
       moreAbout: '앱 소개 및 주석 출처',
       moreFeedback: '피드백 보내기',
       moreInstall: '앱 설치 가이드',
@@ -152,7 +152,7 @@
       moreNoti: 'Daily Notifications',
       moreGroupApp: 'App & Support',
       moreTips: 'Tips Guide',
-      moreUpdates: "What's New (v0.1.10)",
+      moreUpdates: "What's New (v0.1.11)",
       moreAbout: 'About & Sources',
       moreFeedback: 'Send Feedback',
       moreInstall: 'Install App Guide',
@@ -1375,7 +1375,7 @@
     if (!el || !body) return;
 
     const isKo = getLang() === 'km';
-    setText('bsfa-ag-badge', 'GUIDE · v0.1.10');
+    setText('bsfa-ag-badge', 'GUIDE · v0.1.11');
     setText('bsfa-ag-title', isKo ? '앱 사용 가이드' : 'App Guide');
     setText('bsfa-ag-sub', isKo ? '1분 만에 핵심 기능을 익히고 바로 사용해 보세요.' : 'Explore key features and jump straight in.');
     setText('bsfa-ag-done-btn', isKo ? '확인' : 'Got it');
@@ -1541,7 +1541,7 @@
     try {
       const raw = JSON.parse(localStorage.getItem('bsfa_notes_v2') || 'null');
       if (raw && Array.isArray(raw.notes)) {
-        notes = raw.notes.filter((n) => n && String(n.text || '').trim().length > 0);
+        notes = raw.notes.filter((n) => n && String(n.text || '').trim().length > 0 && !(typeof window.bsfaIsEmptyNoteText === 'function' && window.bsfaIsEmptyNoteText(n.text)));
       }
     } catch (_) {}
 
