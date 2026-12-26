@@ -79,7 +79,7 @@
       moreNoti: '매일 Q.T. 알림',
       moreGroupApp: '앱 및 지원',
       moreTips: '앱 사용 가이드 (TIPS)',
-      moreUpdates: '업데이트 소식 (v0.1.11)',
+      moreUpdates: '업데이트 소식 (v0.1.12)',
       moreAbout: '앱 소개 및 주석 출처',
       moreFeedback: '피드백 보내기',
       moreInstall: '앱 설치 가이드',
@@ -152,7 +152,7 @@
       moreNoti: 'Daily Notifications',
       moreGroupApp: 'App & Support',
       moreTips: 'Tips Guide',
-      moreUpdates: "What's New (v0.1.11)",
+      moreUpdates: "What's New (v0.1.12)",
       moreAbout: 'About & Sources',
       moreFeedback: 'Send Feedback',
       moreInstall: 'Install App Guide',
@@ -339,7 +339,7 @@
       }
     }
 
-    return { notesCount, favCount, streak, qtDoneToday };
+    return { notesCount, favCount, streak, qtDoneToday, completedDates: dateSet };
   }
 
   function pickQtEntry(data, todayKey) {
@@ -503,6 +503,46 @@
     return null;
   }
 
+  function renderTodayRhythmStrip(counts, lang) {
+    const strip = document.getElementById('bsfa-today-rhythm-strip');
+    if (!strip) return;
+    const isKo = lang === 'km';
+    const doneSet = (counts && counts.completedDates instanceof Set) ? counts.completedDates : new Set();
+    const weekdays = isKo ? ['일', '월', '화', '수', '목', '금', '토'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    const today = new Date();
+    const days = [];
+    let doneCount = 0;
+
+    for (let offset = 6; offset >= 0; offset--) {
+      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const isDone = doneSet.has(key);
+      if (isDone) doneCount++;
+      days.push({
+        key,
+        weekday: weekdays[d.getDay()],
+        isDone,
+        isToday: offset === 0,
+        label: isKo
+          ? `${d.getMonth() + 1}월 ${d.getDate()}일 ${isDone ? '묵상 완료' : '미완료'}`
+          : `${d.getMonth() + 1}/${d.getDate()} ${isDone ? 'completed' : 'not yet completed'}`
+      });
+    }
+
+    const summary = isKo ? `7일 · ${doneCount}/7` : `7d · ${doneCount}/7`;
+    const ariaSummary = isKo ? `최근 7일 중 ${doneCount}일 묵상` : `${doneCount} of 7 days meditated`;
+
+    strip.setAttribute('aria-label', isKo ? `최근 7일 Q.T. 리듬: ${ariaSummary}` : `7-day Q.T. rhythm: ${ariaSummary}`);
+    strip.innerHTML = `<div class="bsfa-rhythm-days">${days.map((day) => `<span class="bsfa-rhythm-day${day.isDone ? ' is-done' : ''}${day.isToday ? ' is-today' : ''}" data-rhythm-date="${day.key}"${day.isToday ? ' aria-current="date"' : ''} title="${day.weekday} · ${day.label}" aria-label="${day.label}"><span class="bsfa-rhythm-dot" aria-hidden="true"></span></span>`).join('')}</div><span class="bsfa-rhythm-summary">${summary}</span>`;
+
+    if (!strip.dataset.bsfaBound) {
+      strip.dataset.bsfaBound = '1';
+      strip.addEventListener('click', () => {
+        launchTodayQt();
+      });
+    }
+  }
+
   function renderAll() {
     const lang = getLang();
     const themePref = getThemePref();
@@ -527,6 +567,7 @@
     // Today screen
     setText('bsfa-today-eyebrow', formatDateEyebrow(lang));
     setText('bsfa-today-greeting', getGreeting(lang));
+    renderTodayRhythmStrip(counts, lang);
     setText('bsfa-qt-pill-living', t.qtLiving);
     setText('bsfa-qt-pill-maeil', t.qtMaeil);
     document.getElementById('bsfa-qt-pill-living')?.classList.toggle('is-active', plan === 'living_life');
@@ -1375,7 +1416,7 @@
     if (!el || !body) return;
 
     const isKo = getLang() === 'km';
-    setText('bsfa-ag-badge', 'GUIDE · v0.1.11');
+    setText('bsfa-ag-badge', 'GUIDE · v0.1.12');
     setText('bsfa-ag-title', isKo ? '앱 사용 가이드' : 'App Guide');
     setText('bsfa-ag-sub', isKo ? '1분 만에 핵심 기능을 익히고 바로 사용해 보세요.' : 'Explore key features and jump straight in.');
     setText('bsfa-ag-done-btn', isKo ? '확인' : 'Got it');
@@ -1785,6 +1826,7 @@
       new MutationObserver(() => normalizeStudyTypography()).observe(rb, { childList: true, subtree: true });
     }
     initWebInstallNudge();
+    window.addEventListener('bsfa:qt-done-changed', () => renderAll());
     if (typeof loadLanguageCatalog === 'function') {
       loadLanguageCatalog(getLang()).then(() => renderAll()).catch(() => {});
     }
