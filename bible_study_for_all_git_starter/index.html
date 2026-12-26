@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Bible Study For All — Family Worship Guide</title>
   <meta name="description" content="Free, bilingual (Korean & English) Family Worship Bible Study PWA across all 66 books." />
-  <meta name="theme-color" content="#FAF9F6" id="meta-theme-color" />
+  <meta name="theme-color" content="#EEF1F7" id="meta-theme-color" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
@@ -37,8 +37,8 @@
         document.documentElement.dataset.theme = resolvedTh;
         var metaTc = document.getElementById('meta-theme-color');
         if (metaTc) {
-          var tcMap = { dark: '#121212', sepia: '#F4ECD8', light: '#FAF9F6' };
-          metaTc.setAttribute('content', tcMap[resolvedTh] || '#FAF9F6');
+          var tcMap = { dark: '#0A0D14', sepia: '#F3ECD9', light: '#EEF1F7' };
+          metaTc.setAttribute('content', tcMap[resolvedTh] || '#EEF1F7');
         }
         var savedLang = localStorage.getItem('bsfa_lang');
         var initLang = (savedLang === 'km' || savedLang === 'em')
@@ -58,7 +58,7 @@
           <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For All" />
           <span class="brand-update-dot hidden" id="brand-update-dot" aria-hidden="true"></span>
         </span>
-        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v0.2.0</span>
+        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v0.2.1</span>
         <span class="brand-sub hidden" id="brand-sub" aria-hidden="true">Family Worship Guide</span>
       </div>
       <div class="topbar-qt-center">
@@ -175,7 +175,7 @@
         </nav>
 
         <div class="left-drawer-foot">
-          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v0.2.0</div>
+          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v0.2.1</div>
         </div>
       </div>
 
@@ -396,26 +396,31 @@
         </button>
       </article>
 
-      <!-- Card 2: Continue Reading Card -->
-      <article class="bsfa-v1-card bsfa-continue-card">
-        <div class="bsfa-continue-info">
-          <p class="bsfa-continue-label" id="bsfa-continue-label">이어서 읽기</p>
-          <h3 class="bsfa-continue-title" id="bsfa-continue-title">성경공부 여정을 시작해 보세요</h3>
-          <p class="bsfa-continue-sub" id="bsfa-continue-sub">창세기 1장부터 천천히 함께 읽어요.</p>
-        </div>
-        <div class="bsfa-continue-actions">
-          <button type="button" class="bsfa-v1-ghost-btn" id="bsfa-continue-study-btn">창세기 1장부터 시작하기</button>
-          <button type="button" class="bsfa-v1-ghost-btn hidden" id="bsfa-continue-bible-btn"></button>
-        </div>
-      </article>
+      <!-- 2-Up Spatial Liquid Glass Tile Grid -->
+      <div class="bsfa-today-tile-grid">
+        <!-- Card 2: Continue Reading Card -->
+        <article class="bsfa-v1-card bsfa-continue-card">
+          <div class="bsfa-continue-info">
+            <p class="bsfa-continue-label" id="bsfa-continue-label">이어서 읽기</p>
+            <h3 class="bsfa-continue-title" id="bsfa-continue-title">성경공부 여정을 시작해 보세요</h3>
+            <p class="bsfa-continue-sub" id="bsfa-continue-sub">창세기 1장부터 천천히 함께 읽어요.</p>
+          </div>
+          <div class="bsfa-continue-actions">
+            <button type="button" class="bsfa-v1-ghost-btn" id="bsfa-continue-study-btn">창세기 1장부터 시작하기</button>
+            <button type="button" class="bsfa-v1-ghost-btn hidden" id="bsfa-continue-bible-btn"></button>
+          </div>
+        </article>
 
-      <!-- Card 3: Tonight's Family Worship Card -->
-      <article class="bsfa-v1-card bsfa-worship-card">
-        <p class="bsfa-worship-steps" id="bsfa-worship-steps">1. 기도·찬송 · 2. 말씀 · 3. 나눔 · 4. 기도</p>
-        <h3 class="bsfa-worship-title" id="bsfa-worship-title">오늘 밤 가정예배</h3>
-        <p class="bsfa-worship-sub" id="bsfa-worship-sub">오늘의 랜덤 구절로 여는 기도부터 주기도문까지, 온 가족이 4단계로 함께 예배드려요.</p>
-        <button type="button" class="bsfa-v1-ghost-btn" id="bsfa-worship-start-btn">가정예배 시작하기</button>
-      </article>
+        <!-- Card 3: Tonight's Family Worship Card -->
+        <article class="bsfa-v1-card bsfa-worship-card">
+          <div class="bsfa-worship-info">
+            <p class="bsfa-worship-steps" id="bsfa-worship-steps">1. 기도·찬송 · 2. 말씀 · 3. 나눔 · 4. 기도</p>
+            <h3 class="bsfa-worship-title" id="bsfa-worship-title">오늘 밤 가정예배</h3>
+            <p class="bsfa-worship-sub" id="bsfa-worship-sub">오늘의 랜덤 구절로 여는 기도부터 주기도문까지, 온 가족이 4단계로 함께 예배드려요.</p>
+          </div>
+          <button type="button" class="bsfa-v1-ghost-btn" id="bsfa-worship-start-btn">가정예배 시작하기</button>
+        </article>
+      </div>
 
       <button type="button" class="bsfa-today-footer-link" id="bsfa-browse-all-btn">66권 성경·공과 둘러보기 →</button>
     </section>
@@ -564,7 +569,7 @@
         <button type="button" class="bsfa-more-row" id="bsfa-more-updates-btn">
           <span class="bsfa-more-row-left">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1Z"/></svg>
-            <span id="bsfa-more-lbl-updates">업데이트 소식 (v0.2.0)</span>
+            <span id="bsfa-more-lbl-updates">업데이트 소식 (v0.2.1)</span>
           </span>
           <span class="bsfa-more-row-right"><span>›</span></span>
         </button>
@@ -591,7 +596,7 @@
         </button>
       </div>
 
-      <p class="bsfa-more-version-foot">Bible Study For All · v0.2.0</p>
+      <p class="bsfa-more-version-foot">Bible Study For All · v0.2.1</p>
     </section>
 
     <!-- Library View -->
@@ -1204,7 +1209,7 @@
     <div class="bsfa-guide-sheet">
       <div class="bsfa-ag-head">
         <div>
-          <span class="bsfa-ag-badge" id="bsfa-ag-badge">GUIDE · v0.2.0</span>
+          <span class="bsfa-ag-badge" id="bsfa-ag-badge">GUIDE · v0.2.1</span>
           <h2 class="bsfa-ag-title" id="bsfa-ag-title">앱 사용 가이드</h2>
           <p class="bsfa-ag-sub" id="bsfa-ag-sub">1분 만에 핵심 기능을 익히고 바로 사용해 보세요.</p>
         </div>
