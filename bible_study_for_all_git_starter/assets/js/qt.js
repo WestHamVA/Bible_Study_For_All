@@ -51,17 +51,32 @@
       if (typeof PROD_DATA_ORIGIN !== 'undefined' && !bases.includes(PROD_DATA_ORIGIN)) {
         bases.push(PROD_DATA_ORIGIN);
       }
+      const todayKeyCheck = getDailyQtDateKey();
+      let bestData = null;
+      let bestLatest = '';
       for (const base of bases) {
         try {
           const res = await fetch(`${base}/data/living_life.json`, { cache: 'no-cache' });
           if (res.ok) {
             const data = await res.json();
             if (data && data.entries) {
-              livingLifeCatalogCache = data;
-              return data;
+              const keys = Object.keys(data.entries).sort();
+              const latest = keys[keys.length - 1] || '';
+              if (!bestData || latest > bestLatest || (latest === bestLatest && keys.length > Object.keys(bestData.entries).length)) {
+                bestData = data;
+                bestLatest = latest;
+              }
+              if (data.entries[todayKeyCheck] && keys.length >= 5) {
+                livingLifeCatalogCache = data;
+                return data;
+              }
             }
           }
         } catch (_) {}
+      }
+      if (bestData) {
+        livingLifeCatalogCache = bestData;
+        return bestData;
       }
       // Graceful starter fallback until CI sync-living-life.yml commits data/living_life.json
       const todayKey = getDailyQtDateKey();
@@ -100,11 +115,15 @@
       const matchedDisects = [];
       const seenIds = new Set();
       disects.forEach(s => {
-        const tup = parseVerseTuple(s);
-        const sCh = tup[1] || Number(s.chapter || 0);
-        const sStart = tup[2] || 1;
-        const sEnd = tup[3] || sStart;
-        const overlaps = ranges.some(r => Number(r.chapter) === sCh && sStart <= Number(r.end) && sEnd >= Number(r.start));
+        const sRanges = typeof parseVerseRanges === 'function'
+          ? parseVerseRanges(s)
+          : (() => {
+              const tup = parseVerseTuple(s);
+              return [{ chapter: tup[1] || Number(s.chapter || 0), start: tup[2] || 1, end: tup[3] || tup[2] || 1 }];
+            })();
+        const overlaps = sRanges.some(sr =>
+          ranges.some(r => Number(r.chapter) === Number(sr.chapter) && Number(sr.start || 1) <= Number(r.end) && Number(sr.end || sr.start || 1) >= Number(r.start))
+        );
         if (overlaps && !seenIds.has(s.id)) {
           seenIds.add(s.id);
           matchedDisects.push(s);
@@ -136,17 +155,32 @@
       if (typeof PROD_DATA_ORIGIN !== 'undefined' && !bases.includes(PROD_DATA_ORIGIN)) {
         bases.push(PROD_DATA_ORIGIN);
       }
+      const todayKeyCheck = getDailyQtDateKey();
+      let bestData = null;
+      let bestLatest = '';
       for (const base of bases) {
         try {
           const res = await fetch(`${base}/data/maeil_bible.json`, { cache: 'no-cache' });
           if (res.ok) {
             const data = await res.json();
             if (data && data.entries) {
-              maeilBibleCatalogCache = data;
-              return data;
+              const keys = Object.keys(data.entries).sort();
+              const latest = keys[keys.length - 1] || '';
+              if (!bestData || latest > bestLatest || (latest === bestLatest && keys.length > Object.keys(bestData.entries).length)) {
+                bestData = data;
+                bestLatest = latest;
+              }
+              if (data.entries[todayKeyCheck] && keys.length >= 5) {
+                maeilBibleCatalogCache = data;
+                return data;
+              }
             }
           }
         } catch (_) {}
+      }
+      if (bestData) {
+        maeilBibleCatalogCache = bestData;
+        return bestData;
       }
       const todayKey = getDailyQtDateKey();
       maeilBibleCatalogCache = {

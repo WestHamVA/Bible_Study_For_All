@@ -413,7 +413,7 @@
               <div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 4px;">
                 <img src="./icons/icon-192.png" alt="Bible Study For All" style="width:64px;height:64px;border-radius:16px;box-shadow:0 6px 16px rgba(0,0,0,0.14);" />
                 <div style="font-size:1.08rem;font-weight:800;color:var(--text);">Bible Study For All</div>
-                <div style="font-size:0.95rem;font-weight:700;color:#35505B;">⏳ ${isKo ? '1초 앱 설치 버튼 준비 중...' : 'Preparing 1-tap install button...'}</div>
+                <div style="font-size:0.95rem;font-weight:700;color:var(--v1-accent);">⏳ ${isKo ? '1초 앱 설치 버튼 준비 중...' : 'Preparing 1-tap install button...'}</div>
               </div>
             `;
           } else if (useDirectCard) {
@@ -422,10 +422,10 @@
             directCardEl.innerHTML = `
               <div style="display:flex;flex-direction:column;align-items:center;gap:11px;">
                 <div style="display:flex;gap:6px;justify-content:center;width:100%;margin-bottom:2px;">
-                  <button type="button" data-ig-ab="chrome" style="flex:1;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid ${igAndroidBrowser === 'chrome' ? '#35505B' : 'var(--border)'};background:${igAndroidBrowser === 'chrome' ? '#35505B' : 'var(--surface)'};color:${igAndroidBrowser === 'chrome' ? '#FAF9F6' : 'var(--text)'};">Chrome</button>
-                  <button type="button" data-ig-ab="samsung" style="flex:1;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid ${igAndroidBrowser === 'samsung' ? '#35505B' : 'var(--border)'};background:${igAndroidBrowser === 'samsung' ? '#35505B' : 'var(--surface)'};color:${igAndroidBrowser === 'samsung' ? '#FAF9F6' : 'var(--text)'};">${isKo ? '삼성 인터넷' : 'Samsung Internet'}</button>
+                  <button type="button" data-ig-ab="chrome" style="flex:1;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid ${igAndroidBrowser === 'chrome' ? 'var(--v1-accent)' : 'var(--border)'};background:${igAndroidBrowser === 'chrome' ? 'var(--v1-accent)' : 'var(--surface)'};color:${igAndroidBrowser === 'chrome' ? 'var(--v1-accent-contrast)' : 'var(--text)'};">Chrome</button>
+                  <button type="button" data-ig-ab="samsung" style="flex:1;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid ${igAndroidBrowser === 'samsung' ? 'var(--v1-accent)' : 'var(--border)'};background:${igAndroidBrowser === 'samsung' ? 'var(--v1-accent)' : 'var(--surface)'};color:${igAndroidBrowser === 'samsung' ? 'var(--v1-accent-contrast)' : 'var(--text)'};">${isKo ? '삼성 인터넷' : 'Samsung Internet'}</button>
                 </div>
-                <span style="display:inline-block;background:rgba(53,80,91,0.12);color:#35505B;font-size:0.82rem;font-weight:800;padding:4px 12px;border-radius:999px;">
+                <span style="display:inline-block;background:var(--v1-accent-soft);color:var(--v1-accent);font-size:0.82rem;font-weight:800;padding:4px 12px;border-radius:999px;">
                   ✨ ${isKo ? '설치 준비 완료! 아래 버튼을 누르세요' : 'Ready to Install — Tap Below'}
                 </span>
                 <img src="./icons/icon-192.png" alt="Bible Study For All" style="width:64px;height:64px;border-radius:16px;box-shadow:0 6px 16px rgba(0,0,0,0.14);" />
@@ -513,8 +513,8 @@
           if (listEl) {
             const androidBrowserToggle = (igActiveTab === 'android')
               ? `<div style="display:flex;gap:6px;justify-content:center;margin-bottom:8px;">
-                  <button type="button" data-ig-ab="chrome" style="flex:1;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid ${igAndroidBrowser === 'chrome' ? '#35505B' : 'var(--border)'};background:${igAndroidBrowser === 'chrome' ? '#35505B' : 'var(--surface)'};color:${igAndroidBrowser === 'chrome' ? '#FAF9F6' : 'var(--text)'};">Chrome</button>
-                  <button type="button" data-ig-ab="samsung" style="flex:1;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid ${igAndroidBrowser === 'samsung' ? '#35505B' : 'var(--border)'};background:${igAndroidBrowser === 'samsung' ? '#35505B' : 'var(--surface)'};color:${igAndroidBrowser === 'samsung' ? '#FAF9F6' : 'var(--text)'};">${isKo ? '삼성 인터넷' : 'Samsung Internet'}</button>
+                  <button type="button" data-ig-ab="chrome" style="flex:1;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid ${igAndroidBrowser === 'chrome' ? 'var(--v1-accent)' : 'var(--border)'};background:${igAndroidBrowser === 'chrome' ? 'var(--v1-accent)' : 'var(--surface)'};color:${igAndroidBrowser === 'chrome' ? 'var(--v1-accent-contrast)' : 'var(--text)'};">Chrome</button>
+                  <button type="button" data-ig-ab="samsung" style="flex:1;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid ${igAndroidBrowser === 'samsung' ? 'var(--v1-accent)' : 'var(--border)'};background:${igAndroidBrowser === 'samsung' ? 'var(--v1-accent)' : 'var(--surface)'};color:${igAndroidBrowser === 'samsung' ? 'var(--v1-accent-contrast)' : 'var(--text)'};">${isKo ? '삼성 인터넷' : 'Samsung Internet'}</button>
                 </div>`
               : '';
             const waitNotice = (igActiveTab === 'android')
@@ -1014,9 +1014,9 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '0.2.1',
-        titleKo: "v0.2.1 — 리퀴드 글래스(Liquid Glass) 전면 디자인 혁신",
-        titleEn: "v0.2.1 — Liquid Glass Spatial Design Overhaul",
+          version: '0.2.0',
+        titleKo: "v0.2.0 — 리퀴드 글래스(Liquid Glass) 전면 디자인 혁신",
+        titleEn: "v0.2.0 — Liquid Glass Spatial Design Overhaul",
         highlightsKo: [
           "은은한 하늘빛·따뜻한 골드 앰비언트 메쉬 배경과 반투명 리퀴드 글래스(Liquid Glass) 카드·네비게이션을 전면 적용했습니다.",
           "오늘(Today) 화면을 히어로 글래스 카드와 2열 스페이셜 타일(이어 읽기·가정예배) 구조로 새롭게 구성했습니다.",
@@ -1035,7 +1035,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        const cleanVer = String(rel.version || '0.2.1').replace(/^v/i, '');
+        const cleanVer = String(rel.version || '0.2.0').replace(/^v/i, '');
         if (verEl) verEl.textContent = 'v' + cleanVer;
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
@@ -1671,9 +1671,9 @@
                 ${isKo ? '이 기기의 모든 묵상 노트와 즐겨찾기가 자동으로 암호화 저장됩니다.<br/>새 휴대폰이나 태블릿에서 아래 코드를 입력하면 바로 복원돼요.' : 'All notes and favorites auto-sync with end-to-end encryption.<br/>Enter this code on any other phone or tablet to restore.'}
               </div>
               <div class="cloud-code-box" id="cloud-active-code">${escapeHtml(code)}</div>
-              <div style="text-align:center;font-size:0.8rem;font-weight:700;color:#35505B;">✓ ${escapeHtml(formatSyncTimeAgo(lastAt, isKo))}</div>
+              <div style="text-align:center;font-size:0.8rem;font-weight:700;color:var(--v1-accent);">✓ ${escapeHtml(formatSyncTimeAgo(lastAt, isKo))}</div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                <button type="button" id="btn-cloud-copy-code" class="v31-submit-btn" style="padding:10px;font-size:13.5px;background:#35505B;">📋 ${isKo ? '코드 복사' : 'Copy Code'}</button>
+                <button type="button" id="btn-cloud-copy-code" class="v31-submit-btn" style="padding:10px;font-size:13.5px;background:var(--v1-accent);color:var(--v1-accent-contrast);">📋 ${isKo ? '코드 복사' : 'Copy Code'}</button>
                 <button type="button" id="btn-cloud-share-link" class="v31-submit-btn" style="padding:10px;font-size:13.5px;background:#B55239;">🔗 ${isKo ? '복원 링크 공유' : 'Share Link'}</button>
               </div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -1909,7 +1909,7 @@
         } else {
           body.innerHTML = `
             <div style="display:flex;flex-direction:column;gap:12px;">
-              <div style="display:inline-flex;align-items:center;gap:6px;margin:0 auto;padding:4px 12px;border-radius:999px;background:rgba(53,80,91,0.12);color:#35505B;font-size:0.78rem;font-weight:800;">
+              <div style="display:inline-flex;align-items:center;gap:6px;margin:0 auto;padding:4px 12px;border-radius:999px;background:var(--v1-accent-soft);color:var(--v1-accent);font-size:0.78rem;font-weight:800;">
                 ☁️ ${isKo ? '무료 · 로그인 없음' : 'Free · No Login Needed'}
               </div>
               <h3 class="v31-modal-title" id="lbl-cloud-prompt-title" style="margin:0;font-size:1.12rem;line-height:1.35;">

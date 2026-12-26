@@ -1,9 +1,9 @@
 {
-  "version": "0.2.1",
+  "version": "0.2.0",
   "userFacing": true,
   "updatedAt": "2026-12-26T02:30:00Z",
-  "titleKo": "v0.2.1 — 리퀴드 글래스(Liquid Glass) 전면 디자인 혁신",
-  "titleEn": "v0.2.1 — Liquid Glass Spatial Design Overhaul",
+  "titleKo": "v0.2.0 — 리퀴드 글래스(Liquid Glass) 전면 디자인 혁신",
+  "titleEn": "v0.2.0 — Liquid Glass Spatial Design Overhaul",
   "highlightsKo": [
     "은은한 하늘빛·따뜻한 골드 앰비언트 메쉬 배경과 반투명 리퀴드 글래스(Liquid Glass) 카드·네비게이션을 전면 적용했습니다.",
     "오늘(Today) 화면을 히어로 글래스 카드와 2열 스페이셜 타일(이어 읽기·가정예배) 구조로 새롭게 구성했습니다.",
@@ -16,8 +16,8 @@
   ],
   "date": "2026-12-26",
   "title": {
-    "km": "v0.2.1 — 리퀴드 글래스(Liquid Glass) 전면 디자인 혁신",
-    "em": "v0.2.1 — Liquid Glass Spatial Design Overhaul"
+    "km": "v0.2.0 — 리퀴드 글래스(Liquid Glass) 전면 디자인 혁신",
+    "en": "v0.2.0 — Liquid Glass Spatial Design Overhaul"
   },
   "highlights": {
     "km": [

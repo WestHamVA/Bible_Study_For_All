@@ -80,7 +80,7 @@
       moreNoti: '매일 Q.T. 알림',
       moreGroupApp: '앱 및 지원',
       moreTips: '앱 사용 가이드 (TIPS)',
-      moreUpdates: '업데이트 소식 (v0.2.1)',
+      moreUpdates: '업데이트 소식 (v0.2.0)',
       moreAbout: '앱 소개 및 주석 출처',
       moreFeedback: '피드백 보내기',
       moreInstall: '앱 설치 가이드',
@@ -154,7 +154,7 @@
       moreNoti: 'Daily Notifications',
       moreGroupApp: 'App & Support',
       moreTips: 'Tips Guide',
-      moreUpdates: "What's New (v0.2.1)",
+      moreUpdates: "What's New (v0.2.0)",
       moreAbout: 'About & Sources',
       moreFeedback: 'Send Feedback',
       moreInstall: 'Install App Guide',
@@ -360,13 +360,39 @@
     return data.entries[keys[keys.length - 1]];
   }
 
+  async function fetchFreshQtJson(fileName) {
+    const prodOrigin = (typeof PROD_DATA_ORIGIN !== 'undefined' && PROD_DATA_ORIGIN)
+      ? PROD_DATA_ORIGIN
+      : 'https://westhamva.github.io/Bible_Study_For_All';
+    const todayKey = getTodayKey();
+    const bases = ['.', prodOrigin];
+    let best = null;
+    let bestLatest = '';
+    for (const base of bases) {
+      try {
+        const res = await fetch(`${base}/data/${fileName}`, { cache: 'no-cache' });
+        if (!res.ok) continue;
+        const data = await res.json();
+        if (!data || !data.entries) continue;
+        const keys = Object.keys(data.entries).sort();
+        const latest = keys[keys.length - 1] || '';
+        if (!best || latest > bestLatest || (latest === bestLatest && keys.length > Object.keys(best.entries).length)) {
+          best = data;
+          bestLatest = latest;
+        }
+        if (data.entries[todayKey] && keys.length >= 5) return data;
+      } catch (_) {}
+    }
+    return best;
+  }
+
   async function ensureQtData() {
     if (qtLoading || (qtDataCache.living_life && qtDataCache.maeil)) return;
     qtLoading = true;
     try {
       const [llRes, mRes] = await Promise.allSettled([
-        fetch('./data/living_life.json').then((r) => (r.ok ? r.json() : null)),
-        fetch('./data/maeil_bible.json').then((r) => (r.ok ? r.json() : null))
+        fetchFreshQtJson('living_life.json'),
+        fetchFreshQtJson('maeil_bible.json')
       ]);
       if (llRes.status === 'fulfilled' && llRes.value) qtDataCache.living_life = llRes.value;
       if (mRes.status === 'fulfilled' && mRes.value) qtDataCache.maeil = mRes.value;
@@ -1455,7 +1481,7 @@
     if (!el || !body) return;
 
     const isKo = getLang() === 'km';
-    setText('bsfa-ag-badge', 'GUIDE · v0.2.1');
+    setText('bsfa-ag-badge', 'GUIDE · v0.2.0');
     setText('bsfa-ag-title', isKo ? '앱 사용 가이드' : 'App Guide');
     setText('bsfa-ag-sub', isKo ? '1분 만에 핵심 기능을 익히고 바로 사용해 보세요.' : 'Explore key features and jump straight in.');
     setText('bsfa-ag-done-btn', isKo ? '확인' : 'Got it');
@@ -1466,7 +1492,7 @@
         title: isKo ? '생명의 삶 · 매일성경 전환과 지난 말씀 보기' : 'Switch Plans & Revisit Past Q.T. Dates',
         desc: isKo
           ? '오늘 화면에서 생명의 삶과 매일성경을 눌러 본문을 미리 보고, 준비되면 [오늘의 Q.T. 시작]을 누르세요. [지난 Q.T.] 버튼으로 이전 날짜 말씀과 묵상 기록도 언제든 다시 열 수 있습니다.'
-          : 'Preview Living Life or Daily Bible right on Today, tap Start Today\'s Q.T. when ready, or tap Past Q.T. to open any previous date.',
+          : 'Preview Living Life or Maeil Bible right on Today, tap Start Today\'s Q.T. when ready, or tap Past Q.T. to open any previous date.',
         cta: isKo ? '오늘 탭 보기' : 'Go to Today',
         action: () => { closeAppGuide(); setTab('today'); }
       },
