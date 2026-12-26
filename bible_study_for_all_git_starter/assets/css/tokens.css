@@ -1,5 +1,5 @@
 /* =========================================================================
-   Bible Study For All — v0.2.1 Semantic Design Tokens (Visual Elevation)
+   Bible Study For All — v0.2.0 Semantic Design Tokens (Visual Elevation)
    Light / Sepia / Dark + High-Contrast Senior Mode + Radius Discipline
    ========================================================================= */
 
@@ -15,6 +15,8 @@ html[data-theme="light"] {
   --v1-accent-contrast: #FFFFFF;
   --v1-glass: rgba(255, 255, 255, 0.62);
   --v1-glass-strong: rgba(255, 255, 255, 0.80);
+  --v1-glass-heavy: rgba(255, 255, 255, 0.90);
+  --v1-glass-subtle: rgba(255, 255, 255, 0.48);
   --v1-specular: rgba(255, 255, 255, 0.94);
   --v1-surface: rgba(255, 255, 255, 0.66);
   --v1-surface-tint: rgba(255, 255, 255, 0.50);
@@ -67,6 +69,8 @@ html[data-theme="sepia"] {
   --v1-accent-contrast: #FFFFFF;
   --v1-glass: rgba(251, 246, 234, 0.72);
   --v1-glass-strong: rgba(251, 246, 234, 0.86);
+  --v1-glass-heavy: rgba(251, 246, 234, 0.93);
+  --v1-glass-subtle: rgba(251, 246, 234, 0.56);
   --v1-specular: rgba(255, 252, 245, 0.9);
   --v1-surface: rgba(251, 246, 234, 0.72);
   --v1-surface-tint: rgba(246, 239, 224, 0.58);
@@ -91,6 +95,8 @@ html[data-theme="dark"] {
   --v1-accent-contrast: #090D16;
   --v1-glass: rgba(255, 255, 255, 0.08);
   --v1-glass-strong: rgba(255, 255, 255, 0.13);
+  --v1-glass-heavy: rgba(18, 22, 34, 0.88);
+  --v1-glass-subtle: rgba(255, 255, 255, 0.06);
   --v1-specular: rgba(255, 255, 255, 0.24);
   --v1-surface: rgba(255, 255, 255, 0.07);
   --v1-surface-tint: rgba(255, 255, 255, 0.05);
@@ -114,6 +120,8 @@ html[data-theme="light"][data-contrast="high"] {
   --v1-muted: #3A3F4B;
   --v1-glass: #FFFFFF;
   --v1-glass-strong: #FFFFFF;
+  --v1-glass-heavy: #FFFFFF;
+  --v1-glass-subtle: #F2F5FA;
   --v1-surface: #FFFFFF;
 }
 html[data-theme="sepia"][data-contrast="high"] {
@@ -122,6 +130,8 @@ html[data-theme="sepia"][data-contrast="high"] {
   --v1-muted: #4A3F32;
   --v1-glass: #FBF6EA;
   --v1-glass-strong: #FBF6EA;
+  --v1-glass-heavy: #FBF6EA;
+  --v1-glass-subtle: #F3EAD6;
   --v1-surface: #FBF6EA;
 }
 html[data-theme="dark"][data-contrast="high"] {
@@ -130,6 +140,8 @@ html[data-theme="dark"][data-contrast="high"] {
   --v1-muted: #D4DCEB;
   --v1-glass: #141923;
   --v1-glass-strong: #1B2230;
+  --v1-glass-heavy: #1B2230;
+  --v1-glass-subtle: #141923;
   --v1-surface: #141923;
 }
 
@@ -146,6 +158,8 @@ html[data-theme="dark"][data-contrast="high"] {
     --v1-accent-contrast: #090D16;
     --v1-glass: rgba(255, 255, 255, 0.08);
     --v1-glass-strong: rgba(255, 255, 255, 0.13);
+  --v1-glass-heavy: rgba(18, 22, 34, 0.88);
+  --v1-glass-subtle: rgba(255, 255, 255, 0.06);
     --v1-specular: rgba(255, 255, 255, 0.24);
     --v1-surface: rgba(255, 255, 255, 0.07);
     --v1-surface-tint: rgba(255, 255, 255, 0.05);

@@ -25,7 +25,7 @@
       "오늘(Today) 화면을 히어로 글래스 카드와 2열 스페이셜 타일(이어 읽기·가정예배) 구조로 새롭게 구성했습니다.",
       "공과 읽기와 가정예배 화면까지 반투명 글래스 시트와 플로팅 컨트롤로 통일해 라이트·다크·세피아 전 테마의 완성도를 높였습니다."
     ],
-    "em": [
+    "en": [
       "Introduced the new Liquid Glass spatial aesthetic with luminous ambient mesh backdrops, specular frosted panes, and floating glass navigation.",
       "Redesigned Today with a translucent Q.T. hero pane paired with 2-up spatial tiles for Continue Reading and Family Worship.",
       "Unified Study, Reader, Journal, and Family Worship surfaces across Light, Dark, Sepia, and High-Contrast modes."

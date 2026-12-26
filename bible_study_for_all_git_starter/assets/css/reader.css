@@ -1249,22 +1249,6 @@ html[data-theme="dark"] .bsfa-rt-done-btn.is-done {
   border-color: #16a34a;
   color: #ffffff;
 }
-.qt-part-chip.qt-done-chip {
-  border: 1.5px solid var(--v1-accent, #8b5e3c);
-  background: rgba(139, 94, 60, 0.08);
-  color: var(--v1-accent, #8b5e3c);
-  font-weight: 700;
-}
-.qt-part-chip.qt-done-chip.is-done {
-  background: #15803d;
-  border-color: #15803d;
-  color: #ffffff;
-}
-html[data-theme="dark"] .qt-part-chip.qt-done-chip.is-done {
-  background: #16a34a;
-  border-color: #16a34a;
-  color: #ffffff;
-}
 body.bsfa-v1-shell.bsfa-in-reader .study-complete-pill {
   border: 1.5px solid var(--v1-accent, #8b5e3c);
   background: rgba(139, 94, 60, 0.09);
