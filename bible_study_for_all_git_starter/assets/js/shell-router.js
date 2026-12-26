@@ -748,6 +748,7 @@
 
     // v0.1.5 Q.T. History, Reader Topbar & TOC Sheet
     setText('bsfa-qt-history-btn-lbl', t.qtHistoryBtn);
+    setText('bsfa-qt-share-btn-lbl', lang === 'km' ? '말씀 공유' : 'Share Q.T.');
     setText('bsfa-qt-hist-title', t.qtHistoryTitle);
     setText('bsfa-qt-hist-tab-living', t.qtLiving);
     setText('bsfa-qt-hist-tab-maeil', t.qtMaeil);
@@ -1230,6 +1231,36 @@
 
     // Q.T. History modal bindings
     document.getElementById('bsfa-qt-history-btn')?.addEventListener('click', openQtHistory);
+    document.getElementById('bsfa-qt-share-btn')?.addEventListener('click', async () => {
+      const lang = getLang();
+      const isKo = lang === 'km';
+      const planLabel = activeQtPlan === 'maeil'
+        ? (isKo ? '매일성경' : 'Maeil Bible')
+        : (isKo ? '생명의 삶' : 'Living Life');
+      const titleEl = document.getElementById('bsfa-qt-title');
+      const themeEl = document.getElementById('bsfa-qt-theme');
+      const passage = (titleEl && titleEl.textContent || '').trim();
+      const theme = (themeEl && themeEl.textContent || '').trim();
+      const dateStr = getTodayKey();
+      const shareUrl = `${window.location.origin}${window.location.pathname}`;
+      const text = isKo
+        ? `📖 [${planLabel} · ${dateStr}]\n${passage}${theme ? '\n' + theme : ''}\n\n오늘의 말씀을 함께 묵상해요:`
+        : `📖 [${planLabel} · ${dateStr}]\n${passage}${theme ? '\n' + theme : ''}\n\nMeditate on today's Word together:`;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: `Bible Study For All — ${passage}`, text, url: shareUrl });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(`${text}\n${shareUrl}`);
+        if (typeof window.showToast === 'function') {
+          window.showToast(isKo ? '오늘의 말씀이 복사되었습니다. 카카오톡에 붙여넣어 보세요!' : 'Today\'s Q.T. copied — paste into any chat!');
+        }
+      } catch (_) {}
+    });
     document.getElementById('bsfa-qt-hist-close')?.addEventListener('click', () => closeQtHistory());
     document.getElementById('bsfa-qt-history-modal')?.addEventListener('click', (e) => {
       if (e.target && e.target.id === 'bsfa-qt-history-modal') closeQtHistory();

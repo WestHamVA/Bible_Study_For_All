@@ -1406,6 +1406,9 @@
             <button type="button" class="bsfa-wp-primary-cta" id="bsfa-wp-open-notes">
               ${bsfaIco('note', '📝')} ${isKo ? '오늘의 예배 노트 적기' : 'Write Worship Note'}
             </button>
+            <button type="button" class="bsfa-wp-secondary-cta" id="bsfa-wp-share-btn">
+              ${bsfaIco('share', '🔗')} ${isKo ? '가족·교우에게 예배 나누기' : 'Share Family Worship'}
+            </button>
           </div>
         </div>
       `;
@@ -1417,6 +1420,28 @@
         if (typeof openNotesDrawer === 'function') {
           openNotesDrawer();
         }
+      });
+      body.querySelector('#bsfa-wp-share-btn')?.addEventListener('click', async () => {
+        const shareUrl = `${window.location.origin}${window.location.pathname}`;
+        const passageTitle = (data && data.title) ? data.title : (isKo ? '오늘의 가정예배' : 'Family Worship');
+        const firstQ = (data && Array.isArray(data.questions) && data.questions[0]) ? data.questions[0] : '';
+        const text = isKo
+          ? `🏠 [가정예배 나눔] ${passageTitle}${firstQ ? '\n💬 나눔 질문: ' + firstQ : ''}\n\n우리 가족과 함께 예배드려요:`
+          : `🏠 [Family Worship] ${passageTitle}${firstQ ? '\n💬 Question: ' + firstQ : ''}\n\nWorship together with our family:`;
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: `Bible Study For All — ${passageTitle}`, text, url: shareUrl });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        try {
+          await navigator.clipboard.writeText(`${text}\n${shareUrl}`);
+          if (typeof window.showToast === 'function') {
+            window.showToast(isKo ? '가정예배 나눔 카드가 복사되었습니다!' : 'Family Worship summary copied!');
+          }
+        } catch (_) {}
       });
     }
 

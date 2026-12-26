@@ -2401,3 +2401,97 @@ body.bsfa-v1-shell select {
   flex-shrink: 0;
 }
 
+/* ==========================================================================
+   v0.2.0 Liquid Glass Total-Surface Modal Polish & 1-Tap Share Controls
+   ========================================================================== */
+.bsfa-qt-hero-subrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.bsfa-qt-hero-subrow .bsfa-qt-history-btn {
+  margin-top: 0;
+  flex: 1 1 auto;
+}
+
+.bsfa-qt-share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--v1-border);
+  border-top-color: var(--v1-specular);
+  background: var(--v1-glass-subtle, var(--v1-surface-soft));
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  color: var(--v1-accent);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 150ms ease, background 150ms ease;
+}
+
+.bsfa-qt-share-btn svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bsfa-qt-share-btn:active {
+  transform: scale(0.97);
+}
+
+.bsfa-wp-cta-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bsfa-wp-secondary-cta {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--v1-border);
+  border-top-color: var(--v1-specular);
+  background: var(--v1-glass-subtle, var(--v1-surface-soft));
+  backdrop-filter: blur(16px) saturate(165%);
+  -webkit-backdrop-filter: blur(16px) saturate(165%);
+  color: var(--v1-accent);
+  font-size: 0.94rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 150ms ease, background 150ms ease;
+}
+
+.bsfa-wp-secondary-cta:active {
+  transform: scale(0.985);
+}
+
+/* Unify legacy modals & drawers onto Liquid Glass frosted panes */
+body.bsfa-v1-shell .v31-modal-card,
+body.bsfa-v1-shell .bsfa-qt-hist-sheet,
+body.bsfa-v1-shell #bible-drawer-backdrop .bible-drawer,
+body.bsfa-v1-shell #notes-drawer-backdrop .bible-drawer {
+  background: var(--v1-glass-heavy, var(--v1-glass)) !important;
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  border: 1px solid var(--v1-border);
+  border-top-color: var(--v1-specular);
+  box-shadow: var(--v1-shadow-md);
+}

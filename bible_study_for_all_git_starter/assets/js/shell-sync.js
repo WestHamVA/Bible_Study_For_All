@@ -220,7 +220,7 @@
                 ],
             frames: [
               `<div class="ig-bar-top"><span>✕ 카카오톡</span><span>bible_study...</span><span></span></div>
-               <div class="ig-mock-body"><div style="font-size:11px;font-weight:700;color:#35505B;">Bible Study For All</div><div style="font-size:9px;color:#78716C;">${isKo ? '인앱 브라우저에서는 설치 불가' : 'Cannot install inside KakaoTalk'}</div></div>
+               <div class="ig-mock-body"><div style="font-size:11px;font-weight:700;color:var(--v1-accent);">Bible Study For All</div><div style="font-size:9px;color:#78716C;">${isKo ? '인앱 브라우저에서는 설치 불가' : 'Cannot install inside KakaoTalk'}</div></div>
                <div class="ig-bar-bottom"><span>‹</span><span>›</span><span>↻</span><span class="ig-pulse-target">⋮</span></div>`,
               `<div class="ig-bar-top"><span>✕ 카카오톡</span><span>bible_study...</span><span></span></div>
                <div class="ig-mock-body">
@@ -230,10 +230,10 @@
                  </div>
                </div>
                <div class="ig-bar-bottom"><span>‹</span><span>›</span><span>↻</span><span>⋮</span></div>`,
-              `<div class="ig-bar-top" style="background:#35505B;color:#FAF7F2;"><span>🌐 Chrome / Safari</span><span>✓</span></div>
+              `<div class="ig-bar-top" style="background:var(--v1-accent);color:var(--v1-accent-contrast);"><span>🌐 Chrome / Safari</span><span>✓</span></div>
                <div class="ig-mock-body">
                  <div style="font-size:24px;">✅</div>
-                 <div style="font-size:11px;font-weight:800;color:#35505B;">${isKo ? '외부 브라우저로 전환 완료!' : 'Opened in Main Browser!'}</div>
+                 <div style="font-size:11px;font-weight:800;color:var(--v1-accent);">${isKo ? '외부 브라우저로 전환 완료!' : 'Opened in Main Browser!'}</div>
                  <div style="font-size:9.5px;color:#57534E;">${isKo ? '이제 안드로이드 / 아이폰 탭에서 설치하세요' : 'Now follow the Android or iPhone tab'}</div>
                </div>
                <div class="ig-bar-bottom"><span style="font-size:9.5px;color:#B55239;">↓ ${isKo ? '앱 설치 가능' : 'Ready to Install'}</span></div>`
@@ -327,7 +327,7 @@
           frames: [
             `<div class="ig-bar-top"><span>Safari</span><span>1 / 4</span></div>
              <div class="ig-mock-body">
-               <div style="font-size:12px;font-weight:800;color:#35505B;">Bible Study For All</div>
+               <div style="font-size:12px;font-weight:800;color:var(--v1-accent);">Bible Study For All</div>
                <div style="font-size:10px;color:#57534E;font-weight:700;">${isKo ? '맨 아래 공유 버튼 터치!' : 'Tap Share at the bottom!'}</div>
              </div>
              <div class="ig-bar-bottom" style="justify-content:space-around;">
@@ -360,10 +360,10 @@
              <div class="ig-bar-bottom" style="justify-content:center;"><span style="font-size:9px;color:#57534E;">${isKo ? '"홈 화면에 추가" 터치!' : 'Tap "Add to Home Screen"!'}</span></div>`,
             `<div class="ig-bar-top"><span>${isKo ? '취소' : 'Cancel'}</span><span style="font-weight:800;">${isKo ? '홈 화면에 추가' : 'Add to Home'}</span><span class="ig-pulse-target" style="font-size:10.5px;font-weight:800;padding:2px 8px;">${isKo ? '추가' : 'Add'}</span></div>
              <div class="ig-mock-body">
-               <div style="width:42px;height:42px;border-radius:11px;background:#35505B;color:#FAF7F2;display:grid;place-items:center;font-weight:800;font-size:17px;box-shadow:0 4px 12px rgba(53,80,91,0.28);">✝</div>
+               <div style="width:42px;height:42px;border-radius:11px;background:var(--v1-accent);color:var(--v1-accent-contrast);display:grid;place-items:center;font-weight:800;font-size:17px;box-shadow:0 4px 12px var(--v1-accent-soft);">✝</div>
                <div style="font-size:11px;font-weight:800;margin-top:4px;">Bible Study For All</div>
              </div>
-             <div class="ig-bar-bottom" style="justify-content:center;"><span style="font-size:9.5px;font-weight:700;color:#35505B;">${isKo ? '오른쪽 위 "추가"를 누르면 끝!' : 'Tap "Add" at top-right — Done!'}</span></div>`
+             <div class="ig-bar-bottom" style="justify-content:center;"><span style="font-size:9.5px;font-weight:700;color:var(--v1-accent);">${isKo ? '오른쪽 위 "추가"를 누르면 끝!' : 'Tap "Add" at top-right — Done!'}</span></div>`
           ]
         };
       }
@@ -520,7 +520,7 @@
             const waitNotice = (igActiveTab === 'android')
               ? `<div style="margin-top:8px;background:rgba(181,82,57,0.11);border:2px solid #B55239;border-radius:10px;padding:9px 11px;font-size:0.9rem;line-height:1.42;font-weight:800;color:#8E3621;">⏳ ${isKo ? '앱 아이콘이 바탕화면에 생성되기까지 10초~2분 정도 걸릴 수 있어요!' : 'The app icon can take 10s–2 min to appear on your phone!'}</div>`
               : (igActiveTab === 'ios'
-                ? `<div style="margin-top:8px;background:rgba(53,80,91,0.10);border:1.5px solid #35505B;border-radius:10px;padding:10px 12px;font-size:0.88rem;line-height:1.48;font-weight:700;color:var(--text);">🍎 ${isKo ? `아이폰은 <strong>Safari 하단 공유(${IOS_SHARE_INLINE_SVG}) → 맨 오른쪽 더 보기(⌄) → 살짝 내려서 홈 화면에 추가(＋) → 추가</strong> 순서대로 누르면 바탕화면에 앱이 생깁니다.` : `On iPhone, tap <strong>Share (${IOS_SHARE_INLINE_SVG}) → far-right View More (⌄) → scroll down slightly &amp; tap Add to Home Screen (＋) → Add</strong> in Safari.`}</div>`
+                ? `<div style="margin-top:8px;background:var(--v1-accent-soft);border:1.5px solid var(--v1-accent);border-radius:10px;padding:10px 12px;font-size:0.88rem;line-height:1.48;font-weight:700;color:var(--text);">🍎 ${isKo ? `아이폰은 <strong>Safari 하단 공유(${IOS_SHARE_INLINE_SVG}) → 맨 오른쪽 더 보기(⌄) → 살짝 내려서 홈 화면에 추가(＋) → 추가</strong> 순서대로 누르면 바탕화면에 앱이 생깁니다.` : `On iPhone, tap <strong>Share (${IOS_SHARE_INLINE_SVG}) → far-right View More (⌄) → scroll down slightly &amp; tap Add to Home Screen (＋) → Add</strong> in Safari.`}</div>`
                 : '');
             const CHROME_STEP_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin:0 3px;" aria-hidden="true"><path d="M13 4H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M8 21h8"/><path d="M12 18v3"/><path d="M18 3v8"/><path d="M15 8l3 3 3-3"/></svg>';
             listEl.innerHTML = androidBrowserToggle + data.steps.map((txt, idx) => {
@@ -566,7 +566,7 @@
             document.getElementById('btn-ig-copy-url')?.addEventListener('click', copyAppLinkForInstall);
           } else if (igActiveTab === 'android' && hasNative) {
             actEl.innerHTML = `
-              <button type="button" class="ig-action-btn" id="btn-ig-back-direct" style="background:#35505B;color:#FAF9F6;border-color:#35505B;">📲 ${isKo ? '1초 바로 설치 버튼으로 돌아가기' : 'Back to 1-Tap Install'}</button>
+              <button type="button" class="ig-action-btn" id="btn-ig-back-direct" style="background:var(--v1-accent);color:var(--v1-accent-contrast);border-color:var(--v1-accent);">📲 ${isKo ? '1초 바로 설치 버튼으로 돌아가기' : 'Back to 1-Tap Install'}</button>
             `;
             document.getElementById('btn-ig-back-direct')?.addEventListener('click', () => {
               igShowManualAndroid = false;
@@ -1681,7 +1681,7 @@
                 <button type="button" id="btn-cloud-disconnect" style="padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text-muted);font-size:13px;font-weight:700;cursor:pointer;">${isKo ? '연결 해제' : 'Disconnect'}</button>
               </div>
               <div class="cloud-steps-box">
-                <div style="font-size:0.78rem;font-weight:800;color:#35505B;margin-bottom:2px;">📖 ${isKo ? '다른 기기에서 노트 불러오는 방법' : 'How to See Your Notes on Another Device'}</div>
+                <div style="font-size:0.78rem;font-weight:800;color:var(--v1-accent);margin-bottom:2px;">📖 ${isKo ? '다른 기기에서 노트 불러오는 방법' : 'How to See Your Notes on Another Device'}</div>
                 <div class="cloud-step-row"><span class="cloud-step-num">1</span><span>${isKo ? '위 <strong>코드 복사</strong> 또는 <strong>복원 링크 공유</strong>를 눌러 나에게(메모장·카톡) 저장해 두세요.' : 'Tap <strong>Copy Code</strong> or <strong>Share Link</strong> and save it somewhere safe (Notes or message to yourself).'}</span></div>
                 <div class="cloud-step-row"><span class="cloud-step-num">2</span><span>${isKo ? '새 휴대폰·태블릿·PC에서 앱을 열고 <strong>복원 링크를 열거나</strong> 메뉴 → <strong>노트 클라우드 동기화</strong>에 코드를 입력하세요.' : 'On your new phone, tablet, or computer, open the <strong>Restore Link</strong> or enter this code under Menu → <strong>Cloud Note Sync</strong>.'}</span></div>
                 <div class="cloud-step-row"><span class="cloud-step-num">3</span><span>${isKo ? '그때부터 모든 기기의 묵상 노트, 즐겨찾기, Q.T. 진도가 자동으로 동기화됩니다.' : 'Your notes, favorites, and Q.T. progress will stay automatically synced everywhere.'}</span></div>
@@ -1753,7 +1753,7 @@
                     ? '기존 코드가 없으신 분만 눌러주세요. 1초 만에 암호화 동기화 코드가 생성됩니다.'
                     : 'Only choose this if you have never created a Sync Code before. Generates your private code in 1 second.'}
                 </p>
-                <button type="button" id="btn-cloud-create-code" class="v31-submit-btn" style="width:100%;padding:12px 16px;font-size:14.5px;font-weight:800;background:#35505B;">
+                <button type="button" id="btn-cloud-create-code" class="v31-submit-btn" style="width:100%;padding:12px 16px;font-size:14.5px;font-weight:800;background:var(--v1-accent);color:var(--v1-accent-contrast);">
                   ✨ ${isKo ? '새 동기화 코드 만들기 (1초 시작)' : 'Create New Sync Code'}
                 </button>
               </div>`;
@@ -1888,7 +1888,7 @@
                   ? '동기화 없이 사용하시면 묵상 노트와 진도가 <strong>지금 이 기기에만 저장</strong>되어, 새 휴대폰이나 다른 기기로 옮겨지지 않습니다.<br/><br/>나만의 <strong>동기화 코드</strong> 하나만 있으면 로그인 없이 <strong>어디서나(휴대폰·태블릿·PC)</strong> 내 노트와 진도를 그대로 볼 수 있어요.'
                   : 'Without a Sync Code, your notes and progress stay on <strong>this device only</strong> and <strong>won\'t be transferred over to new devices</strong>.<br/><br/>With your personal <strong>Sync Code</strong>, you can see your notes and progress <strong>everywhere</strong>—on your phone, tablet, or computer—with no login needed.'}
               </div>
-              <button type="button" id="btn-prompt-warn-yes" class="v31-submit-btn" style="width:100%;padding:13px 16px;font-size:14.5px;font-weight:800;background:#35505B;">
+              <button type="button" id="btn-prompt-warn-yes" class="v31-submit-btn" style="width:100%;padding:13px 16px;font-size:14.5px;font-weight:800;background:var(--v1-accent);color:var(--v1-accent-contrast);">
                 ✨ ${isKo ? '지금 동기화 코드 만들기' : 'Create My Sync Code Now'}
               </button>
               <button type="button" id="btn-prompt-warn-skip" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text-muted);font-size:0.84rem;font-weight:700;cursor:pointer;">
@@ -1925,7 +1925,7 @@
                 <div class="cloud-step-row"><span class="cloud-step-num">2</span><span>${isKo ? '<strong>자동 암호화 백업:</strong> 노트를 적을 때마다 내 기기에서 암호화되어 자동 저장됩니다.' : '<strong>Private Auto-Save:</strong> Notes & progress encrypt on your device and back up automatically.'}</span></div>
                 <div class="cloud-step-row"><span class="cloud-step-num">3</span><span>${isKo ? '<strong>어디서나 복원:</strong> 새 기기에서 코드만 입력하면 모든 기록이 바로 열립니다.' : '<strong>Access Everywhere:</strong> Enter your code on any new device to restore everything.'}</span></div>
               </div>
-              <button type="button" id="btn-prompt-sync-yes" class="v31-submit-btn" style="width:100%;padding:13px 16px;font-size:14.5px;font-weight:800;background:#35505B;">
+              <button type="button" id="btn-prompt-sync-yes" class="v31-submit-btn" style="width:100%;padding:13px 16px;font-size:14.5px;font-weight:800;background:var(--v1-accent);color:var(--v1-accent-contrast);">
                 ✨ ${isKo ? '네, 내 동기화 코드 만들기' : 'Yes, Create My Sync Code'}
               </button>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -2412,7 +2412,7 @@
               <div style="border-top:1px solid var(--border);padding-top:10px;">
                 <div style="font-size:0.8rem;font-weight:800;color:var(--text);margin-bottom:7px;">📌 ${escapeHtml(progSelectedDate)} ${isKo ? '완료 체크' : 'Check-Off'}</div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                  <button type="button" id="btn-cal-toggle-ll" style="padding:9px 8px;border-radius:10px;border:1.5px solid ${selLL ? '#35505B' : 'var(--border)'};background:${selLL ? '#35505B' : 'var(--surface)'};color:${selLL ? '#fff' : 'var(--text)'};font-size:0.8rem;font-weight:800;cursor:pointer;">
+                  <button type="button" id="btn-cal-toggle-ll" style="padding:9px 8px;border-radius:10px;border:1.5px solid ${selLL ? 'var(--v1-accent)' : 'var(--border)'};background:${selLL ? 'var(--v1-accent)' : 'var(--surface)'};color:${selLL ? 'var(--v1-accent-contrast)' : 'var(--text)'};font-size:0.8rem;font-weight:800;cursor:pointer;">
                     ${selLL ? '✓ ' : ''}${isKo ? '📖 생명의 삶' : '📖 Living Life'}
                   </button>
                   <button type="button" id="btn-cal-toggle-maeil" style="padding:9px 8px;border-radius:10px;border:1.5px solid ${selM ? '#B55239' : 'var(--border)'};background:${selM ? '#B55239' : 'var(--surface)'};color:${selM ? '#fff' : 'var(--text)'};font-size:0.8rem;font-weight:800;cursor:pointer;">
