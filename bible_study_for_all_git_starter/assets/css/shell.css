@@ -4,10 +4,34 @@
    ========================================================================= */
 
 body.bsfa-v1-shell {
-  background: var(--v1-bg);
+  background:
+    radial-gradient(95% 45% at 15% 5%, rgba(168, 198, 250, 0.42) 0%, transparent 65%),
+    radial-gradient(85% 45% at 90% 18%, rgba(244, 206, 162, 0.42) 0%, transparent 65%),
+    linear-gradient(180deg, #EEF1F7 0%, #F4F5F8 100%);
+  background-attachment: fixed;
   color: var(--v1-text);
   font-family: var(--v1-font-sans);
   overflow-x: hidden;
+}
+
+html[data-theme="dark"] body.bsfa-v1-shell {
+  background:
+    radial-gradient(95% 45% at 15% 5%, rgba(84, 126, 214, 0.28) 0%, transparent 65%),
+    radial-gradient(85% 45% at 90% 18%, rgba(212, 152, 92, 0.22) 0%, transparent 65%),
+    linear-gradient(180deg, #0A0D14 0%, #0D1018 100%);
+  background-attachment: fixed;
+}
+
+html[data-theme="sepia"] body.bsfa-v1-shell {
+  background:
+    radial-gradient(95% 45% at 15% 5%, rgba(244, 206, 162, 0.35) 0%, transparent 65%),
+    radial-gradient(85% 45% at 90% 18%, rgba(230, 190, 140, 0.28) 0%, transparent 65%),
+    linear-gradient(180deg, #F3ECD9 0%, #EFE6CF 100%);
+  background-attachment: fixed;
+}
+
+html[data-contrast="high"] body.bsfa-v1-shell {
+  background: var(--v1-bg);
 }
 
 /* -------------------------------------------------------------------------
@@ -41,19 +65,23 @@ body.bsfa-v1-shell #view-library .nav-bar {
   -webkit-backdrop-filter: none;
 }
 
-/* Soften all 66 .book-card tiles in Study Library */
+/* Liquid Glass 66 .book-card tiles in Study Library */
 body.bsfa-v1-shell #view-library .book-card {
   border: 1px solid var(--v1-border) !important;
+  border-top-color: var(--v1-specular) !important;
   border-left: 1px solid var(--v1-border) !important;
-  border-radius: var(--v1-radius-card) !important;
-  background: var(--v1-surface) !important;
-  box-shadow: var(--v1-shadow-sm) !important;
-  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+  border-radius: var(--v1-radius-tile) !important;
+  background: var(--v1-glass) !important;
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  box-shadow: var(--v1-shadow-card) !important;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
 }
 
 body.bsfa-v1-shell #view-library .book-card:hover {
-  background: var(--v1-surface-alt) !important;
+  background: var(--v1-glass-strong) !important;
   border-color: var(--v1-accent) !important;
+  transform: translateY(-2px);
 }
 
 html[data-contrast="high"] body.bsfa-v1-shell #view-library .book-card {
@@ -208,9 +236,10 @@ body.bsfa-v1-shell:not(.bsfa-in-reader) #app-main {
   border-radius: 999px;
   background: var(--v1-bg);
   background: var(--v1-dock-bg);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
   border: 1px solid var(--v1-border);
+  border-top-color: var(--v1-specular);
   box-shadow: var(--v1-shadow-float);
   padding: 6px;
   box-sizing: border-box;
@@ -301,10 +330,10 @@ body.bsfa-v1-shell:not(.bsfa-in-reader) #app-main {
     border-radius: 0;
     border: 0;
     border-right: 1px solid var(--v1-border);
-    box-shadow: none;
-    background: var(--v1-surface-tint);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+    box-shadow: inset -1px 0 0 var(--v1-specular);
+    background: var(--v1-dock-bg);
+    backdrop-filter: blur(26px) saturate(180%);
+    -webkit-backdrop-filter: blur(26px) saturate(180%);
     padding: 22px 14px 16px;
     display: flex;
     flex-direction: column;
@@ -472,8 +501,11 @@ body.bsfa-v1-shell:not(.bsfa-in-reader) #app-main {
 }
 
 .bsfa-v1-card {
-  background: var(--v1-surface);
+  background: var(--v1-glass);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
   border: 1px solid var(--v1-border);
+  border-top-color: var(--v1-specular);
   border-radius: var(--v1-radius-card);
   box-shadow: var(--v1-shadow-card);
   padding: 20px;
@@ -515,7 +547,7 @@ html[data-contrast="high"] .bsfa-v1-seg {
 }
 
 .bsfa-v1-seg-btn.is-active {
-  background: var(--v1-surface);
+  background: var(--v1-glass-strong);
   color: var(--v1-text);
   box-shadow: var(--v1-shadow-sm);
 }
@@ -527,18 +559,20 @@ html[data-contrast="high"] .bsfa-v1-seg {
   gap: 8px;
   min-height: 44px;
   padding: 0 20px;
-  border: 0;
-  border-radius: var(--v1-radius-btn);
-  background: var(--v1-accent);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: var(--v1-cta-grad);
   color: var(--v1-accent-contrast);
   font-size: 0.92rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s ease, transform 0.12s ease;
+  box-shadow: 0 10px 24px -8px rgba(58, 91, 160, 0.45);
+  transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
 }
 
 .bsfa-v1-primary-btn:hover {
-  background: var(--v1-accent-hover);
+  filter: brightness(1.06);
+  box-shadow: 0 14px 28px -8px rgba(58, 91, 160, 0.52);
 }
 
 .bsfa-v1-primary-btn:active {
@@ -639,11 +673,15 @@ html[data-contrast="high"] .bsfa-v1-seg {
   line-height: 1;
 }
 
-/* Card 1: Sanctuary Q.T. Hero Card */
+/* Card 1: Liquid Glass Q.T. Hero Pane */
 .bsfa-qt-hero-card {
   padding: 24px 22px;
   border-radius: var(--v1-radius-card);
-  background: linear-gradient(165deg, var(--v1-surface) 0%, var(--v1-surface-tint) 100%);
+  background: var(--v1-glass);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  border: 1px solid var(--v1-border);
+  border-top-color: var(--v1-specular);
   box-shadow: var(--v1-shadow-card);
 }
 
@@ -701,110 +739,178 @@ html[data-contrast="high"] .bsfa-v1-seg {
   font-size: 0.94rem;
   font-weight: 600;
   letter-spacing: -0.005em;
-  box-shadow: 0 8px 20px -8px rgba(122, 84, 48, 0.45), 0 2px 6px rgba(28, 25, 21, 0.08);
+  background: var(--v1-cta-grad);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 10px 24px -8px rgba(58, 91, 160, 0.45);
 }
 
 html[data-theme="dark"] .bsfa-qt-hero-card .bsfa-v1-primary-btn {
-  box-shadow: 0 10px 24px -10px rgba(217, 167, 115, 0.42), 0 2px 8px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 12px 26px -8px rgba(104, 153, 236, 0.42);
 }
 
-/* Card 2: Editorial Bookmark Strip (Continue Reading) */
+/* 2-Up Spatial Liquid Glass Tile Grid (Continue Reading + Family Worship) */
+.bsfa-today-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 339px) {
+  .bsfa-today-tile-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bsfa-today-tile-grid .bsfa-v1-card {
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+/* Card 2: Spatial Glass Tile (Continue Reading) */
 .bsfa-continue-card {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 14px;
-  flex-wrap: wrap;
-  padding: 16px 18px;
-  border-left: 3px solid var(--v1-accent);
-  background: var(--v1-surface);
+  padding: 18px 16px;
+  border-radius: var(--v1-radius-tile);
+  border: 1px solid var(--v1-border);
+  border-top-color: var(--v1-specular);
+  background: var(--v1-glass);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
   box-shadow: var(--v1-shadow-card);
-  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
 }
 
 .bsfa-continue-card:hover {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  background: var(--v1-glass-strong);
   box-shadow: var(--v1-shadow-float);
 }
 
 .bsfa-continue-info {
   min-width: 0;
-  flex: 1 1 200px;
+  width: 100%;
 }
 
 .bsfa-continue-label {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--v1-accent);
-  margin: 0 0 4px;
+  margin: 0 0 6px;
 }
 
 .bsfa-continue-title {
   font-family: var(--v1-font-serif);
-  font-size: 1.08rem;
+  font-size: 1.02rem;
   font-weight: 700;
   color: var(--v1-text);
   margin: 0;
-  line-height: 1.35;
+  line-height: 1.32;
 }
 
 .bsfa-continue-sub {
-  font-size: 0.82rem;
+  font-size: 0.79rem;
   color: var(--v1-muted);
-  margin: 3px 0 0;
+  margin: 5px 0 0;
+  line-height: 1.45;
 }
 
 .bsfa-continue-actions {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
 }
 
-/* Card 3: Dwell-Style Atmospheric Family Worship Feature */
+.bsfa-continue-actions .bsfa-v1-ghost-btn {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  background: var(--v1-glass-strong);
+  border-color: var(--v1-border);
+  border-top-color: var(--v1-specular);
+  text-align: center;
+  line-height: 1.25;
+}
+
+/* Card 3: Spatial Glass Tile (Family Worship) */
 .bsfa-worship-card {
-  padding: 22px 22px 20px;
-  background: linear-gradient(145deg, var(--v1-surface) 0%, var(--v1-surface-tint) 58%, var(--v1-surface-alt) 100%);
-  border-color: rgba(122, 84, 48, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 16px;
+  border-radius: var(--v1-radius-tile);
+  background: var(--v1-glass);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  border: 1px solid var(--v1-border);
+  border-top-color: var(--v1-specular);
   box-shadow: var(--v1-shadow-card);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.bsfa-worship-card:hover {
+  transform: translateY(-2px);
+  background: var(--v1-glass-strong);
+  box-shadow: var(--v1-shadow-float);
+}
+
+.bsfa-worship-info {
+  min-width: 0;
+  width: 100%;
 }
 
 html[data-theme="sepia"] .bsfa-worship-card {
-  background: linear-gradient(145deg, #FBF5E8 0%, #F4E9D2 60%, #EBDCC0 100%);
-  border-color: rgba(130, 84, 43, 0.18);
+  background: var(--v1-glass);
+  border-color: var(--v1-border);
+  border-top-color: var(--v1-specular);
 }
 
 .bsfa-worship-steps {
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--v1-accent);
-  margin: 0 0 8px;
+  margin: 0 0 6px;
+  line-height: 1.35;
 }
 
 .bsfa-worship-title {
   font-family: var(--v1-font-serif);
-  font-size: 1.18rem;
+  font-size: 1.02rem;
   font-weight: 700;
   color: var(--v1-text);
-  margin: 0 0 6px;
+  margin: 0;
+  line-height: 1.32;
 }
 
 .bsfa-worship-sub {
-  font-size: 0.86rem;
+  font-size: 0.79rem;
   color: var(--v1-muted);
-  line-height: 1.54;
-  margin: 0 0 16px;
+  line-height: 1.45;
+  margin: 5px 0 0;
 }
 
 .bsfa-worship-card .bsfa-v1-ghost-btn {
+  width: 100%;
   border-radius: 999px;
-  min-height: 40px;
-  padding: 0 18px;
-  background: var(--v1-surface);
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  background: var(--v1-glass-strong);
+  border-color: var(--v1-border);
+  border-top-color: var(--v1-specular);
   box-shadow: var(--v1-shadow-sm);
 }
 
@@ -875,20 +981,23 @@ html[data-theme="sepia"] .bsfa-worship-card {
   text-align: center;
   width: 100%;
   padding: 12px 10px;
-  border-radius: 16px;
+  border-radius: var(--v1-radius-tile);
   border: 1px solid var(--v1-border);
-  background: var(--v1-surface);
+  border-top-color: var(--v1-specular);
+  background: var(--v1-glass);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
   box-shadow: var(--v1-shadow-card);
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
   box-sizing: border-box;
   min-width: 0;
 }
 
 .bsfa-journal-card:hover {
-  background: var(--v1-surface-tint);
+  background: var(--v1-glass-strong);
   border-color: var(--v1-accent);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
 .bsfa-journal-ico {
@@ -971,9 +1080,12 @@ html[data-theme="sepia"] .bsfa-worship-card {
 }
 
 .bsfa-more-group {
-  background: var(--v1-surface);
+  background: var(--v1-glass);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
   border: 1px solid var(--v1-border);
-  border-radius: 18px;
+  border-top-color: var(--v1-specular);
+  border-radius: var(--v1-radius-tile);
   box-shadow: var(--v1-shadow-card);
   overflow: hidden;
 }
@@ -1132,10 +1244,12 @@ html[data-contrast="high"] .bsfa-more-group {
   transform: scale(0.985);
 }
 
-/* Dark-Mode Richness: Dwell-style deep obsidian-amber radial glow on Family Worship Card */
+/* Dark-Mode Richness: Luminous Liquid Glass on Family Worship Card */
 html[data-theme="dark"] .bsfa-worship-card {
-  background: radial-gradient(120% 100% at 100% 0%, rgba(217, 167, 115, 0.14) 0%, rgba(32, 28, 23, 0.92) 48%, #18181B 100%);
-  border-color: rgba(217, 167, 115, 0.22);
+  background: var(--v1-glass);
+  border-color: var(--v1-border);
+  border-top-color: var(--v1-specular);
+  box-shadow: var(--v1-shadow-card);
 }
 
 /* Refined Today Home typography & whitespace rhythm */
@@ -1152,12 +1266,16 @@ html[data-theme="dark"] .bsfa-worship-card {
   margin-bottom: 16px;
 }
 
+#bsfa-v1-today .bsfa-today-tile-grid .bsfa-v1-card {
+  margin-bottom: 0;
+}
+
 /* Guarantees Notes FAB is hidden inside Family Worship Presenter Mode */
 body.worship-mode-open #btn-fab-notes {
   display: none !important;
 }
 
-/* Presenter Mode (#bsfa-worship-modal) Polish */
+/* Presenter Mode (#bsfa-worship-modal) Polish — Liquid Glass */
 @keyframes bsfaWpFadeRise {
   from {
     opacity: 0;
@@ -1170,7 +1288,29 @@ body.worship-mode-open #btn-fab-notes {
 }
 
 #bsfa-worship-modal .bsfa-wp-card {
+  background: var(--v1-glass);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  border: 1px solid var(--v1-border);
+  border-top-color: var(--v1-specular);
+  border-radius: var(--v1-radius-card);
+  box-shadow: var(--v1-shadow-card);
   animation: bsfaWpFadeRise 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+#bsfa-worship-modal .bsfa-wp-footer {
+  background: var(--v1-dock-bg);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--v1-border);
+  border-top-color: var(--v1-specular);
+  border-radius: 999px;
+  box-shadow: var(--v1-shadow-float);
+  padding: 6px 10px;
+}
+
+#bsfa-worship-modal .bsfa-wp-nav-btn {
+  border-radius: 999px;
 }
 
 /* Borderless Notion-style underline step tabs */
@@ -1388,18 +1528,23 @@ body.bsfa-v1-shell #bsfa-wp-s3-leader {
 .bsfa-jfeed-item {
   width: 100%;
   text-align: left;
-  background: var(--v1-surface);
+  background: var(--v1-glass);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
   border: 1px solid var(--v1-border);
-  border-radius: 14px;
+  border-top-color: var(--v1-specular);
+  border-radius: var(--v1-radius-tile);
+  box-shadow: var(--v1-shadow-card);
   padding: 14px 16px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  transition: border-color 0.15s ease, transform 0.14s ease;
+  transition: border-color 0.15s ease, transform 0.14s ease, background 0.15s ease;
 }
 
 .bsfa-jfeed-item:hover {
+  background: var(--v1-glass-strong);
   border-color: var(--v1-accent);
 }
 

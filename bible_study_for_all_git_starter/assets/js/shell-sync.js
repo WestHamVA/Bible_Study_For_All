@@ -1014,20 +1014,18 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '0.2.0',
-        titleKo: "v0.2.0 — 프리미엄 읽기와 네이티브 반응성 업그레이드",
-        titleEn: "v0.2.0 — Premium Reading Craft & Native Responsiveness",
+          version: '0.2.1',
+        titleKo: "v0.2.1 — 리퀴드 글래스(Liquid Glass) 전면 디자인 혁신",
+        titleEn: "v0.2.1 — Liquid Glass Spatial Design Overhaul",
         highlightsKo: [
-          "화면 전환, 세그먼트 탭, 하단 시트에 부드러운 네이티브 모션과 탭별 스크롤 기억을 적용했습니다.",
-          "iOS Safari 입력창 자동 확대 방지, 다이내믹 아일랜드 안전 영역, 키보드 여백 등 모바일 사용성을 전면 다듬었습니다.",
-          "가정예배 듣기 중 잠금화면 미디어 제어와 화면 꺼짐 방지(Wake Lock)를 지원하며, 성경 본문 듣기 시 소제목은 건너뛰고 말씀만 읽어줍니다.",
-          "앱 셸 캐시(Stale-While-Revalidate)와 저장소 용량 보호(BSFA_Store)로 더 빠르게 열리고 묵상 노트를 안전하게 지킵니다."
+          "은은한 하늘빛·따뜻한 골드 앰비언트 메쉬 배경과 반투명 리퀴드 글래스(Liquid Glass) 카드·네비게이션을 전면 적용했습니다.",
+          "오늘(Today) 화면을 히어로 글래스 카드와 2열 스페이셜 타일(이어 읽기·가정예배) 구조로 새롭게 구성했습니다.",
+          "공과 읽기와 가정예배 화면까지 반투명 글래스 시트와 플로팅 컨트롤로 통일해 라이트·다크·세피아 전 테마의 완성도를 높였습니다."
         ],
         highlightsEn: [
-          "Added fluid native sliding-pill controls, smooth sheet exits, monochrome editorial icons, and per-tab scroll memory.",
-          "Hardened iOS Safari ergonomics: zero input auto-zoom, landscape safe-area padding, dynamic viewport height, and keyboard-aware sheets.",
-          "Added lock-screen Media Session controls and screen Wake Lock for Family Worship audio, plus clean scripture-only Bible read-aloud.",
-          "Upgraded app shell caching (Stale-While-Revalidate) and quota-safe storage (BSFA_Store) for faster warm launches and protected notes."
+          "Introduced the new Liquid Glass spatial aesthetic with luminous ambient mesh backdrops, specular frosted panes, and floating glass navigation.",
+          "Redesigned Today with a translucent Q.T. hero pane paired with 2-up spatial tiles for Continue Reading and Family Worship.",
+          "Unified Study, Reader, Journal, and Family Worship surfaces across Light, Dark, Sepia, and High-Contrast modes."
         ],
           notesKo: [],
           notesEn: []
@@ -1037,7 +1035,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        const cleanVer = String(rel.version || '0.2.0').replace(/^v/i, '');
+        const cleanVer = String(rel.version || '0.2.1').replace(/^v/i, '');
         if (verEl) verEl.textContent = 'v' + cleanVer;
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')

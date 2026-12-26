@@ -32,9 +32,10 @@ html[data-theme="dark"] {
   z-index: var(--z-nav);
   background: var(--v1-bg);
   background: var(--v1-dock-bg);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
   border-bottom: 1px solid var(--v1-border);
+  box-shadow: inset 0 -1px 0 var(--v1-specular);
   transform: translateY(0);
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
   box-sizing: border-box;
@@ -190,7 +191,6 @@ body.bsfa-v1-shell.bsfa-in-reader #bsfa-reader-topbar.is-hidden {
    ------------------------------------------------------------------------- */
 body.bsfa-v1-shell.bsfa-in-reader {
   --topbar-h: 48px;
-  background: var(--v1-bg);
   color: var(--v1-text);
 }
 
@@ -208,7 +208,7 @@ body.bsfa-v1-shell.bsfa-in-reader #app-main {
 }
 
 body.bsfa-v1-shell.bsfa-in-reader #view-reader {
-  background: var(--v1-bg);
+  background: transparent;
   min-height: calc(100vh - 48px);
   min-height: calc(100dvh - 48px);
 }
@@ -345,12 +345,14 @@ body.bsfa-v1-shell.bsfa-in-reader #bsfa-opening-hymn-card,
 body.bsfa-v1-shell.bsfa-in-reader #opening-prayer-card {
   max-width: 66ch;
   margin: 0 auto 14px;
-  background: var(--v1-surface-alt) !important;
-  border: 0 !important;
-  border-left: 0 !important;
-  border-radius: var(--v1-radius-card) !important;
-  box-shadow: none !important;
-  padding: 14px 18px;
+  background: var(--v1-glass) !important;
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid var(--v1-border) !important;
+  border-top-color: var(--v1-specular) !important;
+  border-radius: 24px !important;
+  box-shadow: var(--v1-shadow-card) !important;
+  padding: 16px 20px;
 }
 
 body.bsfa-v1-shell.bsfa-in-reader #bsfa-opening-hymn-card {
@@ -398,15 +400,18 @@ body.bsfa-v1-shell.bsfa-in-reader .worship-card p {
   color: var(--v1-text);
 }
 
-/* Scripture Blockquotes */
+/* Scripture Blockquotes — Frosted Liquid Glass with sapphire-indigo edge */
 body.bsfa-v1-shell.bsfa-in-reader .reader-body blockquote {
   margin: 1.5rem 0;
-  padding: 14px 18px 14px 18px;
-  border: 0;
-  border-left: 2.5px solid var(--v1-accent) !important;
-  background: var(--v1-surface-tint) !important;
-  border-radius: 0 14px 14px 0 !important;
-  box-shadow: none !important;
+  padding: 16px 20px;
+  border: 1px solid var(--v1-border) !important;
+  border-top-color: var(--v1-specular) !important;
+  border-left: 3px solid var(--v1-accent) !important;
+  background: var(--v1-glass) !important;
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  border-radius: 6px 24px 24px 6px !important;
+  box-shadow: var(--v1-shadow-card) !important;
   font-family: 'Newsreader', 'Gowun Batang', Georgia, serif;
   color: var(--v1-text);
 }
@@ -561,11 +566,12 @@ body.bsfa-v1-shell.bsfa-in-reader .reader-sticky-pile {
 body.bsfa-v1-shell.bsfa-in-reader #bottom-dock {
   background: var(--v1-bg) !important;
   background: var(--v1-dock-bg) !important;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
   border: 1px solid var(--v1-border) !important;
+  border-top-color: var(--v1-specular) !important;
   border-radius: 999px !important;
-  box-shadow: var(--v1-shadow-card) !important;
+  box-shadow: var(--v1-shadow-float) !important;
   bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
   padding: 4px 8px !important;
 }
@@ -977,30 +983,27 @@ body.bsfa-v1-shell.bsfa-in-reader .bsfa-reader-home-cta svg {
    v0.1.2 Editorial Hierarchy Revival, Bold Normalization & Web Install Sheet
    ========================================================================= */
 
-/* Narrative stays calm editorial prose, anchored by a crisp top divider */
-body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-narrative {
-  padding-top: 1.4rem !important;
-  margin-top: 1.2rem !important;
-  margin-bottom: 2.2rem !important;
-  border-top: 1px solid var(--v1-border) !important;
-}
-
-/* Interactive Q&A and Thinking sections get airy editorial spacing + whisper-thin hairline
-   with no heavy stacked box shadows so prose reads like a continuous book */
+/* Frosted Liquid Glass panes for Reader study sections */
+body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-narrative,
 body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-questions,
 body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-thinking {
-  background: var(--v1-surface-tint) !important;
+  background: var(--v1-glass) !important;
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
   border: 1px solid var(--v1-border) !important;
-  border-radius: 18px !important;
-  padding: 20px 22px !important;
+  border-top-color: var(--v1-specular) !important;
+  border-radius: 24px !important;
+  padding: 22px 24px !important;
   margin: 0 0 1.85rem !important;
-  box-shadow: none !important;
+  box-shadow: var(--v1-shadow-card) !important;
 }
 
+html[data-theme="dark"] body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-narrative,
 html[data-theme="dark"] body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-questions,
 html[data-theme="dark"] body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-thinking {
-  background: var(--v1-surface-tint) !important;
-  box-shadow: none !important;
+  background: var(--v1-glass) !important;
+  border-top-color: var(--v1-specular) !important;
+  box-shadow: var(--v1-shadow-card) !important;
 }
 
 /* Crisp heading rule inside editorial sections */
