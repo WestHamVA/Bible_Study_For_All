@@ -51,17 +51,32 @@
       if (typeof PROD_DATA_ORIGIN !== 'undefined' && !bases.includes(PROD_DATA_ORIGIN)) {
         bases.push(PROD_DATA_ORIGIN);
       }
+      const todayKeyCheck = getDailyQtDateKey();
+      let bestData = null;
+      let bestLatest = '';
       for (const base of bases) {
         try {
           const res = await fetch(`${base}/data/living_life.json`, { cache: 'no-cache' });
           if (res.ok) {
             const data = await res.json();
             if (data && data.entries) {
-              livingLifeCatalogCache = data;
-              return data;
+              const keys = Object.keys(data.entries).sort();
+              const latest = keys[keys.length - 1] || '';
+              if (!bestData || latest > bestLatest || (latest === bestLatest && keys.length > Object.keys(bestData.entries).length)) {
+                bestData = data;
+                bestLatest = latest;
+              }
+              if (data.entries[todayKeyCheck] && keys.length >= 5) {
+                livingLifeCatalogCache = data;
+                return data;
+              }
             }
           }
         } catch (_) {}
+      }
+      if (bestData) {
+        livingLifeCatalogCache = bestData;
+        return bestData;
       }
       // Graceful starter fallback until CI sync-living-life.yml commits data/living_life.json
       const todayKey = getDailyQtDateKey();
@@ -100,11 +115,15 @@
       const matchedDisects = [];
       const seenIds = new Set();
       disects.forEach(s => {
-        const tup = parseVerseTuple(s);
-        const sCh = tup[1] || Number(s.chapter || 0);
-        const sStart = tup[2] || 1;
-        const sEnd = tup[3] || sStart;
-        const overlaps = ranges.some(r => Number(r.chapter) === sCh && sStart <= Number(r.end) && sEnd >= Number(r.start));
+        const sRanges = typeof parseVerseRanges === 'function'
+          ? parseVerseRanges(s)
+          : (() => {
+              const tup = parseVerseTuple(s);
+              return [{ chapter: tup[1] || Number(s.chapter || 0), start: tup[2] || 1, end: tup[3] || tup[2] || 1 }];
+            })();
+        const overlaps = sRanges.some(sr =>
+          ranges.some(r => Number(r.chapter) === Number(sr.chapter) && Number(sr.start || 1) <= Number(r.end) && Number(sr.end || sr.start || 1) >= Number(r.start))
+        );
         if (overlaps && !seenIds.has(s.id)) {
           seenIds.add(s.id);
           matchedDisects.push(s);
@@ -136,17 +155,32 @@
       if (typeof PROD_DATA_ORIGIN !== 'undefined' && !bases.includes(PROD_DATA_ORIGIN)) {
         bases.push(PROD_DATA_ORIGIN);
       }
+      const todayKeyCheck = getDailyQtDateKey();
+      let bestData = null;
+      let bestLatest = '';
       for (const base of bases) {
         try {
           const res = await fetch(`${base}/data/maeil_bible.json`, { cache: 'no-cache' });
           if (res.ok) {
             const data = await res.json();
             if (data && data.entries) {
-              maeilBibleCatalogCache = data;
-              return data;
+              const keys = Object.keys(data.entries).sort();
+              const latest = keys[keys.length - 1] || '';
+              if (!bestData || latest > bestLatest || (latest === bestLatest && keys.length > Object.keys(bestData.entries).length)) {
+                bestData = data;
+                bestLatest = latest;
+              }
+              if (data.entries[todayKeyCheck] && keys.length >= 5) {
+                maeilBibleCatalogCache = data;
+                return data;
+              }
             }
           }
         } catch (_) {}
+      }
+      if (bestData) {
+        maeilBibleCatalogCache = bestData;
+        return bestData;
       }
       const todayKey = getDailyQtDateKey();
       maeilBibleCatalogCache = {
@@ -792,7 +826,6 @@
           <div class="qt-plan-parts-row" style="margin-top:0;align-items:center;">
             <span class="qt-unified-badge">✦ ${escapeHtml(isKo ? `통합 Q.T. (${sess.parts.length}개 공과)` : `Unified Q.T. (${sess.parts.length} guides)`)}</span>
             <button type="button" class="qt-part-chip active" data-qt-open-bible="1">📖 ${escapeHtml(isKo ? `오늘 본문 (${sess.refLabel})` : `Read Passage (${sess.refLabel})`)}</button>
-            <button type="button" class="qt-part-chip qt-done-chip ${isDailyQtDoneToday(sess.plan || 'living_life', sess.date || getDailyQtDateKey()) ? 'is-done' : ''}" data-qt-complete="1">${isDailyQtDoneToday(sess.plan || 'living_life', sess.date || getDailyQtDateKey()) ? (isKo ? '✓ 완료됨' : '✓ Done') : (isKo ? '○ 완료 표시' : '○ Mark Done')}</button>
             <button type="button" class="qt-part-chip qt-share-chip" data-qt-share="1">↗ ${escapeHtml(isKo ? '공유' : 'Share')}</button>
           </div>
         </div>` : (sess.parts.length >= 1 ? `
@@ -803,7 +836,6 @@
                 ${escapeHtml(formatQtPartLabel(p, state.lang))}
               </button>
             `).join('')}
-            <button type="button" class="qt-part-chip qt-done-chip ${isDailyQtDoneToday(sess.plan || 'living_life', sess.date || getDailyQtDateKey()) ? 'is-done' : ''}" data-qt-complete="1">${isDailyQtDoneToday(sess.plan || 'living_life', sess.date || getDailyQtDateKey()) ? (isKo ? '✓ 완료됨' : '✓ Done') : (isKo ? '○ 완료 표시' : '○ Mark Done')}</button>
             <button type="button" class="qt-part-chip qt-share-chip" data-qt-share="1">↗ ${escapeHtml(isKo ? '공유' : 'Share')}</button>
           </div>
         </div>` : '')}
@@ -825,12 +857,6 @@
             if (window.BSFA_Shell && typeof window.BSFA_Shell.setTab === 'function') window.BSFA_Shell.setTab('study');
             renderLibrary();
           }
-          return;
-        }
-        const completeQtBtn = e.target.closest('[data-qt-complete]');
-        if (completeQtBtn) {
-          e.preventDefault();
-          document.getElementById('btn-finish-qt')?.click();
           return;
         }
         const shareQtBtn = e.target.closest('[data-qt-share]');
@@ -923,10 +949,6 @@
         rtDoneBtn.classList.toggle('is-done', done);
         rtDoneBtn.textContent = done ? (isKo ? '✓ 완료됨' : '✓ Done') : (isKo ? '○ 완료' : '○ Done');
       }
-      document.querySelectorAll('#qt-stepper-bar [data-qt-complete="1"]').forEach((chip) => {
-        chip.classList.toggle('is-done', done);
-        chip.textContent = done ? (isKo ? '✓ 완료됨' : '✓ Done') : (isKo ? '○ 완료 표시' : '○ Mark Done');
-      });
     }
 
     function stripPassageNumberAndLabel(text) {

@@ -29,12 +29,13 @@ html[data-theme="dark"] {
   left: 0;
   right: 0;
   height: 48px;
-  z-index: 440;
+  z-index: var(--z-nav);
   background: var(--v1-bg);
   background: var(--v1-dock-bg);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
   border-bottom: 1px solid var(--v1-border);
+  box-shadow: inset 0 -1px 0 var(--v1-specular);
   transform: translateY(0);
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
   box-sizing: border-box;
@@ -190,7 +191,6 @@ body.bsfa-v1-shell.bsfa-in-reader #bsfa-reader-topbar.is-hidden {
    ------------------------------------------------------------------------- */
 body.bsfa-v1-shell.bsfa-in-reader {
   --topbar-h: 48px;
-  background: var(--v1-bg);
   color: var(--v1-text);
 }
 
@@ -208,14 +208,15 @@ body.bsfa-v1-shell.bsfa-in-reader #app-main {
 }
 
 body.bsfa-v1-shell.bsfa-in-reader #view-reader {
-  background: var(--v1-bg);
+  background: transparent;
   min-height: calc(100vh - 48px);
+  min-height: calc(100dvh - 48px);
 }
 
 body.bsfa-v1-shell.bsfa-in-reader .reader-container {
   max-width: 720px;
   margin: 0 auto;
-  padding: 28px 20px 44px;
+  padding: 28px calc(20px + env(safe-area-inset-right, 0px)) 44px calc(20px + env(safe-area-inset-left, 0px));
   background: transparent;
   border: 0;
   box-shadow: none;
@@ -344,12 +345,14 @@ body.bsfa-v1-shell.bsfa-in-reader #bsfa-opening-hymn-card,
 body.bsfa-v1-shell.bsfa-in-reader #opening-prayer-card {
   max-width: 66ch;
   margin: 0 auto 14px;
-  background: var(--v1-surface-alt) !important;
-  border: 0 !important;
-  border-left: 0 !important;
-  border-radius: var(--v1-radius-card) !important;
-  box-shadow: none !important;
-  padding: 14px 18px;
+  background: var(--v1-glass) !important;
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid var(--v1-border) !important;
+  border-top-color: var(--v1-specular) !important;
+  border-radius: 24px !important;
+  box-shadow: var(--v1-shadow-card) !important;
+  padding: 16px 20px;
 }
 
 body.bsfa-v1-shell.bsfa-in-reader #bsfa-opening-hymn-card {
@@ -397,15 +400,18 @@ body.bsfa-v1-shell.bsfa-in-reader .worship-card p {
   color: var(--v1-text);
 }
 
-/* Scripture Blockquotes */
+/* Scripture Blockquotes — Frosted Liquid Glass with sapphire-indigo edge */
 body.bsfa-v1-shell.bsfa-in-reader .reader-body blockquote {
-  margin: 1.4rem 0;
-  padding: 0.25em 0 0.25em 1.25em;
-  border: 0;
-  border-left: 2px solid var(--v1-accent) !important;
-  background: transparent !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
+  margin: 1.5rem 0;
+  padding: 16px 20px;
+  border: 1px solid var(--v1-border) !important;
+  border-top-color: var(--v1-specular) !important;
+  border-left: 3px solid var(--v1-accent) !important;
+  background: var(--v1-glass) !important;
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  border-radius: 6px 24px 24px 6px !important;
+  box-shadow: var(--v1-shadow-card) !important;
   font-family: 'Newsreader', 'Gowun Batang', Georgia, serif;
   color: var(--v1-text);
 }
@@ -560,11 +566,12 @@ body.bsfa-v1-shell.bsfa-in-reader .reader-sticky-pile {
 body.bsfa-v1-shell.bsfa-in-reader #bottom-dock {
   background: var(--v1-bg) !important;
   background: var(--v1-dock-bg) !important;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
   border: 1px solid var(--v1-border) !important;
+  border-top-color: var(--v1-specular) !important;
   border-radius: 999px !important;
-  box-shadow: var(--v1-shadow-card) !important;
+  box-shadow: var(--v1-shadow-float) !important;
   bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
   padding: 4px 8px !important;
 }
@@ -639,7 +646,7 @@ body.bsfa-v1-shell.bsfa-in-reader #bottom-dock .dock-nav-chev:hover {
 .bsfa-sheet-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 920;
+  z-index: var(--z-sheet);
   background: rgba(18, 16, 14, 0.42);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -677,6 +684,7 @@ body.bsfa-v1-shell.bsfa-in-reader #bottom-dock .dock-nav-chev:hover {
   width: 100%;
   max-width: 480px;
   max-height: 82vh;
+  max-height: 82dvh;
   display: flex;
   flex-direction: column;
   background: var(--v1-surface);
@@ -684,7 +692,7 @@ body.bsfa-v1-shell.bsfa-in-reader #bottom-dock .dock-nav-chev:hover {
   border: 1px solid var(--v1-border);
   border-radius: 18px 18px 0 0;
   box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.18);
-  padding: 16px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+  padding: 16px calc(18px + env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px) + var(--bsfa-kb-offset, 0px)) calc(18px + env(safe-area-inset-left, 0px));
   box-sizing: border-box;
   animation: bsfaSheetRise 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -975,29 +983,27 @@ body.bsfa-v1-shell.bsfa-in-reader .bsfa-reader-home-cta svg {
    v0.1.2 Editorial Hierarchy Revival, Bold Normalization & Web Install Sheet
    ========================================================================= */
 
-/* Narrative stays calm editorial prose, anchored by a crisp top divider */
-body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-narrative {
-  padding-top: 1.4rem !important;
-  margin-top: 1.2rem !important;
-  margin-bottom: 2.2rem !important;
-  border-top: 1px solid var(--v1-border) !important;
-}
-
-/* Interactive Q&A and Thinking cards get soft warm surface + single hairline
-   (clean visual separation WITHOUT nested double-boxes) */
+/* Frosted Liquid Glass panes for Reader study sections */
+body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-narrative,
 body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-questions,
 body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-thinking {
-  background: var(--v1-surface) !important;
+  background: var(--v1-glass) !important;
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
   border: 1px solid var(--v1-border) !important;
-  border-radius: 16px !important;
-  padding: 20px 22px !important;
-  margin: 0 0 1.65rem !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03) !important;
+  border-top-color: var(--v1-specular) !important;
+  border-radius: 24px !important;
+  padding: 22px 24px !important;
+  margin: 0 0 1.85rem !important;
+  box-shadow: var(--v1-shadow-card) !important;
 }
 
+html[data-theme="dark"] body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-narrative,
 html[data-theme="dark"] body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-questions,
 html[data-theme="dark"] body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-thinking {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22) !important;
+  background: var(--v1-glass) !important;
+  border-top-color: var(--v1-specular) !important;
+  box-shadow: var(--v1-shadow-card) !important;
 }
 
 /* Crisp heading rule inside editorial sections */
@@ -1066,7 +1072,7 @@ body.bsfa-v1-shell.bsfa-in-reader .bsfa-norm-label {
 .bsfa-install-nudge-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 1250;
+  z-index: var(--z-modal);
   background: rgba(15, 20, 24, 0.36);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -1239,22 +1245,6 @@ html[data-theme="dark"] .bsfa-rt-done-btn {
   color: #f0c99a;
 }
 html[data-theme="dark"] .bsfa-rt-done-btn.is-done {
-  background: #16a34a;
-  border-color: #16a34a;
-  color: #ffffff;
-}
-.qt-part-chip.qt-done-chip {
-  border: 1.5px solid var(--v1-accent, #8b5e3c);
-  background: rgba(139, 94, 60, 0.08);
-  color: var(--v1-accent, #8b5e3c);
-  font-weight: 700;
-}
-.qt-part-chip.qt-done-chip.is-done {
-  background: #15803d;
-  border-color: #15803d;
-  color: #ffffff;
-}
-html[data-theme="dark"] .qt-part-chip.qt-done-chip.is-done {
   background: #16a34a;
   border-color: #16a34a;
   color: #ffffff;

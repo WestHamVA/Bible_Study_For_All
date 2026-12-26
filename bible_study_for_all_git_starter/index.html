@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Bible Study For All — Family Worship Guide</title>
   <meta name="description" content="Free, bilingual (Korean & English) Family Worship Bible Study PWA across all 66 books." />
-  <meta name="theme-color" content="#FAF9F6" id="meta-theme-color" />
+  <meta name="theme-color" content="#EEF1F7" id="meta-theme-color" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
@@ -37,8 +37,8 @@
         document.documentElement.dataset.theme = resolvedTh;
         var metaTc = document.getElementById('meta-theme-color');
         if (metaTc) {
-          var tcMap = { dark: '#121212', sepia: '#F4ECD8', light: '#FAF9F6' };
-          metaTc.setAttribute('content', tcMap[resolvedTh] || '#FAF9F6');
+          var tcMap = { dark: '#0A0D14', sepia: '#F3ECD9', light: '#EEF1F7' };
+          metaTc.setAttribute('content', tcMap[resolvedTh] || '#EEF1F7');
         }
         var savedLang = localStorage.getItem('bsfa_lang');
         var initLang = (savedLang === 'km' || savedLang === 'em')
@@ -58,7 +58,7 @@
           <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For All" />
           <span class="brand-update-dot hidden" id="brand-update-dot" aria-hidden="true"></span>
         </span>
-        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v0.1.13</span>
+        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v0.2.0</span>
         <span class="brand-sub hidden" id="brand-sub" aria-hidden="true">Family Worship Guide</span>
       </div>
       <div class="topbar-qt-center">
@@ -175,7 +175,7 @@
         </nav>
 
         <div class="left-drawer-foot">
-          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v0.1.13</div>
+          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v0.2.0</div>
         </div>
       </div>
 
@@ -390,32 +390,43 @@
         <p class="bsfa-qt-theme" id="bsfa-qt-theme">10분간 말씀과 기도로 하루를 시작해 보세요.</p>
         <div class="bsfa-today-rhythm-strip" id="bsfa-today-rhythm-strip" role="group" aria-label="7-day Q.T. rhythm"></div>
         <button type="button" class="bsfa-v1-primary-btn" id="bsfa-qt-start-btn">오늘의 Q.T. 시작하기</button>
-        <button type="button" class="bsfa-qt-history-btn" id="bsfa-qt-history-btn" aria-haspopup="dialog" aria-controls="bsfa-qt-history-modal">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
-          <span id="bsfa-qt-history-btn-lbl">지난 Q.T. 보기 →</span>
-        </button>
-      </article>
-
-      <!-- Card 2: Continue Reading Card -->
-      <article class="bsfa-v1-card bsfa-continue-card">
-        <div class="bsfa-continue-info">
-          <p class="bsfa-continue-label" id="bsfa-continue-label">이어서 읽기</p>
-          <h3 class="bsfa-continue-title" id="bsfa-continue-title">성경공부 여정을 시작해 보세요</h3>
-          <p class="bsfa-continue-sub" id="bsfa-continue-sub">창세기 1장부터 천천히 함께 읽어요.</p>
-        </div>
-        <div class="bsfa-continue-actions">
-          <button type="button" class="bsfa-v1-ghost-btn" id="bsfa-continue-study-btn">창세기 1장부터 시작하기</button>
-          <button type="button" class="bsfa-v1-ghost-btn hidden" id="bsfa-continue-bible-btn"></button>
+        <div class="bsfa-qt-hero-subrow">
+          <button type="button" class="bsfa-qt-history-btn" id="bsfa-qt-history-btn" aria-haspopup="dialog" aria-controls="bsfa-qt-history-modal">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+            <span id="bsfa-qt-history-btn-lbl">지난 Q.T. 보기 →</span>
+          </button>
+          <button type="button" class="bsfa-qt-share-btn" id="bsfa-qt-share-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            <span id="bsfa-qt-share-btn-lbl">말씀 공유</span>
+          </button>
         </div>
       </article>
 
-      <!-- Card 3: Tonight's Family Worship Card -->
-      <article class="bsfa-v1-card bsfa-worship-card">
-        <p class="bsfa-worship-steps" id="bsfa-worship-steps">1. 기도·찬송 · 2. 말씀 · 3. 나눔 · 4. 기도</p>
-        <h3 class="bsfa-worship-title" id="bsfa-worship-title">오늘 밤 가정예배</h3>
-        <p class="bsfa-worship-sub" id="bsfa-worship-sub">오늘의 랜덤 구절로 여는 기도부터 주기도문까지, 온 가족이 4단계로 함께 예배드려요.</p>
-        <button type="button" class="bsfa-v1-ghost-btn" id="bsfa-worship-start-btn">가정예배 시작하기</button>
-      </article>
+      <!-- 2-Up Spatial Liquid Glass Tile Grid -->
+      <div class="bsfa-today-tile-grid">
+        <!-- Card 2: Continue Reading Card -->
+        <article class="bsfa-v1-card bsfa-continue-card">
+          <div class="bsfa-continue-info">
+            <p class="bsfa-continue-label" id="bsfa-continue-label">이어서 읽기</p>
+            <h3 class="bsfa-continue-title" id="bsfa-continue-title">성경공부 여정을 시작해 보세요</h3>
+            <p class="bsfa-continue-sub" id="bsfa-continue-sub">창세기 1장부터 천천히 함께 읽어요.</p>
+          </div>
+          <div class="bsfa-continue-actions">
+            <button type="button" class="bsfa-v1-ghost-btn" id="bsfa-continue-study-btn">창세기 1장부터 시작하기</button>
+            <button type="button" class="bsfa-v1-ghost-btn hidden" id="bsfa-continue-bible-btn"></button>
+          </div>
+        </article>
+
+        <!-- Card 3: Tonight's Family Worship Card -->
+        <article class="bsfa-v1-card bsfa-worship-card">
+          <div class="bsfa-worship-info">
+            <p class="bsfa-worship-steps" id="bsfa-worship-steps">1. 기도·찬송 · 2. 말씀 · 3. 나눔 · 4. 기도</p>
+            <h3 class="bsfa-worship-title" id="bsfa-worship-title">오늘 밤 가정예배</h3>
+            <p class="bsfa-worship-sub" id="bsfa-worship-sub">오늘의 랜덤 구절로 여는 기도부터 주기도문까지, 온 가족이 4단계로 함께 예배드려요.</p>
+          </div>
+          <button type="button" class="bsfa-v1-ghost-btn" id="bsfa-worship-start-btn">가정예배 시작하기</button>
+        </article>
+      </div>
 
       <button type="button" class="bsfa-today-footer-link" id="bsfa-browse-all-btn">66권 성경·공과 둘러보기 →</button>
     </section>
@@ -564,7 +575,7 @@
         <button type="button" class="bsfa-more-row" id="bsfa-more-updates-btn">
           <span class="bsfa-more-row-left">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1Z"/></svg>
-            <span id="bsfa-more-lbl-updates">업데이트 소식 (v0.1.13)</span>
+            <span id="bsfa-more-lbl-updates">업데이트 소식 (v0.2.0)</span>
           </span>
           <span class="bsfa-more-row-right"><span>›</span></span>
         </button>
@@ -591,7 +602,7 @@
         </button>
       </div>
 
-      <p class="bsfa-more-version-foot">Bible Study For All · v0.1.13</p>
+      <p class="bsfa-more-version-foot">Bible Study For All · v0.2.0</p>
     </section>
 
     <!-- Library View -->
@@ -671,13 +682,13 @@
         <article class="reader-body" id="reader-body"></article>
         <div class="qt-inline-note-card hidden" id="qt-inline-note-card">
           <div class="qt-inline-note-head">
-            <span class="qt-inline-note-title" id="lbl-qt-inline-title">📝 Today's Q.T. Note</span>
+            <span class="qt-inline-note-title" id="lbl-qt-inline-title">Today's Q.T. Note</span>
             <span class="qt-inline-note-status" id="lbl-qt-inline-status">Auto-saved</span>
           </div>
           <textarea id="qt-inline-textarea" class="notes-textarea" style="min-height:110px;" placeholder="Jot down your Q.T. reflections and prayer as you read..."></textarea>
           <div class="qt-inline-note-foot">
             <span id="lbl-qt-inline-hint" style="font-size:0.76rem;color:var(--text-muted);">Saved separately from regular study notes &amp; auto-included when sharing.</span>
-            <button type="button" class="qt-inline-save-btn" id="btn-qt-inline-save">✓ Save Note</button>
+            <button type="button" class="qt-inline-save-btn" id="btn-qt-inline-save">Save Note</button>
           </div>
         </div>
         <div class="qt-complete-box hidden" id="qt-complete-box">
@@ -685,7 +696,7 @@
             <strong id="lbl-qt-complete-title">Today's 10-Min Q.T.</strong>
             <span id="lbl-qt-complete-sub">Finished reading and praying through today's passage?</span>
           </div>
-          <button class="daily-qt-cta" id="btn-finish-qt" type="button">✓ Finish Today's Q.T.</button>
+          <button class="daily-qt-cta" id="btn-finish-qt" type="button">Finish Today's Q.T.</button>
         </div>
         <nav id="reader-section-tabs" class="section-index-rail hidden" aria-label="Study Section Index"></nav>
         <div id="reader-depth-bridge" class="reader-depth-bridge hidden"></div>
@@ -697,7 +708,7 @@
           <button class="reader-nav-btn" id="dock-next" type="button"><span id="lbl-dock-next">Next</span> →</button>
         </div>
         <div class="report-footer-line">
-          <button type="button" class="report-trigger-btn" id="btn-report-footer">⚑ 오타 · 피드백 제보</button>
+          <button type="button" class="report-trigger-btn" id="btn-report-footer">오타 · 피드백 제보</button>
         </div>
         <div class="bsfa-reader-home-row">
           <button type="button" class="bsfa-reader-home-cta" id="bsfa-reader-footer-home-btn">
@@ -723,7 +734,7 @@
     </div>
     <div class="pop-row senior-preset-row">
       <button type="button" class="senior-preset-btn" id="btn-senior-preset" aria-pressed="false">
-        <span id="lbl-senior-preset">👓 큰 글씨 · 고대비</span>
+        <span id="lbl-senior-preset">큰 글씨 · 고대비</span>
         <span class="senior-preset-state" id="lbl-senior-preset-state">OFF</span>
       </button>
     </div>
@@ -808,7 +819,7 @@
       <div class="ig-action-row" id="ig-action-row"></div>
 
       <div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:10px;">
-        <button class="v31-submit-btn" id="btn-installed-complete" type="button" style="width:100%;padding:11px 14px;font-size:14px;background:#35505B;">✓ 설치 완료했어요!</button>
+        <button class="v31-submit-btn" id="btn-installed-complete" type="button" style="width:100%;padding:11px 14px;font-size:14px;background:var(--v1-accent);color:var(--v1-accent-contrast);">✓ 설치 완료했어요!</button>
         <button type="button" id="btn-done-ios-install" class="ig-subtle-browser-link">아니요, 브라우저에서 계속 볼게요</button>
       </div>
     </div>
@@ -1165,6 +1176,9 @@
 
   <div id="toast"></div>
 
+  <script defer src="./assets/js/store.js"></script>
+  <script defer src="./assets/js/icons.js"></script>
+  <script defer src="./assets/js/adapters.js"></script>
   <script defer src="./assets/js/core.js"></script>
   <script defer src="./assets/js/pwa-release.js"></script>
   <script defer src="./assets/js/qt.js"></script>
@@ -1201,7 +1215,7 @@
     <div class="bsfa-guide-sheet">
       <div class="bsfa-ag-head">
         <div>
-          <span class="bsfa-ag-badge" id="bsfa-ag-badge">GUIDE · v0.1.13</span>
+          <span class="bsfa-ag-badge" id="bsfa-ag-badge">GUIDE · v0.2.0</span>
           <h2 class="bsfa-ag-title" id="bsfa-ag-title">앱 사용 가이드</h2>
           <p class="bsfa-ag-sub" id="bsfa-ag-sub">1분 만에 핵심 기능을 익히고 바로 사용해 보세요.</p>
         </div>

@@ -154,24 +154,68 @@
     // =========================================================================
     // 3. Debug-Team Single-Verse Disect Sorting Fix
     // =========================================================================
-    function parseVerseTuple(study) {
-      const bookOrder = Number(study.bookOrder) || 999;
-      const vr = String(study.verseRange || '').trim();
-      if (vr) {
-        const nums = vr.match(/\d+/g);
-        if (nums && nums.length >= 3) {
-          return [bookOrder, Number(nums[0]), Number(nums[1]), Number(nums[2])];
+    function parseVerseRanges(study) {
+      const vr = String((study && study.verseRange) || '').trim();
+      const fallbackCh = Number((study && study.chapter) || 0);
+      if (!vr) {
+        return [{ chapter: fallbackCh, start: 0, end: 0 }];
+      }
+      const out = [];
+      let curCh = fallbackCh;
+      const segments = vr.split(/\s*,\s*/);
+      for (const seg of segments) {
+        if (!seg) continue;
+        // Cross-chapter range e.g. "3:16-4:1" or "6:14~7:1"
+        const cross = seg.match(/^(\d+):(\d+)\s*[-~]\s*(\d+):(\d+)$/);
+        if (cross) {
+          const c1 = Number(cross[1]), v1 = Number(cross[2]);
+          const c2 = Number(cross[3]), v2 = Number(cross[4]);
+          curCh = c2;
+          if (c2 > c1) {
+            out.push({ chapter: c1, start: v1, end: 999 });
+            for (let c = c1 + 1; c < c2; c++) out.push({ chapter: c, start: 1, end: 999 });
+            out.push({ chapter: c2, start: 1, end: v2 });
+          } else {
+            out.push({ chapter: c1, start: v1, end: Math.max(v1, v2) });
+          }
+          continue;
         }
-        if (nums && nums.length === 2) {
-          // Single-verse Disect fix: "15:6" -> [bookOrder, 15, 6, 6]
-          return [bookOrder, Number(nums[0]), Number(nums[1]), Number(nums[1])];
+        // Same-chapter range with explicit chapter e.g. "38:1-8"
+        const chRange = seg.match(/^(\d+):(\d+)\s*[-~]\s*(\d+)$/);
+        if (chRange) {
+          curCh = Number(chRange[1]);
+          out.push({ chapter: curCh, start: Number(chRange[2]), end: Number(chRange[3]) });
+          continue;
         }
-        if (nums && nums.length === 1) {
-          return [bookOrder, Number(study.chapter) || Number(nums[0]), Number(nums[0]), Number(nums[0])];
+        // Single verse with explicit chapter e.g. "15:6"
+        const chSingle = seg.match(/^(\d+):(\d+)$/);
+        if (chSingle) {
+          curCh = Number(chSingle[1]);
+          out.push({ chapter: curCh, start: Number(chSingle[2]), end: Number(chSingle[2]) });
+          continue;
+        }
+        // Continuation verse range e.g. "21-22" after "38:1-8,"
+        const contRange = seg.match(/^(\d+)\s*[-~]\s*(\d+)$/);
+        if (contRange && curCh > 0) {
+          out.push({ chapter: curCh, start: Number(contRange[1]), end: Number(contRange[2]) });
+          continue;
+        }
+        // Continuation single verse e.g. "21"
+        const contSingle = seg.match(/^(\d+)$/);
+        if (contSingle) {
+          const n = Number(contSingle[1]);
+          out.push({ chapter: curCh || n, start: n, end: n });
         }
       }
-      const ch = Number(study.chapter) || 0;
-      return [bookOrder, ch, 0, 0];
+      if (out.length) return out;
+      return [{ chapter: fallbackCh, start: 0, end: 0 }];
+    }
+
+    function parseVerseTuple(study) {
+      const bookOrder = Number(study.bookOrder) || 999;
+      const ranges = parseVerseRanges(study);
+      const first = ranges[0] || { chapter: Number(study.chapter) || 0, start: 0, end: 0 };
+      return [bookOrder, first.chapter, first.start, first.end];
     }
 
     const BIBLE_BOOK_ABBR = {
@@ -204,9 +248,15 @@
       const ch = tup[1] || Number(study.chapter || 0);
       const sStart = tup[2] || 0;
       const sEnd = tup[3] || sStart;
-      if (mode === 'disect' && ch > 0 && sStart > 0) {
-        if (sEnd > sStart) return `${abbr} ${ch}:${sStart}${isKo ? '~' : '-'}${sEnd}`;
-        return `${abbr} ${ch}:${sStart}`;
+      if (mode === 'disect') {
+        const rawVr = String(study.verseRange || '').trim();
+        if (rawVr && (rawVr.includes(',') || /\d+:\d+\s*[-~]\s*\d+:\d+/.test(rawVr))) {
+          return `${abbr} ${isKo ? rawVr.replace(/-/g, '~') : rawVr.replace(/~/g, '-')}`;
+        }
+        if (ch > 0 && sStart > 0) {
+          if (sEnd > sStart) return `${abbr} ${ch}:${sStart}${isKo ? '~' : '-'}${sEnd}`;
+          return `${abbr} ${ch}:${sStart}`;
+        }
       }
       if (mode === 'chapter' && ch > 0) {
         return isKo ? `${abbr} ${ch}장` : `${abbr} ${ch}`;
@@ -316,7 +366,7 @@
           return html;
         }
       } catch (_) {}
-      const fallback = `<h2>Family Prayer</h2><p>Demo preview for <strong>${escapeHtml(study.label)}</strong>. Deploy to GitHub Pages to load all 10,212 synced guides.</p><div data-bsfa-leader-split="1"></div><h2>Leader's Commentary & Answers</h2><p>Single-verse sorting verified: 15:1-5 → 15:6 → 15:7-21.</p>`;
+      const fallback = `<h2>Family Prayer</h2><p>Demo preview for <strong>${escapeHtml(study.label)}</strong>. Deploy to GitHub Pages to load all 10,384 synced guides.</p><div data-bsfa-leader-split="1"></div><h2>Leader's Commentary & Answers</h2><p>Single-verse sorting verified: 15:1-5 → 15:6 → 15:7-21.</p>`;
       state.studyCache.set(study.id, fallback);
       return fallback;
     }

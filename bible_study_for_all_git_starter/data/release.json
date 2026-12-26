@@ -1,17 +1,34 @@
 {
-  "version": "0.1.13",
+  "version": "0.2.0",
   "userFacing": true,
   "updatedAt": "2026-12-26T02:30:00Z",
-  "titleKo": "v0.1.13 업데이트 — 가정예배 듣기·스와이프 · 노트 검색·내보내기 · 읽기 위치 기억",
-  "titleEn": "v0.1.13 Update — Worship Read-Aloud & Swipe, Journal Search & Export, Scroll Resume",
+  "titleKo": "v0.2.0 — 리퀴드 글래스(Liquid Glass) 전면 디자인 혁신",
+  "titleEn": "v0.2.0 — Liquid Glass Spatial Design Overhaul",
   "highlightsKo": [
-    "가정예배 화면에 🔊 듣기 버튼과 좌우 스와이프 단계 이동을 추가해 온 가족이 더욱 편안하게 예배드릴 수 있습니다.",
-    "노트 화면에 빠른 검색창과 더보기의 '내 노트 백업 (.md)' 원탭 마크다운 내보내기를 추가해 묵상 기록을 쉽게 찾고 보관할 수 있습니다.",
-    "공과 읽기 중 스크롤 위치를 자동 기억해 다시 열 때 이어서 읽을 수 있으며, 즐겨찾기 저장소 호환성을 강화했습니다."
+    "은은한 하늘빛·따뜻한 골드 앰비언트 메쉬 배경과 반투명 리퀴드 글래스(Liquid Glass) 카드·네비게이션을 전면 적용했습니다.",
+    "오늘(Today) 화면을 히어로 글래스 카드와 2열 스페이셜 타일(이어 읽기·가정예배) 구조로 새롭게 구성했습니다.",
+    "공과 읽기와 가정예배 화면까지 반투명 글래스 시트와 플로팅 컨트롤로 통일해 라이트·다크·세피아 전 테마의 완성도를 높였습니다."
   ],
   "highlightsEn": [
-    "Added a Listen button (🔊 / ⏹) and horizontal swipe navigation across steps in Family Worship for effortless hands-free devotion.",
-    "Added quick live search in Journal and a 1-tap Export Notes (.md) backup button in More so your reflections are easy to find and keep.",
-    "Added automatic study scroll-position resume when returning to a passage, plus unified bookmark storage compatibility."
-  ]
+    "Introduced the new Liquid Glass spatial aesthetic with luminous ambient mesh backdrops, specular frosted panes, and floating glass navigation.",
+    "Redesigned Today with a translucent Q.T. hero pane paired with 2-up spatial tiles for Continue Reading and Family Worship.",
+    "Unified Study, Reader, Journal, and Family Worship surfaces across Light, Dark, Sepia, and High-Contrast modes."
+  ],
+  "date": "2026-12-26",
+  "title": {
+    "km": "v0.2.0 — 리퀴드 글래스(Liquid Glass) 전면 디자인 혁신",
+    "en": "v0.2.0 — Liquid Glass Spatial Design Overhaul"
+  },
+  "highlights": {
+    "km": [
+      "은은한 하늘빛·따뜻한 골드 앰비언트 메쉬 배경과 반투명 리퀴드 글래스(Liquid Glass) 카드·네비게이션을 전면 적용했습니다.",
+      "오늘(Today) 화면을 히어로 글래스 카드와 2열 스페이셜 타일(이어 읽기·가정예배) 구조로 새롭게 구성했습니다.",
+      "공과 읽기와 가정예배 화면까지 반투명 글래스 시트와 플로팅 컨트롤로 통일해 라이트·다크·세피아 전 테마의 완성도를 높였습니다."
+    ],
+    "en": [
+      "Introduced the new Liquid Glass spatial aesthetic with luminous ambient mesh backdrops, specular frosted panes, and floating glass navigation.",
+      "Redesigned Today with a translucent Q.T. hero pane paired with 2-up spatial tiles for Continue Reading and Family Worship.",
+      "Unified Study, Reader, Journal, and Family Worship surfaces across Light, Dark, Sepia, and High-Contrast modes."
+    ]
+  }
 }

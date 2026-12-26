@@ -16,6 +16,16 @@
 
   const isKoLang = () => (typeof state !== 'undefined' && state.lang === 'km');
 
+  const bsfaIco = (name, fallback) => {
+    try {
+      if (window.BSFAIcons && typeof window.BSFAIcons.svg === 'function') {
+        const s = window.BSFAIcons.svg(name);
+        if (s) return s;
+      }
+    } catch (_) {}
+    return fallback || '';
+  };
+
   function getBookSlug(study) {
     if (!study) return '';
     const order = Number(study.bookOrder || 0);
@@ -369,7 +379,7 @@
       card.innerHTML = `
         <button type="button" class="bsfa-hymn-toggle" id="bsfa-hymn-toggle" aria-expanded="${!currentHymnState.collapsed}">
           <span class="bsfa-hymn-toggle-left">
-            <span aria-hidden="true">🎵</span>
+            <span aria-hidden="true">${bsfaIco('music', '🎵')}</span>
             <span class="bsfa-hymn-heading">Opening Hymn</span>
             <span class="bsfa-hymn-mini-meta">YouTube Hymn Search</span>
           </span>
@@ -399,7 +409,7 @@
       card.innerHTML = `
         <button type="button" class="bsfa-hymn-toggle" id="bsfa-hymn-toggle" aria-expanded="${!currentHymnState.collapsed}">
           <span class="bsfa-hymn-toggle-left">
-            <span aria-hidden="true">🎵</span>
+            <span aria-hidden="true">${bsfaIco('music', '🎵')}</span>
             <span class="bsfa-hymn-heading">${isKo ? '여는 찬송' : 'Opening Hymn'}</span>
             <span class="bsfa-hymn-mini-meta">${esc(badge ? `${badge} · ${active.title}` : active.title)}</span>
           </span>
@@ -418,7 +428,7 @@
             <div class="bsfa-hymn-cta-group">
               ${tracks.vocal ? `
                 <button type="button" class="bsfa-hymn-inline-btn bsfa-hymn-vocal-btn${vocalOpen ? ' is-playing' : ''}" data-bsfa-study-play="vocal" aria-expanded="${vocalOpen}">
-                  <span aria-hidden="true">${vocalOpen ? '⏹' : '🎤'}</span>
+                  <span aria-hidden="true">${vocalOpen ? bsfaIco('stop', '⏹') : bsfaIco('headphones', '🎤')}</span>
                   <span>${vocalOpen ? (isKo ? '닫기' : 'Close') : (isKo ? '찬양 듣기' : 'With Vocals')}</span>
                 </button>
               ` : `
@@ -426,7 +436,7 @@
               `}
               ${tracks.inst ? `
                 <button type="button" class="bsfa-hymn-inline-btn bsfa-hymn-inst-btn${instOpen ? ' is-playing' : ''}" data-bsfa-study-play="inst" aria-expanded="${instOpen}">
-                  <span aria-hidden="true">${instOpen ? '⏹' : '🎹'}</span>
+                  <span aria-hidden="true">${instOpen ? bsfaIco('stop', '⏹') : bsfaIco('music', '🎹')}</span>
                   <span>${instOpen ? (isKo ? '닫기' : 'Close') : (isKo ? '반주 (MR)' : 'Instrumental')}</span>
                 </button>
               ` : `
@@ -723,7 +733,7 @@
           : (isKo ? `${bName} ${jump.chapter}장` : `${bName} ${jump.chapter}`);
         bibleItems.push(`
           <button type="button" class="bsfa-gs-item bsfa-gs-jump" data-gs-bible-jump="${jump.bookOrder}:${jump.chapter}:${jump.startVerse || 0}:${jump.endVerse || 0}">
-            <span class="bsfa-gs-item-ico" aria-hidden="true">📖</span>
+            <span class="bsfa-gs-item-ico" aria-hidden="true">${bsfaIco('book', '📖')}</span>
             <span class="bsfa-gs-item-main">
               <span class="bsfa-gs-item-title">${esc(refText)}</span>
               <span class="bsfa-gs-item-sub">${esc(isKo ? '성경 본문으로 바로 이동' : 'Jump directly to passage in Bible')}</span>
@@ -748,7 +758,7 @@
           const bName = meta ? (isKo ? meta.ko : meta.en) : '';
           bibleItems.push(`
             <button type="button" class="bsfa-gs-item" data-gs-bible-jump="${m.bookOrder}:${m.chapter}:${m.v}:${m.v}">
-              <span class="bsfa-gs-item-ico" aria-hidden="true">📜</span>
+              <span class="bsfa-gs-item-ico" aria-hidden="true">${bsfaIco('book', '📜')}</span>
               <span class="bsfa-gs-item-main">
                 <span class="bsfa-gs-item-title">${esc(bName)} ${m.chapter}:${m.v} <span class="bsfa-gs-mini-tag">${esc(m.trans)}</span></span>
                 <span class="bsfa-gs-item-sub">${esc(m.text.slice(0, 120))}${m.text.length > 120 ? '…' : ''}</span>
@@ -792,7 +802,7 @@
             <div class="bsfa-gs-group-title">${isKo ? '공과' : 'Studies'} (${matchedStudies.length})</div>
             ${matchedStudies.map(s => `
               <button type="button" class="bsfa-gs-item" data-gs-study-id="${esc(s.id)}">
-                <span class="bsfa-gs-item-ico" aria-hidden="true">📚</span>
+                <span class="bsfa-gs-item-ico" aria-hidden="true">${bsfaIco('book', '📚')}</span>
                 <span class="bsfa-gs-item-main">
                   <span class="bsfa-gs-item-title">${esc(s.label || s.book)} <span class="bsfa-gs-mini-tag">${esc(modeLabels[(s.mode || '').toLowerCase()] || s.mode || '')}</span></span>
                   ${s.subtitle ? `<span class="bsfa-gs-item-sub">${esc(s.subtitle)}</span>` : ''}
@@ -823,7 +833,7 @@
             <div class="bsfa-gs-group-title">${isKo ? '내 노트' : 'My Notes'} (${matchedNotes.length})</div>
             ${matchedNotes.map(n => `
               <button type="button" class="bsfa-gs-item" data-gs-note-id="${esc(n.id)}">
-                <span class="bsfa-gs-item-ico" aria-hidden="true">📝</span>
+                <span class="bsfa-gs-item-ico" aria-hidden="true">${bsfaIco('note', '📝')}</span>
                 <span class="bsfa-gs-item-main">
                   <span class="bsfa-gs-item-title">${esc(n.title || n.verseRange || n.date || (isKo ? '노트' : 'Note'))}</span>
                   ${n.text ? `<span class="bsfa-gs-item-sub">${esc(String(n.text).replace(/\s+/g, ' ').slice(0, 110))}</span>` : ''}
@@ -1058,7 +1068,7 @@
     }
     if (nextBtn) {
       nextBtn.textContent = step === 3
-        ? (isKo ? '✓ 예배 마치기' : '✓ Finish Worship')
+        ? (isKo ? `${bsfaIco('check', '✓')} 예배 마치기` : `${bsfaIco('check', '✓')} Finish Worship`)
         : (isKo ? '다음 →' : 'Next →');
     }
 
@@ -1118,7 +1128,7 @@
         <div class="bsfa-wp-card">
           <div class="bsfa-wp-step-kicker">${isKo ? 'STEP 1 · 여는 기도 & 찬송' : 'STEP 1 · OPENING PRAYER & HYMN'}</div>
           <div class="bsfa-wp-prayer-box" style="margin-bottom:18px;">
-            <h3 class="bsfa-wp-sec-title" style="margin-top:0;">🙏 ${isKo ? (hasPrayerOpts ? `여는 기도 (${data.prayerOptions.length}가지 선택)` : '여는 기도') : (hasPrayerOpts ? `Opening Prayer (${data.prayerOptions.length} Options)` : 'Opening Prayer')}</h3>
+            <h3 class="bsfa-wp-sec-title" style="margin-top:0;">${bsfaIco('heart', '🙏')} ${isKo ? (hasPrayerOpts ? `여는 기도 (${data.prayerOptions.length}가지 선택)` : '여는 기도') : (hasPrayerOpts ? `Opening Prayer (${data.prayerOptions.length} Options)` : 'Opening Prayer')}</h3>
             ${prayerOptsHtml}
             ${openingPrayerTexts.map(p => `<p class="bsfa-wp-para">${esc(p)}</p>`).join('')}
           </div>
@@ -1131,14 +1141,14 @@
           <div class="bsfa-wp-cta-row">
             ${wpTracks.vocal ? `
               <button type="button" class="bsfa-wp-secondary-cta${wpVocalOpen ? ' is-playing' : ''}" data-bsfa-wp-play="vocal" aria-expanded="${wpVocalOpen}">
-                ${wpVocalOpen ? (isKo ? '⏹ 닫기' : '⏹ Close') : (isKo ? '🎤 찬양 듣기 (노래)' : '🎤 With Vocals')}
+                ${wpVocalOpen ? (isKo ? `${bsfaIco('stop', '⏹')} 닫기` : `${bsfaIco('stop', '⏹')} Close`) : (isKo ? `${bsfaIco('headphones', '🎤')} 찬양 듣기 (노래)` : `${bsfaIco('headphones', '🎤')} With Vocals`)}
               </button>
             ` : `
               <a class="bsfa-wp-secondary-cta" href="${esc(wpVocalFallback)}" target="_blank" rel="noopener noreferrer">🎤 ${isKo ? '찬양 듣기 ↗' : 'With Vocals ↗'}</a>
             `}
             ${wpTracks.inst ? `
               <button type="button" class="bsfa-wp-secondary-cta${wpInstOpen ? ' is-playing' : ''}" data-bsfa-wp-play="inst" aria-expanded="${wpInstOpen}">
-                ${wpInstOpen ? (isKo ? '⏹ 닫기' : '⏹ Close') : (isKo ? '🎹 반주 (MR · 악보)' : '🎹 Instrumental (MR)')}
+                ${wpInstOpen ? (isKo ? `${bsfaIco('stop', '⏹')} 닫기` : `${bsfaIco('stop', '⏹')} Close`) : (isKo ? `${bsfaIco('music', '🎹')} 반주 (MR · 악보)` : `${bsfaIco('music', '🎹')} Instrumental (MR)`)}
               </button>
             ` : `
               <a class="bsfa-wp-secondary-cta" href="${esc(wpInstFallback)}" target="_blank" rel="noopener noreferrer">🎹 ${isKo ? '반주 (MR) ↗' : 'Instrumental ↗'}</a>
@@ -1203,7 +1213,7 @@
           </div>
           <div class="bsfa-wp-cta-row">
             <button type="button" class="bsfa-wp-primary-cta" id="bsfa-wp-open-bible">
-              📖 ${isKo ? '성경 본문 열기' : 'Open Scripture'}
+              ${bsfaIco('book', '📖')} ${isKo ? '성경 본문 열기' : 'Open Scripture'}
             </button>
           </div>
         </div>
@@ -1242,17 +1252,17 @@
         <div class="bsfa-wp-card">
           <div class="bsfa-wp-step-kicker">${isKo ? 'STEP 3 · 말씀 나눔 & 질문' : 'STEP 3 · STUDY & DISCUSSION'}</div>
           <div class="bsfa-wp-step3-tools" role="toolbar" aria-label="${isKo ? '말씀 나눔 도구' : 'Discussion Tools'}">
-            <button type="button" class="bsfa-wp-tool-pill" id="bsfa-wp-s3-bible">📖 ${isKo ? '성경 보기' : 'Bible'}</button>
+            <button type="button" class="bsfa-wp-tool-pill" id="bsfa-wp-s3-bible">${bsfaIco('book', '📖')} ${isKo ? '성경 보기' : 'Bible'}</button>
             ${data.leaderHtml ? `
               <button type="button" class="bsfa-wp-tool-pill${wpState.leaderVisible ? ' is-active' : ''}" id="bsfa-wp-s3-leader" aria-expanded="${wpState.leaderVisible}">
-                💡 ${isKo ? '전체 해설' : 'Commentary'}
+                ${bsfaIco('sparkle', '💡')} ${isKo ? '전체 해설' : 'Commentary'}
               </button>
             ` : ''}
-            <button type="button" class="bsfa-wp-tool-pill" id="bsfa-wp-s3-note">📝 ${isKo ? '메모' : 'Notes'}</button>
+            <button type="button" class="bsfa-wp-tool-pill" id="bsfa-wp-s3-note">${bsfaIco('note', '📝')} ${isKo ? '메모' : 'Notes'}</button>
           </div>
           ${activeNarrTexts.length > 0 ? `
             <div class="bsfa-wp-section">
-              <h3 class="bsfa-wp-sec-title">🧭 ${isKo ? '말씀의 흐름' : 'Narrative & Context'}</h3>
+              <h3 class="bsfa-wp-sec-title">${bsfaIco('compass', '🧭')} ${isKo ? '말씀의 흐름' : 'Narrative & Context'}</h3>
               ${narrOptsHtml}
               ${activeNarrTexts.map(p => `<p class="bsfa-wp-para">${esc(p)}</p>`).join('')}
             </div>
@@ -1272,10 +1282,10 @@
                         <div class="bsfa-wp-q-actions">
                           ${hasBibleRefs
                             ? item.verseRefs.map((ref, rIdx) => `<button type="button" class="q-bible-chip compact" data-wp-q-bible="${idx}:${rIdx}">${esc(ref.label)}</button>`).join('')
-                            : `<button type="button" class="q-bible-chip compact" data-wp-q-bible-base="1">📖 ${isKo ? '성경' : 'Bible'}</button>`
+                            : `<button type="button" class="q-bible-chip compact" data-wp-q-bible-base="1">${bsfaIco('book', '📖')} ${isKo ? '성경' : 'Bible'}</button>`
                           }
                           ${item.answerHtml ? `<button type="button" class="q-answer-chip" data-wp-q-ans="${idx}" aria-expanded="false">${esc(item.answerLabel)}</button>` : ''}
-                          <button type="button" class="q-note-chip" data-wp-q-note="1">${isKo ? '📝 메모' : '📝 Note'}</button>
+                          <button type="button" class="q-note-chip" data-wp-q-note="1">${isKo ? `${bsfaIco('note', '📝')} 메모` : `${bsfaIco('note', '📝')} Note`}</button>
                         </div>
                         ${item.answerHtml ? `<div class="bsfa-wp-q-answer-box hidden" id="bsfa-wp-q-ans-box-${idx}">${item.answerHtml}</div>` : ''}
                       ` : ''}
@@ -1372,7 +1382,7 @@
       body.innerHTML = `
         <div class="bsfa-wp-card">
           <div class="bsfa-wp-step-kicker">${isKo ? 'STEP 4 · 마무리 기도 & 나눔 기록' : 'STEP 4 · CLOSING PRAYER & NOTES'}</div>
-          <h2 class="bsfa-wp-passage-title">🙏 ${isKo ? '마무리 기도' : 'Closing Family Prayer'}</h2>
+          <h2 class="bsfa-wp-passage-title">${bsfaIco('heart', '🙏')} ${isKo ? '마무리 기도' : 'Closing Family Prayer'}</h2>
           <div class="bsfa-wp-prayer-prompts">
             ${prayerPrompts.map(pr => `
               <div class="bsfa-wp-prompt-chip">
@@ -1383,7 +1393,7 @@
           </div>
           <div class="bsfa-wp-lords-wrap">
             <button type="button" class="bsfa-wp-lords-toggle${wpState.lordsPrayerOpen ? ' is-open' : ''}" id="bsfa-wp-lords-toggle" aria-expanded="${wpState.lordsPrayerOpen}">
-              <span>📖 ${isKo ? '주기도문 함께 고백하기' : 'Recite The Lord’s Prayer Together'}</span>
+              <span>${bsfaIco('book', '📖')} ${isKo ? '주기도문 함께 고백하기' : 'Recite The Lord’s Prayer Together'}</span>
               <span aria-hidden="true">${wpState.lordsPrayerOpen ? '▴' : '▾'}</span>
             </button>
             ${wpState.lordsPrayerOpen ? `
@@ -1394,7 +1404,10 @@
           </div>
           <div class="bsfa-wp-cta-row">
             <button type="button" class="bsfa-wp-primary-cta" id="bsfa-wp-open-notes">
-              📝 ${isKo ? '오늘의 예배 노트 적기' : 'Write Worship Note'}
+              ${bsfaIco('note', '📝')} ${isKo ? '오늘의 예배 노트 적기' : 'Write Worship Note'}
+            </button>
+            <button type="button" class="bsfa-wp-secondary-cta" id="bsfa-wp-share-btn">
+              ${bsfaIco('share', '🔗')} ${isKo ? '가족·교우에게 예배 나누기' : 'Share Family Worship'}
             </button>
           </div>
         </div>
@@ -1408,6 +1421,28 @@
           openNotesDrawer();
         }
       });
+      body.querySelector('#bsfa-wp-share-btn')?.addEventListener('click', async () => {
+        const shareUrl = `${window.location.origin}${window.location.pathname}`;
+        const passageTitle = (data && data.title) ? data.title : (isKo ? '오늘의 가정예배' : 'Family Worship');
+        const firstQ = (data && Array.isArray(data.questions) && data.questions[0]) ? data.questions[0] : '';
+        const text = isKo
+          ? `🏠 [가정예배 나눔] ${passageTitle}${firstQ ? '\n💬 나눔 질문: ' + firstQ : ''}\n\n우리 가족과 함께 예배드려요:`
+          : `🏠 [Family Worship] ${passageTitle}${firstQ ? '\n💬 Question: ' + firstQ : ''}\n\nWorship together with our family:`;
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: `Bible Study For All — ${passageTitle}`, text, url: shareUrl });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        try {
+          await navigator.clipboard.writeText(`${text}\n${shareUrl}`);
+          if (typeof window.showToast === 'function') {
+            window.showToast(isKo ? '가정예배 나눔 카드가 복사되었습니다!' : 'Family Worship summary copied!');
+          }
+        } catch (_) {}
+      });
     }
 
     body.scrollTop = 0;
@@ -1416,13 +1451,90 @@
   // v0.1.13 Family Worship Read-Aloud (#bsfa-wp-listen-btn)
   let wpAudioActive = false;
 
+  let wpWakeLock = null;
+
+  async function acquireWorshipWakeLock() {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.wakeLock && typeof navigator.wakeLock.request === 'function') {
+        if (wpWakeLock && !wpWakeLock.released) return;
+        wpWakeLock = await navigator.wakeLock.request('screen');
+        if (wpWakeLock && typeof wpWakeLock.addEventListener === 'function') {
+          wpWakeLock.addEventListener('release', () => { wpWakeLock = null; });
+        }
+      }
+    } catch (_) {}
+  }
+
+  function releaseWorshipWakeLock() {
+    try {
+      if (wpWakeLock && typeof wpWakeLock.release === 'function') {
+        wpWakeLock.release().catch(() => {});
+      }
+    } catch (_) {}
+    wpWakeLock = null;
+  }
+
+  function updateWorshipMediaSession(active) {
+    try {
+      if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+      const ms = navigator.mediaSession;
+      if (!active) {
+        try { ms.playbackState = 'paused'; } catch (_) {}
+        return;
+      }
+      const study = (typeof state !== 'undefined' && state.currentStudy) ? state.currentStudy : null;
+      const isKo = isKoLang();
+      const title = (study && (isKo ? (study.titleKo || study.title || study.passageKo) : (study.titleEn || study.title || study.passageEn)))
+        || (isKo ? '가정 예배' : 'Family Worship');
+      if (typeof window.MediaMetadata === 'function') {
+        ms.metadata = new window.MediaMetadata({
+          title: String(title),
+          artist: isKo ? '모두의 성경공부 · 가정 예배' : 'Bible Study For All · Family Worship',
+          album: 'Bible Study For All'
+        });
+      }
+      try { ms.playbackState = 'playing'; } catch (_) {}
+      const stepNav = (delta) => {
+        try {
+          if (typeof wpState !== 'undefined' && typeof wpState.step === 'number') {
+            const next = Math.max(0, Math.min(4, wpState.step + delta));
+            if (next !== wpState.step) {
+              stopWorshipReadAloud();
+              wpState.step = next;
+              if (typeof renderWorshipStep === 'function') renderWorshipStep();
+            }
+          }
+        } catch (_) {}
+      };
+      if (typeof ms.setActionHandler === 'function') {
+        try { ms.setActionHandler('play', () => { if (!wpAudioActive) toggleWorshipReadAloud(); }); } catch (_) {}
+        try { ms.setActionHandler('pause', () => { if (wpAudioActive) stopWorshipReadAloud(); }); } catch (_) {}
+        try { ms.setActionHandler('nexttrack', () => stepNav(1)); } catch (_) {}
+        try { ms.setActionHandler('previoustrack', () => stepNav(-1)); } catch (_) {}
+      }
+    } catch (_) {}
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && wpAudioActive) {
+      acquireWorshipWakeLock();
+    }
+  });
+
   function setWorshipListenBtnState(active) {
     wpAudioActive = Boolean(active);
+    if (wpAudioActive) {
+      acquireWorshipWakeLock();
+      updateWorshipMediaSession(true);
+    } else {
+      releaseWorshipWakeLock();
+      updateWorshipMediaSession(false);
+    }
     const btn = document.getElementById('bsfa-wp-listen-btn');
     if (!btn) return;
     const isKo = isKoLang();
     btn.setAttribute('aria-pressed', wpAudioActive ? 'true' : 'false');
-    btn.textContent = wpAudioActive ? '⏹' : '🔊';
+    btn.innerHTML = wpAudioActive ? bsfaIco('stop', '⏹') : bsfaIco('volume', '🔊');
     const label = wpAudioActive
       ? (isKo ? '읽어주기 중지' : 'Stop read-aloud')
       : (isKo ? '이 단계 읽어주기' : 'Read this step aloud');
@@ -1440,6 +1552,7 @@
         }
       } catch (_) {}
     }
+    releaseWorshipWakeLock();
     setWorshipListenBtnState(false);
   }
 

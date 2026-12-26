@@ -162,7 +162,7 @@ const MOCK_MAEIL_BIBLE = {
   entries: MOCK_LIVING_LIFE.entries
 };
 
-const MOCK_RELEASE = { version: "0.1.13", userFacing: false };
+const MOCK_RELEASE = { version: "0.2.0", userFacing: false };
 
 const MOCK_BIBLE_KM = {
   bookOrder: 1,
@@ -260,6 +260,29 @@ async function runMobileInteractiveJourneys(page) {
     if (!cond) failures.push(msg);
   };
 
+  // v0.2.0 Platform Runtime Checks (Store, Icons, Adapters, dataset.lang, JSON round-trip)
+  const v020 = await page.evaluate(() => {
+    const hasStore = Boolean(window.BSFA_Store && typeof window.BSFA_Store.setJSON === "function" && typeof window.BSFA_Store.getJSON === "function");
+    const hasIcons = Boolean(window.BSFAIcons);
+    const hasAdapters = Boolean(window.BSFAAdapters && typeof window.BSFAAdapters.getTranslation === "function");
+    const dataLang = document.documentElement.dataset.lang || "";
+    let roundTripOk = false;
+    if (hasStore) {
+      const testKey = "bsfa_ci_roundtrip_test";
+      const payload = { ok: true, ver: "0.2.0", items: [1, 2] };
+      window.BSFA_Store.setJSON(testKey, payload);
+      const out = window.BSFA_Store.getJSON(testKey, null);
+      roundTripOk = Boolean(out && out.ok === true && out.ver === "0.2.0" && Array.isArray(out.items) && out.items.length === 2);
+      window.BSFA_Store.remove(testKey);
+    }
+    return { hasStore, hasIcons, hasAdapters, dataLang, roundTripOk };
+  });
+  assert(v020.hasStore, "v0.2.0: Missing window.BSFA_Store facade");
+  assert(v020.hasIcons, "v0.2.0: Missing window.BSFAIcons registry");
+  assert(v020.hasAdapters, "v0.2.0: Missing window.BSFAAdapters registry");
+  assert(v020.dataLang === "km" || v020.dataLang === "em", `v0.2.0: Expected html[data-lang] to be 'km' or 'em', got "${v020.dataLang}"`);
+  assert(v020.roundTripOk, "v0.2.0: BSFA_Store.setJSON/getJSON round-trip failed");
+
   // v0.1.12 (a): Today 7-Day Q.T. Rhythm Strip
   const rhythmStripVisible = await page.isVisible("#bsfa-today-rhythm-strip");
   assert(rhythmStripVisible, "v0.1.12: Missing Today 7-day Q.T. rhythm strip (#bsfa-today-rhythm-strip)");
@@ -271,8 +294,8 @@ async function runMobileInteractiveJourneys(page) {
   await page.waitForTimeout(800);
   const rtDoneVisible = await page.isVisible("#bsfa-rt-done-btn");
   assert(rtDoneVisible, "J1: Missing always-visible topbar completion pill (#bsfa-rt-done-btn)");
-  const qtDoneVisible = await page.isVisible("#qt-stepper-bar [data-qt-complete='1']");
-  assert(qtDoneVisible, "J1: Missing Q.T. header completion pill ([data-qt-complete='1'])");
+  const qtDoneCount = await page.$$eval("#qt-stepper-bar [data-qt-complete='1']", els => els.length);
+  assert(qtDoneCount === 0, "J1: Duplicate Q.T. header completion pill ([data-qt-complete='1']) should remain removed");
   const qtShareVisible = await page.isVisible("#qt-stepper-bar [data-qt-share='1']");
   assert(qtShareVisible, "J7a: Missing 1-tap Share button in Q.T. Reader action bar");
 

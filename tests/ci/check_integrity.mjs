@@ -269,10 +269,51 @@ if (!fs.existsSync(bumpVersionPath)) {
   }
 }
 
+// 7. v0.2.0 Platform & Asset Integrity Guards
+const pianoSynthPath = path.join(ASSETS_DIR, "js", "piano-synth.js");
+if (fs.existsSync(pianoSynthPath)) {
+  errors.push("v0.2.0 Guard: Dead asset assets/js/piano-synth.js must not exist");
+}
+
+const icon512Path = path.join(APP_DIR, "icons", "icon-512.png");
+if (!fs.existsSync(icon512Path)) {
+  errors.push("v0.2.0 Guard: Missing icons/icon-512.png");
+} else {
+  const icon512Bytes = fs.statSync(icon512Path).size;
+  if (icon512Bytes > 95 * 1024) {
+    errors.push(`v0.2.0 Guard: icons/icon-512.png exceeds 95 KB budget (${(icon512Bytes / 1024).toFixed(1)} KB)`);
+  }
+}
+
+for (const modName of ["store.js", "icons.js", "adapters.js"]) {
+  const modPath = path.join(ASSETS_DIR, "js", modName);
+  if (!fs.existsSync(modPath)) {
+    errors.push(`v0.2.0 Guard: Missing required module assets/js/${modName}`);
+  }
+  if (!html.includes(`assets/js/${modName}`)) {
+    errors.push(`v0.2.0 Guard: index.html must reference assets/js/${modName}`);
+  }
+  if (!swCode.includes(`assets/js/${modName}`)) {
+    errors.push(`v0.2.0 Guard: sw.js must precache assets/js/${modName}`);
+  }
+}
+
+const tokensCssPath = path.join(ASSETS_DIR, "css", "tokens.css");
+if (!fs.existsSync(tokensCssPath)) {
+  errors.push("v0.2.0 Guard: Missing assets/css/tokens.css");
+} else {
+  const tokensCss = fs.readFileSync(tokensCssPath, "utf8");
+  for (const tok of ["--z-worship", "--z-sheet"]) {
+    if (!tokensCss.includes(tok)) {
+      errors.push(`v0.2.0 Guard: assets/css/tokens.css must define ${tok}`);
+    }
+  }
+}
+
 if (errors.length > 0) {
   console.error("CI INTEGRITY CHECK FAILED:\n- " + errors.join("\n- "));
   process.exit(1);
 }
 console.log(
-  `PASS: Fence Guard, PII/Secret Scan, SW/Release Parity, Version Touchpoint Parity, HTML/CSS/JS Integrity (${checkedJsFiles.size} modular JS, ${checkedCssFiles.size} CSS), and Schema Contract checks passed.`
+  `PASS: Fence Guard, PII/Secret Scan, SW/Release Parity, Version Touchpoint Parity, v0.2.0 Guards, HTML/CSS/JS Integrity (${checkedJsFiles.size} modular JS, ${checkedCssFiles.size} CSS), and Schema Contract checks passed.`
 );

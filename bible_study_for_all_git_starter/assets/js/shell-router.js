@@ -80,7 +80,7 @@
       moreNoti: '매일 Q.T. 알림',
       moreGroupApp: '앱 및 지원',
       moreTips: '앱 사용 가이드 (TIPS)',
-      moreUpdates: '업데이트 소식 (v0.1.13)',
+      moreUpdates: '업데이트 소식 (v0.2.0)',
       moreAbout: '앱 소개 및 주석 출처',
       moreFeedback: '피드백 보내기',
       moreInstall: '앱 설치 가이드',
@@ -154,7 +154,7 @@
       moreNoti: 'Daily Notifications',
       moreGroupApp: 'App & Support',
       moreTips: 'Tips Guide',
-      moreUpdates: "What's New (v0.1.13)",
+      moreUpdates: "What's New (v0.2.0)",
       moreAbout: 'About & Sources',
       moreFeedback: 'Send Feedback',
       moreInstall: 'Install App Guide',
@@ -360,13 +360,39 @@
     return data.entries[keys[keys.length - 1]];
   }
 
+  async function fetchFreshQtJson(fileName) {
+    const prodOrigin = (typeof PROD_DATA_ORIGIN !== 'undefined' && PROD_DATA_ORIGIN)
+      ? PROD_DATA_ORIGIN
+      : 'https://westhamva.github.io/Bible_Study_For_All';
+    const todayKey = getTodayKey();
+    const bases = ['.', prodOrigin];
+    let best = null;
+    let bestLatest = '';
+    for (const base of bases) {
+      try {
+        const res = await fetch(`${base}/data/${fileName}`, { cache: 'no-cache' });
+        if (!res.ok) continue;
+        const data = await res.json();
+        if (!data || !data.entries) continue;
+        const keys = Object.keys(data.entries).sort();
+        const latest = keys[keys.length - 1] || '';
+        if (!best || latest > bestLatest || (latest === bestLatest && keys.length > Object.keys(best.entries).length)) {
+          best = data;
+          bestLatest = latest;
+        }
+        if (data.entries[todayKey] && keys.length >= 5) return data;
+      } catch (_) {}
+    }
+    return best;
+  }
+
   async function ensureQtData() {
     if (qtLoading || (qtDataCache.living_life && qtDataCache.maeil)) return;
     qtLoading = true;
     try {
       const [llRes, mRes] = await Promise.allSettled([
-        fetch('./data/living_life.json').then((r) => (r.ok ? r.json() : null)),
-        fetch('./data/maeil_bible.json').then((r) => (r.ok ? r.json() : null))
+        fetchFreshQtJson('living_life.json'),
+        fetchFreshQtJson('maeil_bible.json')
       ]);
       if (llRes.status === 'fulfilled' && llRes.value) qtDataCache.living_life = llRes.value;
       if (mRes.status === 'fulfilled' && mRes.value) qtDataCache.maeil = mRes.value;
@@ -400,11 +426,16 @@
     }
   }
 
+  const _tabScrollY = { today: 0, study: 0, journal: 0, more: 0 };
+
   function setTab(tab, opts) {
     const fromPopState = Boolean(opts && opts.fromPopState);
     const silentHistory = Boolean(opts && opts.silentHistory);
     const prevTab = activeTab;
     const next = VALID_TABS.includes(tab) ? tab : 'today';
+    if (prevTab && prevTab !== next && !document.body.classList.contains('bsfa-in-reader')) {
+      _tabScrollY[prevTab] = window.scrollY || window.pageYOffset || 0;
+    }
     activeTab = next;
     document.body.setAttribute('data-v1-tab', next);
 
@@ -440,15 +471,28 @@
     });
 
     document.querySelectorAll('.bsfa-v1-screen').forEach((el) => {
-      el.classList.remove('is-active');
+      el.classList.remove('is-active', 'bsfa-tab-enter');
     });
-    if (next === 'today') document.getElementById('bsfa-v1-today')?.classList.add('is-active');
-    if (next === 'study') document.getElementById('bsfa-v1-study-bar')?.classList.add('is-active');
-    if (next === 'journal') document.getElementById('bsfa-v1-journal')?.classList.add('is-active');
-    if (next === 'more') document.getElementById('bsfa-v1-more')?.classList.add('is-active');
+    const nextScreenId = next === 'today' ? 'bsfa-v1-today'
+      : next === 'study' ? 'bsfa-v1-study-bar'
+      : next === 'journal' ? 'bsfa-v1-journal'
+      : next === 'more' ? 'bsfa-v1-more' : '';
+    const nextScreenEl = nextScreenId ? document.getElementById(nextScreenId) : null;
+    if (nextScreenEl) {
+      nextScreenEl.classList.add('is-active');
+      if (prevTab !== next) {
+        void nextScreenEl.offsetWidth;
+        nextScreenEl.classList.add('bsfa-tab-enter');
+      }
+    }
 
     renderAll();
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (prevTab !== next && !wasInReader) {
+      const savedY = Number(_tabScrollY[next] || 0);
+      requestAnimationFrame(() => window.scrollTo({ top: savedY, behavior: 'auto' }));
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
   }
 
   function formatModeLabel(mode, lang) {
@@ -586,11 +630,16 @@
 
     const badge = document.getElementById('bsfa-qt-badge');
     if (badge) {
+      const ico = (name, fb) => (window.BSFAIcons && typeof window.BSFAIcons.svg === 'function')
+        ? (window.BSFAIcons.svg(name) || fb)
+        : fb;
       if (counts.qtDoneToday) {
-        badge.textContent = counts.streak > 1 ? `✓ ${t.qtDoneBadge} · ${counts.streak}${t.streakSuffix}` : `✓ ${t.qtDoneBadge}`;
+        badge.innerHTML = counts.streak > 1
+          ? `${ico('check', '✓')} ${t.qtDoneBadge} · <span class="bsfa-num">${counts.streak}</span>${t.streakSuffix}`
+          : `${ico('check', '✓')} ${t.qtDoneBadge}`;
         badge.classList.remove('hidden');
       } else if (counts.streak > 0) {
-        badge.textContent = `🔥 ${counts.streak}${t.streakSuffix}`;
+        badge.innerHTML = `${ico('flame', '🔥')} <span class="bsfa-num">${counts.streak}</span>${t.streakSuffix}`;
         badge.classList.remove('hidden');
       } else {
         badge.classList.add('hidden');
@@ -699,6 +748,7 @@
 
     // v0.1.5 Q.T. History, Reader Topbar & TOC Sheet
     setText('bsfa-qt-history-btn-lbl', t.qtHistoryBtn);
+    setText('bsfa-qt-share-btn-lbl', lang === 'km' ? '말씀 공유' : 'Share Q.T.');
     setText('bsfa-qt-hist-title', t.qtHistoryTitle);
     setText('bsfa-qt-hist-tab-living', t.qtLiving);
     setText('bsfa-qt-hist-tab-maeil', t.qtMaeil);
@@ -740,8 +790,10 @@
 
   function setLang(target) {
     if (target !== 'km' && target !== 'em') return;
+    document.documentElement.dataset.lang = (target === 'em' ? 'em' : 'km');
     if (typeof switchLanguageInstant === 'function') {
       switchLanguageInstant(target);
+      document.documentElement.dataset.lang = (target === 'em' ? 'em' : 'km');
     } else {
       try { localStorage.setItem('bsfa_lang', target); } catch (_) {}
       document.documentElement.setAttribute('data-lang', target);
@@ -1179,6 +1231,36 @@
 
     // Q.T. History modal bindings
     document.getElementById('bsfa-qt-history-btn')?.addEventListener('click', openQtHistory);
+    document.getElementById('bsfa-qt-share-btn')?.addEventListener('click', async () => {
+      const lang = getLang();
+      const isKo = lang === 'km';
+      const planLabel = activeQtPlan === 'maeil'
+        ? (isKo ? '매일성경' : 'Maeil Bible')
+        : (isKo ? '생명의 삶' : 'Living Life');
+      const titleEl = document.getElementById('bsfa-qt-title');
+      const themeEl = document.getElementById('bsfa-qt-theme');
+      const passage = (titleEl && titleEl.textContent || '').trim();
+      const theme = (themeEl && themeEl.textContent || '').trim();
+      const dateStr = getTodayKey();
+      const shareUrl = `${window.location.origin}${window.location.pathname}`;
+      const text = isKo
+        ? `📖 [${planLabel} · ${dateStr}]\n${passage}${theme ? '\n' + theme : ''}\n\n오늘의 말씀을 함께 묵상해요:`
+        : `📖 [${planLabel} · ${dateStr}]\n${passage}${theme ? '\n' + theme : ''}\n\nMeditate on today's Word together:`;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: `Bible Study For All — ${passage}`, text, url: shareUrl });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(`${text}\n${shareUrl}`);
+        if (typeof window.showToast === 'function') {
+          window.showToast(isKo ? '오늘의 말씀이 복사되었습니다. 카카오톡에 붙여넣어 보세요!' : 'Today\'s Q.T. copied — paste into any chat!');
+        }
+      } catch (_) {}
+    });
     document.getElementById('bsfa-qt-hist-close')?.addEventListener('click', () => closeQtHistory());
     document.getElementById('bsfa-qt-history-modal')?.addEventListener('click', (e) => {
       if (e.target && e.target.id === 'bsfa-qt-history-modal') closeQtHistory();
@@ -1430,7 +1512,7 @@
     if (!el || !body) return;
 
     const isKo = getLang() === 'km';
-    setText('bsfa-ag-badge', 'GUIDE · v0.1.13');
+    setText('bsfa-ag-badge', 'GUIDE · v0.2.0');
     setText('bsfa-ag-title', isKo ? '앱 사용 가이드' : 'App Guide');
     setText('bsfa-ag-sub', isKo ? '1분 만에 핵심 기능을 익히고 바로 사용해 보세요.' : 'Explore key features and jump straight in.');
     setText('bsfa-ag-done-btn', isKo ? '확인' : 'Got it');
@@ -1441,7 +1523,7 @@
         title: isKo ? '생명의 삶 · 매일성경 전환과 지난 말씀 보기' : 'Switch Plans & Revisit Past Q.T. Dates',
         desc: isKo
           ? '오늘 화면에서 생명의 삶과 매일성경을 눌러 본문을 미리 보고, 준비되면 [오늘의 Q.T. 시작]을 누르세요. [지난 Q.T.] 버튼으로 이전 날짜 말씀과 묵상 기록도 언제든 다시 열 수 있습니다.'
-          : 'Preview Living Life or Daily Bible right on Today, tap Start Today\'s Q.T. when ready, or tap Past Q.T. to open any previous date.',
+          : 'Preview Living Life or Maeil Bible right on Today, tap Start Today\'s Q.T. when ready, or tap Past Q.T. to open any previous date.',
         cta: isKo ? '오늘 탭 보기' : 'Go to Today',
         action: () => { closeAppGuide(); setTab('today'); }
       },
@@ -1667,6 +1749,33 @@
     });
 
     const notes = collectNonEmptyNotesV2();
+
+    // Compact single-row summary strip (Calm Subtraction)
+    let stripEl = document.getElementById('bsfa-journal-stats-strip');
+    const jfeedEl = listEl.closest ? listEl.closest('.bsfa-jfeed') : null;
+    if (!stripEl && jfeedEl && jfeedEl.parentNode) {
+      stripEl = document.createElement('div');
+      stripEl.id = 'bsfa-journal-stats-strip';
+      stripEl.className = 'bsfa-journal-stats-strip';
+      jfeedEl.parentNode.insertBefore(stripEl, jfeedEl);
+    }
+    if (stripEl) {
+      const counts = (typeof computeCounts === 'function') ? computeCounts() : { streak: 0, notes: notes.length, qtDone: 0 };
+      const streakN = Number(counts.streak || 0);
+      const notesN = Number(notes.length || 0);
+      const qtN = Number(counts.qtDone || 0);
+      stripEl.innerHTML = isKo
+        ? `<span class="bsfa-journal-strip-item"><strong class="bsfa-num">${streakN}</strong>일 연속</span>`
+          + `<span class="bsfa-journal-strip-sep" aria-hidden="true"></span>`
+          + `<span class="bsfa-journal-strip-item"><strong class="bsfa-num">${qtN}</strong>회 Q.T.</span>`
+          + `<span class="bsfa-journal-strip-sep" aria-hidden="true"></span>`
+          + `<span class="bsfa-journal-strip-item"><strong class="bsfa-num">${notesN}</strong>개 노트</span>`
+        : `<span class="bsfa-journal-strip-item"><strong class="bsfa-num">${streakN}</strong>d streak</span>`
+          + `<span class="bsfa-journal-strip-sep" aria-hidden="true"></span>`
+          + `<span class="bsfa-journal-strip-item"><strong class="bsfa-num">${qtN}</strong> Q.T.</span>`
+          + `<span class="bsfa-journal-strip-sep" aria-hidden="true"></span>`
+          + `<span class="bsfa-journal-strip-item"><strong class="bsfa-num">${notesN}</strong> notes</span>`;
+    }
 
     const q = journalFeedQuery.trim().toLowerCase();
     const filtered = notes
@@ -1897,6 +2006,7 @@
     const resolved = resolveThemeFromPref(getThemePref());
     if (typeof state !== 'undefined' && state) state.theme = resolved;
     document.documentElement.dataset.theme = resolved;
+    document.documentElement.dataset.lang = (getLang() === 'em' ? 'em' : 'km');
     syncMetaThemeColor(resolved);
     bind();
     syncReaderState();
