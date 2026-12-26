@@ -877,7 +877,11 @@
   function extractVerseTextFromRow(rowEl, verseNum) {
     const view = getActiveBibleView();
     const clone = rowEl.cloneNode(true);
-    clone.querySelectorAll('.bible-verse-play-btn, button, script, style').forEach((n) => n.remove());
+    clone.querySelectorAll(
+      '.bible-verse-play-btn, .bible-sec-heading, .bible-verse-heading, .bible-vhead, .bible-subhead, h1, h2, h3, h4, button, script, style'
+    ).forEach((n) => n.remove());
+
+    const stripLeadNum = (t) => t.replace(new RegExp(`^${verseNum}\\s*[.:)]?\\s*`), '').trim();
 
     if (view === 'parallel') {
       const koNode = clone.querySelector('.bible-vtext-ko, [data-lang="km"], .verse-km, .bible-km');
@@ -892,16 +896,26 @@
         if (!textKm && blocks[0]) textKm = blocks[0];
         if (!textEm && blocks[1]) textEm = blocks[1];
       }
-      const stripLeadNum = (t) => t.replace(new RegExp(`^${verseNum}\\s*[.:)]?\\s*`), '').trim();
       return {
         textKm: stripLeadNum(textKm),
         textEm: stripLeadNum(textEm)
       };
     }
 
+    const directNode = view === 'km'
+      ? clone.querySelector('.bible-vtext-ko, [data-lang="km"], .verse-km, .bible-km')
+      : clone.querySelector('.bible-vtext-en, [data-lang="em"], .verse-em, .bible-em');
+    if (directNode) {
+      const directText = stripLeadNum(cleanSpokenText(directNode.textContent || ''));
+      return {
+        textKm: view === 'km' ? directText : '',
+        textEm: view === 'em' ? directText : ''
+      };
+    }
+
     clone.querySelectorAll('.bible-vnum, .verse-num, .bible-verse-num, sup').forEach((n) => n.remove());
     const raw = cleanSpokenText(clone.textContent || '');
-    const stripped = raw.replace(new RegExp(`^${verseNum}\\s*[.:)]?\\s*`), '').trim();
+    const stripped = stripLeadNum(raw);
     return {
       textKm: view === 'km' ? stripped : '',
       textEm: view === 'em' ? stripped : ''

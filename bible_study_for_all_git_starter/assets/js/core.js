@@ -1387,9 +1387,9 @@
       } else if (!state.qtSession && !opts.verseHash && !window.location.hash) {
         const savedY = getSavedStudyScrollPos(study.id);
         if (savedY > 80) {
-          requestAnimationFrame(() => {
-            window.scrollTo({ top: savedY, behavior: 'smooth' });
-          });
+          const maxScrollY = Math.max(0, (document.documentElement.scrollHeight || 0) - window.innerHeight);
+          const targetY = maxScrollY > 0 ? Math.min(savedY, maxScrollY) : savedY;
+          window.scrollTo({ top: targetY, behavior: 'instant' });
         }
       }
 
@@ -1439,6 +1439,11 @@
       const readerView = document.getElementById('view-reader');
       if (!readerView || readerView.classList.contains('hidden')) return;
       if (!state.currentStudy || !state.currentStudy.id || state.qtSession) return;
+      if (document.body.classList.contains('worship-mode-open')) return;
+      const bibleOpen = document.getElementById('bible-drawer-backdrop');
+      if (bibleOpen && !bibleOpen.classList.contains('hidden')) return;
+      const notesOpen = document.getElementById('notes-drawer-backdrop');
+      if (notesOpen && !notesOpen.classList.contains('hidden')) return;
       const sid = state.currentStudy.id;
       const y = window.scrollY || document.documentElement.scrollTop || 0;
       if (_scrollSaveTimer) clearTimeout(_scrollSaveTimer);

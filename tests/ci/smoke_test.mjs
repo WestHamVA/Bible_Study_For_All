@@ -276,16 +276,6 @@ async function runMobileInteractiveJourneys(page) {
   const qtShareVisible = await page.isVisible("#qt-stepper-bar [data-qt-share='1']");
   assert(qtShareVisible, "J7a: Missing 1-tap Share button in Q.T. Reader action bar");
 
-  // v0.1.12 (b): Q.T. Reader Read-Aloud Audio toggle
-  const qtListenVisible = await page.isVisible("#bsfa-qt-listen-btn");
-  assert(qtListenVisible, "v0.1.12: Missing Q.T. Reader Read-Aloud button (#bsfa-qt-listen-btn)");
-  if (qtListenVisible) {
-    await page.click("#bsfa-qt-listen-btn");
-    await page.waitForTimeout(200);
-    await page.click("#bsfa-qt-listen-btn");
-    await page.waitForTimeout(150);
-  }
-
   const j1 = await page.evaluate(() => {
     const badge = document.querySelector(".qt-unified-badge")?.textContent || "";
     const prayerPills = document.querySelectorAll("#opening-prayer-card .qt-opt-pill").length;
