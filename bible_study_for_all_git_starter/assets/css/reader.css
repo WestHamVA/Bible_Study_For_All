@@ -32,8 +32,8 @@ html[data-theme="dark"] {
   z-index: var(--z-nav);
   background: var(--v1-bg);
   background: var(--v1-dock-bg);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
   border-bottom: 1px solid var(--v1-border);
   transform: translateY(0);
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
@@ -400,12 +400,12 @@ body.bsfa-v1-shell.bsfa-in-reader .worship-card p {
 
 /* Scripture Blockquotes */
 body.bsfa-v1-shell.bsfa-in-reader .reader-body blockquote {
-  margin: 1.4rem 0;
-  padding: 0.25em 0 0.25em 1.25em;
+  margin: 1.5rem 0;
+  padding: 14px 18px 14px 18px;
   border: 0;
-  border-left: 2px solid var(--v1-accent) !important;
-  background: transparent !important;
-  border-radius: 0 !important;
+  border-left: 2.5px solid var(--v1-accent) !important;
+  background: var(--v1-surface-tint) !important;
+  border-radius: 0 14px 14px 0 !important;
   box-shadow: none !important;
   font-family: 'Newsreader', 'Gowun Batang', Georgia, serif;
   color: var(--v1-text);
@@ -985,21 +985,22 @@ body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-narrative {
   border-top: 1px solid var(--v1-border) !important;
 }
 
-/* Interactive Q&A and Thinking cards get soft warm surface + single hairline
-   (clean visual separation WITHOUT nested double-boxes) */
+/* Interactive Q&A and Thinking sections get airy editorial spacing + whisper-thin hairline
+   with no heavy stacked box shadows so prose reads like a continuous book */
 body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-questions,
 body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-thinking {
-  background: var(--v1-surface) !important;
+  background: var(--v1-surface-tint) !important;
   border: 1px solid var(--v1-border) !important;
-  border-radius: 16px !important;
+  border-radius: 18px !important;
   padding: 20px 22px !important;
-  margin: 0 0 1.65rem !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03) !important;
+  margin: 0 0 1.85rem !important;
+  box-shadow: none !important;
 }
 
 html[data-theme="dark"] body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-questions,
 html[data-theme="dark"] body.bsfa-v1-shell.bsfa-in-reader .worship-card.card-thinking {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22) !important;
+  background: var(--v1-surface-tint) !important;
+  box-shadow: none !important;
 }
 
 /* Crisp heading rule inside editorial sections */
