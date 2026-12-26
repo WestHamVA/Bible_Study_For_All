@@ -252,10 +252,27 @@ if (fs.existsSync(kmBibleDir)) {
   }
 }
 
+// 6. Version Touchpoint Parity Check (all 13 version touchpoints via scripts/bump_version.mjs --check)
+const bumpVersionPath = path.resolve(ROOT, "scripts", "bump_version.mjs");
+if (!fs.existsSync(bumpVersionPath)) {
+  errors.push("Version Parity: Missing scripts/bump_version.mjs");
+} else {
+  try {
+    execFileSync(process.execPath, [bumpVersionPath, "--check"], {
+      encoding: "utf8",
+      stdio: "pipe",
+      cwd: ROOT
+    });
+  } catch (err) {
+    const out = [err.stdout, err.stderr].filter(Boolean).join("\n").trim();
+    errors.push(`Version Parity (bump_version.mjs --check failed):\n${out || err.message}`);
+  }
+}
+
 if (errors.length > 0) {
   console.error("CI INTEGRITY CHECK FAILED:\n- " + errors.join("\n- "));
   process.exit(1);
 }
 console.log(
-  `PASS: Fence Guard, PII/Secret Scan, SW/Release Parity, HTML/CSS/JS Integrity (${checkedJsFiles.size} modular JS, ${checkedCssFiles.size} CSS), and Schema Contract checks passed.`
+  `PASS: Fence Guard, PII/Secret Scan, SW/Release Parity, Version Touchpoint Parity, HTML/CSS/JS Integrity (${checkedJsFiles.size} modular JS, ${checkedCssFiles.size} CSS), and Schema Contract checks passed.`
 );

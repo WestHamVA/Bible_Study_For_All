@@ -74,12 +74,13 @@
       moreSenior: '큰 글씨 · 고대비',
       moreGroupSync: '동기화 및 알림',
       moreCloud: '클라우드 노트 보관',
+      moreExportMd: '내 노트 백업 (.md)',
       syncLocal: '기기 저장 중',
       syncOn: '동기화됨',
       moreNoti: '매일 Q.T. 알림',
       moreGroupApp: '앱 및 지원',
       moreTips: '앱 사용 가이드 (TIPS)',
-      moreUpdates: '업데이트 소식 (v0.1.12)',
+      moreUpdates: '업데이트 소식 (v0.1.13)',
       moreAbout: '앱 소개 및 주석 출처',
       moreFeedback: '피드백 보내기',
       moreInstall: '앱 설치 가이드',
@@ -147,12 +148,13 @@
       moreSenior: 'Large Text · High Contrast',
       moreGroupSync: 'Sync & Alerts',
       moreCloud: 'Cloud Vault Sync',
+      moreExportMd: 'Export Notes (.md)',
       syncLocal: 'Local only',
       syncOn: 'Synced',
       moreNoti: 'Daily Notifications',
       moreGroupApp: 'App & Support',
       moreTips: 'Tips Guide',
-      moreUpdates: "What's New (v0.1.12)",
+      moreUpdates: "What's New (v0.1.13)",
       moreAbout: 'About & Sources',
       moreFeedback: 'Send Feedback',
       moreInstall: 'Install App Guide',
@@ -300,8 +302,16 @@
     } catch (_) {}
 
     try {
-      const bms = JSON.parse(localStorage.getItem('bsfa_bookmarks_v1') || localStorage.getItem('bsfa_bookmarks') || '[]');
-      if (Array.isArray(bms)) favCount = bms.length;
+      const primaryBm = JSON.parse(localStorage.getItem('bsfa_bookmarks') || '[]');
+      const legacyBm = JSON.parse(localStorage.getItem('bsfa_bookmarks_v1') || '[]');
+      const bmSet = new Set([
+        ...(Array.isArray(primaryBm) ? primaryBm : []),
+        ...(Array.isArray(legacyBm) ? legacyBm : [])
+      ]);
+      if (Array.isArray(legacyBm) && legacyBm.length > 0 && bmSet.size > (Array.isArray(primaryBm) ? primaryBm.length : 0)) {
+        try { localStorage.setItem('bsfa_bookmarks', JSON.stringify(Array.from(bmSet))); } catch (_) {}
+      }
+      favCount = bmSet.size;
     } catch (_) {}
 
     const dateSet = new Set();
@@ -672,6 +682,7 @@
 
     setText('bsfa-more-lbl-sync', t.moreGroupSync);
     setText('bsfa-more-lbl-cloud', t.moreCloud);
+    setText('bsfa-more-lbl-export-md', t.moreExportMd);
     const syncBadge = document.getElementById('left-nav-sync-badge');
     const isSynced = Boolean(syncBadge && !syncBadge.classList.contains('hidden'));
     const dot = document.getElementById('bsfa-more-sync-dot');
@@ -1303,6 +1314,9 @@
     document.getElementById('bsfa-more-cloud-btn')?.addEventListener('click', () => {
       document.getElementById('left-nav-cloud-sync')?.click();
     });
+    document.getElementById('bsfa-more-export-md-btn')?.addEventListener('click', () => {
+      exportNotesAsMarkdown();
+    });
     document.getElementById('bsfa-more-noti-btn')?.addEventListener('click', () => {
       document.getElementById('btn-noti-toggle')?.click();
     });
@@ -1416,7 +1430,7 @@
     if (!el || !body) return;
 
     const isKo = getLang() === 'km';
-    setText('bsfa-ag-badge', 'GUIDE · v0.1.12');
+    setText('bsfa-ag-badge', 'GUIDE · v0.1.13');
     setText('bsfa-ag-title', isKo ? '앱 사용 가이드' : 'App Guide');
     setText('bsfa-ag-sub', isKo ? '1분 만에 핵심 기능을 익히고 바로 사용해 보세요.' : 'Explore key features and jump straight in.');
     setText('bsfa-ag-done-btn', isKo ? '확인' : 'Got it');
@@ -1559,6 +1573,80 @@
     document.getElementById('btn-fab-notes')?.click();
   }
 
+  // v0.1.13 1-Tap Markdown Export for Notes (#bsfa-more-export-md-btn)
+  function collectNonEmptyNotesV2() {
+    let notes = [];
+    try {
+      const raw = JSON.parse(localStorage.getItem('bsfa_notes_v2') || 'null');
+      const isEmptyFn = typeof window.bsfaIsEmptyNoteText === 'function' ? window.bsfaIsEmptyNoteText : null;
+      if (raw && Array.isArray(raw.notes)) {
+        notes = raw.notes.filter((n) => n && String(n.text || '').trim().length > 0 && !(isEmptyFn && isEmptyFn(n.text)));
+      } else if (raw && typeof raw === 'object') {
+        Object.entries(raw).forEach(([k, v]) => {
+          if (k === 'notes' || !v) return;
+          const text = typeof v === 'string' ? v : String(v.text || v.body || v.content || '');
+          if (text.trim().length > 0 && !(isEmptyFn && isEmptyFn(text))) {
+            notes.push({
+              title: (typeof v === 'object' && v.title) ? v.title : k,
+              date: (typeof v === 'object' && (v.date || v.updatedAt)) ? (v.date || v.updatedAt) : '',
+              updatedAt: (typeof v === 'object' && v.updatedAt) ? v.updatedAt : '',
+              text
+            });
+          }
+        });
+      }
+    } catch (_) {}
+    return notes.sort((a, b) => String(b.updatedAt || b.date || '').localeCompare(String(a.updatedAt || a.date || '')));
+  }
+
+  function exportNotesAsMarkdown() {
+    const isKo = getLang() === 'km';
+    const notes = collectNonEmptyNotesV2();
+    if (!notes.length) {
+      if (typeof showToast === 'function') {
+        showToast(isKo ? '내보낼 노트가 아직 없습니다.' : 'No notes to export yet.');
+      }
+      return;
+    }
+    const today = new Date().toISOString().slice(0, 10);
+    const lines = [
+      '# Bible Study For All — My Notes',
+      '',
+      `Exported: ${today} · Total: ${notes.length}`,
+      ''
+    ];
+    notes.forEach((n) => {
+      const title = (n.title && !/\.html$/i.test(n.title)) ? String(n.title).trim() : (isKo ? '묵상 노트' : 'Reflection Note');
+      const dateStr = formatJournalDate(n.updatedAt || n.date, getLang()) || String(n.date || '').slice(0, 10);
+      lines.push('---');
+      lines.push('');
+      lines.push(`## ${title}`);
+      if (dateStr) lines.push(`*${dateStr}*`);
+      lines.push('');
+      lines.push(String(n.text || '').trim());
+      lines.push('');
+    });
+    const md = lines.join('\n');
+    try {
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `bsfa-notes-${today}.md`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      if (typeof showToast === 'function') {
+        showToast(isKo ? `노트 ${notes.length}개를 마크다운(.md)으로 저장했습니다.` : `Exported ${notes.length} notes to Markdown (.md).`);
+      }
+    } catch (_) {
+      if (typeof showToast === 'function') {
+        showToast(isKo ? '파일 저장 중 오류가 발생했습니다.' : 'Could not export notes file.');
+      }
+    }
+  }
+
   function renderJournalFeed() {
     const listEl = document.getElementById('bsfa-jfeed-list');
     if (!listEl) return;
@@ -1578,13 +1666,7 @@
       btn.classList.toggle('is-active', btn.getAttribute('data-jfeed-filter') === journalFeedFilter);
     });
 
-    let notes = [];
-    try {
-      const raw = JSON.parse(localStorage.getItem('bsfa_notes_v2') || 'null');
-      if (raw && Array.isArray(raw.notes)) {
-        notes = raw.notes.filter((n) => n && String(n.text || '').trim().length > 0 && !(typeof window.bsfaIsEmptyNoteText === 'function' && window.bsfaIsEmptyNoteText(n.text)));
-      }
-    } catch (_) {}
+    const notes = collectNonEmptyNotesV2();
 
     const q = journalFeedQuery.trim().toLowerCase();
     const filtered = notes

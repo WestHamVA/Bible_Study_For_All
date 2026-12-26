@@ -1384,6 +1384,13 @@
           restoreReaderScrollAnchor(opts.preserveScroll);
         });
         setTimeout(() => restoreReaderScrollAnchor(opts.preserveScroll), 120);
+      } else if (!state.qtSession && !opts.verseHash && !window.location.hash) {
+        const savedY = getSavedStudyScrollPos(study.id);
+        if (savedY > 80) {
+          const maxScrollY = Math.max(0, (document.documentElement.scrollHeight || 0) - window.innerHeight);
+          const targetY = maxScrollY > 0 ? Math.min(savedY, maxScrollY) : savedY;
+          window.scrollTo({ top: targetY, behavior: 'instant' });
+        }
       }
 
       // Silent background prefetch of next guide
@@ -1392,6 +1399,61 @@
         fetchStudyHtml(state.currentList[idx + 1]).catch(() => {});
       }
     }
+
+    // v0.1.13 Reader Scroll-Position Resume (bsfa_scroll_pos_v1, capped to 20 studies)
+    const SCROLL_POS_KEY = 'bsfa_scroll_pos_v1';
+    let _scrollSaveTimer = null;
+
+    function loadScrollPosMap() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(SCROLL_POS_KEY) || '{}');
+        return (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function getSavedStudyScrollPos(studyId) {
+      if (!studyId) return 0;
+      const map = loadScrollPosMap();
+      const entry = map[studyId];
+      const y = entry && typeof entry === 'object' ? Number(entry.y) : Number(entry);
+      return Number.isFinite(y) && y > 80 ? Math.round(y) : 0;
+    }
+
+    function saveStudyScrollPos(studyId, y) {
+      if (!studyId || !Number.isFinite(y)) return;
+      try {
+        const map = loadScrollPosMap();
+        map[studyId] = { y: Math.max(0, Math.round(y)), ts: Date.now() };
+        const entries = Object.entries(map)
+          .sort((a, b) => (Number(b[1] && b[1].ts) || 0) - (Number(a[1] && a[1].ts) || 0))
+          .slice(0, 20);
+        const pruned = {};
+        entries.forEach(([k, v]) => { pruned[k] = v; });
+        localStorage.setItem(SCROLL_POS_KEY, JSON.stringify(pruned));
+      } catch (_) {}
+    }
+
+    window.addEventListener('scroll', () => {
+      const readerView = document.getElementById('view-reader');
+      if (!readerView || readerView.classList.contains('hidden')) return;
+      if (!state.currentStudy || !state.currentStudy.id || state.qtSession) return;
+      if (document.body.classList.contains('worship-mode-open')) return;
+      const bibleOpen = document.getElementById('bible-drawer-backdrop');
+      if (bibleOpen && !bibleOpen.classList.contains('hidden')) return;
+      const notesOpen = document.getElementById('notes-drawer-backdrop');
+      if (notesOpen && !notesOpen.classList.contains('hidden')) return;
+      const sid = state.currentStudy.id;
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      if (_scrollSaveTimer) clearTimeout(_scrollSaveTimer);
+      _scrollSaveTimer = setTimeout(() => {
+        _scrollSaveTimer = null;
+        if (state.currentStudy && state.currentStudy.id === sid && !state.qtSession) {
+          saveStudyScrollPos(sid, y);
+        }
+      }, 280);
+    }, { passive: true });
 
     function renderReaderDepthBridge(study) {
       const box = document.getElementById('reader-depth-bridge');

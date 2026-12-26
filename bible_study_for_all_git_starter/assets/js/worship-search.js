@@ -1413,6 +1413,90 @@
     body.scrollTop = 0;
   }
 
+  // v0.1.13 Family Worship Read-Aloud (#bsfa-wp-listen-btn)
+  let wpAudioActive = false;
+
+  function setWorshipListenBtnState(active) {
+    wpAudioActive = Boolean(active);
+    const btn = document.getElementById('bsfa-wp-listen-btn');
+    if (!btn) return;
+    const isKo = isKoLang();
+    btn.setAttribute('aria-pressed', wpAudioActive ? 'true' : 'false');
+    btn.textContent = wpAudioActive ? '⏹' : '🔊';
+    const label = wpAudioActive
+      ? (isKo ? '읽어주기 중지' : 'Stop read-aloud')
+      : (isKo ? '이 단계 읽어주기' : 'Read this step aloud');
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
+  }
+
+  function stopWorshipReadAloud() {
+    if (typeof window.bsfaStopCustomReadAloud === 'function') {
+      try { window.bsfaStopCustomReadAloud(); } catch (_) {}
+    } else if (typeof window !== 'undefined' && window.speechSynthesis) {
+      try {
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (_) {}
+    }
+    setWorshipListenBtnState(false);
+  }
+
+  function collectWorshipStepText() {
+    const body = document.getElementById('bsfa-wp-body');
+    if (!body) return '';
+    const clone = body.cloneNode(true);
+    clone.querySelectorAll('button, iframe, svg, input, textarea, select, .bsfa-yt-inline-wrap, .bsfa-yt-legal-bar').forEach((el) => el.remove());
+    return String(clone.innerText || clone.textContent || '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function toggleWorshipReadAloud() {
+    if (wpAudioActive) {
+      stopWorshipReadAloud();
+      return;
+    }
+    const text = collectWorshipStepText();
+    if (!text) return;
+    if (typeof BSFA_AudioBus !== 'undefined' && BSFA_AudioBus.stopAllYoutube) {
+      BSFA_AudioBus.stopAllYoutube();
+    }
+    const lang = isKoLang() ? 'km' : 'em';
+    if (typeof window.bsfaReadAloudCustomText === 'function') {
+      const ok = window.bsfaReadAloudCustomText(text, {
+        lang,
+        onStateChange: (playing) => setWorshipListenBtnState(playing)
+      });
+      if (!ok) setWorshipListenBtnState(false);
+      return;
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function') {
+      try {
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(text);
+        utt.lang = lang === 'km' ? 'ko-KR' : 'en-US';
+        utt.onend = () => setWorshipListenBtnState(false);
+        utt.onerror = () => setWorshipListenBtnState(false);
+        setWorshipListenBtnState(true);
+        window.speechSynthesis.speak(utt);
+        return;
+      } catch (_) {}
+    }
+    setWorshipListenBtnState(false);
+    if (typeof showToast === 'function') {
+      showToast(lang === 'km' ? '이 기기에서는 음성 읽기가 지원되지 않습니다' : 'Read-aloud is not supported on this device');
+    }
+  }
+
+  window.addEventListener('bsfa:tts-start', (e) => {
+    const src = e && e.detail && e.detail.source;
+    if (src !== 'custom' && wpAudioActive) {
+      setWorshipListenBtnState(false);
+    }
+  });
+
   function openWorshipMode() {
     const modal = document.getElementById('bsfa-worship-modal');
     if (!modal || typeof state === 'undefined' || !state.currentStudy) return;
@@ -1420,6 +1504,7 @@
     wpState.step = 0;
     wpState.leaderVisible = false;
     wpState.lordsPrayerOpen = false;
+    setWorshipListenBtnState(false);
     if (wasHidden) {
       wpState.savedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
       document.documentElement.classList.add('worship-mode-open');
@@ -1439,6 +1524,7 @@
   function closeWorshipMode(fromPopstate) {
     const modal = document.getElementById('bsfa-worship-modal');
     if (!modal || modal.classList.contains('hidden')) return;
+    stopWorshipReadAloud();
     BSFA_AudioBus.stopAllYoutube();
     inlineYtState.worshipOpenId = null;
     modal.classList.add('hidden');
@@ -1493,6 +1579,11 @@
     // Worship Presenter events
     document.getElementById('btn-worship-mode')?.addEventListener('click', openWorshipMode);
     document.getElementById('bsfa-wp-close')?.addEventListener('click', () => closeWorshipMode(false));
+    document.getElementById('bsfa-wp-listen-btn')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleWorshipReadAloud();
+    });
     document.getElementById('bsfa-wp-bigtext-btn')?.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -1502,17 +1593,20 @@
     });
     document.querySelectorAll('[data-wp-step]').forEach(btn => {
       btn.addEventListener('click', () => {
+        stopWorshipReadAloud();
         wpState.step = Number(btn.dataset.wpStep) || 0;
         renderWorshipStep();
       });
     });
     document.getElementById('bsfa-wp-prev')?.addEventListener('click', () => {
       if (wpState.step > 0) {
+        stopWorshipReadAloud();
         wpState.step -= 1;
         renderWorshipStep();
       }
     });
     document.getElementById('bsfa-wp-next')?.addEventListener('click', () => {
+      stopWorshipReadAloud();
       if (wpState.step < 3) {
         wpState.step += 1;
         renderWorshipStep();
@@ -1520,6 +1614,41 @@
         closeWorshipMode();
       }
     });
+
+    // v0.1.13 Horizontal touch swipe across Family Worship steps 0..3
+    const wpBodyEl = document.getElementById('bsfa-wp-body');
+    if (wpBodyEl) {
+      let wpTouchStartX = 0;
+      let wpTouchStartY = 0;
+      let wpTouchIgnored = false;
+      wpBodyEl.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1) { wpTouchIgnored = true; return; }
+        const tgt = e.target;
+        if (tgt && tgt.closest && tgt.closest('input, textarea, select, [role="slider"], iframe, .bsfa-yt-inline-wrap')) {
+          wpTouchIgnored = true;
+          return;
+        }
+        wpTouchIgnored = false;
+        wpTouchStartX = e.touches[0].clientX;
+        wpTouchStartY = e.touches[0].clientY;
+      }, { passive: true });
+      wpBodyEl.addEventListener('touchend', (e) => {
+        if (wpTouchIgnored || !e.changedTouches || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - wpTouchStartX;
+        const dy = e.changedTouches[0].clientY - wpTouchStartY;
+        if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          if (dx < 0 && wpState.step < 3) {
+            stopWorshipReadAloud();
+            wpState.step += 1;
+            renderWorshipStep();
+          } else if (dx > 0 && wpState.step > 0) {
+            stopWorshipReadAloud();
+            wpState.step -= 1;
+            renderWorshipStep();
+          }
+        }
+      }, { passive: true });
+    }
 
     // Global Keyboard Shortcuts (Cmd/Ctrl+K, Esc, Left/Right in Worship Mode)
     document.addEventListener('keydown', (e) => {
@@ -1548,9 +1677,9 @@
           e.preventDefault();
           closeWorshipMode();
         } else if (e.key === 'ArrowLeft' && document.activeElement?.tagName !== 'INPUT') {
-          if (wpState.step > 0) { wpState.step -= 1; renderWorshipStep(); }
+          if (wpState.step > 0) { stopWorshipReadAloud(); wpState.step -= 1; renderWorshipStep(); }
         } else if (e.key === 'ArrowRight' && document.activeElement?.tagName !== 'INPUT') {
-          if (wpState.step < 3) { wpState.step += 1; renderWorshipStep(); }
+          if (wpState.step < 3) { stopWorshipReadAloud(); wpState.step += 1; renderWorshipStep(); }
         }
       }
     });
@@ -1558,6 +1687,7 @@
     window.addEventListener('bsfa:langchange', () => {
       syncGlobalSearchLang();
       syncWorshipTriggerLabel();
+      setWorshipListenBtnState(wpAudioActive);
       if (typeof state !== 'undefined' && state.currentStudy) {
         syncStudyHymn(state.currentStudy);
         const wpModal = document.getElementById('bsfa-worship-modal');

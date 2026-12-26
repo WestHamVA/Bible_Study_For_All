@@ -761,49 +761,11 @@
       if (typeof syncQtFloatBubble === 'function') syncQtFloatBubble();
     }
 
-    function syncQtListenBtn(playing) {
-      const btn = document.getElementById('bsfa-qt-listen-btn');
-      if (!btn) return;
-      const isKo = state.lang === 'km';
-      const isOn = Boolean(playing);
-      btn.classList.toggle('is-playing', isOn);
-      btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
-      btn.textContent = isOn ? (isKo ? '⏹ 멈춤' : '⏹ Stop') : (isKo ? '🔊 듣기' : '🔊 Listen');
-    }
-
-    function stopQtReadAloud() {
-      if (typeof window.bsfaStopCustomReadAloud === 'function') {
-        try { window.bsfaStopCustomReadAloud(); } catch (_) {}
-      }
-      syncQtListenBtn(false);
-    }
-
-    function collectActiveQtReadAloudText() {
-      const parts = [];
-      const sess = state.qtSession;
-      if (sess && sess.refLabel) parts.push(String(sess.refLabel).trim());
-      const body = document.getElementById('reader-body');
-      if (body) {
-        const clone = body.cloneNode(true);
-        clone.querySelectorAll('button, script, style, .hidden, [hidden], #leader-inner, .qt-stepper-bar, .q-bible-chip, .q-answer-chip').forEach((el) => {
-          try { el.remove(); } catch (_) {}
-        });
-        const bodyText = String(clone.textContent || '').replace(/\s+/g, ' ').trim();
-        if (bodyText) parts.push(bodyText);
-      }
-      if (parts.length <= 1 && sess) {
-        const t = state.lang === 'km' ? (sess.titleKo || sess.titleEn) : (sess.titleEn || sess.titleKo);
-        if (t) parts.push(String(t).trim());
-      }
-      return parts.filter(Boolean).join('. ').trim();
-    }
-
     function renderQtStepperBar(study) {
       const bar = document.getElementById('qt-stepper-bar');
       if (!bar) return;
       const sess = state.qtSession;
       if (!sess || !study || !sess.parts || !sess.parts.length) {
-        stopQtReadAloud();
         bar.classList.add('hidden');
         bar.innerHTML = '';
         bar.onclick = null;
@@ -830,7 +792,6 @@
           <div class="qt-plan-parts-row" style="margin-top:0;align-items:center;">
             <span class="qt-unified-badge">✦ ${escapeHtml(isKo ? `통합 Q.T. (${sess.parts.length}개 공과)` : `Unified Q.T. (${sess.parts.length} guides)`)}</span>
             <button type="button" class="qt-part-chip active" data-qt-open-bible="1">📖 ${escapeHtml(isKo ? `오늘 본문 (${sess.refLabel})` : `Read Passage (${sess.refLabel})`)}</button>
-            <button type="button" class="qt-part-chip qt-listen-chip" id="bsfa-qt-listen-btn" data-qt-listen="1" aria-pressed="false">${isKo ? '🔊 듣기' : '🔊 Listen'}</button>
             <button type="button" class="qt-part-chip qt-done-chip ${isDailyQtDoneToday(sess.plan || 'living_life', sess.date || getDailyQtDateKey()) ? 'is-done' : ''}" data-qt-complete="1">${isDailyQtDoneToday(sess.plan || 'living_life', sess.date || getDailyQtDateKey()) ? (isKo ? '✓ 완료됨' : '✓ Done') : (isKo ? '○ 완료 표시' : '○ Mark Done')}</button>
             <button type="button" class="qt-part-chip qt-share-chip" data-qt-share="1">↗ ${escapeHtml(isKo ? '공유' : 'Share')}</button>
           </div>
@@ -842,54 +803,16 @@
                 ${escapeHtml(formatQtPartLabel(p, state.lang))}
               </button>
             `).join('')}
-            <button type="button" class="qt-part-chip qt-listen-chip" id="bsfa-qt-listen-btn" data-qt-listen="1" aria-pressed="false">${isKo ? '🔊 듣기' : '🔊 Listen'}</button>
             <button type="button" class="qt-part-chip qt-done-chip ${isDailyQtDoneToday(sess.plan || 'living_life', sess.date || getDailyQtDateKey()) ? 'is-done' : ''}" data-qt-complete="1">${isDailyQtDoneToday(sess.plan || 'living_life', sess.date || getDailyQtDateKey()) ? (isKo ? '✓ 완료됨' : '✓ Done') : (isKo ? '○ 완료 표시' : '○ Mark Done')}</button>
             <button type="button" class="qt-part-chip qt-share-chip" data-qt-share="1">↗ ${escapeHtml(isKo ? '공유' : 'Share')}</button>
           </div>
         </div>` : '')}
       `;
       bar.onclick = async (e) => {
-        const listenQtBtn = e.target.closest('[data-qt-listen]');
-        if (listenQtBtn) {
-          e.preventDefault();
-          e.stopPropagation();
-          const isPlaying = listenQtBtn.getAttribute('aria-pressed') === 'true';
-          if (isPlaying) {
-            stopQtReadAloud();
-            return;
-          }
-          const txt = collectActiveQtReadAloudText();
-          if (!txt) return;
-          if (typeof window.bsfaReadAloudCustomText === 'function') {
-            window.bsfaReadAloudCustomText(txt, {
-              lang: state.lang === 'em' ? 'em' : 'km',
-              onStateChange: (active) => syncQtListenBtn(active)
-            });
-          } else if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
-            try {
-              window.speechSynthesis.cancel();
-              const utt = new SpeechSynthesisUtterance(txt.slice(0, 600));
-              utt.lang = state.lang === 'em' ? 'en-US' : 'ko-KR';
-              syncQtListenBtn(true);
-              utt.onend = () => syncQtListenBtn(false);
-              utt.onerror = () => syncQtListenBtn(false);
-              window.speechSynthesis.speak(utt);
-            } catch (_) {
-              syncQtListenBtn(false);
-            }
-          } else {
-            syncQtListenBtn(false);
-            if (typeof showToast === 'function') {
-              showToast(state.lang === 'km' ? '이 기기에서는 음성 읽기가 지원되지 않습니다' : 'Read-aloud is not supported on this device');
-            }
-          }
-          return;
-        }
         const switchBtn = e.target.closest('[data-qt-switch-plan]');
         if (switchBtn) {
           e.preventDefault();
-          stopQtReadAloud();
-          const nextPlan = switchBtn.dataset.qtSwitchPlan;
+            const nextPlan = switchBtn.dataset.qtSwitchPlan;
           if (!nextPlan || (state.qtSession && state.qtSession.plan === nextPlan)) return;
           if (typeof flushAnyOpenNoteInputs === 'function') flushAnyOpenNoteInputs();
           state.activeQtPlan = nextPlan;
@@ -930,7 +853,6 @@
         const stepBtn = e.target.closest('[data-qt-step]');
         if (!stepBtn) return;
         e.preventDefault();
-        stopQtReadAloud();
         const targetIdx = Number(stepBtn.dataset.qtStep);
         if (Number.isNaN(targetIdx) || !state.qtSession) return;
         if (typeof flushAnyOpenNoteInputs === 'function') flushAnyOpenNoteInputs();
