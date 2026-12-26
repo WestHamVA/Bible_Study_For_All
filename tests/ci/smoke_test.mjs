@@ -162,7 +162,7 @@ const MOCK_MAEIL_BIBLE = {
   entries: MOCK_LIVING_LIFE.entries
 };
 
-const MOCK_RELEASE = { version: "0.1.10", userFacing: false };
+const MOCK_RELEASE = { version: "0.1.11", userFacing: false };
 
 const MOCK_BIBLE_KM = {
   bookOrder: 1,
@@ -263,6 +263,10 @@ async function runMobileInteractiveJourneys(page) {
   // Journey 1: Unified Multi-Study Q.T. Flow (Today -> Unified Q.T. Reader)
   await page.click("#bsfa-qt-start-btn");
   await page.waitForTimeout(800);
+  const rtDoneVisible = await page.isVisible("#bsfa-rt-done-btn");
+  assert(rtDoneVisible, "J1: Missing always-visible topbar completion pill (#bsfa-rt-done-btn)");
+  const qtDoneVisible = await page.isVisible("#qt-stepper-bar [data-qt-complete='1']");
+  assert(qtDoneVisible, "J1: Missing Q.T. header completion pill ([data-qt-complete='1'])");
   const qtShareVisible = await page.isVisible("#qt-stepper-bar [data-qt-share='1']");
   assert(qtShareVisible, "J7a: Missing 1-tap Share button in Q.T. Reader action bar");
 
@@ -301,6 +305,8 @@ async function runMobileInteractiveJourneys(page) {
   if (wpBtn && (await wpBtn.isVisible())) {
     await wpBtn.click();
     await page.waitForTimeout(350);
+    const wpLocked = await page.evaluate(() => document.body.classList.contains("worship-mode-open") && document.body.style.position === "fixed");
+    assert(wpLocked, "J2: Opening Family Worship did not lock background body scroll for iPad");
     const wpPrayerPills = await page.$$eval("#bsfa-worship-modal [data-wp-prayer-opt]", els => els.length);
     assert(wpPrayerPills === 2, `J2: Family Worship Step 1 expected 2 prayer pills, got ${wpPrayerPills}`);
     await page.click("#bsfa-wp-next");
@@ -311,6 +317,20 @@ async function runMobileInteractiveJourneys(page) {
     assert(wpNarrPills === 2, `J2: Family Worship Step 3 expected 2 narrative pills, got ${wpNarrPills}`);
     await page.click("#bsfa-wp-close");
     await page.waitForTimeout(200);
+    const wpUnlocked = await page.evaluate(() => !document.body.classList.contains("worship-mode-open") && document.body.style.position === "");
+    assert(wpUnlocked, "J2: Closing Family Worship did not release background body scroll lock");
+  }
+
+  // P2 #3a: Verify in-study Feedback trigger (#btn-report-footer) opens #report-modal
+  const reportBtnVisible = await page.isVisible("#btn-report-footer");
+  assert(reportBtnVisible, "J1: Missing in-study Feedback button (#btn-report-footer)");
+  if (reportBtnVisible) {
+    await page.click("#btn-report-footer");
+    await page.waitForTimeout(250);
+    const reportOpen = await page.evaluate(() => !document.getElementById("report-modal")?.classList.contains("hidden"));
+    assert(reportOpen, "J1: Clicking #btn-report-footer did not open #report-modal");
+    await page.click("#btn-close-report");
+    await page.waitForTimeout(150);
   }
 
   // Journey 3: Bible Drawer NKRV + Mandatory (재)대한성서공회 Copyright Footer
@@ -343,6 +363,13 @@ async function runMobileInteractiveJourneys(page) {
   }));
   assert(j4After.notesClosed, "J4: Back button did not close Notes drawer");
   assert(j4After.activeTab === "journal", `J4: Back button jumped away from journal to "${j4After.activeTab}"`);
+  const emptyNoteCount = await page.evaluate(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem("bsfa_notes_v2") || '{"notes":[]}');
+      return (raw.notes || []).length;
+    } catch (_) { return -1; }
+  });
+  assert(emptyNoteCount === 0, `J4: Opening & closing Notes without typing leaked ${emptyNoteCount} empty draft(s)`);
 
   // Journey 5: Progress Modal Book Click -> Switches to Study Tab
   await page.click("#bsfa-journal-prog-card");

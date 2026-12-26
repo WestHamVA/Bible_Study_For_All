@@ -1380,8 +1380,17 @@
     wpState.step = 0;
     wpState.leaderVisible = false;
     wpState.lordsPrayerOpen = false;
+    if (wasHidden) {
+      wpState.savedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+      document.documentElement.classList.add('worship-mode-open');
+      document.body.classList.add('worship-mode-open');
+      document.body.style.position = 'fixed';
+      document.body.style.top = `-${wpState.savedScrollY}px`;
+      document.body.style.left = '0';
+      document.body.style.right = '0';
+      document.body.style.width = '100%';
+    }
     modal.classList.remove('hidden');
-    document.body.classList.add('worship-mode-open');
     if (wasHidden && typeof window.bsfaPushOverlay === 'function') window.bsfaPushOverlay('worship');
     renderWorshipStep();
   }
@@ -1392,7 +1401,16 @@
     BSFA_AudioBus.stopAllYoutube();
     inlineYtState.worshipOpenId = null;
     modal.classList.add('hidden');
+    document.documentElement.classList.remove('worship-mode-open');
     document.body.classList.remove('worship-mode-open');
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.left = '';
+    document.body.style.right = '';
+    document.body.style.width = '';
+    if (typeof wpState.savedScrollY === 'number') {
+      window.scrollTo(0, wpState.savedScrollY);
+    }
     if (typeof window.bsfaPopOverlayIfTop === 'function') window.bsfaPopOverlayIfTop('worship', fromPopstate);
   }
   window.closeWorshipMode = closeWorshipMode;

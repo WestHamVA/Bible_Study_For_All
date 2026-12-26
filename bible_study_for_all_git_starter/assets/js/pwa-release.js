@@ -157,6 +157,7 @@
         });
         setTxt('lbl-dock-leader', isKo ? '리더' : 'Leader');
         setTxt('lbl-dock-report', isKo ? '피드백' : 'Feedback');
+        setTxt('btn-report-footer', isKo ? '⚑ 오타 · 피드백 제보' : '⚑ Report Typo / Feedback');
         setTxt('lbl-dock-share', isKo ? '공유' : 'Share');
         setTxt('lbl-dock-print', isKo ? '인쇄' : 'Print');
         setTxt('lbl-dock-prev', isKo ? '이전 본문' : 'Previous');

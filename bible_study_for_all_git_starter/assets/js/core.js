@@ -2077,12 +2077,47 @@
       applyThemeAndFont();
       updateDockState();
     };
+    function legacyCopyToClipboard(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = String(text || '');
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return !!ok;
+      } catch (_) {
+        return false;
+      }
+    }
+    window.bsfaLegacyCopyText = legacyCopyToClipboard;
     document.getElementById('dock-share').onclick = async () => {
       const url = window.location.href;
+      const shareTitle = state.currentStudy?.label || 'Bible Study For All';
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: shareTitle, url });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
       try {
-        if (navigator.share) await navigator.share({ title: state.currentStudy?.label || 'Bible Study For All', url });
-        else { await navigator.clipboard.writeText(url); showToast(UI_TEXT[state.lang].copied); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(url);
+          showToast(UI_TEXT[state.lang].copied);
+          return;
+        }
       } catch (_) {}
+      if (legacyCopyToClipboard(url)) {
+        showToast(UI_TEXT[state.lang].copied);
+      } else {
+        showToast(state.lang === 'km' ? '링크 복사에 실패했습니다.' : 'Could not copy link.');
+      }
     };
     document.getElementById('dock-print').onclick = () => window.print();
 

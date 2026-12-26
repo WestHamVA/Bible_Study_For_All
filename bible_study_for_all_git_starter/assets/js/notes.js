@@ -279,16 +279,25 @@
       return isKo ? `${hrs}시간 후 영구 삭제` : `${hrs}h left`;
     }
 
+    function isUntouchedBlankTemplate(rawText) {
+      const s = String(rawText || '').trim();
+      if (!s) return true;
+      // Strip auto-generated Q.T. / Study template headers to detect zero user-entered text
+      const stripped = s
+        .replace(/^📅\s*(?:날짜|Date)\s*:.*$/gm, '')
+        .replace(/^📖\s*(?:본문|Passage)\s*:.*$/gm, '')
+        .replace(/^✨\s*(?:와닿은\s*말씀|Key\s*Verse\s*&\s*Reflection)\s*:?\s*$/gm, '')
+        .replace(/^📝\s*(?:핵심\s*정리\s*\/\s*배운\s*점|Key\s*Takeaways)\s*:?\s*$/gm, '')
+        .replace(/^🙏\s*(?:적용\s*및\s*기도|삶에\s*적용하기|Application(?:\s*&\s*Prayer)?)\s*:?\s*$/gm, '')
+        .trim();
+      return !stripped;
+    }
+    window.bsfaIsEmptyNoteText = isUntouchedBlankTemplate;
+
     function cleanupEmptyGhostPersonalNotes() {
       const v2 = loadNotesV2();
       const before = v2.notes.length;
-      v2.notes = v2.notes.filter(n => {
-        if (n.type === 'general' && !(n.text || '').trim()) {
-          const t = (n.title || '').trim();
-          if (!t || /^개인 노트(?:\s*#\d+)?$/.test(t) || /^Personal Note(?:\s*#\d+)?$/i.test(t)) return false;
-        }
-        return true;
-      });
+      v2.notes = v2.notes.filter(n => !isUntouchedBlankTemplate(n.text));
       if (v2.notes.length !== before) saveNotesV2(v2);
     }
 
@@ -573,6 +582,7 @@
       }
       document.getElementById('aa-popover')?.classList.remove('open');
       document.getElementById('more-popover')?.classList.remove('open');
+      cleanupEmptyGhostPersonalNotes();
       loadNotesTrash();
       const bd = document.getElementById('notes-drawer-backdrop');
       if (!bd) return;
@@ -1129,8 +1139,8 @@
         updateCharCount();
         const trimmedTitle = titleInputEl.value.trim()
           || (note.type === 'general' ? (isKo ? '개인 노트' : 'Personal Note') : (note.title || note.date || (isKo ? '노트' : 'Note')));
-        // Don't create ghost empty drafts on passive blur unless user explicitly clicked Save or typed text
-        if (!explicitSave && notesState.draftNote && notesState.draftNote.id === note.id && !ta.value.trim()) {
+        // Never persist empty or untouched template drafts into bsfa_notes_v2
+        if (isUntouchedBlankTemplate(ta.value)) {
           return false;
         }
         const payload = {
@@ -1183,7 +1193,7 @@
       saveBtn.style.cssText = 'padding:8px 16px;font-size:0.84rem;font-weight:800;background:#2E7D5B;color:#fff;border:none;border-radius:10px;cursor:pointer;';
       saveBtn.textContent = isKo ? '✓ 저장' : '✓ Save';
       saveBtn.addEventListener('click', () => {
-        if (!ta.value.trim() && !titleInputEl.value.trim()) {
+        if (isUntouchedBlankTemplate(ta.value)) {
           showToast(isKo ? '내용을 먼저 입력해 주세요.' : 'Please write something first.');
           ta.focus();
           return;
@@ -1733,12 +1743,12 @@
             return;
           }
 
+          cleanupEmptyGhostPersonalNotes();
           const curV2 = loadNotesV2();
           const entries = curV2.notes
             .filter(n => {
               if (notesState.allFilter !== 'all' && n.type !== notesState.allFilter) return false;
-              if (n.type === 'qt') return !!((n.text || '').trim() || n.completedAt);
-              return !!((n.text || '').trim() || (n.title || '').trim());
+              return !isUntouchedBlankTemplate(n.text);
             })
             .sort((a, b) => String(b.updatedAt || b.date || '').localeCompare(String(a.updatedAt || a.date || '')));
 

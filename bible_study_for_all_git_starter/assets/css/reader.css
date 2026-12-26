@@ -1207,3 +1207,67 @@ body.bsfa-v1-shell.bsfa-in-reader .bsfa-norm-label {
   padding: 6px;
   cursor: pointer;
 }
+
+/* === v0.1.11 Unmistakable Topbar & Stepper Completion Controls === */
+.bsfa-rt-done-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1.5px solid var(--v1-accent, #8b5e3c);
+  background: rgba(139, 94, 60, 0.08);
+  color: var(--v1-accent, #8b5e3c);
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease, transform 120ms ease;
+}
+.bsfa-rt-done-btn:active { transform: scale(0.96); }
+.bsfa-rt-done-btn.is-done {
+  background: #15803d;
+  border-color: #15803d;
+  color: #ffffff;
+}
+html[data-theme="dark"] .bsfa-rt-done-btn {
+  border-color: #d6a46d;
+  background: rgba(214, 164, 109, 0.14);
+  color: #f0c99a;
+}
+html[data-theme="dark"] .bsfa-rt-done-btn.is-done {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
+}
+.qt-part-chip.qt-done-chip {
+  border: 1.5px solid var(--v1-accent, #8b5e3c);
+  background: rgba(139, 94, 60, 0.08);
+  color: var(--v1-accent, #8b5e3c);
+  font-weight: 700;
+}
+.qt-part-chip.qt-done-chip.is-done {
+  background: #15803d;
+  border-color: #15803d;
+  color: #ffffff;
+}
+html[data-theme="dark"] .qt-part-chip.qt-done-chip.is-done {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
+}
+body.bsfa-v1-shell.bsfa-in-reader .study-complete-pill {
+  border: 1.5px solid var(--v1-accent, #8b5e3c);
+  background: rgba(139, 94, 60, 0.09);
+  color: var(--v1-accent, #8b5e3c);
+  font-weight: 700;
+  padding: 9px 16px;
+}
+body.bsfa-v1-shell.bsfa-in-reader .study-complete-inline.is-done .study-complete-pill {
+  background: #15803d;
+  border-color: #15803d;
+  color: #ffffff;
+}

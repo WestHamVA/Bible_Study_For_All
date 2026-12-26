@@ -1014,18 +1014,18 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '0.1.10',
-          titleKo: 'v0.1.10 업데이트 — 원탭 공유 · 클라우드 상태 · 오프라인 안정화',
-          titleEn: 'v0.1.10 Update — 1-Tap Share, Sync Status & Offline Polish',
+          version: '0.1.11',
+          titleKo: 'v0.1.11 업데이트 — 상단 원탭 완료 표시',
+          titleEn: 'v0.1.11 Update — Topbar 1-Tap Completion Toggle',
           highlightsKo: [
-            'Q.T. 화면과 묵상 노트 카드마다 원탭 공유(↗ 공유) 버튼을 추가했습니다.',
-            '기록 탭 상단에 실시간 클라우드 동기화 상태 배지를 표시합니다.',
-            '오프라인 배너, 미저장 장 오프라인 안내, 기기 음성 전환 알림을 추가했습니다.'
+            '읽기 화면 상단 바에 원탭 완료 표시(○ 완료 / ✓ 완료됨)를 추가했습니다.',
+            'iPad 가정예배 좌우 여백 드래그 시 배경이 밀리던 현상을 수정했습니다.',
+            '공유 클립보드 폴백, 읽기 화면 하단 피드백 제보 버튼, 빈 노트 자동 정리를 적용했습니다.'
           ],
           highlightsEn: [
-            'Added 1-tap Share buttons to the Q.T. Reader and every Journal note card.',
-            'Added a live Cloud Sync status pill in the Journal header.',
-            'Polished offline resilience with an offline banner, uncached-chapter notice, and device-voice fallback toast.'
+            'Added an always-visible topbar completion toggle (○ Done / ✓ Done) for Q.T. and Study modes.',
+            'Fixed iPad Family Worship side-margin drag scrolling the background page.',
+            'Hardened iPad/WebKit Share fallback, added in-study Feedback, and pruned empty draft notes.'
           ],
           notesKo: [],
           notesEn: []
@@ -1035,7 +1035,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        const cleanVer = String(rel.version || '0.1.10').replace(/^v/i, '');
+        const cleanVer = String(rel.version || '0.1.11').replace(/^v/i, '');
         if (verEl) verEl.textContent = 'v' + cleanVer;
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
@@ -2181,6 +2181,12 @@
           if (dockIco) dockIco.textContent = done ? '✓' : '○';
           if (dockLbl) dockLbl.textContent = done ? (isKo ? '완료됨' : 'Done') : (isKo ? '완료' : 'Mark');
         }
+        const rtDoneBtn = document.getElementById('bsfa-rt-done-btn');
+        if (rtDoneBtn) {
+          rtDoneBtn.classList.remove('hidden');
+          rtDoneBtn.classList.toggle('is-done', done);
+          rtDoneBtn.textContent = done ? (isKo ? '✓ 완료됨' : '✓ Done') : (isKo ? '○ 완료' : '○ Done');
+        }
       }
 
       function handleToggleStudyCompleteClick() {
@@ -2195,6 +2201,13 @@
       }
       document.getElementById('btn-toggle-study-complete')?.addEventListener('click', handleToggleStudyCompleteClick);
       document.getElementById('dock-complete')?.addEventListener('click', handleToggleStudyCompleteClick);
+      document.getElementById('bsfa-rt-done-btn')?.addEventListener('click', () => {
+        if (state.qtSession) {
+          document.getElementById('btn-finish-qt')?.click();
+        } else {
+          handleToggleStudyCompleteClick();
+        }
+      });
 
       function renderProgressModal() {
         const isKo = state.lang === 'km';
