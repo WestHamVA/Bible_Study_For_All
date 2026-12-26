@@ -80,7 +80,7 @@
       moreNoti: '매일 Q.T. 알림',
       moreGroupApp: '앱 및 지원',
       moreTips: '앱 사용 가이드 (TIPS)',
-      moreUpdates: '업데이트 소식 (v0.1.13)',
+      moreUpdates: '업데이트 소식 (v0.2.0)',
       moreAbout: '앱 소개 및 주석 출처',
       moreFeedback: '피드백 보내기',
       moreInstall: '앱 설치 가이드',
@@ -154,7 +154,7 @@
       moreNoti: 'Daily Notifications',
       moreGroupApp: 'App & Support',
       moreTips: 'Tips Guide',
-      moreUpdates: "What's New (v0.1.13)",
+      moreUpdates: "What's New (v0.2.0)",
       moreAbout: 'About & Sources',
       moreFeedback: 'Send Feedback',
       moreInstall: 'Install App Guide',
@@ -400,11 +400,16 @@
     }
   }
 
+  const _tabScrollY = { today: 0, study: 0, journal: 0, more: 0 };
+
   function setTab(tab, opts) {
     const fromPopState = Boolean(opts && opts.fromPopState);
     const silentHistory = Boolean(opts && opts.silentHistory);
     const prevTab = activeTab;
     const next = VALID_TABS.includes(tab) ? tab : 'today';
+    if (prevTab && prevTab !== next && !document.body.classList.contains('bsfa-in-reader')) {
+      _tabScrollY[prevTab] = window.scrollY || window.pageYOffset || 0;
+    }
     activeTab = next;
     document.body.setAttribute('data-v1-tab', next);
 
@@ -440,15 +445,28 @@
     });
 
     document.querySelectorAll('.bsfa-v1-screen').forEach((el) => {
-      el.classList.remove('is-active');
+      el.classList.remove('is-active', 'bsfa-tab-enter');
     });
-    if (next === 'today') document.getElementById('bsfa-v1-today')?.classList.add('is-active');
-    if (next === 'study') document.getElementById('bsfa-v1-study-bar')?.classList.add('is-active');
-    if (next === 'journal') document.getElementById('bsfa-v1-journal')?.classList.add('is-active');
-    if (next === 'more') document.getElementById('bsfa-v1-more')?.classList.add('is-active');
+    const nextScreenId = next === 'today' ? 'bsfa-v1-today'
+      : next === 'study' ? 'bsfa-v1-study-bar'
+      : next === 'journal' ? 'bsfa-v1-journal'
+      : next === 'more' ? 'bsfa-v1-more' : '';
+    const nextScreenEl = nextScreenId ? document.getElementById(nextScreenId) : null;
+    if (nextScreenEl) {
+      nextScreenEl.classList.add('is-active');
+      if (prevTab !== next) {
+        void nextScreenEl.offsetWidth;
+        nextScreenEl.classList.add('bsfa-tab-enter');
+      }
+    }
 
     renderAll();
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (prevTab !== next && !wasInReader) {
+      const savedY = Number(_tabScrollY[next] || 0);
+      requestAnimationFrame(() => window.scrollTo({ top: savedY, behavior: 'auto' }));
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
   }
 
   function formatModeLabel(mode, lang) {
@@ -586,11 +604,16 @@
 
     const badge = document.getElementById('bsfa-qt-badge');
     if (badge) {
+      const ico = (name, fb) => (window.BSFAIcons && typeof window.BSFAIcons.svg === 'function')
+        ? (window.BSFAIcons.svg(name) || fb)
+        : fb;
       if (counts.qtDoneToday) {
-        badge.textContent = counts.streak > 1 ? `✓ ${t.qtDoneBadge} · ${counts.streak}${t.streakSuffix}` : `✓ ${t.qtDoneBadge}`;
+        badge.innerHTML = counts.streak > 1
+          ? `${ico('check', '✓')} ${t.qtDoneBadge} · <span class="bsfa-num">${counts.streak}</span>${t.streakSuffix}`
+          : `${ico('check', '✓')} ${t.qtDoneBadge}`;
         badge.classList.remove('hidden');
       } else if (counts.streak > 0) {
-        badge.textContent = `🔥 ${counts.streak}${t.streakSuffix}`;
+        badge.innerHTML = `${ico('flame', '🔥')} <span class="bsfa-num">${counts.streak}</span>${t.streakSuffix}`;
         badge.classList.remove('hidden');
       } else {
         badge.classList.add('hidden');
@@ -740,8 +763,10 @@
 
   function setLang(target) {
     if (target !== 'km' && target !== 'em') return;
+    document.documentElement.dataset.lang = (target === 'em' ? 'em' : 'km');
     if (typeof switchLanguageInstant === 'function') {
       switchLanguageInstant(target);
+      document.documentElement.dataset.lang = (target === 'em' ? 'em' : 'km');
     } else {
       try { localStorage.setItem('bsfa_lang', target); } catch (_) {}
       document.documentElement.setAttribute('data-lang', target);
@@ -1430,7 +1455,7 @@
     if (!el || !body) return;
 
     const isKo = getLang() === 'km';
-    setText('bsfa-ag-badge', 'GUIDE · v0.1.13');
+    setText('bsfa-ag-badge', 'GUIDE · v0.2.0');
     setText('bsfa-ag-title', isKo ? '앱 사용 가이드' : 'App Guide');
     setText('bsfa-ag-sub', isKo ? '1분 만에 핵심 기능을 익히고 바로 사용해 보세요.' : 'Explore key features and jump straight in.');
     setText('bsfa-ag-done-btn', isKo ? '확인' : 'Got it');
@@ -1668,6 +1693,33 @@
 
     const notes = collectNonEmptyNotesV2();
 
+    // Compact single-row summary strip (Calm Subtraction)
+    let stripEl = document.getElementById('bsfa-journal-stats-strip');
+    const jfeedEl = listEl.closest ? listEl.closest('.bsfa-jfeed') : null;
+    if (!stripEl && jfeedEl && jfeedEl.parentNode) {
+      stripEl = document.createElement('div');
+      stripEl.id = 'bsfa-journal-stats-strip';
+      stripEl.className = 'bsfa-journal-stats-strip';
+      jfeedEl.parentNode.insertBefore(stripEl, jfeedEl);
+    }
+    if (stripEl) {
+      const counts = (typeof computeCounts === 'function') ? computeCounts() : { streak: 0, notes: notes.length, qtDone: 0 };
+      const streakN = Number(counts.streak || 0);
+      const notesN = Number(notes.length || 0);
+      const qtN = Number(counts.qtDone || 0);
+      stripEl.innerHTML = isKo
+        ? `<span class="bsfa-journal-strip-item"><strong class="bsfa-num">${streakN}</strong>일 연속</span>`
+          + `<span class="bsfa-journal-strip-sep" aria-hidden="true"></span>`
+          + `<span class="bsfa-journal-strip-item"><strong class="bsfa-num">${qtN}</strong>회 Q.T.</span>`
+          + `<span class="bsfa-journal-strip-sep" aria-hidden="true"></span>`
+          + `<span class="bsfa-journal-strip-item"><strong class="bsfa-num">${notesN}</strong>개 노트</span>`
+        : `<span class="bsfa-journal-strip-item"><strong class="bsfa-num">${streakN}</strong>d streak</span>`
+          + `<span class="bsfa-journal-strip-sep" aria-hidden="true"></span>`
+          + `<span class="bsfa-journal-strip-item"><strong class="bsfa-num">${qtN}</strong> Q.T.</span>`
+          + `<span class="bsfa-journal-strip-sep" aria-hidden="true"></span>`
+          + `<span class="bsfa-journal-strip-item"><strong class="bsfa-num">${notesN}</strong> notes</span>`;
+    }
+
     const q = journalFeedQuery.trim().toLowerCase();
     const filtered = notes
       .filter((n) => {
@@ -1897,6 +1949,7 @@
     const resolved = resolveThemeFromPref(getThemePref());
     if (typeof state !== 'undefined' && state) state.theme = resolved;
     document.documentElement.dataset.theme = resolved;
+    document.documentElement.dataset.lang = (getLang() === 'em' ? 'em' : 'km');
     syncMetaThemeColor(resolved);
     bind();
     syncReaderState();

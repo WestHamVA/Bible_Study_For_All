@@ -1,6 +1,7 @@
-const CACHE_NAME = 'bsfa-v0-1-13';
+const CACHE_NAME = 'bsfa-v0-2-0';
 const CORE_ASSETS = [
   './', './index.html', './assets/styles.css', './assets/css/tokens.css', './assets/css/shell.css', './assets/css/reader.css',
+  './assets/js/store.js', './assets/js/icons.js', './assets/js/adapters.js',
   './assets/js/core.js', './assets/js/motion.js', './assets/js/pwa-release.js', './assets/js/qt.js',
   './assets/js/bible.js', './assets/js/notes.js', './assets/js/shell-sync.js',
   './assets/js/audio.js', './assets/js/worship-search.js', './assets/js/boot.js',
@@ -36,6 +37,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.includes('/v1/bible/esv')) return;
   if (url.origin !== self.location.origin) return;
 
+  // Release metadata must always stay fresh (no-store)
   if (url.pathname.endsWith('/data/release.json') || url.pathname.endsWith('release.json')) {
     event.respondWith(
       fetch(req, { cache: 'no-store' }).catch(() => new Response('{}', { status: 503, headers: { 'Content-Type': 'application/json' } }))
@@ -43,15 +45,42 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  const isAppShellOrManifest =
+  // Stale-While-Revalidate for static shell assets (instant warm launch + background refresh)
+  const isStaticShellAsset =
+    url.pathname.includes('/assets/css/') ||
+    url.pathname.includes('/assets/js/') ||
+    url.pathname.endsWith('/assets/styles.css') ||
+    url.pathname.includes('/icons/') ||
+    url.pathname.endsWith('.webmanifest');
+
+  if (isStaticShellAsset) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(req).then((cached) => {
+          const networkPromise = fetch(req)
+            .then((res) => {
+              if (res && res.status === 200) {
+                cache.put(req, res.clone());
+              }
+              return res;
+            })
+            .catch(() => cached);
+          return cached || networkPromise;
+        })
+      )
+    );
+    return;
+  }
+
+  // Network-First with cache fallback for navigations and dynamic manifests/data
+  const isNavOrManifest =
     req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html') ||
-    url.pathname.includes('/assets/') || url.pathname.includes('/data/hymns/') ||
-    url.pathname.endsWith('.css') || url.pathname.endsWith('.js') ||
-    url.pathname.endsWith('.webmanifest') || url.pathname.endsWith('manifest.json') ||
+    url.pathname.includes('/data/hymns/') ||
+    url.pathname.endsWith('manifest.json') ||
     url.pathname.endsWith('manifest_km.json') || url.pathname.endsWith('manifest_em.json') ||
     url.pathname.endsWith('living_life.json') || url.pathname.endsWith('maeil_bible.json');
 
-  if (isAppShellOrManifest) {
+  if (isNavOrManifest) {
     event.respondWith(
       fetch(req, { cache: 'no-cache' })
         .then((res) => {

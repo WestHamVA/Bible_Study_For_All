@@ -23,21 +23,26 @@
     '.qt-plan-tabs',
     '.prog-tabs',
     '.notes-tabs',
-    '.modal-head-lang'
+    '.modal-head-lang',
+    '.bsfa-v1-seg'
   ].join(', ');
 
   var SEG_PILL_CONTAINERS = [
     '.topbar-qt-pill-group',
     '.qt-plan-tabs',
     '.modal-head-lang',
-    '.modal-lang-bar .seg-control'
+    '.modal-lang-bar .seg-control',
+    '.bsfa-v1-seg'
   ];
 
   var MODAL_BACKDROPS = [
     '.v31-modal-backdrop',
     '.qt-float-backdrop',
     '.bible-drawer-backdrop',
-    '.left-drawer-backdrop'
+    '.left-drawer-backdrop',
+    '.bsfa-sheet-backdrop',
+    '.bsfa-worship-backdrop',
+    '.bsfa-guide-backdrop'
   ].join(', ');
 
   var reducedMotionQuery = window.matchMedia
@@ -372,6 +377,7 @@
     docEl.style.setProperty('--bsfa-scroll-progress', '0');
     docEl.style.setProperty('--bsfa-scroll-depth', '0');
     docEl.style.setProperty('--bsfa-scroll-dir', '0');
+    docEl.style.setProperty('--bsfa-kb-offset', '0px');
 
     state.topbarEl = document.getElementById('topbar') || document.querySelector('header.topbar');
     state.lastScrollY = window.scrollY || window.pageYOffset || 0;
@@ -382,6 +388,20 @@
       scheduleScrollUpdate();
       scheduleSegmentedSync();
     }, { passive: true });
+
+    // iOS Safari visualViewport keyboard offset tracker
+    if (window.visualViewport) {
+      var updateKbOffset = function () {
+        var vv = window.visualViewport;
+        if (!vv) return;
+        var rawKb = Math.max(0, Math.round(window.innerHeight - (vv.height + (vv.offsetTop || 0))));
+        // Threshold ignores minor mobile browser toolbar chrome jitter
+        var kbPx = rawKb > 80 ? rawKb : 0;
+        docEl.style.setProperty('--bsfa-kb-offset', kbPx + 'px');
+      };
+      on(window.visualViewport, 'resize', updateKbOffset, { passive: true });
+      on(window.visualViewport, 'scroll', updateKbOffset, { passive: true });
+    }
 
     // Delegate clicks on segmented buttons for zero-latency indicator glide
     on(document, 'click', function (e) {

@@ -1014,19 +1014,21 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '0.1.13',
-          titleKo: 'v0.1.13 업데이트 — 가정예배 듣기·스와이프 · 노트 검색·내보내기 · 읽기 위치 기억',
-          titleEn: 'v0.1.13 Update — Worship Read-Aloud & Swipe, Journal Search & Export, Scroll Resume',
-          highlightsKo: [
-            '가정예배 화면에 🔊 듣기 버튼과 좌우 스와이프 단계 이동을 추가해 온 가족이 더욱 편안하게 예배드릴 수 있습니다.',
-            "노트 화면에 빠른 검색창과 더보기의 '내 노트 백업 (.md)' 원탭 마크다운 내보내기를 추가해 묵상 기록을 쉽게 찾고 보관할 수 있습니다.",
-            '공과 읽기 중 스크롤 위치를 자동 기억해 다시 열 때 이어서 읽을 수 있으며, 즐겨찾기 저장소 호환성을 강화했습니다.'
-          ],
-          highlightsEn: [
-            'Added a Listen button (🔊 / ⏹) and horizontal swipe navigation across steps in Family Worship for effortless hands-free devotion.',
-            'Added quick live search in Journal and a 1-tap Export Notes (.md) backup button in More so your reflections are easy to find and keep.',
-            'Added automatic study scroll-position resume when returning to a passage, plus unified bookmark storage compatibility.'
-          ],
+          version: '0.2.0',
+        titleKo: "v0.2.0 — 프리미엄 읽기와 네이티브 반응성 업그레이드",
+        titleEn: "v0.2.0 — Premium Reading Craft & Native Responsiveness",
+        highlightsKo: [
+          "화면 전환, 세그먼트 탭, 하단 시트에 부드러운 네이티브 모션과 탭별 스크롤 기억을 적용했습니다.",
+          "iOS Safari 입력창 자동 확대 방지, 다이내믹 아일랜드 안전 영역, 키보드 여백 등 모바일 사용성을 전면 다듬었습니다.",
+          "가정예배 듣기 중 잠금화면 미디어 제어와 화면 꺼짐 방지(Wake Lock)를 지원하며, 성경 본문 듣기 시 소제목은 건너뛰고 말씀만 읽어줍니다.",
+          "앱 셸 캐시(Stale-While-Revalidate)와 저장소 용량 보호(BSFA_Store)로 더 빠르게 열리고 묵상 노트를 안전하게 지킵니다."
+        ],
+        highlightsEn: [
+          "Added fluid native sliding-pill controls, smooth sheet exits, monochrome editorial icons, and per-tab scroll memory.",
+          "Hardened iOS Safari ergonomics: zero input auto-zoom, landscape safe-area padding, dynamic viewport height, and keyboard-aware sheets.",
+          "Added lock-screen Media Session controls and screen Wake Lock for Family Worship audio, plus clean scripture-only Bible read-aloud.",
+          "Upgraded app shell caching (Stale-While-Revalidate) and quota-safe storage (BSFA_Store) for faster warm launches and protected notes."
+        ],
           notesKo: [],
           notesEn: []
         };
@@ -1035,7 +1037,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        const cleanVer = String(rel.version || '0.1.13').replace(/^v/i, '');
+        const cleanVer = String(rel.version || '0.2.0').replace(/^v/i, '');
         if (verEl) verEl.textContent = 'v' + cleanVer;
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
@@ -1597,17 +1599,52 @@
         }, 2200);
       }
 
-      // Hook localStorage.setItem cleanly so any note or favorite save auto-syncs without modifying existing callers
+      // Subscribe Cloud Vault sync cleanly to BSFA_Store (and bsfa:store-change), keeping fallback only if BSFA_Store is unavailable
       const _origLocalStorageSetItem = Storage.prototype.setItem.bind(localStorage);
-      try {
-        const origSet = localStorage.setItem.bind(localStorage);
-        localStorage.setItem = function(k, v) {
-          origSet(k, v);
-          if (k === 'bsfa_notes_v2' || k === 'bsfa_bookmarks' || k === 'bsfa_progress_v1' || (typeof k === 'string' && k.startsWith('bsfa_qt_done'))) {
-            scheduleCloudVaultPush();
-          }
-        };
-      } catch (_) {}
+      function isVaultSyncKey(k) {
+        return (
+          k === 'bsfa_notes_v2' ||
+          k === 'bsfa_bookmarks' ||
+          k === 'bsfa_progress_v1' ||
+          (typeof k === 'string' && k.startsWith('bsfa_qt_done'))
+        );
+      }
+      let _lastQuotaToastAt = 0;
+      window.addEventListener('bsfa:storage-quota', (ev) => {
+        const now = Date.now();
+        if (now - _lastQuotaToastAt < 3000) return;
+        _lastQuotaToastAt = now;
+        if (typeof showToast === 'function' && typeof window.showToast !== 'function') {
+          const isKo = state.lang === 'km';
+          const msg = (ev && ev.detail && ev.detail.message) || (isKo
+            ? '저장 공간이 부족합니다. 기존 노트와 북마크는 보호되며, 불필요한 캐시를 정리해 주세요.'
+            : 'Storage is full. Your notes and bookmarks are protected—please clear unused cache.');
+          showToast(msg);
+        }
+      });
+      if (window.BSFA_Store && typeof window.BSFA_Store.subscribe === 'function') {
+        window.BSFA_Store.subscribe(({ key }) => {
+          if (isVaultSyncKey(key)) scheduleCloudVaultPush();
+        });
+        window.addEventListener('bsfa:store-change', (ev) => {
+          const key = ev && ev.detail ? ev.detail.key : '';
+          if (isVaultSyncKey(key)) scheduleCloudVaultPush();
+        });
+      } else {
+        try {
+          window.addEventListener('bsfa:store-change', (ev) => {
+            const key = ev && ev.detail ? ev.detail.key : '';
+            if (isVaultSyncKey(key)) scheduleCloudVaultPush();
+          });
+          const origSet = localStorage.setItem.bind(localStorage);
+          localStorage.setItem = function(k, v) {
+            origSet(k, v);
+            if (isVaultSyncKey(k)) {
+              scheduleCloudVaultPush();
+            }
+          };
+        } catch (_) {}
+      }
 
       function formatSyncTimeAgo(ts, isKo) {
         if (!ts) return isKo ? '동기화 기록 없음' : 'Not synced yet';

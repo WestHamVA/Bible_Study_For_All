@@ -34,6 +34,19 @@ html[data-theme="light"] {
   --v1-topbar-h: 54px;
   --v1-bottom-nav-h: 56px;
   --v1-rail-w: 228px;
+
+  /* Canonical Z-Index Scale (v0.2.0) */
+  --z-base: 1;
+  --z-sticky: 40;
+  --z-nav: 100;
+  --z-banner: 200;
+  --z-sheet: 300;
+  --z-worship: 350;
+  --z-modal: 400;
+  --z-toast: 500;
+
+  /* Dynamic iOS visualViewport keyboard offset */
+  --bsfa-kb-offset: 0px;
 }
 
 html[data-theme="sepia"] {
@@ -109,3 +122,42 @@ html[data-theme="dark"][data-contrast="high"] {
     --v1-success-soft: rgba(94, 184, 133, 0.15);
   }
 }
+
+/* =========================================================================
+   v0.2.0 Language-Aware Optical Typography & Utility Classes
+   ========================================================================= */
+html[data-lang="em"] {
+  --v1-font-serif: 'Newsreader', Georgia, serif;
+}
+html[data-lang="em"] h1,
+html[data-lang="em"] h2,
+html[data-lang="em"] h3,
+html[data-lang="em"] .bsfa-v1-topbar-title,
+html[data-lang="em"] .bsfa-today-title,
+html[data-lang="em"] .bsfa-wp-passage-title {
+  font-optical-sizing: auto;
+  letter-spacing: -0.012em;
+}
+
+html[data-lang="km"] {
+  --v1-font-serif: 'Gowun Batang', 'Noto Serif KR', serif;
+  word-break: keep-all;
+}
+
+.bsfa-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.bsfa-ico {
+  width: 1.05em;
+  height: 1.05em;
+  display: inline-block;
+  vertical-align: -0.18em;
+  flex-shrink: 0;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+

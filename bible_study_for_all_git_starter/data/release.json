@@ -1,17 +1,38 @@
 {
-  "version": "0.1.13",
+  "version": "0.2.0",
   "userFacing": true,
   "updatedAt": "2026-12-26T02:30:00Z",
-  "titleKo": "v0.1.13 업데이트 — 가정예배 듣기·스와이프 · 노트 검색·내보내기 · 읽기 위치 기억",
-  "titleEn": "v0.1.13 Update — Worship Read-Aloud & Swipe, Journal Search & Export, Scroll Resume",
+  "titleKo": "v0.2.0 — 프리미엄 읽기와 네이티브 반응성 업그레이드",
+  "titleEn": "v0.2.0 — Premium Reading Craft & Native Responsiveness",
   "highlightsKo": [
-    "가정예배 화면에 🔊 듣기 버튼과 좌우 스와이프 단계 이동을 추가해 온 가족이 더욱 편안하게 예배드릴 수 있습니다.",
-    "노트 화면에 빠른 검색창과 더보기의 '내 노트 백업 (.md)' 원탭 마크다운 내보내기를 추가해 묵상 기록을 쉽게 찾고 보관할 수 있습니다.",
-    "공과 읽기 중 스크롤 위치를 자동 기억해 다시 열 때 이어서 읽을 수 있으며, 즐겨찾기 저장소 호환성을 강화했습니다."
+    "화면 전환, 세그먼트 탭, 하단 시트에 부드러운 네이티브 모션과 탭별 스크롤 기억을 적용했습니다.",
+    "iOS Safari 입력창 자동 확대 방지, 다이내믹 아일랜드 안전 영역, 키보드 여백 등 모바일 사용성을 전면 다듬었습니다.",
+    "가정예배 듣기 중 잠금화면 미디어 제어와 화면 꺼짐 방지(Wake Lock)를 지원하며, 성경 본문 듣기 시 소제목은 건너뛰고 말씀만 읽어줍니다.",
+    "앱 셸 캐시(Stale-While-Revalidate)와 저장소 용량 보호(BSFA_Store)로 더 빠르게 열리고 묵상 노트를 안전하게 지킵니다."
   ],
   "highlightsEn": [
-    "Added a Listen button (🔊 / ⏹) and horizontal swipe navigation across steps in Family Worship for effortless hands-free devotion.",
-    "Added quick live search in Journal and a 1-tap Export Notes (.md) backup button in More so your reflections are easy to find and keep.",
-    "Added automatic study scroll-position resume when returning to a passage, plus unified bookmark storage compatibility."
-  ]
+    "Added fluid native sliding-pill controls, smooth sheet exits, monochrome editorial icons, and per-tab scroll memory.",
+    "Hardened iOS Safari ergonomics: zero input auto-zoom, landscape safe-area padding, dynamic viewport height, and keyboard-aware sheets.",
+    "Added lock-screen Media Session controls and screen Wake Lock for Family Worship audio, plus clean scripture-only Bible read-aloud.",
+    "Upgraded app shell caching (Stale-While-Revalidate) and quota-safe storage (BSFA_Store) for faster warm launches and protected notes."
+  ],
+  "date": "2026-12-26",
+  "title": {
+    "km": "v0.2.0 — 프리미엄 읽기와 네이티브 반응성 업그레이드",
+    "em": "v0.2.0 — Premium Reading Craft & Native Responsiveness"
+  },
+  "highlights": {
+    "km": [
+      "화면 전환, 세그먼트 탭, 하단 시트에 부드러운 네이티브 모션과 탭별 스크롤 기억을 적용했습니다.",
+      "iOS Safari 입력창 자동 확대 방지, 다이내믹 아일랜드 안전 영역, 키보드 여백 등 모바일 사용성을 전면 다듬었습니다.",
+      "가정예배 듣기 중 잠금화면 미디어 제어와 화면 꺼짐 방지(Wake Lock)를 지원하며, 성경 본문 듣기 시 소제목은 건너뛰고 말씀만 읽어줍니다.",
+      "앱 셸 캐시(Stale-While-Revalidate)와 저장소 용량 보호(BSFA_Store)로 더 빠르게 열리고 묵상 노트를 안전하게 지킵니다."
+    ],
+    "em": [
+      "Added fluid native sliding-pill controls, smooth sheet exits, monochrome editorial icons, and per-tab scroll memory.",
+      "Hardened iOS Safari ergonomics: zero input auto-zoom, landscape safe-area padding, dynamic viewport height, and keyboard-aware sheets.",
+      "Added lock-screen Media Session controls and screen Wake Lock for Family Worship audio, plus clean scripture-only Bible read-aloud.",
+      "Upgraded app shell caching (Stale-While-Revalidate) and quota-safe storage (BSFA_Store) for faster warm launches and protected notes."
+    ]
+  }
 }
