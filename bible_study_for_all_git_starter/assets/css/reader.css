@@ -1271,3 +1271,196 @@ body.bsfa-v1-shell.bsfa-in-reader .study-complete-inline.is-done .study-complete
   transform: none !important;
   z-index: 320 !important;
 }
+
+/* -------------------------------------------------------------------------
+   v0.2.2 "One Calm Reader" (Option A): Single Settings Menu + 4-Button Dock
+   ------------------------------------------------------------------------- */
+#bsfa-reader-topbar #bsfa-rt-aa-btn {
+  display: none !important;
+}
+
+/* Retire floating Bible & Notes FABs inside Reader mode so nothing hovers over scripture */
+body.bsfa-v1-shell.bsfa-in-reader #btn-fab-bible,
+body.bsfa-v1-shell.bsfa-in-reader #btn-fab-notes {
+  display: none !important;
+}
+
+/* Streamlined 4-button floating Liquid Glass capsule: ‹ | 📖 Bible | 📝 Notes | › */
+body.bsfa-v1-shell.bsfa-in-reader #bottom-dock {
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  width: auto !important;
+  max-width: calc(100vw - 24px) !important;
+  padding: 5px 8px !important;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader #bottom-dock .reader-bar-inner {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  width: auto !important;
+  padding: 0 !important;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader #bottom-dock .reader-bar-left,
+body.bsfa-v1-shell.bsfa-in-reader #bottom-dock .dock-sep,
+body.bsfa-v1-shell.bsfa-in-reader #bottom-dock #dock-bookmark,
+body.bsfa-v1-shell.bsfa-in-reader #bottom-dock #dock-lang,
+body.bsfa-v1-shell.bsfa-in-reader #bottom-dock #dock-aa,
+body.bsfa-v1-shell.bsfa-in-reader #bottom-dock #dock-share,
+body.bsfa-v1-shell.bsfa-in-reader #bottom-dock #dock-more {
+  display: none !important;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader #bottom-dock .reader-bar-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader #bottom-dock #dock-bible,
+body.bsfa-v1-shell.bsfa-in-reader #bottom-dock #dock-notes {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 40px !important;
+  padding: 0 14px !important;
+  font-size: 0.85rem !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  color: var(--v1-text) !important;
+  background: transparent !important;
+  border-radius: 999px !important;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader #bottom-dock #dock-prev-float,
+body.bsfa-v1-shell.bsfa-in-reader #bottom-dock #dock-next-float {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  font-size: 1.35rem !important;
+  line-height: 1 !important;
+  padding: 0 !important;
+}
+
+body.bsfa-v1-shell.bsfa-in-reader #bottom-dock #dock-bible:hover,
+body.bsfa-v1-shell.bsfa-in-reader #bottom-dock #dock-notes:hover,
+body.bsfa-v1-shell.bsfa-in-reader #bottom-dock #dock-prev-float:hover,
+body.bsfa-v1-shell.bsfa-in-reader #bottom-dock #dock-next-float:hover {
+  background: var(--v1-accent-soft) !important;
+  color: var(--v1-accent) !important;
+}
+
+html[data-theme="dark"] body.bsfa-v1-shell.bsfa-in-reader #bottom-dock {
+  background: rgba(18, 22, 32, 0.82) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  border-top-color: rgba(255, 255, 255, 0.24) !important;
+}
+
+html[data-theme="dark"] body.bsfa-v1-shell.bsfa-in-reader #bottom-dock #dock-bible,
+html[data-theme="dark"] body.bsfa-v1-shell.bsfa-in-reader #bottom-dock #dock-notes,
+html[data-theme="dark"] body.bsfa-v1-shell.bsfa-in-reader #bottom-dock #dock-prev-float,
+html[data-theme="dark"] body.bsfa-v1-shell.bsfa-in-reader #bottom-dock #dock-next-float {
+  color: rgba(244, 246, 252, 0.94) !important;
+}
+
+/* Unified Liquid Glass Reader Tools Menu (#more-popover) */
+#more-popover {
+  width: min(312px, calc(100vw - 24px)) !important;
+  padding: 14px !important;
+  border-radius: 20px !important;
+  backdrop-filter: blur(28px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(185%) !important;
+}
+
+#more-popover .more-aa-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#more-popover .more-aa-section .pop-row {
+  margin: 0 !important;
+  gap: 8px;
+}
+
+#more-popover .more-aa-section .pop-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--v1-muted);
+  white-space: nowrap;
+}
+
+#more-popover .more-aa-section .seg-control {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+#more-popover .more-aa-section .seg-btn {
+  min-height: 34px;
+  padding: 0 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+#more-popover .more-divider {
+  height: 1px;
+  background: var(--v1-border, rgba(0, 0, 0, 0.08));
+  margin: 12px 0;
+}
+
+#more-popover .more-grid-unified {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 8px !important;
+}
+
+#more-popover .more-grid-unified .more-tile {
+  min-height: 62px;
+  padding: 10px 6px;
+  border-radius: 14px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  gap: 4px;
+}
+
+#more-popover .more-grid-unified .more-tile.is-saved {
+  border-color: var(--v1-accent, #8b5e3c);
+  background: var(--v1-accent-soft, rgba(139, 94, 60, 0.12));
+  color: var(--v1-accent, #8b5e3c);
+}
+
+#more-popover .more-lang-ico {
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+html[data-theme="dark"] #more-popover .more-divider {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+html[data-theme="dark"] #more-popover .more-aa-section .pop-label {
+  color: rgba(210, 216, 228, 0.78);
+}
+
+html[data-theme="dark"] #more-popover .more-grid-unified .more-tile {
+  color: rgba(242, 245, 252, 0.94);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+html[data-theme="dark"] #more-popover .more-grid-unified .more-tile.is-saved {
+  background: rgba(214, 164, 109, 0.18);
+  border-color: rgba(214, 164, 109, 0.55);
+  color: #f3d2a7;
+}
+

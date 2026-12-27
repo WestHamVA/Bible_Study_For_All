@@ -15,10 +15,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./assets/styles.css?v=0.2.1" />
-  <link rel="stylesheet" href="./assets/css/tokens.css?v=0.2.1" />
-  <link rel="stylesheet" href="./assets/css/shell.css?v=0.2.1" />
-  <link rel="stylesheet" href="./assets/css/reader.css?v=0.2.1-r2" />
+  <link rel="stylesheet" href="./assets/styles.css?v=0.2.2" />
+  <link rel="stylesheet" href="./assets/css/tokens.css?v=0.2.2" />
+  <link rel="stylesheet" href="./assets/css/shell.css?v=0.2.2" />
+  <link rel="stylesheet" href="./assets/css/reader.css?v=0.2.2" />
   <script>
     (function(){
       try {
@@ -58,7 +58,7 @@
           <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For All" />
           <span class="brand-update-dot hidden" id="brand-update-dot" aria-hidden="true"></span>
         </span>
-        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v0.2.1</span>
+        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v0.2.2</span>
         <span class="brand-sub hidden" id="brand-sub" aria-hidden="true">Family Worship Guide</span>
       </div>
       <div class="topbar-qt-center">
@@ -175,7 +175,7 @@
         </nav>
 
         <div class="left-drawer-foot">
-          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v0.2.1</div>
+          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For All · v0.2.2</div>
         </div>
       </div>
 
@@ -228,11 +228,11 @@
       </div>
       <span class="dock-sep" aria-hidden="true"></span>
       <div class="reader-bar-actions">
-        <button class="dock-btn hidden" id="dock-bible" type="button" aria-hidden="true" tabindex="-1">
-          <span>📖</span><span id="lbl-dock-bible">Bible</span>
+        <button class="dock-btn" id="dock-bible" type="button" title="Bible" aria-label="Bible">
+          <span aria-hidden="true">📖</span><span id="lbl-dock-bible">Bible</span>
         </button>
-        <button class="dock-btn hidden" id="dock-notes" type="button" aria-hidden="true" tabindex="-1">
-          <span>📝</span><span id="lbl-dock-notes">Notes</span>
+        <button class="dock-btn" id="dock-notes" type="button" title="Notes" aria-label="Notes">
+          <span aria-hidden="true">📝</span><span id="lbl-dock-notes">Notes</span>
         </button>
         <button class="dock-btn" id="dock-bookmark" type="button" title="Favorites" aria-label="Favorites">
           <span id="ico-dock-bm">☆</span><span id="lbl-dock-bm">Save</span>
@@ -254,9 +254,27 @@
     </div>
   </nav>
 
-  <!-- v7.4 Compact More Tools Sheet (Print, Alerts) -->
+  <!-- v0.2.2 Unified Liquid Glass Reader Tools Menu (Aa + Actions) -->
   <div class="popover bottom-anchored" id="more-popover" role="menu">
-    <div class="more-grid" style="grid-template-columns: repeat(2, 1fr);">
+    <div class="more-aa-section">
+      <div class="pop-row">
+        <span class="pop-label" id="lbl-more-font">Font Size</span>
+        <div class="seg-control">
+          <button type="button" class="seg-btn" data-font-size="14">75%</button>
+          <button type="button" class="seg-btn" data-font-size="18">100%</button>
+          <button type="button" class="seg-btn" data-font-size="23">125%</button>
+          <button type="button" class="seg-btn" data-font-size="27">150%</button>
+        </div>
+      </div>
+      <div class="pop-row senior-preset-row">
+        <button type="button" class="senior-preset-btn" id="more-senior-preset" aria-pressed="false">
+          <span id="lbl-more-senior-preset">큰 글씨 · 고대비</span>
+          <span class="senior-preset-state" id="lbl-more-senior-preset-state">OFF</span>
+        </button>
+      </div>
+    </div>
+    <div class="more-divider" aria-hidden="true"></div>
+    <div class="more-grid more-grid-unified">
       <button class="more-tile hidden" id="dock-complete" type="button" title="Mark Study Complete" aria-label="Mark Study Complete">
         <span class="more-tile-ico" id="ico-dock-complete">○</span>
         <span id="lbl-dock-complete">완료</span>
@@ -264,6 +282,18 @@
       <button class="more-tile hidden" id="dock-leader" type="button" aria-hidden="true" tabindex="-1">
         <span class="more-tile-ico" id="ico-dock-leader">👁</span>
         <span id="lbl-dock-leader">Leader</span>
+      </button>
+      <button class="more-tile" id="more-lang-btn" type="button" title="Switch Korean / English" aria-label="Switch Korean and English">
+        <span class="more-tile-ico more-lang-ico" id="ico-more-lang">한</span>
+        <span id="lbl-more-lang">한/EN</span>
+      </button>
+      <button class="more-tile" id="more-bm-btn" type="button" title="Save / Bookmark" aria-label="Save Bookmark">
+        <span class="more-tile-ico" id="ico-more-bm">☆</span>
+        <span id="lbl-more-bm">Save</span>
+      </button>
+      <button class="more-tile" id="more-share-btn" type="button" title="Share Link" aria-label="Share Link">
+        <span class="more-tile-ico">↗</span>
+        <span id="lbl-more-share">Share</span>
       </button>
       <button class="more-tile" id="dock-print" type="button" title="Print Handout">
         <span class="more-tile-ico">🖨</span>
@@ -310,10 +340,10 @@
       </button>
       <div class="bsfa-rt-actions">
         <button type="button" class="bsfa-rt-done-btn" id="bsfa-rt-done-btn" aria-label="Mark Complete">○ 완료</button>
-        <button type="button" class="bsfa-rt-btn" id="bsfa-rt-aa-btn" aria-label="Font Size">
+        <button type="button" class="bsfa-rt-btn hidden" id="bsfa-rt-aa-btn" aria-label="Font Size" aria-hidden="true" tabindex="-1">
           <span class="bsfa-rt-aa">Aa</span>
         </button>
-        <button type="button" class="bsfa-rt-btn" id="bsfa-rt-more-btn" aria-label="More Tools">
+        <button type="button" class="bsfa-rt-btn" id="bsfa-rt-more-btn" aria-label="Reader Tools" aria-haspopup="menu" aria-controls="more-popover">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>
         </button>
       </div>
@@ -575,7 +605,7 @@
         <button type="button" class="bsfa-more-row" id="bsfa-more-updates-btn">
           <span class="bsfa-more-row-left">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1Z"/></svg>
-            <span id="bsfa-more-lbl-updates">업데이트 소식 (v0.2.1)</span>
+            <span id="bsfa-more-lbl-updates">업데이트 소식 (v0.2.2)</span>
           </span>
           <span class="bsfa-more-row-right"><span>›</span></span>
         </button>
@@ -602,7 +632,7 @@
         </button>
       </div>
 
-      <p class="bsfa-more-version-foot">Bible Study For All · v0.2.1</p>
+      <p class="bsfa-more-version-foot">Bible Study For All · v0.2.2</p>
     </section>
 
     <!-- Library View -->
@@ -1176,21 +1206,21 @@
 
   <div id="toast"></div>
 
-  <script defer src="./assets/js/store.js"></script>
-  <script defer src="./assets/js/icons.js"></script>
-  <script defer src="./assets/js/adapters.js"></script>
-  <script defer src="./assets/js/core.js"></script>
-  <script defer src="./assets/js/pwa-release.js?v=0.2.1-r2"></script>
-  <script defer src="./assets/js/qt.js"></script>
-  <script defer src="./assets/js/bible.js?v=0.2.1-r2"></script>
-  <script defer src="./assets/js/notes.js"></script>
-  <script defer src="./assets/js/shell-sync.js?v=0.2.1-r2"></script>
-  <script defer src="./assets/js/audio.js"></script>
-  <script defer src="./assets/js/worship-search.js"></script>
-  <script defer src="./assets/js/boot.js"></script>
-  <script defer src="./assets/js/shell-router.js?v=0.2.1-r2"></script>
-  <script src="./assets/js/motion.js" defer></script>
-  <script defer src="./assets/js/telemetry.js"></script>
+  <script defer src="./assets/js/store.js?v=0.2.2"></script>
+  <script defer src="./assets/js/icons.js?v=0.2.2"></script>
+  <script defer src="./assets/js/adapters.js?v=0.2.2"></script>
+  <script defer src="./assets/js/core.js?v=0.2.2"></script>
+  <script defer src="./assets/js/pwa-release.js?v=0.2.2"></script>
+  <script defer src="./assets/js/qt.js?v=0.2.2"></script>
+  <script defer src="./assets/js/bible.js?v=0.2.2"></script>
+  <script defer src="./assets/js/notes.js?v=0.2.2"></script>
+  <script defer src="./assets/js/shell-sync.js?v=0.2.2"></script>
+  <script defer src="./assets/js/audio.js?v=0.2.2"></script>
+  <script defer src="./assets/js/worship-search.js?v=0.2.2"></script>
+  <script defer src="./assets/js/boot.js?v=0.2.2"></script>
+  <script defer src="./assets/js/shell-router.js?v=0.2.2"></script>
+  <script src="./assets/js/motion.js?v=0.2.2" defer></script>
+  <script defer src="./assets/js/telemetry.js?v=0.2.2"></script>
 <!-- Cloudflare Web Analytics (Production Only) --><script>(function(){if(location.hostname==='westhamva.github.io'){var s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "32e1d4627f8b41409ece809b0e4626b2"}');document.body.appendChild(s);}})();</script><!-- End Cloudflare Web Analytics -->
   <!-- v0.1.5 Smart OS-Aware Web Install Nudge (hidden when installed as standalone PWA) -->
   <div class="bsfa-install-nudge-backdrop hidden" id="bsfa-web-install-nudge" role="dialog" aria-modal="true" aria-labelledby="bsfa-in-title">
@@ -1215,7 +1245,7 @@
     <div class="bsfa-guide-sheet">
       <div class="bsfa-ag-head">
         <div>
-          <span class="bsfa-ag-badge" id="bsfa-ag-badge">GUIDE · v0.2.1</span>
+          <span class="bsfa-ag-badge" id="bsfa-ag-badge">GUIDE · v0.2.2</span>
           <h2 class="bsfa-ag-title" id="bsfa-ag-title">앱 사용 가이드</h2>
           <p class="bsfa-ag-sub" id="bsfa-ag-sub">1분 만에 핵심 기능을 익히고 바로 사용해 보세요.</p>
         </div>
