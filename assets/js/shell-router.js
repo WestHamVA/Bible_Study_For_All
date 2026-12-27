@@ -679,10 +679,14 @@
     }
     if (bibleChip) {
       if (lastBible && lastBible.bookOrder && lastBible.chapter) {
+        const bibleBookMeta = (typeof BIBLE_BOOKS !== 'undefined' && Array.isArray(BIBLE_BOOKS))
+          ? BIBLE_BOOKS.find(b => Number(b.order) === Number(lastBible.bookOrder))
+          : null;
         const bName = lang === 'km'
-          ? (lastBible.bookKo || lastBible.bookName || `#${lastBible.bookOrder}`)
-          : (lastBible.bookEn || lastBible.bookName || `#${lastBible.bookOrder}`);
-        bibleChip.textContent = `${t.continueBiblePrefix}${bName} ${lastBible.chapter}`;
+          ? (bibleBookMeta?.ko || lastBible.bookKo || lastBible.bookName || `#${lastBible.bookOrder}`)
+          : (bibleBookMeta?.en || lastBible.bookEn || lastBible.bookName || `#${lastBible.bookOrder}`);
+        const chapSuffix = lang === 'km' ? `${lastBible.chapter}장` : `${lastBible.chapter}`;
+        bibleChip.textContent = `${t.continueBiblePrefix}${bName} ${chapSuffix}`;
         bibleChip.classList.remove('hidden');
       } else {
         bibleChip.classList.add('hidden');
