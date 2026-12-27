@@ -1,6 +1,6 @@
-const CACHE_NAME = 'bsfa-v0-2-0';
+const CACHE_NAME = 'bsfa-v0-2-1';
 const CORE_ASSETS = [
-  './', './index.html', './assets/styles.css', './assets/css/tokens.css', './assets/css/shell.css', './assets/css/reader.css',
+  './', './index.html', './assets/styles.css?v=0.2.1', './assets/css/tokens.css?v=0.2.1', './assets/css/shell.css?v=0.2.1', './assets/css/reader.css?v=0.2.1',
   './assets/js/store.js', './assets/js/icons.js', './assets/js/adapters.js',
   './assets/js/core.js', './assets/js/motion.js', './assets/js/pwa-release.js', './assets/js/qt.js',
   './assets/js/bible.js', './assets/js/notes.js', './assets/js/shell-sync.js',

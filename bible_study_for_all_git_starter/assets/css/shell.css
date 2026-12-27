@@ -2495,3 +2495,109 @@ body.bsfa-v1-shell #notes-drawer-backdrop .bible-drawer {
   border-top-color: var(--v1-specular);
   box-shadow: var(--v1-shadow-md);
 }
+
+/* ==========================================================================
+   v0.2.1 iPad & Desktop Spatial Liquid Glass Layout
+   - Floating Detached Glass Sidebar Island (>= 960px)
+   - Floating Glass Topbar Capsule (>= 960px)
+   - Asymmetric 2-Column Spatial Bento Today Home (>= 1024px)
+   - Airy iPad Portrait Canvas (768px - 959px)
+   ========================================================================== */
+@media (min-width: 768px) and (max-width: 959px) {
+  body.bsfa-v1-shell:not(.bsfa-in-reader) #app-main {
+    max-width: 900px;
+    padding-left: calc(28px + env(safe-area-inset-left, 0px));
+    padding-right: calc(28px + env(safe-area-inset-right, 0px));
+  }
+
+  body.bsfa-v1-shell:not(.bsfa-in-reader) #bsfa-v1-topbar .bsfa-v1-topbar-inner {
+    max-width: 900px;
+    padding: 0 28px;
+  }
+
+  .bsfa-today-tile-grid {
+    gap: 16px;
+  }
+}
+
+@media (min-width: 960px) {
+  /* Detached Floating Liquid Glass Sidebar Island */
+  #bsfa-v1-nav {
+    top: 14px;
+    bottom: 14px;
+    left: 14px;
+    width: var(--v1-rail-w);
+    border-radius: 26px;
+    border: 1px solid var(--v1-border);
+    border-top-color: var(--v1-specular);
+    border-left-color: var(--v1-specular);
+    background: var(--v1-glass-strong);
+    backdrop-filter: blur(28px) saturate(185%);
+    -webkit-backdrop-filter: blur(28px) saturate(185%);
+    box-shadow: var(--v1-shadow-md), inset 0 1px 0 var(--v1-specular);
+  }
+
+  /* Detached Floating Liquid Glass Topbar Capsule */
+  body.bsfa-v1-shell:not(.bsfa-in-reader) #bsfa-v1-topbar {
+    top: 14px;
+    left: calc(var(--v1-rail-w) + 30px);
+    right: 18px;
+    border-radius: 20px;
+    border: 1px solid var(--v1-border);
+    border-top-color: var(--v1-specular);
+    background: var(--v1-glass-strong);
+    backdrop-filter: blur(26px) saturate(185%);
+    -webkit-backdrop-filter: blur(26px) saturate(185%);
+    box-shadow: var(--v1-shadow-sm), inset 0 1px 0 var(--v1-specular);
+  }
+
+  body.bsfa-v1-shell:not(.bsfa-in-reader) #bsfa-v1-topbar .bsfa-v1-topbar-inner {
+    max-width: 1080px;
+    padding: 0 24px;
+  }
+
+  /* Wider Spatial Main Canvas */
+  body.bsfa-v1-shell:not(.bsfa-in-reader) #app-main {
+    padding-left: calc(var(--v1-rail-w) + 42px);
+    padding-right: 28px;
+    padding-top: calc(var(--v1-topbar-h) + 38px);
+    padding-bottom: 56px;
+    max-width: calc(var(--v1-rail-w) + 1080px + 70px);
+  }
+}
+
+@media (min-width: 1024px) {
+  /* Asymmetric Spatial Bento Grid on Today (Hero Left + 2 Stacked Tiles Right) */
+  #bsfa-v1-today.is-active {
+    display: grid;
+    grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  #bsfa-v1-today.is-active .bsfa-today-hero-head,
+  #bsfa-v1-today.is-active .bsfa-today-footer-link {
+    grid-column: 1 / -1;
+  }
+
+  #bsfa-v1-today.is-active .bsfa-qt-hero-card {
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  #bsfa-v1-today.is-active .bsfa-today-tile-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 0;
+  }
+
+  #bsfa-v1-today.is-active .bsfa-today-tile-grid .bsfa-v1-card {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+}

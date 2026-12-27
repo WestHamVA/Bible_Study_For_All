@@ -1014,9 +1014,9 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '0.2.0',
-        titleKo: "v0.2.0 — 리퀴드 글래스(Liquid Glass) 전면 디자인 혁신",
-        titleEn: "v0.2.0 — Liquid Glass Spatial Design Overhaul",
+          version: '0.2.1',
+        titleKo: "v0.2.1 — 아이패드·데스크톱 스페이셜 벤토 레이아웃 & 즉시 업데이트",
+        titleEn: "v0.2.1 — iPad & Desktop Spatial Bento Layout & Instant CSS Refresh",
         highlightsKo: [
           "은은한 하늘빛·따뜻한 골드 앰비언트 메쉬 배경과 반투명 리퀴드 글래스(Liquid Glass) 카드·네비게이션을 전면 적용했습니다.",
           "오늘(Today) 화면을 히어로 글래스 카드와 2열 스페이셜 타일(이어 읽기·가정예배) 구조로 새롭게 구성했습니다.",
@@ -1035,7 +1035,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        const cleanVer = String(rel.version || '0.2.0').replace(/^v/i, '');
+        const cleanVer = String(rel.version || '0.2.1').replace(/^v/i, '');
         if (verEl) verEl.textContent = 'v' + cleanVer;
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
