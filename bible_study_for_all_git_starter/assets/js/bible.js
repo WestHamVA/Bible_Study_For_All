@@ -751,9 +751,15 @@
         window.bsfaPushOverlay('bible');
       }
       try {
+        const orderNum = Number(bibleState.bookOrder) || 1;
+        const bookMeta = (typeof BIBLE_BOOKS !== 'undefined' && Array.isArray(BIBLE_BOOKS))
+          ? BIBLE_BOOKS.find(b => Number(b.order) === orderNum)
+          : null;
         localStorage.setItem('bsfa_lastBible', JSON.stringify({
-          bookOrder: Number(bibleState.bookOrder) || 1,
+          bookOrder: orderNum,
           chapter: Number(bibleState.chapter) || 1,
+          bookKo: bookMeta ? bookMeta.ko : '',
+          bookEn: bookMeta ? bookMeta.en : '',
           ts: Date.now()
         }));
       } catch (_) {}

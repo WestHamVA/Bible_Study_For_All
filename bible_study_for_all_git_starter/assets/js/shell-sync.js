@@ -33,6 +33,7 @@
         moreBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           if (aaPop) aaPop.classList.remove('open');
+          morePop.classList.remove('from-topbar');
           morePop.classList.toggle('open');
         });
       }
@@ -49,8 +50,9 @@
           if (morePop) morePop.classList.remove('open');
         });
       });
+      const rtMoreBtn = document.getElementById('bsfa-rt-more-btn');
       document.addEventListener('click', (e) => {
-        if (morePop && !morePop.contains(e.target) && !moreBtn?.contains(e.target)) {
+        if (morePop && !morePop.contains(e.target) && !moreBtn?.contains(e.target) && !rtMoreBtn?.contains(e.target)) {
           morePop.classList.remove('open');
         }
       });
