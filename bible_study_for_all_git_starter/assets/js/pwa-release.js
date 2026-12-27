@@ -167,9 +167,14 @@
       const aaPop = document.getElementById('aa-popover');
       document.getElementById('dock-aa')?.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (aaPop) aaPop.classList.remove('from-topbar');
       });
+      const dockAaBtn = document.getElementById('dock-aa');
+      const rtAaBtn = document.getElementById('bsfa-rt-aa-btn');
       document.addEventListener('click', (e) => {
-        if (aaPop && !aaPop.contains(e.target) && e.target !== document.getElementById('dock-aa')) aaPop.classList.remove('open');
+        if (aaPop && !aaPop.contains(e.target) && !dockAaBtn?.contains(e.target) && !rtAaBtn?.contains(e.target)) {
+          aaPop.classList.remove('open');
+        }
       });
 
       // Keep Install App visible in regular browser tabs; hide automatically once running as an installed app

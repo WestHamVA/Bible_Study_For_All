@@ -410,6 +410,7 @@
       || (readerTitle && readerTitle.textContent && readerTitle.textContent.trim())
       || '';
     titleEl.textContent = txt;
+    syncTocButtonState();
   }
 
   function syncReaderState() {
@@ -678,10 +679,14 @@
     }
     if (bibleChip) {
       if (lastBible && lastBible.bookOrder && lastBible.chapter) {
+        const bibleBookMeta = (typeof BIBLE_BOOKS !== 'undefined' && Array.isArray(BIBLE_BOOKS))
+          ? BIBLE_BOOKS.find(b => Number(b.order) === Number(lastBible.bookOrder))
+          : null;
         const bName = lang === 'km'
-          ? (lastBible.bookKo || lastBible.bookName || `#${lastBible.bookOrder}`)
-          : (lastBible.bookEn || lastBible.bookName || `#${lastBible.bookOrder}`);
-        bibleChip.textContent = `${t.continueBiblePrefix}${bName} ${lastBible.chapter}`;
+          ? (bibleBookMeta?.ko || lastBible.bookKo || lastBible.bookName || `#${lastBible.bookOrder}`)
+          : (bibleBookMeta?.en || lastBible.bookEn || lastBible.bookName || `#${lastBible.bookOrder}`);
+        const chapSuffix = lang === 'km' ? `${lastBible.chapter}장` : `${lastBible.chapter}`;
+        bibleChip.textContent = `${t.continueBiblePrefix}${bName} ${chapSuffix}`;
         bibleChip.classList.remove('hidden');
       } else {
         bibleChip.classList.add('hidden');
@@ -1074,46 +1079,109 @@
   // -------------------------------------------------------------------------
   // v0.1.5 Reader Section Quick-Jump TOC Sheet
   // -------------------------------------------------------------------------
+  function collectTocItems() {
+    const lang = getLang();
+    const isKo = lang === 'km';
+    const items = [];
+    const seen = new Set();
+    const bodyEl = document.getElementById('reader-body');
+
+    const scrollToTarget = (el, isPrayer, isLeader) => {
+      if (isPrayer && el.classList.contains('prayer-collapsed')) {
+        document.getElementById('btn-opening-prayer-toggle')?.click();
+      }
+      if (isLeader) {
+        const lBtn = document.getElementById('btn-leader-toggle');
+        const lWrap = document.getElementById('leader-wrap');
+        if (lBtn && lWrap && (lWrap.classList.contains('locked') || lWrap.classList.contains('hidden'))) {
+          lBtn.click();
+        }
+      }
+      const rt = document.getElementById('bsfa-reader-topbar');
+      const offset = (rt && rt.offsetHeight ? rt.offsetHeight : 48) + 12;
+      const y = el.getBoundingClientRect().top + window.scrollY - offset;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    };
+
+    if (bodyEl) {
+      const sections = bodyEl.querySelectorAll('.worship-card, .leader-section');
+      sections.forEach((card, idx) => {
+        const isLeader = card.classList.contains('leader-section');
+        if (card.classList.contains('hidden') && !isLeader) return;
+        const isPrayer = card.id === 'opening-prayer-card' || card.classList.contains('card-prayer');
+        const headingEl = card.querySelector('.prayer-toggle-title, h2, h3, .leader-bar-title, .card-title');
+        const rawText = headingEl && headingEl.textContent ? headingEl.textContent.trim() : '';
+        let label = rawText;
+        if (!label) {
+          if (isPrayer) label = isKo ? '🙏 기도문' : '🙏 Opening Prayer';
+          else if (isLeader) label = isKo ? '🔑 리더 해설' : '🔑 Leader Guide';
+          else label = isKo ? `섹션 ${idx + 1}` : `Section ${idx + 1}`;
+        }
+        const key = `${label}::${idx}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        items.push({
+          label,
+          action: () => scrollToTarget(card, isPrayer, isLeader)
+        });
+      });
+
+      if (!items.length) {
+        bodyEl.querySelectorAll('h2, h3').forEach((heading, idx) => {
+          if (heading.closest('.hidden')) return;
+          const label = (heading.textContent || '').trim();
+          if (!label) return;
+          const key = `${label}::${idx}`;
+          if (seen.has(key)) return;
+          seen.add(key);
+          items.push({
+            label,
+            action: () => scrollToTarget(heading, false, false)
+          });
+        });
+      }
+    }
+
+    if (!items.length) {
+      const prevBtn = document.getElementById('dock-prev');
+      const nextBtn = document.getElementById('dock-next');
+      if (prevBtn && !prevBtn.disabled && !prevBtn.classList.contains('hidden')) {
+        items.push({
+          label: isKo ? '← 이전 본문' : '← Previous Passage',
+          action: () => prevBtn.click()
+        });
+      }
+      if (nextBtn && !nextBtn.disabled && !nextBtn.classList.contains('hidden')) {
+        items.push({
+          label: isKo ? '다음 본문 →' : 'Next Passage →',
+          action: () => nextBtn.click()
+        });
+      }
+    }
+
+    return items;
+  }
+
+  function syncTocButtonState() {
+    const titleBtn = document.getElementById('bsfa-rt-title-btn');
+    if (!titleBtn) return;
+    const hasItems = collectTocItems().length > 0;
+    titleBtn.disabled = !hasItems;
+    titleBtn.setAttribute('aria-disabled', hasItems ? 'false' : 'true');
+    const caret = titleBtn.querySelector('.bsfa-rt-caret');
+    if (caret) caret.classList.toggle('hidden', !hasItems);
+  }
+
   function renderTocSheet() {
     const listEl = document.getElementById('bsfa-toc-list');
-    if (!listEl) return;
+    if (!listEl) return [];
     const lang = getLang();
     const t = I18N[lang];
     setText('bsfa-toc-title', t.tocTitle);
     listEl.innerHTML = '';
 
-    const items = [];
-    const bodyEl = document.getElementById('reader-body');
-    const pileBtns = document.querySelectorAll('#reader-sticky-pile button');
-
-    if (pileBtns.length > 0) {
-      pileBtns.forEach((pBtn) => {
-        const label = (pBtn.textContent || '').trim();
-        if (!label || /리더|leader/i.test(label)) return;
-        items.push({
-          label,
-          action: () => pBtn.click()
-        });
-      });
-    } else if (bodyEl) {
-      bodyEl.querySelectorAll('.worship-card').forEach((card, idx) => {
-        if (card.classList.contains('leader-section')) return;
-        const h = card.querySelector('.prayer-toggle-title, h2, h3');
-        const label = (h && h.textContent ? h.textContent.trim() : '') || (lang === 'km' ? `섹션 ${idx + 1}` : `Section ${idx + 1}`);
-        items.push({
-          label,
-          action: () => card.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        });
-      });
-    }
-
-    if (!items.length) {
-      const empty = document.createElement('div');
-      empty.className = 'bsfa-sheet-empty';
-      empty.textContent = t.tocEmpty;
-      listEl.appendChild(empty);
-      return;
-    }
+    const items = collectTocItems();
+    if (!items.length) return items;
 
     items.forEach((item) => {
       const btn = document.createElement('button');
@@ -1127,12 +1195,15 @@
       });
       listEl.appendChild(btn);
     });
+    return items;
   }
 
   function openTocSheet() {
     const modal = document.getElementById('bsfa-toc-sheet');
     if (!modal) return;
-    renderTocSheet();
+    const items = renderTocSheet();
+    syncTocButtonState();
+    if (!items.length) return;
     modal.classList.remove('hidden');
     if (!tocSheetPushed) {
       tocSheetPushed = true;
@@ -1200,11 +1271,27 @@
       document.getElementById('btn-back-library')?.click();
     });
     document.getElementById('bsfa-rt-title-btn')?.addEventListener('click', openTocSheet);
-    document.getElementById('bsfa-rt-aa-btn')?.addEventListener('click', () => {
-      document.getElementById('dock-aa')?.click();
+    document.getElementById('bsfa-rt-aa-btn')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const aaPop = document.getElementById('aa-popover');
+      const morePop = document.getElementById('more-popover');
+      if (morePop) morePop.classList.remove('open');
+      if (aaPop) {
+        aaPop.classList.add('from-topbar');
+        aaPop.classList.toggle('open');
+      }
     });
-    document.getElementById('bsfa-rt-more-btn')?.addEventListener('click', () => {
-      document.getElementById('dock-more')?.click();
+    document.getElementById('bsfa-rt-more-btn')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const aaPop = document.getElementById('aa-popover');
+      const morePop = document.getElementById('more-popover');
+      if (aaPop) aaPop.classList.remove('open');
+      if (morePop) {
+        morePop.classList.add('from-topbar');
+        morePop.classList.toggle('open');
+      }
     });
 
     // Reader Topbar auto-hide on downward scroll > 32px, reveal on upward or near top/bottom
@@ -2015,7 +2102,10 @@
     normalizeStudyTypography();
     const rb = document.getElementById('reader-body');
     if (rb && typeof MutationObserver === 'function') {
-      new MutationObserver(() => normalizeStudyTypography()).observe(rb, { childList: true, subtree: true });
+      new MutationObserver(() => {
+        normalizeStudyTypography();
+        syncTocButtonState();
+      }).observe(rb, { childList: true, subtree: true });
     }
     initWebInstallNudge();
     window.addEventListener('bsfa:qt-done-changed', () => renderAll());

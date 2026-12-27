@@ -1261,3 +1261,13 @@ body.bsfa-v1-shell.bsfa-in-reader .study-complete-inline.is-done .study-complete
   border-color: #15803d;
   color: #ffffff;
 }
+
+/* Reader Topbar-anchored popovers (Aa & More) — right beneath top-right controls */
+.popover.bottom-anchored.from-topbar {
+  top: 56px !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: 12px !important;
+  transform: none !important;
+  z-index: 320 !important;
+}
