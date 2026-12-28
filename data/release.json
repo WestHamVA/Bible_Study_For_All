@@ -1,28 +1,33 @@
 {
-  "version": "0.1.4",
+  "version": "0.2.3",
   "userFacing": true,
-  "releaseDate": "2026-12-22",
-  "titleKo": "v0.1.4 앱 사용 가이드 전면 개편",
-  "titleEn": "v0.1.4 Complete Interactive App Guide Revamp",
-  "messageKo": "화면 위를 뛰어다니던 기존 말풍선 투어 대신, 새 디자인에 맞춘 깔끔한 인터랙티브 앱 사용 가이드 시트로 전면 개편했습니다.",
-  "messageEn": "Replaced the legacy spotlight tour with a calm, scrollable interactive App Guide sheet matching the new 4-tab design — with 1-tap Try It shortcuts to every feature.",
-  "changesKo": [
-    "앱 사용 가이드를 4개 탭(오늘·공과·기록·더보기) 한눈에 보기와 6가지 핵심 기능 카드 시트로 전면 리뉴얼했습니다.",
-    "각 가이드 카드에서 [오늘 탭 보기], [가정예배 열기], [공과 둘러보기], [기록 탭 열기], [동기화 열기] 등 바로 실행 버튼을 제공합니다.",
-    "라이트·세피아·다크 모든 테마와 모바일 뒤로가기 버튼에 완벽히 대응합니다."
-  ],
-  "changesEn": [
-    "Rebuilt the App Guide as a calm editorial sheet with a visual 4-tab map and 6 interactive feature cards.",
-    "Added 1-tap shortcut buttons on every guide card to jump straight into Today, Family Worship, Study, Journal, or Cloud Sync.",
-    "Full Light, Sepia, and Dark theme parity with smooth mobile Back-button dismissal."
-  ],
+  "updatedAt": "2026-12-27T19:15:00Z",
+  "titleKo": "v0.2.2 — 더 간결하고 편안한 리더 화면 (One Calm Reader)",
+  "titleEn": "v0.2.2 — One Calm Reader",
   "highlightsKo": [
-    "깔끔한 인터랙티브 앱 사용 가이드 시트 전면 리뉴얼",
-    "가이드에서 바로 기능을 여는 1-탭 바로가기 버튼 추가"
+    "리더 상단 바의 중복 글자 크기(Aa) 버튼을 통합 메뉴(⋯) 안으로 모아 화면을 깔끔하게 정리했습니다.",
+    "하단 플로팅 캡슐을 꼭 필요한 4개 버튼(이전 · 성경 · 노트 · 다음)으로 간소화하고 본문 위를 가리던 플로팅 버튼을 제거했습니다.",
+    "통합 메뉴(⋯) 안에서 글자 크기(75~150%), 큰 글씨·고대비 모드, 한/영 전환, 저장, 공유, 인쇄, 알림을 한 번에 사용할 수 있습니다."
   ],
   "highlightsEn": [
-    "Complete editorial App Guide sheet replacing the legacy spotlight tour",
-    "1-tap Try It shortcuts directly inside every guide card"
+    "Consolidated the reader topbar into a single Reader Tools (⋯) menu with Text Size (75–150%), Large Text preset, Language, Save, Share, Print, and Alerts.",
+    "Streamlined the floating bottom dock into a calm 4-button capsule (Prev · Bible · Notes · Next) and retired floating buttons hovering over scripture.",
+    "Kept Continue Reading Bible chips and Reader TOC quick-jump intact with full Light, Dark, and Sepia contrast."
   ],
-  "updatedAt": "2026-12-22T16:28:00Z"
+  "date": "2026-12-27",
+  "title": {
+    "km": "모바일 노트 작성 화면 확대",
+    "en": "Expanded Mobile Notes Editor"
+  },
+  "highlights": {
+    "km": [
+      "모바일 노트 작성 시 키보드 위 전체 화면(100dvh)으로 자동 확장되어 6~9줄 이상 여유롭게 보며 작성할 수 있습니다.",
+      "작성 중 하단 바와 탭 바를 자동으로 숨기고 상단 바에 뒤로가기·저장 버튼을 배치해 스크롤 없이 바로 저장할 수 있습니다."
+    ],
+    "en": [
+      "Mobile note editing now expands cleanly above the soft keyboard (100dvh + visualViewport) so 6–9+ lines stay visible while typing.",
+      "Automatically hides drawer tabs and footer during active writing and keeps a compact Back + Save bar at the top."
+    ]
+  },
+  "releasedAt": "2026-12-28"
 }
