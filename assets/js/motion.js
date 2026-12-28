@@ -1,0 +1,468 @@
+/**
+ * Bible Study For All — v0.0.3 Graphical Motion & UI Design System
+ * 60fps GPU-composited reading progress hairline, scroll-reactive floating-dock
+ * frosted-glass topbar, sliding segmented pill indicators, and spring modal/drawer
+ * exit orchestration.
+ *
+ * Exposes only: window.BSFAMotion
+ */
+(function initBSFAMotion(global) {
+  'use strict';
+
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  if (global.BSFAMotion && global.BSFAMotion._initialized) return;
+
+  var SCROLLED_GLASS_PX = 24;
+  var FLOATING_DOCK_PX = 110;
+  var SCROLL_DEPTH_RANGE_PX = 220;
+  var EXIT_ANIM_MS = 195;
+
+  var SEG_CONTAINERS = [
+    '.seg-control',
+    '.topbar-qt-pill-group',
+    '.qt-plan-tabs',
+    '.prog-tabs',
+    '.notes-tabs',
+    '.modal-head-lang',
+    '.bsfa-v1-seg'
+  ].join(', ');
+
+  var SEG_PILL_CONTAINERS = [
+    '.topbar-qt-pill-group',
+    '.qt-plan-tabs',
+    '.modal-head-lang',
+    '.modal-lang-bar .seg-control',
+    '.bsfa-v1-seg'
+  ];
+
+  var MODAL_BACKDROPS = [
+    '.v31-modal-backdrop',
+    '.qt-float-backdrop',
+    '.bible-drawer-backdrop',
+    '.left-drawer-backdrop',
+    '.bsfa-sheet-backdrop',
+    '.bsfa-worship-backdrop',
+    '.bsfa-guide-backdrop'
+  ].join(', ');
+
+  var reducedMotionQuery = window.matchMedia
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : null;
+
+  function prefersReducedMotion() {
+    return !!(reducedMotionQuery && reducedMotionQuery.matches);
+  }
+
+  var state = {
+    initialized: false,
+    rafScrollId: 0,
+    rafSegId: 0,
+    progressEl: null,
+    topbarEl: null,
+    lastScrollY: 0,
+    lastProgressStr: '',
+    lastDepthStr: '',
+    lastScrolled: false,
+    lastFloatingDock: false,
+    observers: [],
+    exitTimers: new WeakMap(),
+    boundListeners: []
+  };
+
+  function on(target, type, handler, options) {
+    if (!target) return;
+    target.addEventListener(type, handler, options);
+    state.boundListeners.push({ target: target, type: type, handler: handler, options: options });
+  }
+
+  // -------------------------------------------------------------------------
+  // 1. Dynamic Injection: #bsfa-scroll-progress (3px animated reading hairline)
+  // -------------------------------------------------------------------------
+  function ensureProgressBar() {
+    var el = document.getElementById('bsfa-scroll-progress');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'bsfa-scroll-progress';
+      el.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(el);
+    }
+    state.progressEl = el;
+    return el;
+  }
+
+  function expandTopbar(scrollToTop) {
+    if (scrollToTop) {
+      window.scrollTo({
+        top: 0,
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth'
+      });
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // 2. rAF-Throttled Passive Scroll Loop (Zero Layout Thrash)
+  //    Drives .is-scrolled (>24px), .is-floating-dock (>110px),
+  //    --bsfa-scroll-progress (0..1), and --bsfa-scroll-depth (0..1)
+  // -------------------------------------------------------------------------
+  function processScrollFrame() {
+    state.rafScrollId = 0;
+
+    // Batch DOM reads first
+    var scrollY = window.scrollY || window.pageYOffset || 0;
+    var docEl = document.documentElement;
+    var maxScroll = Math.max(0, (docEl.scrollHeight || 0) - (window.innerHeight || 0));
+    var progress = maxScroll > 4 ? Math.max(0, Math.min(1, scrollY / maxScroll)) : 0;
+    var depth = Math.max(0, Math.min(1, scrollY / SCROLL_DEPTH_RANGE_PX));
+    var isScrolled = scrollY > SCROLLED_GLASS_PX;
+    var isFloatingDock = scrollY > FLOATING_DOCK_PX;
+    var deltaY = scrollY - state.lastScrollY;
+    var scrollDir = deltaY > 1 ? 1 : (deltaY < -1 ? -1 : 0);
+    state.lastScrollY = scrollY;
+
+    var progressStr = progress.toFixed(4);
+    var depthStr = depth.toFixed(4);
+
+    // Batch DOM writes
+    if (progressStr !== state.lastProgressStr) {
+      state.lastProgressStr = progressStr;
+      docEl.style.setProperty('--bsfa-scroll-progress', progressStr);
+      if (state.progressEl) {
+        state.progressEl.style.transform = 'scaleX(' + progressStr + ')';
+        state.progressEl.classList.toggle('is-active', progress > 0.002);
+      }
+    }
+
+    if (depthStr !== state.lastDepthStr) {
+      state.lastDepthStr = depthStr;
+      docEl.style.setProperty('--bsfa-scroll-depth', depthStr);
+    }
+
+    if (scrollDir !== 0) {
+      docEl.style.setProperty('--bsfa-scroll-dir', String(scrollDir));
+    }
+
+    if (state.topbarEl) {
+      if (isScrolled !== state.lastScrolled) {
+        state.lastScrolled = isScrolled;
+        state.topbarEl.classList.toggle('is-scrolled', isScrolled);
+      }
+      if (isFloatingDock !== state.lastFloatingDock) {
+        state.lastFloatingDock = isFloatingDock;
+        state.topbarEl.classList.toggle('is-floating-dock', isFloatingDock);
+      }
+    }
+  }
+
+  function scheduleScrollUpdate() {
+    if (state.rafScrollId) return;
+    state.rafScrollId = window.requestAnimationFrame(processScrollFrame);
+  }
+
+  // -------------------------------------------------------------------------
+  // 3. Sliding Segmented Pill Indicator Engine
+  // -------------------------------------------------------------------------
+  function resolveSegmentTone(container, activeBtn) {
+    if (!activeBtn) return 'surface';
+
+    var testament = activeBtn.getAttribute('data-testament');
+    if (testament === 'OT') return 'ot';
+    if (testament === 'NT') return 'nt';
+
+    var mode = activeBtn.getAttribute('data-mode-btn');
+    if (mode === 'full' || mode === 'chapter' || mode === 'disect') return mode;
+
+    var qtPlan = activeBtn.getAttribute('data-topbar-qt-plan') ||
+      activeBtn.getAttribute('data-qt-plan') ||
+      activeBtn.getAttribute('data-qt-switch-plan');
+    if (qtPlan === 'living_life') return 'll';
+    if (qtPlan === 'maeil') return 'maeil';
+
+    if (container && container.classList.contains('modal-head-lang')) return 'accent';
+    if (container && container.classList.contains('ig-tabs')) return 'slate';
+    if (container && (container.classList.contains('prog-tabs') || (container.closest && container.closest('.modal-lang-bar')))) return 'prog';
+    return 'surface';
+  }
+
+  function isPillContainer(container) {
+    for (var i = 0; i < SEG_PILL_CONTAINERS.length; i++) {
+      if (container.matches && container.matches(SEG_PILL_CONTAINERS[i])) return true;
+    }
+    return false;
+  }
+
+  function enhanceSegmentedContainer(container) {
+    if (!container || container.nodeType !== 1) return;
+    if (!container.classList.contains('bsfa-seg-enhanced')) {
+      container.classList.add('bsfa-seg-enhanced');
+      if (isPillContainer(container)) {
+        container.classList.add('bsfa-seg-pill');
+      }
+    }
+    var indicator = container.querySelector(':scope > .bsfa-seg-indicator');
+    if (!indicator) {
+      indicator = document.createElement('span');
+      indicator.className = 'bsfa-seg-indicator';
+      indicator.setAttribute('aria-hidden', 'true');
+      container.insertBefore(indicator, container.firstChild);
+    }
+  }
+
+  function syncAllSegmentedControls() {
+    state.rafSegId = 0;
+    var containers = document.querySelectorAll(SEG_CONTAINERS);
+    if (!containers.length) return;
+
+    // Phase 1: Ensure indicator nodes exist and collect active button measurements (Reads)
+    var measurements = [];
+    for (var i = 0; i < containers.length; i++) {
+      var c = containers[i];
+      enhanceSegmentedContainer(c);
+
+      // Skip hidden containers (offsetParent === null)
+      if (c.offsetParent === null) {
+        measurements.push({ container: c, visible: false });
+        continue;
+      }
+
+      var activeBtn = c.querySelector(
+        ':scope > .active, :scope > [aria-selected="true"]'
+      );
+      if (!activeBtn || activeBtn.classList.contains('hidden')) {
+        measurements.push({ container: c, visible: false });
+        continue;
+      }
+
+      var w = activeBtn.offsetWidth;
+      var h = activeBtn.offsetHeight;
+      var x = activeBtn.offsetLeft;
+      var y = activeBtn.offsetTop;
+
+      if (w <= 0 || h <= 0) {
+        measurements.push({ container: c, visible: false });
+        continue;
+      }
+
+      measurements.push({
+        container: c,
+        visible: true,
+        indicator: c.querySelector(':scope > .bsfa-seg-indicator'),
+        x: x,
+        y: y,
+        w: w,
+        h: h,
+        tone: resolveSegmentTone(c, activeBtn)
+      });
+    }
+
+    // Phase 2: Apply all transforms & dimensions (Writes)
+    for (var j = 0; j < measurements.length; j++) {
+      var m = measurements[j];
+      if (!m.visible || !m.indicator) {
+        m.container.classList.remove('bsfa-seg-ready');
+        continue;
+      }
+      m.indicator.setAttribute('data-seg-tone', m.tone);
+      m.indicator.style.width = m.w + 'px';
+      m.indicator.style.height = m.h + 'px';
+      m.indicator.style.transform = 'translate3d(' + m.x + 'px, ' + m.y + 'px, 0)';
+      m.container.classList.add('bsfa-seg-ready');
+    }
+  }
+
+  function scheduleSegmentedSync() {
+    if (state.rafSegId) return;
+    state.rafSegId = window.requestAnimationFrame(syncAllSegmentedControls);
+  }
+
+  // -------------------------------------------------------------------------
+  // 4. Spring Modal & Drawer Exit Orchestrator
+  // -------------------------------------------------------------------------
+  function wireModalAndDrawerExitMotion() {
+    if (typeof MutationObserver === 'undefined') return;
+
+    var backdrops = document.querySelectorAll(MODAL_BACKDROPS);
+    for (var i = 0; i < backdrops.length; i++) {
+      (function observeBackdrop(el) {
+        var wasHidden = el.classList.contains('hidden');
+        var obs = new MutationObserver(function () {
+          var isHidden = el.classList.contains('hidden');
+          if (isHidden === wasHidden) return;
+          wasHidden = isHidden;
+
+          var prevTimer = state.exitTimers.get(el);
+          if (prevTimer) {
+            clearTimeout(prevTimer);
+            state.exitTimers.delete(el);
+          }
+
+          if (isHidden) {
+            if (!prefersReducedMotion()) {
+              el.classList.add('bsfa-exiting');
+              var timer = setTimeout(function () {
+                el.classList.remove('bsfa-exiting');
+                state.exitTimers.delete(el);
+              }, EXIT_ANIM_MS);
+              state.exitTimers.set(el, timer);
+            }
+          } else {
+            el.classList.remove('bsfa-exiting');
+            // Newly opened modal/drawer may contain segmented controls -> measure them
+            scheduleSegmentedSync();
+          }
+        });
+        obs.observe(el, { attributes: true, attributeFilter: ['class'] });
+        state.observers.push(obs);
+      })(backdrops[i]);
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // 5. DOM Observers for Dynamic Views (Reader, Library, Mode Switcher, QT)
+  // -------------------------------------------------------------------------
+  function wireDynamicObservers() {
+    if (typeof MutationObserver === 'undefined') return;
+
+    var watchIds = [
+      'mode-switcher',
+      'testament-switcher',
+      'topbar-qt-switcher',
+      'reader-title',
+      'sticky-passage-title',
+      'reader-sticky-pile',
+      'view-reader',
+      'daily-qt-slot',
+      'progress-modal-body',
+      'notes-drawer-backdrop',
+      'bible-drawer-backdrop',
+      'aa-popover',
+      'ios-install-modal',
+      'progress-modal'
+    ];
+
+    watchIds.forEach(function (id) {
+      var node = document.getElementById(id);
+      if (!node) return;
+      var obs = new MutationObserver(function () {
+        scheduleSegmentedSync();
+      });
+      obs.observe(node, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class', 'aria-selected']
+      });
+      state.observers.push(obs);
+    });
+
+    // Watch html lang/theme/scale changes
+    var htmlObs = new MutationObserver(function () {
+      scheduleSegmentedSync();
+    });
+    htmlObs.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['lang', 'data-lang', 'data-theme', 'data-app-scale']
+    });
+    state.observers.push(htmlObs);
+  }
+
+  // -------------------------------------------------------------------------
+  // 6. Lifecycle & Public API
+  // -------------------------------------------------------------------------
+  function init() {
+    if (state.initialized) return;
+    state.initialized = true;
+
+    var docEl = document.documentElement;
+    docEl.classList.add('bsfa-motion-ready');
+    docEl.style.setProperty('--bsfa-scroll-progress', '0');
+    docEl.style.setProperty('--bsfa-scroll-depth', '0');
+    docEl.style.setProperty('--bsfa-scroll-dir', '0');
+    docEl.style.setProperty('--bsfa-kb-offset', '0px');
+
+    state.topbarEl = document.getElementById('topbar') || document.querySelector('header.topbar');
+    state.lastScrollY = window.scrollY || window.pageYOffset || 0;
+    ensureProgressBar();
+
+    on(window, 'scroll', scheduleScrollUpdate, { passive: true });
+    on(window, 'resize', function () {
+      scheduleScrollUpdate();
+      scheduleSegmentedSync();
+    }, { passive: true });
+
+    // iOS Safari visualViewport keyboard offset tracker
+    if (window.visualViewport) {
+      var updateKbOffset = function () {
+        var vv = window.visualViewport;
+        if (!vv) return;
+        var rawKb = Math.max(0, Math.round(window.innerHeight - (vv.height + (vv.offsetTop || 0))));
+        // Threshold ignores minor mobile browser toolbar chrome jitter
+        var kbPx = rawKb > 80 ? rawKb : 0;
+        docEl.style.setProperty('--bsfa-kb-offset', kbPx + 'px');
+        if (vv.height && vv.height > 120) {
+          docEl.style.setProperty('--bsfa-vv-height', Math.round(vv.height) + 'px');
+        }
+      };
+      updateKbOffset();
+      on(window.visualViewport, 'resize', updateKbOffset, { passive: true });
+      on(window.visualViewport, 'scroll', updateKbOffset, { passive: true });
+    }
+
+    // Delegate clicks on segmented buttons for zero-latency indicator glide
+    on(document, 'click', function (e) {
+      if (e.target && e.target.closest && e.target.closest(SEG_CONTAINERS)) {
+        // Wait 1 microtask/frame so existing handlers toggle .active first
+        window.requestAnimationFrame(scheduleSegmentedSync);
+      }
+    }, { passive: true });
+
+    wireModalAndDrawerExitMotion();
+    wireDynamicObservers();
+
+    // Initial paint sync
+    scheduleScrollUpdate();
+    scheduleSegmentedSync();
+
+    // Re-measure after web fonts finish loading so pill widths are exact
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(scheduleSegmentedSync).catch(function () {});
+    }
+  }
+
+  function destroy() {
+    if (state.rafScrollId) window.cancelAnimationFrame(state.rafScrollId);
+    if (state.rafSegId) window.cancelAnimationFrame(state.rafSegId);
+    for (var i = 0; i < state.boundListeners.length; i++) {
+      var l = state.boundListeners[i];
+      l.target.removeEventListener(l.type, l.handler, l.options);
+    }
+    state.boundListeners = [];
+    for (var j = 0; j < state.observers.length; j++) {
+      state.observers[j].disconnect();
+    }
+    state.observers = [];
+    if (state.topbarEl) {
+      state.topbarEl.classList.remove('is-scrolled', 'is-floating-dock');
+    }
+    document.documentElement.classList.remove('bsfa-motion-ready');
+    state.initialized = false;
+  }
+
+  global.BSFAMotion = {
+    version: '0.0.3',
+    _initialized: true,
+    init: init,
+    refresh: function () {
+      scheduleScrollUpdate();
+      scheduleSegmentedSync();
+    },
+    expandTopbar: expandTopbar,
+    syncSegmentedControls: scheduleSegmentedSync,
+    destroy: destroy
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+})(window);

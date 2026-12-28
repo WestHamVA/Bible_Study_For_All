@@ -80,7 +80,7 @@
       moreNoti: '매일 Q.T. 알림',
       moreGroupApp: '앱 및 지원',
       moreTips: '앱 사용 가이드 (TIPS)',
-      moreUpdates: '업데이트 소식 (v0.2.1)',
+      moreUpdates: '업데이트 소식 (v0.2.3)',
       moreAbout: '앱 소개 및 주석 출처',
       moreFeedback: '피드백 보내기',
       moreInstall: '앱 설치 가이드',
@@ -154,7 +154,7 @@
       moreNoti: 'Daily Notifications',
       moreGroupApp: 'App & Support',
       moreTips: 'Tips Guide',
-      moreUpdates: "What's New (v0.2.1)",
+      moreUpdates: "What's New (v0.2.3)",
       moreAbout: 'About & Sources',
       moreFeedback: 'Send Feedback',
       moreInstall: 'Install App Guide',
@@ -1272,14 +1272,27 @@
     });
     document.getElementById('bsfa-rt-title-btn')?.addEventListener('click', openTocSheet);
     document.getElementById('bsfa-rt-aa-btn')?.addEventListener('click', (e) => {
+      e.preventDefault();
       e.stopPropagation();
-      document.getElementById('more-popover')?.classList.remove('open');
-      document.getElementById('dock-aa')?.click();
+      const aaPop = document.getElementById('aa-popover');
+      const morePop = document.getElementById('more-popover');
+      if (morePop) morePop.classList.remove('open');
+      if (aaPop) {
+        aaPop.classList.add('from-topbar');
+        aaPop.classList.toggle('open');
+      }
     });
     document.getElementById('bsfa-rt-more-btn')?.addEventListener('click', (e) => {
+      e.preventDefault();
       e.stopPropagation();
-      document.getElementById('aa-popover')?.classList.remove('open');
-      document.getElementById('dock-more')?.click();
+      const aaPop = document.getElementById('aa-popover');
+      const morePop = document.getElementById('more-popover');
+      if (aaPop) aaPop.classList.remove('open');
+      if (typeof window.bsfaSyncMoreMenu === 'function') window.bsfaSyncMoreMenu();
+      if (morePop) {
+        morePop.classList.add('from-topbar');
+        morePop.classList.toggle('open');
+      }
     });
 
     // Reader Topbar auto-hide on downward scroll > 32px, reveal on upward or near top/bottom
@@ -1587,7 +1600,7 @@
     if (!el || !body) return;
 
     const isKo = getLang() === 'km';
-    setText('bsfa-ag-badge', 'GUIDE · v0.2.1');
+    setText('bsfa-ag-badge', 'GUIDE · v0.2.3');
     setText('bsfa-ag-title', isKo ? '앱 사용 가이드' : 'App Guide');
     setText('bsfa-ag-sub', isKo ? '1분 만에 핵심 기능을 익히고 바로 사용해 보세요.' : 'Explore key features and jump straight in.');
     setText('bsfa-ag-done-btn', isKo ? '확인' : 'Got it');

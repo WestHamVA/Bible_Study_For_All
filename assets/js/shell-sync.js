@@ -13,7 +13,25 @@
         const setT = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
         setT('lbl-dock-more', isKo ? '더보기' : 'More');
         setT('lbl-dock-aa', isKo ? '글자 크기' : 'Text Size');
-        const isBmSync = !!(state.currentStudy && state.bookmarks.has(state.currentStudy.id)); setT('lbl-dock-bm', isBmSync ? (isKo ? '저장됨' : 'Saved') : (isKo ? '저장' : 'Save'));
+        setT('lbl-more-font', isKo ? '글자 크기' : 'Font Size');
+        setT('lbl-dock-bible', isKo ? '성경' : 'Bible');
+        setT('lbl-dock-notes', isKo ? '노트' : 'Notes');
+        const hasStudy = !!(state.currentStudy && state.currentStudy.id);
+        const isBmSync = !!(hasStudy && state.bookmarks.has(state.currentStudy.id));
+        setT('lbl-dock-bm', isBmSync ? (isKo ? '저장됨' : 'Saved') : (isKo ? '저장' : 'Save'));
+        setT('lbl-more-bm', isBmSync ? (isKo ? '저장됨' : 'Saved') : (isKo ? '저장' : 'Save'));
+        setT('ico-more-bm', isBmSync ? '★' : '☆');
+        const moreBmBtn = document.getElementById('more-bm-btn');
+        if (moreBmBtn) {
+          moreBmBtn.classList.toggle('is-saved', isBmSync);
+          moreBmBtn.disabled = !hasStudy;
+        }
+        setT('ico-more-lang', isKo ? '한' : 'EN');
+        setT('lbl-more-lang', '한/EN');
+        setT('lbl-more-share', isKo ? '공유' : 'Share');
+        const moreShareBtn = document.getElementById('more-share-btn');
+        if (moreShareBtn) moreShareBtn.disabled = !hasStudy;
+        setT('lbl-dock-print', isKo ? '인쇄' : 'Print');
         setT('lbl-top-favorites', isKo ? '즐겨찾기' : 'Favorites');
         setT('lbl-dock-noti', isKo ? '알림' : 'Alerts');
         setT('lbl-wk-inst-title', isKo ? '📲 홈 화면에 앱 저장하기' : '📲 Save App to Your Screen');
@@ -25,6 +43,7 @@
         setT('btn-wk-inst-now', isKo ? '지금 설치 / 1-2-3 안내 보기' : 'Install / Show 1-2-3 Steps');
         setT('btn-wk-inst-later', isKo ? '다음 주에' : 'Later');
       }
+      window.bsfaSyncMoreMenu = syncV7Labels;
       document.querySelectorAll('[data-lang-btn]').forEach(b => b.addEventListener('click', () => setTimeout(syncV7Labels, 0)));
       syncV7Labels();
 
@@ -33,10 +52,34 @@
         moreBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           if (aaPop) aaPop.classList.remove('open');
+          morePop.classList.remove('from-topbar');
+          syncV7Labels();
           morePop.classList.toggle('open');
         });
       }
-      // Clicking Aa+ inside More closes More and opens Aa+ popover cleanly
+      // Keep #more-popover open when tapping font-size buttons inside it
+      morePop?.querySelectorAll('[data-font-size]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+        });
+      });
+      // Wire unified action buttons inside #more-popover
+      document.getElementById('more-lang-btn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('dock-lang')?.click();
+        setTimeout(syncV7Labels, 20);
+      });
+      document.getElementById('more-bm-btn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('dock-bookmark')?.click();
+        setTimeout(syncV7Labels, 20);
+      });
+      document.getElementById('more-share-btn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (morePop) morePop.classList.remove('open');
+        document.getElementById('dock-share')?.click();
+      });
+      // Clicking Aa+ inside legacy dock closes More and opens Aa+ popover cleanly
       if (aaBtn && morePop) {
         aaBtn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -1015,19 +1058,17 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '0.2.1',
-        titleKo: "v0.2.1 — 아이패드·데스크톱 스페이셜 벤토 레이아웃 & 즉시 업데이트",
-        titleEn: "v0.2.1 — iPad & Desktop Spatial Bento Layout & Instant CSS Refresh",
-        highlightsKo: [
-          "은은한 하늘빛·따뜻한 골드 앰비언트 메쉬 배경과 반투명 리퀴드 글래스(Liquid Glass) 카드·네비게이션을 전면 적용했습니다.",
-          "오늘(Today) 화면을 히어로 글래스 카드와 2열 스페이셜 타일(이어 읽기·가정예배) 구조로 새롭게 구성했습니다.",
-          "공과 읽기와 가정예배 화면까지 반투명 글래스 시트와 플로팅 컨트롤로 통일해 라이트·다크·세피아 전 테마의 완성도를 높였습니다."
-        ],
-        highlightsEn: [
-          "Introduced the new Liquid Glass spatial aesthetic with luminous ambient mesh backdrops, specular frosted panes, and floating glass navigation.",
-          "Redesigned Today with a translucent Q.T. hero pane paired with 2-up spatial tiles for Continue Reading and Family Worship.",
-          "Unified Study, Reader, Journal, and Family Worship surfaces across Light, Dark, Sepia, and High-Contrast modes."
-        ],
+          version: '0.2.3',
+          titleKo: "v0.2.3 — 모바일 노트 작성 화면 확대",
+          titleEn: "v0.2.3 — Expanded Mobile Notes Editor",
+          highlightsKo: [
+            "모바일 노트 작성 시 키보드 위 전체 화면(100dvh)으로 자동 확장되어 6~9줄 이상 여유롭게 보며 작성할 수 있습니다.",
+            "작성 중 하단 바와 탭 바를 자동으로 숨기고 상단 바에 뒤로가기·저장 버튼을 배치해 스크롤 없이 바로 저장할 수 있습니다."
+          ],
+          highlightsEn: [
+            "Mobile note editing now expands cleanly above the soft keyboard (100dvh + visualViewport) so 6–9+ lines stay visible while typing.",
+            "Automatically hides drawer tabs and footer during active writing and keeps a compact Back + Save bar at the top."
+          ],
           notesKo: [],
           notesEn: []
         };
@@ -1036,7 +1077,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        const cleanVer = String(rel.version || '0.2.1').replace(/^v/i, '');
+        const cleanVer = String(rel.version || '0.2.3').replace(/^v/i, '');
         if (verEl) verEl.textContent = 'v' + cleanVer;
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
@@ -3138,6 +3179,16 @@
           if (popLbl) popLbl.textContent = label;
           if (popState) popState.textContent = on ? 'ON' : 'OFF';
 
+          const morePopBtn = document.getElementById('more-senior-preset');
+          const morePopLbl = document.getElementById('lbl-more-senior-preset');
+          const morePopState = document.getElementById('lbl-more-senior-preset-state');
+          if (morePopBtn) {
+            morePopBtn.classList.toggle('active', on);
+            morePopBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+          }
+          if (morePopLbl) morePopLbl.textContent = label;
+          if (morePopState) morePopState.textContent = on ? 'ON' : 'OFF';
+
           const leftBtn = document.getElementById('left-nav-senior-preset');
           const leftLbl = document.getElementById('lbl-left-senior-preset');
           const leftBadge = document.getElementById('left-nav-senior-badge');
@@ -3188,6 +3239,10 @@
         }
 
         document.getElementById('btn-senior-preset')?.addEventListener('click', toggleSeniorPreset);
+        document.getElementById('more-senior-preset')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleSeniorPreset();
+        });
         document.getElementById('left-nav-senior-preset')?.addEventListener('click', toggleSeniorPreset);
         document.querySelectorAll('[data-lang-btn]').forEach(btn => {
           btn.addEventListener('click', () => setTimeout(syncSeniorPresetUi, 40));
