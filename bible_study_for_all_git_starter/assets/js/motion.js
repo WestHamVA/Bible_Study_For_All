@@ -398,7 +398,11 @@
         // Threshold ignores minor mobile browser toolbar chrome jitter
         var kbPx = rawKb > 80 ? rawKb : 0;
         docEl.style.setProperty('--bsfa-kb-offset', kbPx + 'px');
+        if (vv.height && vv.height > 120) {
+          docEl.style.setProperty('--bsfa-vv-height', Math.round(vv.height) + 'px');
+        }
       };
+      updateKbOffset();
       on(window.visualViewport, 'resize', updateKbOffset, { passive: true });
       on(window.visualViewport, 'scroll', updateKbOffset, { passive: true });
     }

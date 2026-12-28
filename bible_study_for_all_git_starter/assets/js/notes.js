@@ -1108,8 +1108,9 @@
       titleInputEl.type = 'text';
       titleInputEl.maxLength = 60;
       titleInputEl.value = note.title || (note.type === 'general' ? (isKo ? '개인 노트' : 'Personal Note') : (note.date || (isKo ? '노트' : 'Note')));
+      titleInputEl.className = 'notes-detail-title';
       titleInputEl.placeholder = isKo ? '노트 제목을 입력하세요...' : 'Enter note title...';
-      titleInputEl.style.cssText = 'width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:0.94rem;font-weight:700;margin-bottom:8px;box-sizing:border-box;';
+      titleInputEl.style.cssText = 'width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:0.94rem;font-weight:700;margin-bottom:8px;box-sizing:border-box;flex-shrink:0;';
       bodyEl.appendChild(titleInputEl);
 
       const ta = document.createElement('textarea');
@@ -1192,7 +1193,7 @@
       saveBtn.className = 'qt-share-btn';
       saveBtn.style.cssText = 'padding:8px 16px;font-size:0.84rem;font-weight:800;background:#2E7D5B;color:#fff;border:none;border-radius:10px;cursor:pointer;';
       saveBtn.textContent = isKo ? '✓ 저장' : '✓ Save';
-      saveBtn.addEventListener('click', () => {
+      const handleSaveClick = () => {
         if (isUntouchedBlankTemplate(ta.value)) {
           showToast(isKo ? '내용을 먼저 입력해 주세요.' : 'Please write something first.');
           ta.focus();
@@ -1202,8 +1203,17 @@
         showToast(isKo ? '✓ 노트가 저장되었습니다!' : '✓ Note saved!');
         notesState.viewingNoteId = null; notesState.pickerMode = null; notesState.pickerBookOrder = null; notesState.pickerStudyMode = null;
         renderNotesDrawer();
-      });
+      };
+      saveBtn.addEventListener('click', handleSaveClick);
       actions.appendChild(saveBtn);
+
+      // Compact top-bar Save pill so Save stays reachable without scrolling past the mobile keyboard
+      const topSaveBtn = document.createElement('button');
+      topSaveBtn.type = 'button';
+      topSaveBtn.className = 'note-detail-top-save';
+      topSaveBtn.textContent = isKo ? '✓ 저장' : '✓ Save';
+      topSaveBtn.addEventListener('click', handleSaveClick);
+      bar.appendChild(topSaveBtn);
 
       const shareBtn = document.createElement('button');
       shareBtn.type = 'button';
@@ -1407,6 +1417,11 @@
       const isKo = state.lang === 'km';
       const bodyEl = document.getElementById('notes-drawer-body');
       if (!bodyEl) return;
+
+      const backdropEl = document.getElementById('notes-drawer-backdrop');
+      if (backdropEl) {
+        backdropEl.classList.toggle('notes-editing-mode', Boolean(notesState.viewingNoteId));
+      }
 
       document.querySelectorAll('[data-notes-tab]').forEach(b => {
         b.classList.toggle('active', b.dataset.notesTab === notesState.activeTab);
