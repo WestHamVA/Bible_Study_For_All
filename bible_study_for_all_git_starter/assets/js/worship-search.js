@@ -1067,7 +1067,7 @@
       prevBtn.textContent = isKo ? '← 이전' : '← Prev';
     }
     if (nextBtn) {
-      nextBtn.textContent = step === 3
+      nextBtn.innerHTML = step === 3
         ? (isKo ? `${bsfaIco('check', '✓')} 예배 마치기` : `${bsfaIco('check', '✓')} Finish Worship`)
         : (isKo ? '다음 →' : 'Next →');
     }
