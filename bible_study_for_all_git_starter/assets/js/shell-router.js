@@ -74,16 +74,18 @@
       moreSenior: '큰 글씨 · 고대비',
       moreGroupSync: '동기화 및 알림',
       moreCloud: '클라우드 노트 보관',
-      moreExportMd: '내 노트 백업 (.md)',
+      moreExportMd: '내 노트 파일 저장 (텍스트)',
       syncLocal: '기기 저장 중',
       syncOn: '동기화됨',
       moreNoti: '매일 Q.T. 알림',
       moreGroupApp: '앱 및 지원',
-      moreTips: '앱 사용 가이드 (TIPS)',
-      moreUpdates: '업데이트 소식 (v0.2.3)',
+      moreTips: '앱 사용 가이드',
+      moreUpdates: '업데이트 소식 (v0.2.4)',
       moreAbout: '앱 소개 및 주석 출처',
       moreFeedback: '피드백 보내기',
-      moreInstall: '앱 설치 가이드',
+      moreInstall: '앱 설치 방법',
+      morePrivacyTitle: '개인정보 보호 안내',
+      morePrivacyBody: '모두의 성경공부는 앱 개선을 위해 익명 집계 통계(기기·OS 종류, 국가·지역, 언어, 열람 페이지 수)만 수집합니다. IP 주소, 이름, 계정, 광고 추적기는 저장하지 않으며, 개인 묵상 노트는 내 기기에만 보관됩니다.',
       qtHistoryBtn: '지난 Q.T. 보기 →',
       qtHistoryTitle: '지난 Q.T. 보기',
       qtHistoryDone: '완료 ✓',
@@ -147,17 +149,19 @@
       moreLang: 'Language',
       moreSenior: 'Large Text · High Contrast',
       moreGroupSync: 'Sync & Alerts',
-      moreCloud: 'Cloud Vault Sync',
-      moreExportMd: 'Export Notes (.md)',
+      moreCloud: 'Save Notes Online (Sync)',
+      moreExportMd: 'Download My Notes (Text File)',
       syncLocal: 'Local only',
       syncOn: 'Synced',
       moreNoti: 'Daily Notifications',
       moreGroupApp: 'App & Support',
       moreTips: 'Tips Guide',
-      moreUpdates: "What's New (v0.2.3)",
+      moreUpdates: "What's New (v0.2.4)",
       moreAbout: 'About & Sources',
       moreFeedback: 'Send Feedback',
       moreInstall: 'Install App Guide',
+      morePrivacyTitle: 'Privacy Notice',
+      morePrivacyBody: 'Bible Study For All collects only anonymous aggregate usage counts (OS/device type, country/region, language, and pages viewed) to improve the app. No IP addresses, names, accounts, or ad trackers are stored, and personal study notes stay saved locally on your device.',
       qtHistoryBtn: 'Past Q.T. History →',
       qtHistoryTitle: 'Q.T. History',
       qtHistoryDone: 'Done ✓',
@@ -750,6 +754,15 @@
     setText('bsfa-more-lbl-about', t.moreAbout);
     setText('bsfa-more-lbl-feedback', t.moreFeedback);
     setText('bsfa-more-lbl-install', t.moreInstall);
+    setText('bsfa-more-privacy-title', t.morePrivacyTitle);
+    setText('bsfa-more-privacy-body', t.morePrivacyBody);
+    try {
+      const kbdEl = document.getElementById('bsfa-v1-rail-kbd');
+      if (kbdEl) {
+        const isApple = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+        kbdEl.textContent = isApple ? '⌘K' : 'Ctrl K';
+      }
+    } catch (_) {}
 
     // v0.1.5 Q.T. History, Reader Topbar & TOC Sheet
     setText('bsfa-qt-history-btn-lbl', t.qtHistoryBtn);
@@ -1323,7 +1336,7 @@
       const lang = getLang();
       const isKo = lang === 'km';
       const planLabel = activeQtPlan === 'maeil'
-        ? (isKo ? '매일성경' : 'Maeil Bible')
+        ? (isKo ? '매일성경' : 'Daily Bible')
         : (isKo ? '생명의 삶' : 'Living Life');
       const titleEl = document.getElementById('bsfa-qt-title');
       const themeEl = document.getElementById('bsfa-qt-theme');
@@ -1600,7 +1613,7 @@
     if (!el || !body) return;
 
     const isKo = getLang() === 'km';
-    setText('bsfa-ag-badge', 'GUIDE · v0.2.3');
+    setText('bsfa-ag-badge', 'GUIDE · v0.2.4');
     setText('bsfa-ag-title', isKo ? '앱 사용 가이드' : 'App Guide');
     setText('bsfa-ag-sub', isKo ? '1분 만에 핵심 기능을 익히고 바로 사용해 보세요.' : 'Explore key features and jump straight in.');
     setText('bsfa-ag-done-btn', isKo ? '확인' : 'Got it');
@@ -1611,7 +1624,7 @@
         title: isKo ? '생명의 삶 · 매일성경 전환과 지난 말씀 보기' : 'Switch Plans & Revisit Past Q.T. Dates',
         desc: isKo
           ? '오늘 화면에서 생명의 삶과 매일성경을 눌러 본문을 미리 보고, 준비되면 [오늘의 Q.T. 시작]을 누르세요. [지난 Q.T.] 버튼으로 이전 날짜 말씀과 묵상 기록도 언제든 다시 열 수 있습니다.'
-          : 'Preview Living Life or Maeil Bible right on Today, tap Start Today\'s Q.T. when ready, or tap Past Q.T. to open any previous date.',
+          : 'Preview Living Life or Daily Bible right on Today, tap Start Today\'s Q.T. when ready, or tap Past Q.T. to open any previous date.',
         cta: isKo ? '오늘 탭 보기' : 'Go to Today',
         action: () => { closeAppGuide(); setTab('today'); }
       },

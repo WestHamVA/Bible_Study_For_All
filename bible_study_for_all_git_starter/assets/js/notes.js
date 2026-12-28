@@ -844,7 +844,7 @@
 
             const plans = [
               { key: 'living_life', icon: '📖', nameKo: '생명의 삶', nameEn: 'Living Life', sess: llSess },
-              { key: 'maeil', icon: '📅', nameKo: '매일성경', nameEn: 'Maeil Bible', sess: maeilSess }
+              { key: 'maeil', icon: '📅', nameKo: '매일성경', nameEn: 'Daily Bible', sess: maeilSess }
             ];
             plans.forEach(p => {
               const card = document.createElement('button');
@@ -1001,7 +1001,7 @@
           const modeLabels = {
             full: isKo ? '📖 권별' : '📖 Full',
             chapter: isKo ? '📑 장별' : '📑 Chapter',
-            disect: isKo ? '🔍 구절별' : '🔍 Disect'
+            disect: isKo ? '🔍 구절별' : '🔍 Verse-by-Verse'
           };
           availModes.forEach(mk => {
             const cnt = forBook.filter(s => (s.mode || '').toLowerCase() === mk).length;

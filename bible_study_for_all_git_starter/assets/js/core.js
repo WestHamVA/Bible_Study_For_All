@@ -643,6 +643,14 @@
         filteredMainNodes.push(node);
       }
 
+      // v0.2.4: Strip literal outer [...] brackets from EM study subtitles (e.g. "Family Worship – [The Sovereign Architect]")
+      if (extractedThemeSubtitle) {
+        extractedThemeSubtitle = extractedThemeSubtitle
+          .replace(/–\s*\[([^\]]+)\]/g, '– $1')
+          .replace(/^\[([^\]]+)\]$/, '$1')
+          .trim();
+      }
+
       // Sync single extracted theme subtitle to regular header or unified QT header
       const regSubEl = document.getElementById('reader-subtitle');
       if (regSubEl) {

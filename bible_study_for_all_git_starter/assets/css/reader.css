@@ -28,7 +28,8 @@ html[data-theme="dark"] {
   top: 0;
   left: 0;
   right: 0;
-  height: 48px;
+  padding-top: env(safe-area-inset-top, 0px);
+  height: calc(48px + env(safe-area-inset-top, 0px));
   z-index: var(--z-nav);
   background: var(--v1-bg);
   background: var(--v1-dock-bg);
@@ -61,6 +62,7 @@ body.bsfa-v1-shell.bsfa-in-reader #bsfa-reader-topbar.is-hidden {
 .bsfa-rt-inner {
   width: 100%;
   max-width: 780px;
+  height: 48px;
   margin: 0 auto;
   padding: 0 10px;
   display: flex;
@@ -75,8 +77,9 @@ body.bsfa-v1-shell.bsfa-in-reader #bsfa-reader-topbar.is-hidden {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-width: 40px;
-  height: 36px;
+  min-width: 44px;
+  min-height: 44px;
+  height: 44px;
   padding: 0 8px;
   border: 0;
   border-radius: var(--v1-radius-btn);
@@ -1264,12 +1267,12 @@ body.bsfa-v1-shell.bsfa-in-reader .study-complete-inline.is-done .study-complete
 
 /* Reader Topbar-anchored popovers (Aa & More) — right beneath top-right controls */
 .popover.bottom-anchored.from-topbar {
-  top: 56px !important;
+  top: calc(56px + env(safe-area-inset-top, 0px)) !important;
   bottom: auto !important;
   left: auto !important;
   right: 12px !important;
   transform: none !important;
-  z-index: 320 !important;
+  z-index: 420 !important;
 }
 
 /* -------------------------------------------------------------------------
@@ -1404,7 +1407,7 @@ html[data-theme="dark"] body.bsfa-v1-shell.bsfa-in-reader #bottom-dock #dock-nex
 }
 
 #more-popover .more-aa-section .seg-btn {
-  min-height: 34px;
+  min-height: 42px;
   padding: 0 4px;
   font-size: 0.78rem;
   font-weight: 600;

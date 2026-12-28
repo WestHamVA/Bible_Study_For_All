@@ -1067,7 +1067,7 @@
       prevBtn.textContent = isKo ? '← 이전' : '← Prev';
     }
     if (nextBtn) {
-      nextBtn.textContent = step === 3
+      nextBtn.innerHTML = step === 3
         ? (isKo ? `${bsfaIco('check', '✓')} 예배 마치기` : `${bsfaIco('check', '✓')} Finish Worship`)
         : (isKo ? '다음 →' : 'Next →');
     }
@@ -1800,6 +1800,7 @@
     window.addEventListener('bsfa:langchange', () => {
       syncGlobalSearchLang();
       syncWorshipTriggerLabel();
+      applyWpScale(wpState.scale, false);
       setWorshipListenBtnState(wpAudioActive);
       if (typeof state !== 'undefined' && state.currentStudy) {
         syncStudyHymn(state.currentStudy);
@@ -1807,6 +1808,7 @@
         if (wpModal && !wpModal.classList.contains('hidden')) renderWorshipStep();
       }
     });
+    try { applyWpScale(wpState.scale, false); } catch (_) {}
   }
 
   if (document.readyState === 'loading') {

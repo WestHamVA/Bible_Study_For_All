@@ -270,7 +270,7 @@ body.bsfa-v1-shell:not(.bsfa-in-reader) #app-main {
   border-radius: 999px;
   background: transparent;
   color: var(--v1-muted);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 500;
   cursor: pointer;
   padding: 4px 2px;
@@ -2631,6 +2631,7 @@ body.bsfa-v1-shell #notes-drawer-backdrop .bible-drawer {
   }
   body.bsfa-v1-shell #notes-drawer-backdrop.notes-editing-mode .bible-drawer-head {
     padding: 8px 12px !important;
+    padding-top: max(10px, env(safe-area-inset-top, 0px)) !important;
     gap: 0 !important;
   }
   body.bsfa-v1-shell #notes-drawer-backdrop.notes-editing-mode .notes-tabs,
@@ -2659,7 +2660,7 @@ body.bsfa-v1-shell #notes-drawer-backdrop .bible-drawer {
   body.bsfa-v1-shell #notes-drawer-backdrop.notes-editing-mode .notes-detail-title {
     padding: 7px 10px !important;
     margin-bottom: 6px !important;
-    font-size: 0.9rem !important;
+    font-size: 16px !important;
   }
   body.bsfa-v1-shell #notes-drawer-backdrop.notes-editing-mode #notes-detail-textarea {
     flex: 1 1 auto !important;
