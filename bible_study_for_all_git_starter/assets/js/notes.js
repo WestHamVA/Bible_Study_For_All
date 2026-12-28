@@ -1254,12 +1254,20 @@
           return;
         }
         if (navigator.share) {
-          try { await navigator.share({ text: payload }); return; } catch (_) {}
+          try {
+            await navigator.share({ text: payload });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+            console.warn('[BSFA:Share]', err);
+          }
         }
-        try {
-          await navigator.clipboard.writeText(payload);
-          showToast(isKo ? '노트가 복사되었습니다.' : 'Note copied.');
-        } catch (_) {}
+        const copied = typeof window.bsfaCopyTextSafely === 'function'
+          ? await window.bsfaCopyTextSafely(payload)
+          : false;
+        showToast(copied
+          ? (isKo ? '노트가 복사되었습니다.' : 'Note copied.')
+          : (isKo ? '복사에 실패했습니다. 직접 선택해 복사해 주세요.' : 'Could not copy automatically. Please select and copy manually.'));
       });
       actions.appendChild(shareBtn);
 
@@ -1340,12 +1348,12 @@
           showToast(isKo ? '복사할 메모 내용이 없습니다.' : 'Nothing to copy yet.');
           return;
         }
-        try {
-          await navigator.clipboard.writeText(`${noteTitle}\n\n${txt}`);
-          showToast(isKo ? '✓ 현재 노트를 복사했습니다.' : '✓ Note copied.');
-        } catch (_) {
-          showToast(isKo ? '복사에 실패했습니다.' : 'Could not copy.');
-        }
+        const copied = typeof window.bsfaCopyTextSafely === 'function'
+          ? await window.bsfaCopyTextSafely(`${noteTitle}\n\n${txt}`)
+          : false;
+        showToast(copied
+          ? (isKo ? '✓ 현재 노트를 복사했습니다.' : '✓ Note copied.')
+          : (isKo ? '복사에 실패했습니다. 직접 선택해 복사해 주세요.' : 'Could not copy automatically. Please select and copy manually.'));
       });
 
       const shareBtn = document.createElement('button');
@@ -1398,12 +1406,20 @@
           return;
         }
         if (navigator.share) {
-          try { await navigator.share({ text: payload }); return; } catch (_) {}
+          try {
+            await navigator.share({ text: payload });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+            console.warn('[BSFA:Share]', err);
+          }
         }
-        try {
-          await navigator.clipboard.writeText(payload);
-          showToast(isKo ? '✓ 공유할 노트를 복사했습니다.' : '✓ Note copied to share.');
-        } catch (_) {}
+        const copied = typeof window.bsfaCopyTextSafely === 'function'
+          ? await window.bsfaCopyTextSafely(payload)
+          : false;
+        showToast(copied
+          ? (isKo ? '✓ 공유할 노트를 복사했습니다.' : '✓ Note copied to share.')
+          : (isKo ? '복사에 실패했습니다. 직접 선택해 복사해 주세요.' : 'Could not copy automatically. Please select and copy manually.'));
       });
 
       row.appendChild(copyBtn);
@@ -1826,10 +1842,12 @@
       });
       document.getElementById('btn-notes-copy-all')?.addEventListener('click', async () => {
         const isKo = state.lang === 'km';
-        try {
-          await navigator.clipboard.writeText(buildExportNotesText());
-          showToast(isKo ? '전체 노트가 복사되었습니다.' : 'All notes copied.');
-        } catch (_) {}
+        const copied = typeof window.bsfaCopyTextSafely === 'function'
+          ? await window.bsfaCopyTextSafely(buildExportNotesText())
+          : false;
+        showToast(copied
+          ? (isKo ? '전체 노트가 복사되었습니다.' : 'All notes copied.')
+          : (isKo ? '복사에 실패했습니다. 직접 선택해 복사해 주세요.' : 'Could not copy automatically. Please select and copy manually.'));
       });
       document.getElementById('btn-notes-export')?.addEventListener('click', () => {
         const txt = buildExportNotesText();

@@ -162,7 +162,7 @@ const MOCK_MAEIL_BIBLE = {
   entries: MOCK_LIVING_LIFE.entries
 };
 
-const MOCK_RELEASE = { version: "0.2.4", userFacing: false };
+const MOCK_RELEASE = { version: "0.2.5", userFacing: false };
 
 const MOCK_BIBLE_KM = {
   bookOrder: 1,
@@ -289,6 +289,39 @@ async function runMobileInteractiveJourneys(page) {
   const rhythmDayCount = await page.$$eval("#bsfa-today-rhythm-strip .bsfa-rhythm-day", els => els.length);
   assert(rhythmDayCount === 7, `v0.1.12: Expected 7 .bsfa-rhythm-day elements, got ${rhythmDayCount}`);
 
+  // v0.2.5 Guard 6 — Zero-PII Telemetry Guard: legacy bsfa_device_id must be purged on boot
+  const telemetryCheck = await page.evaluate(() => ({
+    legacyDeviceId: localStorage.getItem("bsfa_device_id"),
+    ephemeralTok: sessionStorage.getItem("bsfa_ephemeral_tok")
+  }));
+  assert(
+    telemetryCheck.legacyDeviceId === null,
+    `v0.2.5 Guard 6: Expected legacy localStorage.bsfa_device_id to be purged on boot, got "${telemetryCheck.legacyDeviceId}"`
+  );
+  if (telemetryCheck.ephemeralTok !== null) {
+    let validTok = false;
+    try {
+      const parsed = JSON.parse(telemetryCheck.ephemeralTok);
+      validTok = Boolean(parsed && typeof parsed.token === "string" && parsed.token.length > 0);
+    } catch (_) {}
+    assert(validTok, `v0.2.5 Guard 6: sessionStorage.bsfa_ephemeral_tok malformed ("${telemetryCheck.ephemeralTok}")`);
+  }
+
+  // v0.2.5 Guard 3 — Continue Reading Bible Chip Guard (fallback lookup without bookKo/bookEn)
+  const continueBibleChip = await page.evaluate(() => {
+    const el = document.getElementById("bsfa-continue-bible-btn");
+    return el ? { visible: !el.classList.contains("hidden"), text: (el.textContent || "").trim() } : { visible: false, text: "" };
+  });
+  assert(continueBibleChip.visible, "v0.2.5 Guard 3: Continue Reading Bible chip (#bsfa-continue-bible-btn) should be visible when bsfa_lastBible is seeded");
+  assert(
+    continueBibleChip.text.includes("사도행전 2장"),
+    `v0.2.5 Guard 3: Expected Continue Reading Bible chip to contain "사도행전 2장", got "${continueBibleChip.text}"`
+  );
+  assert(
+    !continueBibleChip.text.includes("#44"),
+    `v0.2.5 Guard 3: Continue Reading Bible chip must not leak raw fallback "#44" (got "${continueBibleChip.text}")`
+  );
+
   // Journey 1: Unified Multi-Study Q.T. Flow (Today -> Unified Q.T. Reader)
   await page.click("#bsfa-qt-start-btn");
   await page.waitForTimeout(800);
@@ -298,6 +331,30 @@ async function runMobileInteractiveJourneys(page) {
   assert(qtDoneCount === 0, "J1: Duplicate Q.T. header completion pill ([data-qt-complete='1']) should remain removed");
   const qtShareVisible = await page.isVisible("#qt-stepper-bar [data-qt-share='1']");
   assert(qtShareVisible, "J7a: Missing 1-tap Share button in Q.T. Reader action bar");
+
+  // v0.2.5 Guard 2 — One Calm Reader ⋯ Popover Guard (must remain open after outside-click bubbling window)
+  const rtMoreBtnVisible = await page.isVisible("#bsfa-rt-more-btn");
+  assert(rtMoreBtnVisible, "v0.2.5 Guard 2: Missing One Calm Reader more button (#bsfa-rt-more-btn)");
+  if (rtMoreBtnVisible) {
+    await page.click("#bsfa-rt-more-btn");
+    await page.waitForTimeout(150);
+    const morePopState = await page.evaluate(() => {
+      const pop = document.getElementById("more-popover");
+      if (!pop) return { exists: false, hasOpen: false, visible: false };
+      const style = window.getComputedStyle(pop);
+      const rect = pop.getBoundingClientRect();
+      return {
+        exists: true,
+        hasOpen: pop.classList.contains("open"),
+        visible: style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0
+      };
+    });
+    assert(morePopState.hasOpen && morePopState.visible, `v0.2.5 Guard 2: #more-popover did not remain open after clicking #bsfa-rt-more-btn (${JSON.stringify(morePopState)})`);
+    // Close cleanly
+    await page.click("#bsfa-rt-more-btn");
+    await page.waitForTimeout(120);
+    await page.evaluate(() => document.getElementById("more-popover")?.classList.remove("open"));
+  }
 
   const j1 = await page.evaluate(() => {
     const badge = document.querySelector(".qt-unified-badge")?.textContent || "";
@@ -383,6 +440,23 @@ async function runMobileInteractiveJourneys(page) {
     await page.waitForTimeout(200);
     const wpNarrPills = await page.$$eval("#bsfa-worship-modal [data-wp-narr-opt]", els => els.length);
     assert(wpNarrPills === 2, `J2: Family Worship Step 3 expected 2 narrative pills, got ${wpNarrPills}`);
+
+    // v0.2.5 Guard 1 — Family Worship Step 4 SVG Guard (prevents textContent SVG regression)
+    await page.click("#bsfa-wp-next");
+    await page.waitForTimeout(200);
+    const wpStep4 = await page.evaluate(() => {
+      const counter = (document.getElementById("bsfa-wp-counter")?.textContent || "").trim();
+      const nextBtn = document.getElementById("bsfa-wp-next");
+      return {
+        counter,
+        hasSvg: Boolean(nextBtn && nextBtn.querySelector("svg")),
+        text: nextBtn ? (nextBtn.textContent || "") : ""
+      };
+    });
+    assert(wpStep4.counter.includes("4 / 4"), `v0.2.5 Guard 1: Expected Family Worship Step 4 counter "4 / 4", got "${wpStep4.counter}"`);
+    assert(wpStep4.hasSvg, "v0.2.5 Guard 1: #bsfa-wp-next on Step 4 must contain a real <svg> element (#bsfa-wp-next svg)");
+    assert(!wpStep4.text.includes("<svg"), `v0.2.5 Guard 1: #bsfa-wp-next textContent must not contain raw "<svg" (got "${wpStep4.text}")`);
+
     await page.click("#bsfa-wp-close");
     await page.waitForTimeout(200);
     const wpUnlocked = await page.evaluate(() => !document.body.classList.contains("worship-mode-open") && document.body.style.position === "");
@@ -480,6 +554,98 @@ async function runMobileInteractiveJourneys(page) {
   await page.click("#bsfa-ag-done-btn");
   await page.waitForTimeout(200);
 
+  // v0.2.5 Guard 4 — Bilingual Privacy Notice Guard (KM & EM in More tab)
+  await page.evaluate(() => window.BSFA_Shell?.setTab("more"));
+  await page.waitForTimeout(200);
+  const privacyKm = await page.evaluate(() => {
+    const titleEl = document.getElementById("bsfa-more-privacy-title");
+    const bodyEl = document.getElementById("bsfa-more-privacy-body");
+    const isVis = (el) => {
+      if (!el) return false;
+      const st = window.getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return st.display !== "none" && st.visibility !== "hidden" && r.width > 0 && r.height > 0;
+    };
+    return {
+      titleVisible: isVis(titleEl),
+      bodyVisible: isVis(bodyEl),
+      title: (titleEl?.textContent || "").trim(),
+      body: (bodyEl?.textContent || "").trim()
+    };
+  });
+  assert(
+    privacyKm.titleVisible && privacyKm.title.includes("개인정보"),
+    `v0.2.5 Guard 4 (KM): Expected visible #bsfa-more-privacy-title containing "개인정보", got "${privacyKm.title}" (visible=${privacyKm.titleVisible})`
+  );
+  assert(
+    privacyKm.bodyVisible && privacyKm.body.length > 0,
+    `v0.2.5 Guard 4 (KM): Expected visible non-empty #bsfa-more-privacy-body (visible=${privacyKm.bodyVisible}, len=${privacyKm.body.length})`
+  );
+
+  // Switch to EM mode for Guard 4 (EM) and Guard 5
+  await page.click('#bsfa-v1-more [data-v1-lang="em"]');
+  await page.waitForTimeout(450);
+  const privacyEm = await page.evaluate(() => {
+    const titleEl = document.getElementById("bsfa-more-privacy-title");
+    const bodyEl = document.getElementById("bsfa-more-privacy-body");
+    const isVis = (el) => {
+      if (!el) return false;
+      const st = window.getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return st.display !== "none" && st.visibility !== "hidden" && r.width > 0 && r.height > 0;
+    };
+    return {
+      titleVisible: isVis(titleEl),
+      bodyVisible: isVis(bodyEl),
+      title: (titleEl?.textContent || "").trim(),
+      body: (bodyEl?.textContent || "").trim()
+    };
+  });
+  assert(
+    privacyEm.titleVisible && privacyEm.title.includes("Privacy Notice"),
+    `v0.2.5 Guard 4 (EM): Expected visible #bsfa-more-privacy-title containing "Privacy Notice", got "${privacyEm.title}" (visible=${privacyEm.titleVisible})`
+  );
+  assert(
+    privacyEm.bodyVisible && privacyEm.body.length > 0,
+    `v0.2.5 Guard 4 (EM): Expected visible non-empty #bsfa-more-privacy-body (visible=${privacyEm.bodyVisible}, len=${privacyEm.body.length})`
+  );
+
+  // v0.2.5 Guard 5 — EM Full (66) Dead-End & "Disect" Typo Guard in Progress Modal
+  await page.evaluate(() => window.BSFA_Shell?.setTab("journal"));
+  await page.waitForTimeout(250);
+  await page.click("#bsfa-journal-prog-card");
+  await page.waitForTimeout(350);
+  await page.click("#tab-prog-bible");
+  await page.waitForTimeout(300);
+  const progEmCheck = await page.evaluate(() => {
+    const modal = document.getElementById("progress-modal");
+    const fullBtns = modal ? [...modal.querySelectorAll('[data-prog-mode="full"]')].filter(el => {
+      const st = window.getComputedStyle(el);
+      return st.display !== "none" && st.visibility !== "hidden";
+    }) : [];
+    const text = modal ? (modal.innerText || modal.textContent || "") : "";
+    return {
+      fullBtnCount: fullBtns.length,
+      hasDisectTypo: /\bDisect\b/i.test(text),
+      hasFull66Label: text.includes("Full (66)")
+    };
+  });
+  assert(
+    progEmCheck.fullBtnCount === 0 && !progEmCheck.hasFull66Label,
+    `v0.2.5 Guard 5: EM Progress Modal should hide Full (66) when EM has 0 full studies (fullBtnCount=${progEmCheck.fullBtnCount}, hasFull66Label=${progEmCheck.hasFull66Label})`
+  );
+  assert(
+    !progEmCheck.hasDisectTypo,
+    `v0.2.5 Guard 5: EM Progress Modal visible text must not contain typo "Disect"`
+  );
+  await page.click("#btn-close-progress-modal");
+  await page.waitForTimeout(200);
+  // Restore KM mode for remaining journeys
+  await page.evaluate(() => window.BSFA_Shell?.setTab("more"));
+  await page.waitForTimeout(150);
+  await page.click('#bsfa-v1-more [data-v1-lang="km"]');
+  await page.waitForTimeout(350);
+
   // Journey 7: Journal Cloud Sync Pill + Seeded Note 1-Tap Share Button
   await page.evaluate(() => {
     localStorage.setItem("bsfa_notes_v2", JSON.stringify({
@@ -545,6 +711,8 @@ try {
         localStorage.setItem("bsfa_lang", "km");
         localStorage.setItem("bsfa_tips_tour_done", "1");
         localStorage.setItem("bsfa_sync_prompt_dismissed", "1");
+        localStorage.setItem("bsfa_device_id", "legacy-test-uuid");
+        localStorage.setItem("bsfa_lastBible", JSON.stringify({ bookOrder: 44, chapter: 2, ts: Date.now() }));
       } catch (_) {}
     });
     const page = await context.newPage();

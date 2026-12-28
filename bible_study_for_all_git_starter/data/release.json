@@ -1,35 +1,35 @@
 {
-  "version": "0.2.4",
-  "userFacing": true,
-  "updatedAt": "2026-12-28T16:55:00Z",
+  "version": "0.2.5",
+  "userFacing": false,
+  "updatedAt": "2026-12-28T20:15:00Z",
   "date": "2026-12-28",
   "releasedAt": "2026-12-28",
-  "titleKo": "v0.2.4 — 사용성 개선 및 개인정보 보호 강화",
-  "titleEn": "v0.2.4 — Smoothness Polish & Privacy Upgrade",
+  "titleKo": "v0.2.5 — 안정성 및 오류 처리 강화",
+  "titleEn": "v0.2.5 — Reliability & Error Handling Hardening",
   "highlightsKo": [
-    "개인정보 보호 강화: 기기 간 추적 ID를 제거하고 일일 임시 토큰만 사용하며, 더보기 화면에 익명 집계 통계 안내를 추가했습니다.",
-    "모바일 상단 안전영역·노트 제목 자동 확대·큰 터치 영역(44px)·인쇄 시 상단/하단 바 숨김을 개선했습니다.",
-    "영문 화면 내 한글 표기 누수, iOS 오디오 일시정지 복구, 첫 실행 자동 팝업 제거 등 전반적인 사용성을 다듬었습니다."
+    "클립보드 복사는 표준 Clipboard API를 우선 사용하고 실패 시 안전한 대체 경로와 수동 복사 안내 메시지를 표시합니다.",
+    "클라우드 동기화·음성 재생·공유·업데이트의 사용자 작업 오류를 구조화된 로그로 기록하고 간결한 안내를 제공합니다.",
+    "오프라인 환경 및 백그라운드 자동 동기화는 불필요한 알림 없이 조용하게 유지됩니다."
   ],
   "highlightsEn": [
-    "Stronger privacy: replaced persistent device ID with a daily ephemeral session token and added a plain-language Privacy Notice in More.",
-    "Polished iOS safe-area topbar spacing, prevented mobile notes title auto-zoom, enlarged touch targets (44px), and cleaned up print output.",
-    "Fixed English/Korean label leaks, improved iOS Safari audio pause/resume, removed the blocking first-run popup, and unified Daily Bible copy."
+    "Clipboard copy now attempts the Clipboard API first with an accurate legacy fallback helper and a calm bilingual failure toast.",
+    "Replaced silent catch blocks on user-initiated sync, audio, share, and update actions with structured console warnings and calm bilingual feedback.",
+    "Kept offline boot and background auto-sync quiet without intrusive toast spam."
   ],
   "title": {
-    "km": "사용성 개선 및 개인정보 보호 강화",
-    "en": "Smoothness Polish & Privacy Upgrade"
+    "km": "안정성 및 오류 처리 강화",
+    "en": "Reliability & Error Handling Hardening"
   },
   "highlights": {
     "km": [
-      "개인정보 보호 강화: 기기 간 추적 ID를 제거하고 일일 임시 토큰만 사용하며, 더보기 화면에 익명 집계 통계 안내를 추가했습니다.",
-      "모바일 상단 안전영역·노트 제목 자동 확대·큰 터치 영역(44px)·인쇄 시 상단/하단 바 숨김을 개선했습니다.",
-      "영문 화면 내 한글 표기 누수, iOS 오디오 일시정지 복구, 첫 실행 자동 팝업 제거 등 전반적인 사용성을 다듬었습니다."
+      "클립보드 복사는 표준 Clipboard API를 우선 사용하고 실패 시 안전한 대체 경로와 수동 복사 안내 메시지를 표시합니다.",
+      "클라우드 동기화·음성 재생·공유·업데이트의 사용자 작업 오류를 구조화된 로그로 기록하고 간결한 안내를 제공합니다.",
+      "오프라인 환경 및 백그라운드 자동 동기화는 불필요한 알림 없이 조용하게 유지됩니다."
     ],
     "en": [
-      "Stronger privacy: replaced persistent device ID with a daily ephemeral session token and added a plain-language Privacy Notice in More.",
-      "Polished iOS safe-area topbar spacing, prevented mobile notes title auto-zoom, enlarged touch targets (44px), and cleaned up print output.",
-      "Fixed English/Korean label leaks, improved iOS Safari audio pause/resume, removed the blocking first-run popup, and unified Daily Bible copy."
+      "Clipboard copy now attempts the Clipboard API first with an accurate legacy fallback helper and a calm bilingual failure toast.",
+      "Replaced silent catch blocks on user-initiated sync, audio, share, and update actions with structured console warnings and calm bilingual feedback.",
+      "Kept offline boot and background auto-sync quiet without intrusive toast spam."
     ]
   }
 }

@@ -468,21 +468,26 @@
                 const keys = await caches.keys();
                 await Promise.all(keys.map((k) => caches.delete(k)));
               }
-            } catch (_) {}
+            } catch (err) {
+              console.warn('[BSFA:PWA]', err);
+            }
             try {
               if ('serviceWorker' in navigator) {
                 const reg = await navigator.serviceWorker.getRegistration();
                 if (reg) {
-                  await reg.update().catch(() => {});
+                  await reg.update().catch((err) => console.warn('[BSFA:PWA]', err));
                   if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
                 }
               }
-            } catch (_) {}
+            } catch (err) {
+              console.warn('[BSFA:PWA]', err);
+            }
             window.location.reload();
             return;
           }
-        } catch (_) {
-          // Offline or release.json not present yet: fail silently
+        } catch (err) {
+          console.warn('[BSFA:PWA]', err);
+          // Offline or release.json not present yet: stay non-intrusive
         }
       }
 
@@ -507,20 +512,24 @@
               const keys = await caches.keys();
               await Promise.all(keys.map((k) => caches.delete(k)));
             }
-          } catch (_) {}
+          } catch (err) {
+            console.warn('[BSFA:PWA]', err);
+          }
 
           // 3. Update / activate waiting Service Worker
           try {
             if ('serviceWorker' in navigator) {
               const reg = await navigator.serviceWorker.getRegistration();
               if (reg) {
-                await reg.update().catch(() => {});
+                await reg.update().catch((err) => console.warn('[BSFA:PWA]', err));
                 if (reg.waiting) {
                   reg.waiting.postMessage({ type: 'SKIP_WAITING' });
                 }
               }
             }
-          } catch (_) {}
+          } catch (err) {
+            console.warn('[BSFA:PWA]', err);
+          }
 
           // 4. Hard reload
           window.location.reload();

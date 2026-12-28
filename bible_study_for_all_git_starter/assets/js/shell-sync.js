@@ -240,12 +240,22 @@
 
       async function copyAppLinkForInstall() {
         const isKo = state.lang === 'km';
-        try {
-          await navigator.clipboard.writeText(window.location.href);
-          showToast(isKo ? '✓ 주소가 복사되었습니다! Chrome 또는 Safari 주소창에 붙여넣으세요.' : '✓ Link copied! Paste it into Chrome or Safari.');
-        } catch (_) {
-          showToast(isKo ? '주소창의 링크를 복사해 Chrome/Safari에서 열어주세요.' : 'Copy the URL and open it in Chrome or Safari.');
+        let copied = false;
+        if (typeof window.bsfaCopyTextSafely === 'function') {
+          copied = await window.bsfaCopyTextSafely(window.location.href);
+        } else {
+          try {
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+              await navigator.clipboard.writeText(window.location.href);
+              copied = true;
+            }
+          } catch (err) {
+            console.warn('[BSFA:Clipboard]', err);
+          }
         }
+        showToast(copied
+          ? (isKo ? '✓ 주소가 복사되었습니다! Chrome 또는 Safari 주소창에 붙여넣으세요.' : '✓ Link copied! Paste it into Chrome or Safari.')
+          : (isKo ? '복사에 실패했습니다. 직접 선택해 복사해 주세요.' : 'Could not copy automatically. Please select and copy manually.'));
       }
 
       function getInstallGuideData(tab, isKo) {
@@ -1058,16 +1068,16 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '0.2.4',
-          titleKo: "v0.2.3 — 모바일 노트 작성 화면 확대",
-          titleEn: "v0.2.3 — Expanded Mobile Notes Editor",
+          version: '0.2.5',
+          titleKo: "v0.2.5 — 안정성 및 오류 처리 강화",
+          titleEn: "v0.2.5 — Reliability & Error Handling Hardening",
           highlightsKo: [
-            "모바일 노트 작성 시 키보드 위 전체 화면(100dvh)으로 자동 확장되어 6~9줄 이상 여유롭게 보며 작성할 수 있습니다.",
-            "작성 중 하단 바와 탭 바를 자동으로 숨기고 상단 바에 뒤로가기·저장 버튼을 배치해 스크롤 없이 바로 저장할 수 있습니다."
+            "클립보드 복사 실패 시 수동 복사 안내 메시지를 정확하게 표시하도록 개선했습니다.",
+            "클라우드 동기화·음성 재생·공유·업데이트 오류를 구조화된 로그로 기록하고 사용자에게 간결하게 안내합니다."
           ],
           highlightsEn: [
-            "Mobile note editing now expands cleanly above the soft keyboard (100dvh + visualViewport) so 6–9+ lines stay visible while typing.",
-            "Automatically hides drawer tabs and footer during active writing and keeps a compact Back + Save bar at the top."
+            "Clipboard copy now uses the Clipboard API first with accurate legacy fallback reporting and a calm bilingual failure toast.",
+            "Added structured diagnostics and calm bilingual feedback for user-initiated sync, audio, share, and update errors."
           ],
           notesKo: [],
           notesEn: []
@@ -1077,7 +1087,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        const cleanVer = String(rel.version || '0.2.4').replace(/^v/i, '');
+        const cleanVer = String(rel.version || '0.2.5').replace(/^v/i, '');
         if (verEl) verEl.textContent = 'v' + cleanVer;
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
@@ -1597,7 +1607,7 @@
           updateCloudSyncIndicators();
           return { ok: true, empty: false, merged };
         } catch (err) {
-          if (!silent) console.warn('Cloud sync pull failed:', err);
+          if (!silent) console.warn('[BSFA:Sync]', err);
           return { ok: false, reason: 'error' };
         }
       }
@@ -1624,8 +1634,9 @@
           _origLocalStorageSetItem(SYNC_LAST_AT_KEY, String(Date.now()));
           updateCloudSyncIndicators();
           return { ok: true };
-        } catch (_) {
-          return { ok: false };
+        } catch (err) {
+          console.warn('[BSFA:Sync]', err);
+          return { ok: false, reason: 'error' };
         } finally {
           cloudSyncBusy = false;
         }
@@ -1738,16 +1749,33 @@
             </div>
           `;
           document.getElementById('btn-cloud-copy-code')?.addEventListener('click', async () => {
-            try { await navigator.clipboard.writeText(code); showToast(isKo ? `✓ 코드(${code})가 복사되었습니다!` : `✓ Code (${code}) copied!`); } catch (_) {}
+            const copied = typeof window.bsfaCopyTextSafely === 'function'
+              ? await window.bsfaCopyTextSafely(code)
+              : false;
+            showToast(copied
+              ? (isKo ? `✓ 코드(${code})가 복사되었습니다!` : `✓ Code (${code}) copied!`)
+              : (isKo ? '복사에 실패했습니다. 직접 선택해 복사해 주세요.' : 'Could not copy automatically. Please select and copy manually.'));
           });
           document.getElementById('btn-cloud-share-link')?.addEventListener('click', async () => {
             const shareText = isKo
               ? `내 Bible Study For All 노트 동기화 코드: ${code}\n아래 링크를 열면 내 노트가 자동 복원됩니다:`
               : `My Bible Study For All Sync Code: ${code}\nOpen this link to restore my notes:`;
             if (navigator.share) {
-              try { await navigator.share({ title: 'Bible Study For All Sync', text: shareText, url: magicUrl }); return; } catch (_) {}
+              try {
+                await navigator.share({ title: 'Bible Study For All Sync', text: shareText, url: magicUrl });
+                return;
+              } catch (err) {
+                if (err && err.name === 'AbortError') return;
+                console.warn('[BSFA:Share]', err);
+              }
             }
-            try { await navigator.clipboard.writeText(`${shareText}\n${magicUrl}`); showToast(isKo ? '✓ 복원 링크가 복사되었습니다!' : '✓ Restore link copied!'); } catch (_) {}
+            const payload = `${shareText}\n${magicUrl}`;
+            const copied = typeof window.bsfaCopyTextSafely === 'function'
+              ? await window.bsfaCopyTextSafely(payload)
+              : false;
+            showToast(copied
+              ? (isKo ? '✓ 복원 링크가 복사되었습니다!' : '✓ Restore link copied!')
+              : (isKo ? '복사에 실패했습니다. 직접 선택해 복사해 주세요.' : 'Could not copy automatically. Please select and copy manually.'));
           });
           document.getElementById('btn-cloud-sync-now')?.addEventListener('click', async () => {
             showToast(isKo ? '☁️ 동기화 중...' : '☁️ Syncing...');
@@ -1848,14 +1876,19 @@
 
         // Wire offline JSON export / import safety net
         document.getElementById('btn-cloud-export-json')?.addEventListener('click', () => {
-          const data = collectLocalVaultPayload();
-          const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = `bible_study_notes_backup_${new Date().toISOString().slice(0, 10)}.json`;
-          a.click();
-          setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-          showToast(isKo ? '✓ 백업 파일(.json)이 저장되었습니다!' : '✓ Backup file downloaded!');
+          try {
+            const data = collectLocalVaultPayload();
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `bible_study_notes_backup_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+            showToast(isKo ? '✓ 백업 파일(.json)이 저장되었습니다!' : '✓ Backup file downloaded!');
+          } catch (err) {
+            console.warn('[BSFA:Sync]', err);
+            showToast(isKo ? '백업 파일 저장에 실패했습니다. 다시 시도해 주세요.' : 'Could not export backup file. Please try again.');
+          }
         });
         document.getElementById('btn-cloud-import-json')?.addEventListener('click', () => {
           document.getElementById('cloud-sync-file-input')?.click();
@@ -1899,7 +1932,8 @@
           mergeVaultPayload(parsed);
           if (localStorage.getItem(SYNC_CODE_KEY)) await pushCloudVault();
           showToast(isKo ? '✓ 백업 파일에서 노트를 복원했습니다!' : '✓ Notes restored from backup file!');
-        } catch (_) {
+        } catch (err) {
+          console.warn('[BSFA:Sync]', err);
           showToast(isKo ? '올바른 백업(.json) 파일이 아닙니다.' : 'Invalid backup (.json) file.');
         }
         e.target.value = '';

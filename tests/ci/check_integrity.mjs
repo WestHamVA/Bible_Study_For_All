@@ -310,10 +310,36 @@ if (!fs.existsSync(tokensCssPath)) {
   }
 }
 
+// 8. v0.2.5 Static SVG-in-textContent Guard (prevents raw "<svg" HTML strings rendered as text)
+const jsDir = path.join(ASSETS_DIR, "js");
+if (fs.existsSync(jsDir)) {
+  const jsFiles = fs.readdirSync(jsDir).filter((f) => f.endsWith(".js")).sort();
+  const svgInTextContentRe = /(?:bsfaIco\s*\(|<svg\b)/i;
+  for (const fname of jsFiles) {
+    const full = path.join(jsDir, fname);
+    const lines = fs.readFileSync(full, "utf8").split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (!/\.textContent\s*=\s*/.test(line)) continue;
+      // Check same line + up to 2 continuation lines for ternary / multiline expressions
+      let windowText = line;
+      for (let j = 1; j <= 2 && i + j < lines.length; j++) {
+        if (windowText.trimEnd().endsWith(";")) break;
+        windowText += "\n" + lines[i + j];
+      }
+      if (svgInTextContentRe.test(windowText)) {
+        errors.push(
+          `SVG-in-textContent Guard: assets/js/${fname}:${i + 1} assigns bsfaIco() or literal <svg> via .textContent — use .innerHTML instead.`
+        );
+      }
+    }
+  }
+}
+
 if (errors.length > 0) {
   console.error("CI INTEGRITY CHECK FAILED:\n- " + errors.join("\n- "));
   process.exit(1);
 }
 console.log(
-  `PASS: Fence Guard, PII/Secret Scan, SW/Release Parity, Version Touchpoint Parity, v0.2.0 Guards, HTML/CSS/JS Integrity (${checkedJsFiles.size} modular JS, ${checkedCssFiles.size} CSS), and Schema Contract checks passed.`
+  `PASS: Fence Guard, PII/Secret Scan, SW/Release Parity, Version Touchpoint Parity, v0.2.0 Guards, SVG-in-textContent Guard, HTML/CSS/JS Integrity (${checkedJsFiles.size} modular JS, ${checkedCssFiles.size} CSS), and Schema Contract checks passed.`
 );
