@@ -455,7 +455,12 @@
         bibleState.activeKmTranslation = kmTrans;
         window.__bsfaActiveKmTranslation = kmTrans;
         const kmBtn = document.getElementById('btn-bible-view-km');
-        if (kmBtn) kmBtn.textContent = kmTrans === 'NKRV' ? '개역개정' : '개역한글';
+        if (kmBtn) {
+          const isKoUi = (typeof state !== 'undefined' && state && state.lang === 'km');
+          kmBtn.textContent = kmTrans === 'NKRV'
+            ? (isKoUi ? '개역개정' : 'Korean (NKRV)')
+            : (isKoUi ? '개역한글' : 'Korean (KRV)');
+        }
       }
       if (bookData && bookData.chapters && bookData.chapters[String(chap)]) {
         return bookData.chapters[String(chap)];
@@ -770,17 +775,29 @@
       return bibleState.activeKmTranslation === 'KRV' ? '개역한글' : '개역개정';
     }
 
+    function getActiveKmShortCode() {
+      return bibleState.activeKmTranslation === 'KRV' ? 'KRV' : 'NKRV';
+    }
+
     function updateBibleTransBadge(view, activeEn, isFallback) {
       const badgeEl = document.getElementById('lbl-bible-trans-badge');
       if (!badgeEl) return;
       const isKo = state.lang === 'km';
-      const kmLabel = getActiveKmLabel();
+      const kmLabel = isKo ? getActiveKmLabel() : getActiveKmShortCode();
       if (view === 'km') {
-        badgeEl.textContent = kmLabel === '개역개정' ? '개역개정 · 대한성서공회' : '개역한글';
+        if (isKo) {
+          badgeEl.textContent = getActiveKmLabel() === '개역개정' ? '개역개정 · 대한성서공회' : '개역한글';
+        } else {
+          badgeEl.textContent = getActiveKmShortCode() === 'NKRV' ? 'NKRV · (재)대한성서공회' : 'KRV';
+        }
       } else if (view === 'em') {
         badgeEl.textContent = isFallback || activeEn === 'KJV' ? (isKo ? 'KJV (임시)' : 'KJV (Temp)') : 'ESV · Crossway';
       } else {
         badgeEl.textContent = isFallback || activeEn === 'KJV' ? `${kmLabel} · KJV` : `${kmLabel} · ESV`;
+      }
+      const kmBtn = document.getElementById('btn-bible-view-km');
+      if (kmBtn) {
+        kmBtn.textContent = isKo ? getActiveKmLabel() : `Korean (${getActiveKmShortCode()})`;
       }
     }
 

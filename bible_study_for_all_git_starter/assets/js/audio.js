@@ -619,14 +619,15 @@
 
     // 2. Place Multi-Verse Copy trigger inside the bottom footer (next to "Tap any verse to copy")
     // so users never confuse multi-verse copying with reading/audio playback!
+    const isKoInit = getUiLang() === 'km';
     const drawerFoot = document.querySelector('#bible-drawer-backdrop .bible-drawer-foot');
     if (drawerFoot && !document.getElementById('btn-bible-multi-select')) {
       const multiBtn = document.createElement('button');
       multiBtn.type = 'button';
       multiBtn.id = 'btn-bible-multi-select';
       multiBtn.className = 'bible-copy-mode-btn';
-      multiBtn.title = 'Select multiple verses to copy';
-      multiBtn.textContent = '📋 여러절 복사';
+      multiBtn.title = isKoInit ? '여러 절을 선택해 복사' : 'Select multiple verses to copy';
+      multiBtn.textContent = isKoInit ? '📋 여러절 복사' : '📋 Select Verses';
       const syncEl = document.getElementById('lbl-bible-sync');
       if (syncEl) {
         drawerFoot.insertBefore(multiBtn, syncEl);
@@ -640,8 +641,8 @@
       cardBtn.type = 'button';
       cardBtn.id = 'btn-bible-verse-card-quick';
       cardBtn.className = 'bible-copy-mode-btn';
-      cardBtn.title = 'Create shareable verse image card';
-      cardBtn.textContent = '🖼️ 말씀 카드';
+      cardBtn.title = isKoInit ? '공유용 말씀 카드 만들기' : 'Create shareable verse image card';
+      cardBtn.textContent = isKoInit ? '🖼️ 말씀 카드' : '🖼️ Verse Card';
       const syncEl2 = document.getElementById('lbl-bible-sync');
       if (syncEl2) drawerFoot.insertBefore(cardBtn, syncEl2);
       else drawerFoot.appendChild(cardBtn);
@@ -670,14 +671,15 @@
     const foot = document.querySelector('#bible-drawer-backdrop .bible-drawer-foot');
     if (!drawer || !foot) return null;
 
+    const isKoBar = getUiLang() === 'km';
     const bar = document.createElement('div');
     bar.id = 'bible-multi-copy-bar';
     bar.className = 'bible-multi-copy-bar hidden';
     bar.innerHTML = `
       <span class="bible-multi-copy-label" id="lbl-bible-multi-selected"></span>
       <div class="bible-multi-copy-actions">
-        <button type="button" class="bible-multi-copy-cta" id="btn-bible-card-selected">🖼️ 카드</button>
-        <button type="button" class="bible-multi-copy-cta" id="btn-bible-copy-selected">📋 복사</button>
+        <button type="button" class="bible-multi-copy-cta" id="btn-bible-card-selected" title="${isKoBar ? '선택한 구절로 말씀 카드 만들기' : 'Create verse card from selection'}">${isKoBar ? '🖼️ 카드' : '🖼️ Card'}</button>
+        <button type="button" class="bible-multi-copy-cta" id="btn-bible-copy-selected" title="${isKoBar ? '선택한 구절 복사' : 'Copy selected verses'}">${isKoBar ? '📋 복사' : '📋 Copy'}</button>
         <button type="button" class="bible-audio-ctl" id="btn-bible-clear-selected" aria-label="Clear selection">✕</button>
       </div>
     `;
@@ -1108,7 +1110,10 @@
       const showLangToggle = view === 'parallel';
       langBtn.classList.toggle('hidden', !showLangToggle);
       const spokenKey = getSpokenBibleLangKey();
-      langBtn.textContent = spokenKey === 'km' ? '한' : 'EN';
+      langBtn.textContent = spokenKey === 'km' ? '🔊 KR' : '🔊 EN';
+      langBtn.title = isKo
+        ? (spokenKey === 'km' ? '음성 언어: 한국어 (탭하여 영어 전환)' : '음성 언어: 영어 (탭하여 한국어 전환)')
+        : (spokenKey === 'km' ? 'Read-aloud voice: Korean (tap for English)' : 'Read-aloud voice: English (tap for Korean)');
       langBtn.classList.add('active');
     }
 
@@ -1133,6 +1138,9 @@
     }
     if (stopBtn) {
       stopBtn.classList.toggle('hidden', !(bibleAudio.playing || bibleAudio.paused));
+    }
+    if (typeof syncVerseSelectionUI === 'function') {
+      syncVerseSelectionUI();
     }
   }
 
@@ -1474,6 +1482,13 @@
     speakBibleVerseChunk(vIdx, cIdx || 0, token, true);
   }
 
+  function isIosSafariSpeech() {
+    if (typeof navigator === 'undefined') return false;
+    const ua = String(navigator.userAgent || '');
+    const isIos = /iPad|iPhone|iPod/i.test(ua) || (/Macintosh/i.test(ua) && (navigator.maxTouchPoints || 0) > 1);
+    return isIos;
+  }
+
   function pauseBibleAudio() {
     if (!bibleAudio.playing || bibleAudio.paused) return;
     bibleAudio.paused = true;
@@ -1483,7 +1498,12 @@
     }
     if (isSpeechSupported(window)) {
       try {
-        if (window.speechSynthesis.speaking) {
+        if (isIosSafariSpeech()) {
+          // iOS/iPadOS Safari speechSynthesis.pause() is unreliable; cancel cleanly and resume from saved verseIndex/chunkIndex
+          bibleAudio.runToken += 1;
+          bibleAudio.currentUtterance = null;
+          window.speechSynthesis.cancel();
+        } else if (window.speechSynthesis.speaking) {
           window.speechSynthesis.pause();
         }
       } catch (_) {}
@@ -1505,7 +1525,7 @@
       return;
     }
 
-    if (isSpeechSupported(window) && window.speechSynthesis.paused) {
+    if (!isIosSafariSpeech() && isSpeechSupported(window) && window.speechSynthesis.paused) {
       try {
         window.speechSynthesis.resume();
         syncBibleAudioUI();
@@ -2016,6 +2036,11 @@
   window.bsfaSetAudioRate = setBibleAudioRate;
   window.bsfaReadAloudCustomText = readAloudCustomText;
   window.bsfaStopCustomReadAloud = stopCustomReadAloud;
+
+  window.addEventListener('bsfa:langchange', () => {
+    try { syncBibleAudioUI(); } catch (_) {}
+    try { if (typeof syncVerseSelectionUI === 'function') syncVerseSelectionUI(); } catch (_) {}
+  });
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', wireBibleDrawerAudioAndCopy);

@@ -1,12 +1,13 @@
 // =========================================================================
-// Post-v1.7.1: Zero-PII Anonymous Client Telemetry Ping
+// v0.2.4: Privacy-Safe Zero-PII Anonymous Client Telemetry Ping
 // Endpoint: POST https://bsfa-vault-api.dntrlwlak2929.workers.dev/v1/telemetry/ping
-// Payload:  { device_id, device_type, lang, route } — ZERO PII, throttled
+// Payload:  { session_token, device_type, display_mode, lang, route } — ZERO PII
 // =========================================================================
 (function initBsfaTelemetryModule() {
   'use strict';
 
-  const DEVICE_ID_KEY = 'bsfa_device_id';
+  const LEGACY_DEVICE_ID_KEY = 'bsfa_device_id';
+  const EPHEMERAL_TOKEN_KEY = 'bsfa_ephemeral_tok';
   const DEFAULT_PING_ENDPOINT = 'https://bsfa-vault-api.dntrlwlak2929.workers.dev/v1/telemetry/ping';
   const GLOBAL_THROTTLE_MS = 30 * 1000;
   const SAME_ROUTE_THROTTLE_MS = 5 * 60 * 1000;
@@ -22,6 +23,11 @@
       const v = c === 'x' ? r : ((r & 0x3) | 0x8);
       return v.toString(16);
     });
+  }
+
+  function getUtcDateStamp(nowMs) {
+    const d = new Date(Number(nowMs) || Date.now());
+    return d.toISOString().slice(0, 10);
   }
 
   function isLocalHost(hostname) {
@@ -41,6 +47,24 @@
     return 'desktop';
   }
 
+  function detectDisplayMode() {
+    try {
+      const isStandaloneMedia = Boolean(
+        typeof window !== 'undefined' &&
+        window.matchMedia &&
+        window.matchMedia('(display-mode: standalone)').matches
+      );
+      const isIosStandalone = Boolean(
+        typeof window !== 'undefined' &&
+        window.navigator &&
+        window.navigator.standalone === true
+      );
+      return (isStandaloneMedia || isIosStandalone) ? 'pwa' : 'browser';
+    } catch (_) {
+      return 'browser';
+    }
+  }
+
   function normalizeRoute(pathname, search) {
     try {
       const params = new URLSearchParams(String(search || ''));
@@ -53,8 +77,13 @@
         return `/qt/${qt}`;
       }
     } catch (_) {}
-    const cleanPath = String(pathname || '/').replace(/^\/Bible_Study_For_All/i, '') || '/';
-    return cleanPath.startsWith('/') ? cleanPath : `/${cleanPath}`;
+    let cleanPath = String(pathname || '/').replace(/^\/Bible_Study_For_All/i, '') || '/';
+    cleanPath = cleanPath.startsWith('/') ? cleanPath : `/${cleanPath}`;
+    const lower = cleanPath.toLowerCase();
+    if (lower === '/' || lower === '/index.html' || lower === '/indexhtml' || lower === '/index.htm' || lower === '') {
+      return '/';
+    }
+    return cleanPath;
   }
 
   function shouldThrottle(tracker, route, nowMs) {
@@ -67,8 +96,10 @@
 
   const api = {
     generateUuidV4,
+    getUtcDateStamp,
     isLocalHost,
     detectDeviceType,
+    detectDisplayMode,
     normalizeRoute,
     shouldThrottle,
     GLOBAL_THROTTLE_MS,
@@ -82,17 +113,34 @@
 
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
-  const tracker = { lastSentAt: 0, lastRoute: '', lastRouteAt: 0 };
+  // Eliminate any legacy persistent cross-day device ID immediately on init
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem(LEGACY_DEVICE_ID_KEY);
+    }
+  } catch (_) {}
 
-  function getOrCreateDeviceId() {
+  const tracker = { lastSentAt: 0, lastRoute: '', lastRouteAt: 0 };
+  let memoryEphemeral = { date: '', token: '' };
+
+  function getOrCreateSessionToken() {
+    const todayUtc = getUtcDateStamp();
     try {
-      let id = localStorage.getItem(DEVICE_ID_KEY);
-      if (id && /^[0-9a-f-]{36}$/i.test(id)) return id;
-      id = generateUuidV4();
-      localStorage.setItem(DEVICE_ID_KEY, id);
-      return id;
+      const raw = sessionStorage.getItem(EPHEMERAL_TOKEN_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.date === todayUtc && /^[0-9a-f-]{36}$/i.test(parsed.token || '')) {
+          return parsed.token;
+        }
+      }
+      const token = generateUuidV4();
+      sessionStorage.setItem(EPHEMERAL_TOKEN_KEY, JSON.stringify({ date: todayUtc, token }));
+      return token;
     } catch (_) {
-      return generateUuidV4();
+      if (memoryEphemeral.date !== todayUtc || !memoryEphemeral.token) {
+        memoryEphemeral = { date: todayUtc, token: generateUuidV4() };
+      }
+      return memoryEphemeral.token;
     }
   }
 
@@ -103,7 +151,7 @@
       if (typeof fetch !== 'function') return false;
 
       const route = explicitRoute
-        ? String(explicitRoute).slice(0, 100)
+        ? normalizeRoute(String(explicitRoute).slice(0, 100), '')
         : normalizeRoute(location.pathname, location.search);
       const now = Date.now();
       if (shouldThrottle(tracker, route, now)) return false;
@@ -114,6 +162,7 @@
         window.innerWidth,
         navigator.maxTouchPoints
       );
+      const displayMode = detectDisplayMode();
 
       tracker.lastSentAt = now;
       tracker.lastRoute = route;
@@ -123,12 +172,14 @@
         ? window.BSFA_TELEMETRY_ENDPOINT
         : DEFAULT_PING_ENDPOINT;
 
+      // Zero-PII payload: ONLY session_token, device_type, display_mode, lang, route
       fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          device_id: getOrCreateDeviceId(),
+          session_token: getOrCreateSessionToken(),
           device_type: deviceType,
+          display_mode: displayMode,
           lang,
           route
         }),
@@ -166,9 +217,14 @@
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
       if (typeof location !== 'undefined' && isLocalHost(location.hostname)) return;
 
+      const endpoint = (typeof window.BSFA_TELEMETRY_ENDPOINT === 'string' && window.BSFA_TELEMETRY_ENDPOINT)
+        ? window.BSFA_TELEMETRY_ENDPOINT
+        : DEFAULT_PING_ENDPOINT;
+
       const payload = JSON.stringify({
-        device_id: getOrCreateDeviceId(),
+        session_token: getOrCreateSessionToken(),
         device_type: detectDeviceType(navigator.userAgent, window.innerWidth, navigator.maxTouchPoints),
+        display_mode: detectDisplayMode(),
         lang: (typeof state !== 'undefined' && state && state.lang === 'em') ? 'em' : 'km',
         route: normalizeRoute(location.pathname, location.search),
         event: 'engagement',
@@ -177,9 +233,9 @@
 
       if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
         const blob = new Blob([payload], { type: 'application/json' });
-        navigator.sendBeacon(DEFAULT_PING_ENDPOINT, blob);
+        navigator.sendBeacon(endpoint, blob);
       } else if (typeof fetch === 'function') {
-        fetch(DEFAULT_PING_ENDPOINT, {
+        fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: payload,

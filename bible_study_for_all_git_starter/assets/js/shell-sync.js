@@ -915,7 +915,7 @@
         }
         setT('lbl-left-fav', isKo ? '내 즐겨찾기' : 'My Favorites');
         setT('lbl-left-progress', isKo ? '나의 말씀 기록' : 'My Progress');
-        setT('lbl-left-tips', isKo ? '앱 사용 가이드 (TIPS!)' : 'Quick Tips & Tour (TIPS!)');
+        setT('lbl-left-tips', isKo ? '앱 사용 가이드' : 'App Guide');
         setT('lbl-brand-menu', isKo ? '메뉴' : 'Menu');
         if (typeof updateProgressBadges === 'function') updateProgressBadges();
         setT('lbl-left-about', isKo ? '앱 소개 및 주석 출처' : 'About & Sources');
@@ -1058,7 +1058,7 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '0.2.3',
+          version: '0.2.4',
           titleKo: "v0.2.3 — 모바일 노트 작성 화면 확대",
           titleEn: "v0.2.3 — Expanded Mobile Notes Editor",
           highlightsKo: [
@@ -1077,7 +1077,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        const cleanVer = String(rel.version || '0.2.3').replace(/^v/i, '');
+        const cleanVer = String(rel.version || '0.2.4').replace(/^v/i, '');
         if (verEl) verEl.textContent = 'v' + cleanVer;
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
@@ -2533,6 +2533,11 @@
             28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22
           ];
           const curCatalog = (typeof state !== 'undefined' && state.studiesByLang && (state.studiesByLang[state.lang] || state.studiesByLang.km || state.studiesByLang.em)) || [];
+          const hasFullStudies = curCatalog.some(s => (s.mode || '').toLowerCase() === 'full');
+          const hideFullPill = (!isKo && !hasFullStudies);
+          if (hideFullPill && progBibleMode === 'full') {
+            progBibleMode = 'chapter';
+          }
           const totalByBook = new Map();
           curCatalog.forEach(s => {
             if ((s.mode || '').toLowerCase() === progBibleMode) {
@@ -2595,9 +2600,9 @@
 
           body.innerHTML = `
             <div class="prog-mode-pills" role="tablist" aria-label="Progress Study Mode">
-              <button type="button" class="prog-mode-pill${progBibleMode === 'full' ? ' active' : ''}" data-prog-mode="full">${isKo ? '📖 권별 (66)' : '📖 Full (66)'}</button>
+              ${hideFullPill ? '' : `<button type="button" class="prog-mode-pill${progBibleMode === 'full' ? ' active' : ''}" data-prog-mode="full">${isKo ? '📖 권별 (66)' : '📖 Full (66)'}</button>`}
               <button type="button" class="prog-mode-pill${progBibleMode === 'chapter' ? ' active' : ''}" data-prog-mode="chapter">${isKo ? '📑 장별 (1,189)' : '📑 Chapter'}</button>
-              <button type="button" class="prog-mode-pill${progBibleMode === 'disect' ? ' active' : ''}" data-prog-mode="disect">${isKo ? '🔍 구절별' : '🔍 Disect'}</button>
+              <button type="button" class="prog-mode-pill${progBibleMode === 'disect' ? ' active' : ''}" data-prog-mode="disect">${isKo ? '🔍 구절별' : '🔍 Verse-by-Verse'}</button>
             </div>
             <div style="background:var(--surface-alt);border-radius:11px;padding:9px 12px;margin-bottom:6px;">
               <div style="display:flex;align-items:center;justify-content:space-between;font-size:0.82rem;margin-bottom:5px;">
@@ -3177,7 +3182,7 @@
             popBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
           }
           if (popLbl) popLbl.textContent = label;
-          if (popState) popState.textContent = on ? 'ON' : 'OFF';
+          if (popState) popState.textContent = on ? (isKo ? '켜짐' : 'ON') : (isKo ? '꺼짐' : 'OFF');
 
           const morePopBtn = document.getElementById('more-senior-preset');
           const morePopLbl = document.getElementById('lbl-more-senior-preset');
@@ -3187,7 +3192,7 @@
             morePopBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
           }
           if (morePopLbl) morePopLbl.textContent = label;
-          if (morePopState) morePopState.textContent = on ? 'ON' : 'OFF';
+          if (morePopState) morePopState.textContent = on ? (isKo ? '켜짐' : 'ON') : (isKo ? '꺼짐' : 'OFF');
 
           const leftBtn = document.getElementById('left-nav-senior-preset');
           const leftLbl = document.getElementById('lbl-left-senior-preset');
@@ -3198,7 +3203,7 @@
           }
           if (leftLbl) leftLbl.textContent = shortLabel;
           if (leftBadge) {
-            leftBadge.textContent = on ? 'ON' : 'OFF';
+            leftBadge.textContent = on ? (isKo ? '켜짐' : 'ON') : (isKo ? '꺼짐' : 'OFF');
             leftBadge.classList.toggle('active', on);
           }
         }
@@ -3267,10 +3272,5 @@
       if (state.currentStudy) syncStudyCompleteBox(state.currentStudy);
       if (typeof updateProgressBadges === 'function') updateProgressBadges();
 
-      // Auto-launch BIG "💡 TIPS!" Walkthrough once for brand-new users
-      setTimeout(() => {
-        if (localStorage.getItem(TIPS_TOUR_DONE_KEY)) return;
-        if (hasAnyBlockingModalOpen()) return;
-        openTipsTour(0);
-      }, 950);
+      // v0.2.4: First-run tour is non-blocking; available on demand via More -> App Guide.
     })();
