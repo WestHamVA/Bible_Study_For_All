@@ -2601,3 +2601,70 @@ body.bsfa-v1-shell #notes-drawer-backdrop .bible-drawer {
     justify-content: space-between;
   }
 }
+
+/* v0.2.3 Mobile Notes Editor: full-viewport above soft keyboard (5-8+ comfortable lines) */
+.note-detail-top-save {
+  display: none;
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: #2E7D5B;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.note-detail-top-save:active {
+  transform: scale(0.96);
+}
+
+@media (max-width: 640px) {
+  body.bsfa-v1-shell #notes-drawer-backdrop.notes-editing-mode {
+    align-items: flex-start !important;
+  }
+  body.bsfa-v1-shell #notes-drawer-backdrop.notes-editing-mode .bible-drawer {
+    height: var(--bsfa-vv-height, 100dvh) !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+    border-top: 0 !important;
+  }
+  body.bsfa-v1-shell #notes-drawer-backdrop.notes-editing-mode .bible-drawer-head {
+    padding: 8px 12px !important;
+    gap: 0 !important;
+  }
+  body.bsfa-v1-shell #notes-drawer-backdrop.notes-editing-mode .notes-tabs,
+  body.bsfa-v1-shell #notes-drawer-backdrop.notes-editing-mode .bible-drawer-foot {
+    display: none !important;
+  }
+  body.bsfa-v1-shell #notes-drawer-backdrop.notes-editing-mode .bible-drawer-body {
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 8px 12px 10px !important;
+    overflow-y: auto !important;
+  }
+  body.bsfa-v1-shell #notes-drawer-backdrop.notes-editing-mode .note-detail-bar {
+    padding-bottom: 6px !important;
+    margin-bottom: 6px !important;
+    flex-shrink: 0;
+    gap: 6px !important;
+  }
+  body.bsfa-v1-shell #notes-drawer-backdrop.notes-editing-mode .note-detail-bar .notes-kind-badge {
+    display: none !important;
+  }
+  body.bsfa-v1-shell #notes-drawer-backdrop.notes-editing-mode .note-detail-top-save {
+    display: inline-flex !important;
+    align-items: center;
+  }
+  body.bsfa-v1-shell #notes-drawer-backdrop.notes-editing-mode .notes-detail-title {
+    padding: 7px 10px !important;
+    margin-bottom: 6px !important;
+    font-size: 0.9rem !important;
+  }
+  body.bsfa-v1-shell #notes-drawer-backdrop.notes-editing-mode #notes-detail-textarea {
+    flex: 1 1 auto !important;
+    min-height: 165px !important;
+    padding: 10px 12px !important;
+    line-height: 1.58 !important;
+  }
+}

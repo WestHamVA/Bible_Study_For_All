@@ -1058,18 +1058,16 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '0.2.2',
-          titleKo: "v0.2.2 — 더 간결하고 편안한 리더 화면 (One Calm Reader)",
-          titleEn: "v0.2.2 — One Calm Reader",
+          version: '0.2.3',
+          titleKo: "v0.2.3 — 모바일 노트 작성 화면 확대",
+          titleEn: "v0.2.3 — Expanded Mobile Notes Editor",
           highlightsKo: [
-            "리더 상단 바의 중복 글자 크기(Aa) 버튼을 통합 메뉴(⋯) 안으로 모아 화면을 깔끔하게 정리했습니다.",
-            "하단 플로팅 캡슐을 꼭 필요한 4개 버튼(이전 · 성경 · 노트 · 다음)으로 간소화하고 본문 위를 가리던 플로팅 버튼을 제거했습니다.",
-            "통합 메뉴(⋯) 안에서 글자 크기(75~150%), 큰 글씨·고대비 모드, 한/영 전환, 저장, 공유, 인쇄, 알림을 한 번에 사용할 수 있습니다."
+            "모바일 노트 작성 시 키보드 위 전체 화면(100dvh)으로 자동 확장되어 6~9줄 이상 여유롭게 보며 작성할 수 있습니다.",
+            "작성 중 하단 바와 탭 바를 자동으로 숨기고 상단 바에 뒤로가기·저장 버튼을 배치해 스크롤 없이 바로 저장할 수 있습니다."
           ],
           highlightsEn: [
-            "Consolidated the reader topbar into a single Reader Tools (⋯) menu with Text Size (75–150%), Large Text preset, Language, Save, Share, Print, and Alerts.",
-            "Streamlined the floating bottom dock into a calm 4-button capsule (Prev · Bible · Notes · Next) and retired floating buttons hovering over scripture.",
-            "Kept Continue Reading Bible chips and Reader TOC quick-jump intact with full Light, Dark, and Sepia contrast."
+            "Mobile note editing now expands cleanly above the soft keyboard (100dvh + visualViewport) so 6–9+ lines stay visible while typing.",
+            "Automatically hides drawer tabs and footer during active writing and keeps a compact Back + Save bar at the top."
           ],
           notesKo: [],
           notesEn: []
@@ -1079,7 +1077,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        const cleanVer = String(rel.version || '0.2.2').replace(/^v/i, '');
+        const cleanVer = String(rel.version || '0.2.3').replace(/^v/i, '');
         if (verEl) verEl.textContent = 'v' + cleanVer;
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
