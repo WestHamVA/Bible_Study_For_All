@@ -7,7 +7,8 @@
   'use strict';
 
   const LEGACY_DEVICE_ID_KEY = 'bsfa_device_id';
-  const EPHEMERAL_TOKEN_KEY = 'bsfa_ephemeral_tok';
+  const ANON_DEVICE_TOKEN_KEY = 'bsfa_anon_tok';
+  const OPTOUT_KEY = 'bsfa_telemetry_optout';
   const DEFAULT_PING_ENDPOINT = 'https://bsfa-vault-api.dntrlwlak2929.workers.dev/v1/telemetry/ping';
   const GLOBAL_THROTTLE_MS = 30 * 1000;
   const SAME_ROUTE_THROTTLE_MS = 5 * 60 * 1000;
@@ -120,32 +121,66 @@
     }
   } catch (_) {}
 
+  // v0.2.7 Owner Exclude toggle via /?notrack=1 (enable) or /?notrack=0 (disable)
+  try {
+    if (typeof location !== 'undefined' && location.search) {
+      const params = new URLSearchParams(location.search);
+      const nt = params.get('notrack');
+      if (nt === '1' || nt === 'true') {
+        localStorage.setItem(OPTOUT_KEY, '1');
+        params.delete('notrack');
+        const clean = location.pathname + (params.toString() ? `?${params.toString()}` : '') + (location.hash || '');
+        if (typeof history !== 'undefined' && history.replaceState) history.replaceState(history.state, '', clean);
+        setTimeout(() => {
+          if (typeof showToast === 'function') {
+            const isKo = (typeof state !== 'undefined' && state && state.lang === 'km');
+            showToast(isKo ? '✓ 이 기기는 통계 집계에서 제외되었습니다 (Owner Mode)' : '✓ This device is now excluded from analytics (Owner Mode)');
+          }
+        }, 600);
+      } else if (nt === '0' || nt === 'false') {
+        localStorage.removeItem(OPTOUT_KEY);
+        params.delete('notrack');
+        const clean = location.pathname + (params.toString() ? `?${params.toString()}` : '') + (location.hash || '');
+        if (typeof history !== 'undefined' && history.replaceState) history.replaceState(history.state, '', clean);
+        setTimeout(() => {
+          if (typeof showToast === 'function') {
+            const isKo = (typeof state !== 'undefined' && state && state.lang === 'km');
+            showToast(isKo ? '✓ 이 기기의 익명 통계 집계가 다시 활성화되었습니다' : '✓ Anonymous analytics re-enabled on this device');
+          }
+        }, 600);
+      }
+    }
+  } catch (_) {}
+
+  function isTelemetryOptedOut() {
+    try {
+      return typeof localStorage !== 'undefined' && localStorage.getItem(OPTOUT_KEY) === '1';
+    } catch (_) {
+      return false;
+    }
+  }
+
   const tracker = { lastSentAt: 0, lastRoute: '', lastRouteAt: 0 };
-  let memoryEphemeral = { date: '', token: '' };
+  let memoryAnonToken = '';
 
   function getOrCreateSessionToken() {
-    const todayUtc = getUtcDateStamp();
     try {
-      const raw = sessionStorage.getItem(EPHEMERAL_TOKEN_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.date === todayUtc && /^[0-9a-f-]{36}$/i.test(parsed.token || '')) {
-          return parsed.token;
-        }
+      const existing = localStorage.getItem(ANON_DEVICE_TOKEN_KEY);
+      if (existing && /^[0-9a-f-]{36}$/i.test(existing)) {
+        return existing;
       }
       const token = generateUuidV4();
-      sessionStorage.setItem(EPHEMERAL_TOKEN_KEY, JSON.stringify({ date: todayUtc, token }));
+      localStorage.setItem(ANON_DEVICE_TOKEN_KEY, token);
       return token;
     } catch (_) {
-      if (memoryEphemeral.date !== todayUtc || !memoryEphemeral.token) {
-        memoryEphemeral = { date: todayUtc, token: generateUuidV4() };
-      }
-      return memoryEphemeral.token;
+      if (!memoryAnonToken) memoryAnonToken = generateUuidV4();
+      return memoryAnonToken;
     }
   }
 
   function sendTelemetryPing(explicitRoute) {
     try {
+      if (isTelemetryOptedOut()) return false;
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
       if (typeof location !== 'undefined' && isLocalHost(location.hostname)) return false;
       if (typeof fetch !== 'function') return false;
@@ -191,7 +226,7 @@
     }
   }
 
-  window.BSFATelemetry = Object.assign({}, api, { ping: sendTelemetryPing });
+  window.BSFATelemetry = Object.assign({}, api, { ping: sendTelemetryPing, isOptedOut: isTelemetryOptedOut });
 
   // Send initial pageview ping gently after boot settles
   if (document.readyState === 'complete') {
@@ -214,6 +249,7 @@
       const activeSec = Math.min(3600, Math.round(accumulatedMs / 1000));
       if (activeSec < 5) return;
       accumulatedMs = 0;
+      if (isTelemetryOptedOut()) return;
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
       if (typeof location !== 'undefined' && isLocalHost(location.hostname)) return;
 
