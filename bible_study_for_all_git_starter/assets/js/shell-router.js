@@ -449,8 +449,9 @@
     const reader = document.getElementById('view-reader');
     const wasInReader = Boolean(reader && !reader.classList.contains('hidden'));
     if (wasInReader) {
-      const homeBtn = document.getElementById('btn-home');
-      if (homeBtn) homeBtn.click();
+      if (typeof window.bsfaExitReaderToHome === 'function') {
+        window.bsfaExitReaderToHome();
+      }
       reader.classList.add('hidden');
       const lib = document.getElementById('view-library');
       if (lib) lib.classList.remove('hidden');
@@ -1279,7 +1280,9 @@
       closeTocSheet();
       const reader = document.getElementById('view-reader');
       if (reader && !reader.classList.contains('hidden')) {
-        document.getElementById('btn-home')?.click();
+        if (typeof window.bsfaExitReaderToHome === 'function') {
+          window.bsfaExitReaderToHome();
+        }
       }
       setTab('today');
       window.scrollTo({ top: 0, behavior: 'smooth' });

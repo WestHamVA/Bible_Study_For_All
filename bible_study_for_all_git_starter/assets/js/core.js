@@ -2143,7 +2143,7 @@
       renderLibrary();
     };
 
-    document.getElementById('btn-home').onclick = () => {
+    window.bsfaExitReaderToHome = function bsfaExitReaderToHome() {
       if (typeof flushAnyOpenNoteInputs === 'function') flushAnyOpenNoteInputs();
       state.selectedBookOrder = null;
       state.qtSession = null;
@@ -2158,6 +2158,7 @@
       } catch (_) {}
       renderLibrary();
     };
+    document.getElementById('btn-home').onclick = window.bsfaExitReaderToHome;
 
     document.getElementById('btn-back-library').onclick = () => {
       window.navigateBackOneStep();
