@@ -444,16 +444,22 @@
     activeTab = next;
     document.body.setAttribute('data-v1-tab', next);
 
-    // If switching tabs while inside Reader, return to library/shell cleanly
+    // If switching tabs while inside Reader, return to library/shell synchronously
+    // (never trigger async history.back() via #btn-back-library, which can pop back into Reader)
     const reader = document.getElementById('view-reader');
     const wasInReader = Boolean(reader && !reader.classList.contains('hidden'));
     if (wasInReader) {
-      const backBtn = document.getElementById('btn-back-library');
-      if (backBtn) backBtn.click();
+      const homeBtn = document.getElementById('btn-home');
+      if (homeBtn) homeBtn.click();
       reader.classList.add('hidden');
       const lib = document.getElementById('view-library');
       if (lib) lib.classList.remove('hidden');
       syncReaderState();
+      if (!fromPopState && !silentHistory && next !== 'today') {
+        try {
+          history.replaceState({ bsfaV1Tab: next }, '');
+        } catch (_) {}
+      }
     }
 
     // Mobile Back-button history guard: keep exactly 1 entry above 'today'
@@ -1269,11 +1275,11 @@
     document.getElementById('bsfa-v1-rail-lang-btn')?.addEventListener('click', toggleLang);
 
     // Slim Reader Topbar proxies (v0.1.5)
-        const goReaderHome = () => {
+    const goReaderHome = () => {
       closeTocSheet();
       const reader = document.getElementById('view-reader');
       if (reader && !reader.classList.contains('hidden')) {
-        document.getElementById('btn-back-library')?.click();
+        document.getElementById('btn-home')?.click();
       }
       setTab('today');
       window.scrollTo({ top: 0, behavior: 'smooth' });

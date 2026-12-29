@@ -599,19 +599,23 @@
     bar.setAttribute('role', 'region');
     bar.setAttribute('aria-label', 'Bible Audio Read-Aloud');
     bar.innerHTML = `
-      <div class="bible-audio-left">
-        <button type="button" class="bible-audio-main-btn" id="btn-bible-audio-play">🔊 듣기</button>
-        <span class="bible-audio-status" id="bible-audio-progress"></span>
+      <div class="bible-audio-row-primary">
+        <div class="bible-audio-left">
+          <button type="button" class="bible-audio-main-btn" id="btn-bible-audio-play">🔊 듣기</button>
+          <span class="bible-audio-status" id="bible-audio-progress"></span>
+        </div>
+        <div class="bible-audio-transport" role="group" aria-label="Playback transport">
+          <button type="button" class="bible-audio-ctl bible-audio-icon-ctl" id="btn-bible-audio-restart" title="Restart chapter" aria-label="Restart chapter">⏮</button>
+          <button type="button" class="bible-audio-ctl bible-audio-icon-ctl" id="btn-bible-audio-prev" title="Previous verse" aria-label="Previous verse">‹</button>
+          <button type="button" class="bible-audio-ctl bible-audio-icon-ctl" id="btn-bible-audio-next" title="Next verse" aria-label="Next verse">›</button>
+          <button type="button" class="bible-audio-ctl bible-audio-icon-ctl hidden" id="btn-bible-audio-stop" title="Stop audio" aria-label="Stop audio">■</button>
+        </div>
       </div>
       <div class="bible-audio-controls">
         <button type="button" class="bible-audio-ctl hidden" id="btn-bible-audio-lang" title="Switch Read-Aloud Language">한</button>
-        <button type="button" class="bible-audio-ctl" id="btn-bible-audio-restart" title="Restart chapter">⏮</button>
-        <button type="button" class="bible-audio-ctl" id="btn-bible-audio-prev" title="Previous verse">‹</button>
-        <button type="button" class="bible-audio-ctl" id="btn-bible-audio-next" title="Next verse">›</button>
         <button type="button" class="bible-audio-ctl" id="btn-bible-audio-speed" title="Playback speed">1.0x 보통</button>
         <button type="button" class="bible-audio-ctl" id="btn-audio-loop" aria-pressed="false" title="Repeat passage">🔁 반복</button>
         <button type="button" class="bible-audio-ctl" id="btn-audio-autonext" aria-pressed="false" title="Auto-play next chapter">이어듣기</button>
-        <button type="button" class="bible-audio-ctl hidden" id="btn-bible-audio-stop" title="Stop audio">■</button>
       </div>
     `;
     drawerHead.appendChild(bar);

@@ -487,6 +487,32 @@ async function runMobileInteractiveJourneys(page) {
   });
   assert(j3.badge.includes("개역개정"), `J3: Bible Drawer badge expected 개역개정, got "${j3.badge}"`);
   assert(j3.footer.includes("대한성서공회"), `J3: Missing mandatory 대한성서공회 copyright footer`);
+  // v0.2.5 Regression Guard: Bible Audio Bar zero right-edge clipping (even in widest 한/영 state)
+  const audioLayout = await page.evaluate(() => {
+    const bar = document.getElementById("bible-audio-bar");
+    const langBtn = document.getElementById("btn-bible-audio-lang");
+    if (!bar) return { missing: true };
+    const wasHidden = langBtn ? langBtn.classList.contains("hidden") : false;
+    if (langBtn) langBtn.classList.remove("hidden");
+    const barRect = bar.getBoundingClientRect();
+    const overflowX = Math.max(0, Math.round(bar.scrollWidth - bar.clientWidth));
+    const clipped = [];
+    bar.querySelectorAll("button").forEach((btn) => {
+      if (btn.classList.contains("hidden")) return;
+      const r = btn.getBoundingClientRect();
+      if (r.width > 0 && r.right > barRect.right + 1.5) {
+        clipped.push({ id: btn.id, text: (btn.textContent || "").trim(), overPx: Math.round(r.right - barRect.right) });
+      }
+    });
+    if (langBtn && wasHidden) langBtn.classList.add("hidden");
+    return { missing: false, overflowX, clipped };
+  });
+  assert(!audioLayout.missing, "v0.2.5 J3: #bible-audio-bar missing");
+  assert(audioLayout.overflowX <= 1, `v0.2.5 J3: #bible-audio-bar horizontal overflow ${audioLayout.overflowX}px`);
+  assert(
+    audioLayout.clipped.length === 0,
+    `v0.2.5 J3: Bible audio button(s) clipped past right edge: ${JSON.stringify(audioLayout.clipped)}`
+  );
   await page.click("#btn-close-bible-drawer");
   await page.waitForTimeout(200);
 

@@ -9521,3 +9521,114 @@ body.qt-container-mode #btn-fab-notes.notes-fab {
   border-color: var(--accent);
   color: var(--accent);
 }
+
+/* === v0.2.5 Premium 2-Row Bible Audio Bar (Zero Right-Edge Clipping) === */
+.bible-audio-bar {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  padding: 10px 12px !important;
+  border-radius: 14px !important;
+  background: var(--surface-alt) !important;
+  border: 1px solid var(--border) !important;
+  box-sizing: border-box !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+}
+.bible-audio-row-primary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.bible-audio-left {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+.bible-audio-main-btn {
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 14px !important;
+  font-size: 0.82rem !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.01em;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(107, 79, 44, 0.18);
+}
+.bible-audio-status {
+  font-size: 0.76rem !important;
+  font-weight: 700 !important;
+  min-width: 0;
+}
+.bible-audio-transport {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+  flex-shrink: 0;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+.bible-audio-transport .bible-audio-icon-ctl {
+  height: 30px !important;
+  min-height: 30px !important;
+  width: 32px !important;
+  min-width: 32px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  border-radius: 999px !important;
+  font-size: 0.85rem !important;
+  transition: background 0.14s ease, transform 0.1s ease;
+}
+.bible-audio-transport .bible-audio-icon-ctl:not(:disabled):hover,
+.bible-audio-transport .bible-audio-icon-ctl:not(:disabled):active {
+  background: var(--surface-alt) !important;
+}
+.bible-audio-controls {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  flex-shrink: 1 !important;
+  min-width: 0 !important;
+  padding-top: 8px !important;
+  border-top: 1px solid color-mix(in srgb, var(--border) 65%, transparent) !important;
+  box-sizing: border-box !important;
+}
+.bible-audio-controls .bible-audio-ctl {
+  height: 32px !important;
+  min-height: 32px !important;
+  min-width: 0 !important;
+  padding: 0 11px !important;
+  font-size: 0.76rem !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+  flex: 0 1 auto !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+@media (max-width: 380px) {
+  .bible-audio-bar {
+    padding: 9px 10px !important;
+  }
+  .bible-audio-controls {
+    gap: 5px !important;
+  }
+  .bible-audio-controls .bible-audio-ctl {
+    padding: 0 9px !important;
+    font-size: 0.74rem !important;
+  }
+}

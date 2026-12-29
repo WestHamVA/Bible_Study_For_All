@@ -389,22 +389,38 @@
       scheduleSegmentedSync();
     }, { passive: true });
 
-    // iOS Safari visualViewport keyboard offset tracker
+    // iOS Safari & Android visualViewport keyboard offset tracker
     if (window.visualViewport) {
       var updateKbOffset = function () {
         var vv = window.visualViewport;
         if (!vv) return;
-        var rawKb = Math.max(0, Math.round(window.innerHeight - (vv.height + (vv.offsetTop || 0))));
+        var topPx = Math.max(0, Math.round(vv.offsetTop || 0));
+        var rawKb = Math.max(0, Math.round(window.innerHeight - (vv.height + topPx)));
         // Threshold ignores minor mobile browser toolbar chrome jitter
         var kbPx = rawKb > 80 ? rawKb : 0;
         docEl.style.setProperty('--bsfa-kb-offset', kbPx + 'px');
+        docEl.style.setProperty('--bsfa-vv-top', topPx + 'px');
+        docEl.classList.toggle('bsfa-kb-open', kbPx > 0);
         if (vv.height && vv.height > 120) {
           docEl.style.setProperty('--bsfa-vv-height', Math.round(vv.height) + 'px');
         }
       };
+      window.__bsfaSyncVisualViewport = updateKbOffset;
       updateKbOffset();
       on(window.visualViewport, 'resize', updateKbOffset, { passive: true });
       on(window.visualViewport, 'scroll', updateKbOffset, { passive: true });
+      on(document, 'focusin', function (e) {
+        var tag = e && e.target && e.target.tagName;
+        if (tag === 'TEXTAREA' || tag === 'INPUT') {
+          updateKbOffset();
+          setTimeout(updateKbOffset, 120);
+          setTimeout(updateKbOffset, 320);
+        }
+      }, { passive: true });
+      on(document, 'focusout', function () {
+        setTimeout(updateKbOffset, 120);
+        setTimeout(updateKbOffset, 320);
+      }, { passive: true });
     }
 
     // Delegate clicks on segmented buttons for zero-latency indicator glide

@@ -620,6 +620,7 @@
     }
 
     function closeNotesDrawer(fromPopstate) {
+      document.body.classList.remove('bsfa-note-ta-focused');
       flushAnyOpenNoteInputs();
       const bd = document.getElementById('notes-drawer-backdrop');
       if (!bd || bd.classList.contains('hidden')) return;
@@ -1125,8 +1126,28 @@
       ta.value = note.text || '';
       ta.placeholder = isKo ? '여기에 묵상이나 메모를 작성하고 저장 버튼을 눌러주세요...' : 'Write your reflection or study note here, then tap Save...';
 
+      ta.addEventListener('focus', () => {
+        document.body.classList.add('bsfa-note-ta-focused');
+        if (typeof window.__bsfaSyncVisualViewport === 'function') {
+          window.__bsfaSyncVisualViewport();
+          setTimeout(window.__bsfaSyncVisualViewport, 150);
+          setTimeout(window.__bsfaSyncVisualViewport, 360);
+        }
+      });
+      ta.addEventListener('blur', () => {
+        setTimeout(() => {
+          if (document.activeElement !== ta) {
+            document.body.classList.remove('bsfa-note-ta-focused');
+          }
+          if (typeof window.__bsfaSyncVisualViewport === 'function') {
+            window.__bsfaSyncVisualViewport();
+          }
+        }, 120);
+      });
+
       const charCountEl = document.createElement('div');
-      charCountEl.style.cssText = 'text-align:right;font-size:0.74rem;font-weight:700;margin:4px 2px 10px;color:var(--text-muted);';
+      charCountEl.className = 'notes-detail-charcount';
+      charCountEl.style.cssText = 'text-align:right;font-size:0.74rem;font-weight:700;margin:4px 2px 10px;color:var(--text-muted);flex-shrink:0;';
       const updateCharCount = () => {
         const len = ta.value.length;
         charCountEl.textContent = isKo
@@ -1436,7 +1457,9 @@
 
       const backdropEl = document.getElementById('notes-drawer-backdrop');
       if (backdropEl) {
-        backdropEl.classList.toggle('notes-editing-mode', Boolean(notesState.viewingNoteId));
+        const isEditing = Boolean(notesState.viewingNoteId);
+        backdropEl.classList.toggle('notes-editing-mode', isEditing);
+        if (!isEditing) document.body.classList.remove('bsfa-note-ta-focused');
       }
 
       document.querySelectorAll('[data-notes-tab]').forEach(b => {
