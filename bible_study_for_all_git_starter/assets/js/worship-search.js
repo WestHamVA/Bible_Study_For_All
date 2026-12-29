@@ -1724,7 +1724,19 @@
         wpState.step += 1;
         renderWorshipStep();
       } else {
+        let marked = null;
+        if (typeof window.bsfaMarkActiveSessionComplete === 'function') {
+          try { marked = window.bsfaMarkActiveSessionComplete(); } catch (_) {}
+        }
         closeWorshipMode();
+        if (marked && marked.type !== 'none' && typeof showToast === 'function') {
+          const isKo = state.lang === 'km';
+          showToast(
+            marked.type === 'qt'
+              ? (isKo ? '✓ 가정예배를 마치고 오늘의 Q.T.를 완료했습니다!' : "✓ Worship finished & today's Q.T. marked complete!")
+              : (isKo ? '✓ 가정예배를 마치고 공과를 완료 표시했습니다!' : '✓ Worship finished & study marked complete!')
+          );
+        }
       }
     });
 

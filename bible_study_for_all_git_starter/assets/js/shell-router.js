@@ -774,7 +774,7 @@
     // v0.1.5 Q.T. History, Reader Topbar & TOC Sheet
     setText('bsfa-qt-history-btn-lbl', t.qtHistoryBtn);
     setText('bsfa-qt-share-btn-lbl', lang === 'km' ? '말씀 공유' : 'Share Q.T.');
-    setText('bsfa-qt-hist-title', t.qtHistoryTitle);
+    setText('bsfa-qt-hist-title', lang === 'km' ? `${t.qtHistoryTitle} · 최근 60일` : `${t.qtHistoryTitle} · Past 60d`);
     setText('bsfa-qt-hist-tab-living', t.qtLiving);
     setText('bsfa-qt-hist-tab-maeil', t.qtMaeil);
     setText('bsfa-rt-back-label', t.readerBack);

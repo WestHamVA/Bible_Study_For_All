@@ -9632,3 +9632,152 @@ body.qt-container-mode #btn-fab-notes.notes-fab {
     font-size: 0.74rem !important;
   }
 }
+
+/* === v0.2.6 Q.T. Inline Collapsible Passage Card + Bible Half-Sheet Split + Slim Mobile Header === */
+.qt-inline-passage-card {
+  margin-bottom: 14px;
+  padding: 0 !important;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--border));
+  background: var(--surface);
+}
+.qt-inline-passage-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-sans);
+}
+.qt-ip-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.qt-ip-ref {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.qt-inline-passage-body {
+  padding: 0 14px 14px;
+  border-top: 1px solid var(--border);
+}
+.qt-ip-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0 8px;
+  flex-wrap: wrap;
+}
+.qt-ip-verses {
+  max-height: 44vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 4px;
+}
+.qt-ip-v {
+  margin: 0 0 8px;
+  font-size: 0.96rem;
+  line-height: 1.72;
+  color: var(--text);
+}
+.qt-ip-vnum {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--accent);
+  margin-right: 5px;
+}
+.qt-ip-v-en {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+.qt-ip-loading {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  padding: 12px 0;
+}
+.qt-ip-attr {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.bible-half-toggle-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.bible-half-toggle-btn.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+@media (max-width: 640px) {
+  .bible-half-toggle-btn {
+    display: inline-flex;
+  }
+  #bible-drawer-backdrop #lbl-bible-trans-badge {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+  #bible-drawer-backdrop #link-bible-nkrv,
+  #bible-drawer-backdrop #link-bible-esv {
+    display: none !important;
+  }
+  #bible-drawer-backdrop .bible-drawer-head {
+    padding: 8px 12px 6px !important;
+    gap: 6px !important;
+  }
+  #bible-drawer-backdrop.is-half-sheet {
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    pointer-events: none !important;
+    align-items: flex-end !important;
+  }
+  #bible-drawer-backdrop.is-half-sheet .bible-drawer {
+    height: 48dvh !important;
+    max-height: 48dvh !important;
+    pointer-events: auto !important;
+    border-top: 2px solid var(--accent) !important;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.2) !important;
+  }
+}
