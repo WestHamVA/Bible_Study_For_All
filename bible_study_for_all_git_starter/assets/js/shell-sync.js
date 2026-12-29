@@ -2320,6 +2320,45 @@
         }
       }
 
+      window.bsfaMarkActiveSessionComplete = function bsfaMarkActiveSessionComplete() {
+        if (state.qtSession) {
+          const plan = state.qtSession.plan === 'maeil' ? 'maeil' : 'living_life';
+          const dateKey = state.qtSession.date || (typeof getDailyQtDateKey === 'function' ? getDailyQtDateKey() : '');
+          const alreadyDone = typeof isDailyQtDoneToday === 'function' ? isDailyQtDoneToday(plan, dateKey) : false;
+          try {
+            if (typeof getQtDoneStorageKey === 'function' && dateKey) {
+              localStorage.setItem(getQtDoneStorageKey(plan), dateKey);
+            }
+            if (plan === 'living_life' && dateKey) {
+              localStorage.setItem('bsfa_qt_done_date', dateKey);
+            }
+          } catch (_) {}
+          if (dateKey) recordQtDateDone(plan, dateKey);
+          if (typeof syncQtCompleteBox === 'function') {
+            try { syncQtCompleteBox(state.currentStudy); } catch (_) {}
+          }
+          if (typeof renderLivingLifeCard === 'function') {
+            try { renderLivingLifeCard(); } catch (_) {}
+          }
+          if (window.BSFA_Shell && typeof window.BSFA_Shell.refresh === 'function') {
+            try { window.BSFA_Shell.refresh(); } catch (_) {}
+          }
+          return { type: 'qt', newlyMarked: !alreadyDone };
+        }
+        if (state.currentStudy) {
+          const alreadyDone = isStudyDone(state.currentStudy);
+          if (!alreadyDone) {
+            toggleStudyDone(state.currentStudy);
+          }
+          syncStudyCompleteBox(state.currentStudy);
+          if (window.BSFA_Shell && typeof window.BSFA_Shell.refresh === 'function') {
+            try { window.BSFA_Shell.refresh(); } catch (_) {}
+          }
+          return { type: 'study', newlyMarked: !alreadyDone };
+        }
+        return { type: 'none', newlyMarked: false };
+      };
+
       function handleToggleStudyCompleteClick() {
         if (!state.currentStudy) return;
         document.getElementById('more-popover')?.classList.remove('open');

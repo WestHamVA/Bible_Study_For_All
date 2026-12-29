@@ -428,8 +428,8 @@ def main():
     existing = load_existing_entries()
     entries = {}
 
-    # Preserve recent entries within a 7-day rolling window in case of transient fetch error
-    cutoff = (today_est - datetime.timedelta(days=7)).isoformat()
+    # Preserve recent entries within a 60-day (2-month) rolling history window
+    cutoff = (today_est - datetime.timedelta(days=60)).isoformat()
     for k, v in existing.items():
         if isinstance(k, str) and k >= cutoff and isinstance(v, dict):
             preserved = dict(v)

@@ -229,8 +229,8 @@ def main():
                 flush=True,
             )
 
-    # Keep only the most recent 14 days so file stays lightweight
-    sorted_dates = sorted(entries.keys())[-14:]
+    # Keep the most recent 60 days (2 months) of Q.T. history (~31 KB uncompressed)
+    sorted_dates = sorted(entries.keys())[-60:]
     pruned = {d: entries[d] for d in sorted_dates}
 
     if not pruned:

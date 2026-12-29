@@ -371,6 +371,18 @@ async function runMobileInteractiveJourneys(page) {
   assert(!j1.qTexts.some(t => t.includes("12절")), "J1: Out-of-range v.12 question leaked into unified Q.T.");
   assert(j1.tItems === 2, `J1: Expected 2 Critical Thinking Q1 items (1 per study), got ${j1.tItems}`);
 
+  // v0.2.6 Regression Guard: Collapsible inline Q.T. passage card present & expandable
+  const hasInlineQtCard = await page.isVisible("#btn-qt-inline-passage-toggle");
+  assert(hasInlineQtCard, "v0.2.6 J1: Missing collapsible inline Q.T. passage card (#btn-qt-inline-passage-toggle)");
+  if (hasInlineQtCard) {
+    await page.click("#btn-qt-inline-passage-toggle");
+    await page.waitForTimeout(250);
+    const ipExpanded = await page.evaluate(() => !document.getElementById("qt-inline-passage-body")?.classList.contains("hidden"));
+    assert(ipExpanded, "v0.2.6 J1: Clicking #btn-qt-inline-passage-toggle did not expand inline passage");
+    await page.click("#btn-qt-inline-passage-toggle");
+    await page.waitForTimeout(100);
+  }
+
   // Expand Prayer and switch to Option 2
   await page.click("#btn-opening-prayer-toggle");
   await page.click("#opening-prayer-card .qt-opt-pill:nth-child(2)");
@@ -513,6 +525,17 @@ async function runMobileInteractiveJourneys(page) {
     audioLayout.clipped.length === 0,
     `v0.2.5 J3: Bible audio button(s) clipped past right edge: ${JSON.stringify(audioLayout.clipped)}`
   );
+  // v0.2.6 Regression Guard: Bible Half-Sheet Split toggle works on mobile
+  const halfBtnVisible = await page.isVisible("#btn-bible-half-sheet");
+  assert(halfBtnVisible, "v0.2.6 J3: Missing mobile Half-Sheet toggle (#btn-bible-half-sheet)");
+  if (halfBtnVisible) {
+    await page.click("#btn-bible-half-sheet");
+    await page.waitForTimeout(150);
+    const isHalf = await page.evaluate(() => document.getElementById("bible-drawer-backdrop")?.classList.contains("is-half-sheet"));
+    assert(isHalf, "v0.2.6 J3: Clicking #btn-bible-half-sheet did not activate .is-half-sheet split mode");
+    await page.click("#btn-bible-half-sheet");
+    await page.waitForTimeout(100);
+  }
   await page.click("#btn-close-bible-drawer");
   await page.waitForTimeout(200);
 

@@ -1104,7 +1104,10 @@
             <span id="lbl-bible-heading">Holy Bible</span>
             <span id="lbl-bible-trans-badge" style="font-size:0.72rem;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:999px;">개역개정</span>
           </h3>
-          <button class="v31-close-btn" id="btn-close-bible-drawer" type="button" aria-label="Close">✕</button>
+          <div class="bible-drawer-top-actions" style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0;">
+            <button type="button" class="bible-half-toggle-btn" id="btn-bible-half-sheet" aria-pressed="false" title="Split / Half-sheet view">⬒ 반화면</button>
+            <button class="v31-close-btn" id="btn-close-bible-drawer" type="button" aria-label="Close">✕</button>
+          </div>
         </div>
         <div class="bible-drawer-controls">
           <div class="bible-trans-row" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;">
