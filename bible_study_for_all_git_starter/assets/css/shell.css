@@ -2704,3 +2704,50 @@ body.bsfa-v1-shell #notes-drawer-backdrop .bible-drawer {
     font-size: 16px !important;
   }
 }
+
+/* === v0.2.6 Refresh Spin, Narrow Topbar Fit & PWA Pull-to-Refresh Pill === */
+@keyframes bsfa-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.bsfa-v1-icon-btn.is-spinning svg,
+.bsfa-ptr-indicator.is-refreshing .bsfa-ptr-ico {
+  animation: bsfa-spin 0.75s linear infinite;
+}
+.bsfa-ptr-indicator {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  left: 50%;
+  transform: translate(-50%, -56px);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 950;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--v1-surface, var(--surface));
+  border: 1px solid var(--v1-border, var(--border));
+  color: var(--v1-text, var(--text));
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+.bsfa-ptr-indicator.is-pulling {
+  transition: none;
+}
+.bsfa-ptr-indicator.is-ready {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+@media (max-width: 400px) {
+  .bsfa-v1-topbar-actions {
+    gap: 5px;
+  }
+  .bsfa-v1-icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+}
