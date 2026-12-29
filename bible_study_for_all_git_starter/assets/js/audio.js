@@ -599,19 +599,23 @@
     bar.setAttribute('role', 'region');
     bar.setAttribute('aria-label', 'Bible Audio Read-Aloud');
     bar.innerHTML = `
-      <div class="bible-audio-left">
-        <button type="button" class="bible-audio-main-btn" id="btn-bible-audio-play">🔊 듣기</button>
-        <span class="bible-audio-status" id="bible-audio-progress"></span>
+      <div class="bible-audio-row-primary">
+        <div class="bible-audio-left">
+          <button type="button" class="bible-audio-main-btn" id="btn-bible-audio-play">🔊 듣기</button>
+          <span class="bible-audio-status" id="bible-audio-progress"></span>
+        </div>
+        <div class="bible-audio-transport" role="group" aria-label="Playback transport">
+          <button type="button" class="bible-audio-ctl bible-audio-icon-ctl" id="btn-bible-audio-restart" title="Restart chapter" aria-label="Restart chapter">⏮</button>
+          <button type="button" class="bible-audio-ctl bible-audio-icon-ctl" id="btn-bible-audio-prev" title="Previous verse" aria-label="Previous verse">‹</button>
+          <button type="button" class="bible-audio-ctl bible-audio-icon-ctl" id="btn-bible-audio-next" title="Next verse" aria-label="Next verse">›</button>
+          <button type="button" class="bible-audio-ctl bible-audio-icon-ctl hidden" id="btn-bible-audio-stop" title="Stop audio" aria-label="Stop audio">■</button>
+        </div>
       </div>
       <div class="bible-audio-controls">
         <button type="button" class="bible-audio-ctl hidden" id="btn-bible-audio-lang" title="Switch Read-Aloud Language">한</button>
-        <button type="button" class="bible-audio-ctl" id="btn-bible-audio-restart" title="Restart chapter">⏮</button>
-        <button type="button" class="bible-audio-ctl" id="btn-bible-audio-prev" title="Previous verse">‹</button>
-        <button type="button" class="bible-audio-ctl" id="btn-bible-audio-next" title="Next verse">›</button>
         <button type="button" class="bible-audio-ctl" id="btn-bible-audio-speed" title="Playback speed">1.0x 보통</button>
         <button type="button" class="bible-audio-ctl" id="btn-audio-loop" aria-pressed="false" title="Repeat passage">🔁 반복</button>
         <button type="button" class="bible-audio-ctl" id="btn-audio-autonext" aria-pressed="false" title="Auto-play next chapter">이어듣기</button>
-        <button type="button" class="bible-audio-ctl hidden" id="btn-bible-audio-stop" title="Stop audio">■</button>
       </div>
     `;
     drawerHead.appendChild(bar);
@@ -825,25 +829,39 @@
     }
     const isKo = getUiLang() === 'km';
     const refLabel = getCurrentBibleRefHeader(nums);
-    try {
-      await navigator.clipboard.writeText(text);
-      if (typeof showToast === 'function') {
-        showToast(isKo ? `✓ ${refLabel} 복사되었습니다!` : `✓ Copied ${refLabel}`);
-      }
-    } catch (_) {
+    let copied = false;
+    if (typeof window.bsfaCopyTextSafely === 'function') {
+      copied = await window.bsfaCopyTextSafely(text);
+    } else {
       try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
-        if (typeof showToast === 'function') {
-          showToast(isKo ? `✓ ${refLabel} 복사되었습니다!` : `✓ Copied ${refLabel}`);
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(text);
+          copied = true;
         }
-      } catch (__) {}
+      } catch (err) {
+        console.warn('[BSFA:Audio]', err);
+      }
+      if (!copied && typeof window.bsfaLegacyCopyText === 'function') {
+        copied = window.bsfaLegacyCopyText(text);
+      } else if (!copied) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+          document.body.appendChild(ta);
+          ta.select();
+          copied = !!document.execCommand('copy');
+          ta.remove();
+        } catch (err) {
+          console.warn('[BSFA:Audio]', err);
+        }
+      }
+    }
+    if (typeof showToast === 'function') {
+      showToast(copied
+        ? (isKo ? `✓ ${refLabel} 복사되었습니다!` : `✓ Copied ${refLabel}`)
+        : (isKo ? '복사에 실패했습니다. 직접 선택해 복사해 주세요.' : 'Could not copy automatically. Please select and copy manually.'));
     }
   }
 
@@ -1213,8 +1231,9 @@
         bibleAudio.neuralAvailable = true;
         return putCachedBlob(key, blob);
       })
-      .catch(() => {
+      .catch((err) => {
         if (timeoutId) clearTimeout(timeoutId);
+        console.warn('[BSFA:Audio]', err);
         return null;
       })
       .finally(() => {
@@ -1283,7 +1302,8 @@
           } else {
             stopBibleAudio();
           }
-        }).catch(() => {
+        }).catch((err) => {
+          console.warn('[BSFA:Audio]', err);
           if (token === bibleAudio.runToken) stopBibleAudio();
         });
         return;
@@ -1452,7 +1472,8 @@
           if (token !== bibleAudio.runToken) return;
           speakWithWebSpeech(chunkText, langCode, clampedV, clampedC, chunks.length, token, false, false);
         };
-        a.play().catch(() => {
+        a.play().catch((err) => {
+          console.warn('[BSFA:Audio]', err);
           if (token !== bibleAudio.runToken) return;
           speakWithWebSpeech(chunkText, langCode, clampedV, clampedC, chunks.length, token, false, false);
         });
@@ -1518,7 +1539,8 @@
 
     if (bibleAudio.htmlAudio && bibleAudio.htmlAudio.src && bibleAudio.htmlAudio.paused && !bibleAudio.htmlAudio.ended) {
       bibleAudio.htmlAudio.playbackRate = bibleAudio.rate;
-      bibleAudio.htmlAudio.play().catch(() => {
+      bibleAudio.htmlAudio.play().catch((err) => {
+        console.warn('[BSFA:Audio]', err);
         startBiblePlaybackAt(bibleAudio.verseIndex, bibleAudio.chunkIndex, { preserveRange: true });
       });
       syncBibleAudioUI();
@@ -1713,6 +1735,7 @@
         }
       } catch (err) {
         if (err && err.name === 'AbortError') return;
+        console.warn('[BSFA:Share]', err);
       }
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1964,7 +1987,12 @@
           stopCustomReadAloud();
         };
         synth.speak(utt);
-      } catch (_) {
+      } catch (err) {
+        console.warn('[BSFA:Audio]', err);
+        if (typeof showToast === 'function') {
+          const isKo = getUiLang() === 'km';
+          showToast(isKo ? '음성 재생을 시작할 수 없습니다.' : 'Could not start audio playback.');
+        }
         stopCustomReadAloud();
       }
     };
@@ -1999,11 +2027,13 @@
               if (token !== customTtsState.token) return;
               speakChunkWebSpeech(idx);
             };
-            a.play().catch(() => {
+            a.play().catch((err) => {
+              console.warn('[BSFA:Audio]', err);
               if (token !== customTtsState.token) return;
               speakChunkWebSpeech(idx);
             });
-          } catch (_) {
+          } catch (err) {
+            console.warn('[BSFA:Audio]', err);
             speakChunkWebSpeech(idx);
           }
         });

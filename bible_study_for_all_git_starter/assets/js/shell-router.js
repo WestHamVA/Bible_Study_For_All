@@ -80,7 +80,7 @@
       moreNoti: '매일 Q.T. 알림',
       moreGroupApp: '앱 및 지원',
       moreTips: '앱 사용 가이드',
-      moreUpdates: '업데이트 소식 (v0.2.4)',
+      moreUpdates: '업데이트 소식 (v0.2.5)',
       moreAbout: '앱 소개 및 주석 출처',
       moreFeedback: '피드백 보내기',
       moreInstall: '앱 설치 방법',
@@ -156,7 +156,7 @@
       moreNoti: 'Daily Notifications',
       moreGroupApp: 'App & Support',
       moreTips: 'Tips Guide',
-      moreUpdates: "What's New (v0.2.4)",
+      moreUpdates: "What's New (v0.2.5)",
       moreAbout: 'About & Sources',
       moreFeedback: 'Send Feedback',
       moreInstall: 'Install App Guide',
@@ -449,8 +449,9 @@
     const reader = document.getElementById('view-reader');
     const wasInReader = Boolean(reader && !reader.classList.contains('hidden'));
     if (wasInReader) {
-      const homeBtn = document.getElementById('btn-home');
-      if (homeBtn) homeBtn.click();
+      if (typeof window.bsfaExitReaderToHome === 'function') {
+        window.bsfaExitReaderToHome();
+      }
       reader.classList.add('hidden');
       const lib = document.getElementById('view-library');
       if (lib) lib.classList.remove('hidden');
@@ -1279,7 +1280,9 @@
       closeTocSheet();
       const reader = document.getElementById('view-reader');
       if (reader && !reader.classList.contains('hidden')) {
-        document.getElementById('btn-home')?.click();
+        if (typeof window.bsfaExitReaderToHome === 'function') {
+          window.bsfaExitReaderToHome();
+        }
       }
       setTab('today');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1359,14 +1362,18 @@
           return;
         } catch (err) {
           if (err && err.name === 'AbortError') return;
+          console.warn('[BSFA:Share]', err);
         }
       }
-      try {
-        await navigator.clipboard.writeText(`${text}\n${shareUrl}`);
-        if (typeof window.showToast === 'function') {
-          window.showToast(isKo ? '오늘의 말씀이 복사되었습니다. 카카오톡에 붙여넣어 보세요!' : 'Today\'s Q.T. copied — paste into any chat!');
-        }
-      } catch (_) {}
+      const payload = `${text}\n${shareUrl}`;
+      const copied = typeof window.bsfaCopyTextSafely === 'function'
+        ? await window.bsfaCopyTextSafely(payload)
+        : false;
+      if (typeof window.showToast === 'function') {
+        window.showToast(copied
+          ? (isKo ? '오늘의 말씀이 복사되었습니다. 카카오톡에 붙여넣어 보세요!' : 'Today\'s Q.T. copied — paste into any chat!')
+          : (isKo ? '복사에 실패했습니다. 직접 선택해 복사해 주세요.' : 'Could not copy automatically. Please select and copy manually.'));
+      }
     });
     document.getElementById('bsfa-qt-hist-close')?.addEventListener('click', () => closeQtHistory());
     document.getElementById('bsfa-qt-history-modal')?.addEventListener('click', (e) => {
@@ -1619,7 +1626,7 @@
     if (!el || !body) return;
 
     const isKo = getLang() === 'km';
-    setText('bsfa-ag-badge', 'GUIDE · v0.2.4');
+    setText('bsfa-ag-badge', 'GUIDE · v0.2.5');
     setText('bsfa-ag-title', isKo ? '앱 사용 가이드' : 'App Guide');
     setText('bsfa-ag-sub', isKo ? '1분 만에 핵심 기능을 익히고 바로 사용해 보세요.' : 'Explore key features and jump straight in.');
     setText('bsfa-ag-done-btn', isKo ? '확인' : 'Got it');
@@ -1958,8 +1965,23 @@
             '묵상 노트가 복사되었습니다',
             'Note copied to clipboard'
           );
+        } else if (typeof window.bsfaCopyTextSafely === 'function') {
+          window.bsfaCopyTextSafely(payload).then((copied) => {
+            if (typeof window.showToast === 'function') {
+              const isKo = state.lang === 'km';
+              window.showToast(copied
+                ? (isKo ? '묵상 노트가 복사되었습니다' : 'Note copied to clipboard')
+                : (isKo ? '복사에 실패했습니다. 직접 선택해 복사해 주세요.' : 'Could not copy automatically. Please select and copy manually.'));
+            }
+          });
         } else if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(payload).catch(() => {});
+          navigator.clipboard.writeText(payload).catch((err) => {
+            console.warn('[BSFA:Share]', err);
+            if (typeof window.showToast === 'function') {
+              const isKo = state.lang === 'km';
+              window.showToast(isKo ? '복사에 실패했습니다. 직접 선택해 복사해 주세요.' : 'Could not copy automatically. Please select and copy manually.');
+            }
+          });
         }
       });
 

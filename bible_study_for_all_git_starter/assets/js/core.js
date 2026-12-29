@@ -2143,7 +2143,7 @@
       renderLibrary();
     };
 
-    document.getElementById('btn-home').onclick = () => {
+    window.bsfaExitReaderToHome = function bsfaExitReaderToHome() {
       if (typeof flushAnyOpenNoteInputs === 'function') flushAnyOpenNoteInputs();
       state.selectedBookOrder = null;
       state.qtSession = null;
@@ -2158,6 +2158,7 @@
       } catch (_) {}
       renderLibrary();
     };
+    document.getElementById('btn-home').onclick = window.bsfaExitReaderToHome;
 
     document.getElementById('btn-back-library').onclick = () => {
       window.navigateBackOneStep();
@@ -2235,6 +2236,24 @@
       }
     }
     window.bsfaLegacyCopyText = legacyCopyToClipboard;
+    async function copyTextSafely(text) {
+      const value = String(text ?? '');
+      if (!value) return false;
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(value);
+          return true;
+        }
+      } catch (err) {
+        console.warn('[BSFA:Clipboard]', err);
+      }
+      const ok = legacyCopyToClipboard(value);
+      if (!ok) {
+        console.warn('[BSFA:Clipboard] Legacy execCommand fallback failed');
+      }
+      return ok;
+    }
+    window.bsfaCopyTextSafely = copyTextSafely;
     document.getElementById('dock-share').onclick = async () => {
       const url = window.location.href;
       const shareTitle = state.currentStudy?.label || 'Bible Study For All';
@@ -2244,19 +2263,13 @@
           return;
         } catch (err) {
           if (err && err.name === 'AbortError') return;
+          console.warn('[BSFA:Share]', err);
         }
       }
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(url);
-          showToast(UI_TEXT[state.lang].copied);
-          return;
-        }
-      } catch (_) {}
-      if (legacyCopyToClipboard(url)) {
+      if (await copyTextSafely(url)) {
         showToast(UI_TEXT[state.lang].copied);
       } else {
-        showToast(state.lang === 'km' ? '링크 복사에 실패했습니다.' : 'Could not copy link.');
+        showToast(state.lang === 'km' ? '복사에 실패했습니다. 직접 선택해 복사해 주세요.' : 'Could not copy automatically. Please select and copy manually.');
       }
     };
     document.getElementById('dock-print').onclick = () => window.print();
