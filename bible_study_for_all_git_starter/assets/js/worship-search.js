@@ -1800,7 +1800,7 @@
     window.addEventListener('bsfa:langchange', () => {
       syncGlobalSearchLang();
       syncWorshipTriggerLabel();
-      applyWpScale(wpState.scale, false);
+      applyWorshipScale(wpState.scale, false);
       setWorshipListenBtnState(wpAudioActive);
       if (typeof state !== 'undefined' && state.currentStudy) {
         syncStudyHymn(state.currentStudy);
@@ -1808,7 +1808,7 @@
         if (wpModal && !wpModal.classList.contains('hidden')) renderWorshipStep();
       }
     });
-    try { applyWpScale(wpState.scale, false); } catch (_) {}
+    try { applyWorshipScale(wpState.scale, false); } catch (_) {}
   }
 
   if (document.readyState === 'loading') {

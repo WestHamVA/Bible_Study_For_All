@@ -2621,11 +2621,18 @@ body.bsfa-v1-shell #notes-drawer-backdrop .bible-drawer {
 
 @media (max-width: 640px) {
   body.bsfa-v1-shell #notes-drawer-backdrop.notes-editing-mode {
-    align-items: flex-start !important;
+    position: fixed !important;
+    top: var(--bsfa-vv-top, 0px) !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
+    height: var(--bsfa-vv-height, 100dvh) !important;
+    align-items: stretch !important;
+    overflow: hidden !important;
   }
   body.bsfa-v1-shell #notes-drawer-backdrop.notes-editing-mode .bible-drawer {
-    height: var(--bsfa-vv-height, 100dvh) !important;
-    max-height: 100dvh !important;
+    height: 100% !important;
+    max-height: 100% !important;
     border-radius: 0 !important;
     border-top: 0 !important;
   }
@@ -2641,6 +2648,8 @@ body.bsfa-v1-shell #notes-drawer-backdrop .bible-drawer {
   body.bsfa-v1-shell #notes-drawer-backdrop.notes-editing-mode .bible-drawer-body {
     display: flex !important;
     flex-direction: column !important;
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
     padding: 8px 12px 10px !important;
     overflow-y: auto !important;
   }
@@ -2663,9 +2672,35 @@ body.bsfa-v1-shell #notes-drawer-backdrop .bible-drawer {
     font-size: 16px !important;
   }
   body.bsfa-v1-shell #notes-drawer-backdrop.notes-editing-mode #notes-detail-textarea {
-    flex: 1 1 auto !important;
-    min-height: 165px !important;
+    flex: 1 1 0 !important;
+    min-height: 120px !important;
     padding: 10px 12px !important;
     line-height: 1.58 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  /* Soft-keyboard-open focus mode: collapse redundant chrome so textarea fills 100% above keyboard */
+  html.bsfa-kb-open body.bsfa-v1-shell #notes-drawer-backdrop.notes-editing-mode .bible-drawer-head,
+  body.bsfa-v1-shell.bsfa-note-ta-focused #notes-drawer-backdrop.notes-editing-mode .bible-drawer-head,
+  html.bsfa-kb-open body.bsfa-v1-shell #notes-drawer-backdrop.notes-editing-mode .notes-detail-charcount,
+  body.bsfa-v1-shell.bsfa-note-ta-focused #notes-drawer-backdrop.notes-editing-mode .notes-detail-charcount,
+  html.bsfa-kb-open body.bsfa-v1-shell #notes-drawer-backdrop.notes-editing-mode .note-detail-actions,
+  body.bsfa-v1-shell.bsfa-note-ta-focused #notes-drawer-backdrop.notes-editing-mode .note-detail-actions {
+    display: none !important;
+  }
+  body.bsfa-v1-shell.bsfa-note-ta-focused #notes-drawer-backdrop.notes-editing-mode .notes-detail-title {
+    display: none !important;
+  }
+  html.bsfa-kb-open body.bsfa-v1-shell #notes-drawer-backdrop.notes-editing-mode .bible-drawer-body,
+  body.bsfa-v1-shell.bsfa-note-ta-focused #notes-drawer-backdrop.notes-editing-mode .bible-drawer-body {
+    padding: max(8px, env(safe-area-inset-top, 0px)) 10px 8px !important;
+    overflow: hidden !important;
+  }
+  html.bsfa-kb-open body.bsfa-v1-shell #notes-drawer-backdrop.notes-editing-mode #notes-detail-textarea,
+  body.bsfa-v1-shell.bsfa-note-ta-focused #notes-drawer-backdrop.notes-editing-mode #notes-detail-textarea {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    font-size: 16px !important;
   }
 }

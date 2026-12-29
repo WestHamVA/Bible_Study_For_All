@@ -1352,7 +1352,7 @@
       if (!opts.fromPopstate) {
         try {
           const isSameStudy = wasInReader && prevStudyId && prevStudyId === study.id;
-          if ((opts.replaceState || opts.replaceOverlay || isSameStudy) && !opts.seedHomeFloor) {
+          if ((opts.replaceState || opts.replaceOverlay || wasInReader || isSameStudy) && !opts.seedHomeFloor) {
             history.replaceState(navState, '', url.toString());
           } else {
             history.pushState(navState, '', url.toString());
@@ -1768,15 +1768,35 @@
 
     function updateDockState() {
       const hasStudy = !!state.currentStudy;
+      const isSingleOrUnifiedQt = Boolean(
+        state.qtSession &&
+        (state.qtSession.unified !== false || !Array.isArray(state.qtSession.parts) || state.qtSession.parts.length <= 1)
+      );
       const idx = hasStudy ? state.currentList.findIndex(x => x.id === state.currentStudy.id) : -1;
-      const prevDis = !hasStudy || idx <= 0;
-      const nextDis = !hasStudy || idx < 0 || idx >= state.currentList.length - 1;
-      document.getElementById('dock-prev').disabled = prevDis;
-      document.getElementById('dock-next').disabled = nextDis;
+      const prevDis = !hasStudy || isSingleOrUnifiedQt || idx <= 0;
+      const nextDis = !hasStudy || isSingleOrUnifiedQt || idx < 0 || idx >= state.currentList.length - 1;
+      const dockPrev = document.getElementById('dock-prev');
+      const dockNext = document.getElementById('dock-next');
+      if (dockPrev) {
+        dockPrev.disabled = prevDis;
+        dockPrev.classList.toggle('hidden', isSingleOrUnifiedQt);
+      }
+      if (dockNext) {
+        dockNext.disabled = nextDis;
+        dockNext.classList.toggle('hidden', isSingleOrUnifiedQt);
+      }
       const pf = document.getElementById('dock-prev-float');
       const nf = document.getElementById('dock-next-float');
-      if (pf) pf.disabled = prevDis;
-      if (nf) nf.disabled = nextDis;
+      if (pf) {
+        pf.disabled = prevDis;
+        pf.classList.toggle('hidden', isSingleOrUnifiedQt);
+      }
+      if (nf) {
+        nf.disabled = nextDis;
+        nf.classList.toggle('hidden', isSingleOrUnifiedQt);
+      }
+      const topNav = document.getElementById('reader-top-nav');
+      if (topNav) topNav.classList.toggle('hidden', isSingleOrUnifiedQt);
       const tp = document.getElementById('reader-top-prev');
       const tn = document.getElementById('reader-top-next');
       const tlp = document.getElementById('lbl-top-prev');
@@ -2124,17 +2144,17 @@
     };
 
     document.getElementById('btn-home').onclick = () => {
+      if (typeof flushAnyOpenNoteInputs === 'function') flushAnyOpenNoteInputs();
       state.selectedBookOrder = null;
       state.qtSession = null;
       state.showBookmarksOnly = false;
       state.searchQuery = '';
-      document.getElementById('search-input').value = '';
+      const searchEl = document.getElementById('search-input');
+      if (searchEl) searchEl.value = '';
       try {
         const cleanUrl = new URL(window.location.href);
         cleanUrl.searchParams.delete('id'); cleanUrl.searchParams.delete('qt'); cleanUrl.searchParams.delete('qdate');
-        if (!history.state || history.state.bsfaView !== 'home') {
-          history.pushState({ bsfaView: 'home', bsfaFromApp: true }, '', cleanUrl.pathname + cleanUrl.search);
-        }
+        history.replaceState({ bsfaView: 'home', bsfaSentinel: true, bsfaV1Tab: 'today' }, '', cleanUrl.pathname + cleanUrl.search);
       } catch (_) {}
       renderLibrary();
     };
