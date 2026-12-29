@@ -434,6 +434,108 @@
     wireModalAndDrawerExitMotion();
     wireDynamicObservers();
 
+    // v0.2.6 Lightweight PWA Pull-to-Refresh at scrollY === 0 (disabled when any overlay/input is active)
+    (function wirePullToRefresh() {
+      var ind = document.getElementById('bsfa-ptr-indicator');
+      var lbl = document.getElementById('bsfa-ptr-label');
+      if (!ind) return;
+      var THRESHOLD = 72;
+      var startY = 0;
+      var startX = 0;
+      var active = false;
+      var ready = false;
+      var refreshing = false;
+
+      function isBlockedByOverlay(target) {
+        if (document.body.classList.contains('worship-mode-open')) return true;
+        if (document.documentElement.classList.contains('bsfa-kb-open')) return true;
+        var ae = document.activeElement;
+        if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.isContentEditable)) return true;
+        if (target && target.closest && target.closest('.bible-drawer, .left-drawer, .v31-modal, .bsfa-wp-modal, .popover, .bsfa-toc-sheet')) return true;
+        var openSelectors = [
+          '#bible-drawer-backdrop:not(.hidden)',
+          '#notes-drawer-backdrop:not(.hidden)',
+          '#left-nav-drawer-backdrop:not(.hidden)',
+          '#report-modal-backdrop:not(.hidden)',
+          '#bsfa-worship-modal:not(.hidden)',
+          '#bsfa-progress-modal:not(.hidden)',
+          '#bsfa-global-search-modal:not(.hidden)',
+          '#aa-popover.open',
+          '#more-popover.open'
+        ];
+        for (var i = 0; i < openSelectors.length; i++) {
+          if (document.querySelector(openSelectors[i])) return true;
+        }
+        return false;
+      }
+
+      function resetPtr() {
+        active = false;
+        ready = false;
+        ind.classList.remove('is-pulling', 'is-ready');
+        if (!refreshing) {
+          ind.style.transform = '';
+          ind.style.opacity = '';
+        }
+      }
+
+      on(document, 'touchstart', function (e) {
+        if (refreshing || !e.touches || e.touches.length !== 1) return;
+        var scrollTop = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+        if (scrollTop > 2) return;
+        if (isBlockedByOverlay(e.target)) return;
+        startY = e.touches[0].clientY;
+        startX = e.touches[0].clientX;
+        active = true;
+        ready = false;
+      }, { passive: true });
+
+      on(document, 'touchmove', function (e) {
+        if (!active || refreshing || !e.touches || e.touches.length !== 1) return;
+        var scrollTop = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+        if (scrollTop > 2) { resetPtr(); return; }
+        var dy = e.touches[0].clientY - startY;
+        var dx = e.touches[0].clientX - startX;
+        if (dy <= 6 || Math.abs(dx) > Math.abs(dy) * 0.7) {
+          if (dy < 0) resetPtr();
+          return;
+        }
+        var damped = Math.min(92, Math.round(dy * 0.48));
+        var isKo = (document.documentElement.getAttribute('data-lang') || 'km') === 'km';
+        ready = damped >= THRESHOLD;
+        ind.classList.add('is-pulling');
+        ind.classList.toggle('is-ready', ready);
+        ind.style.opacity = String(Math.min(1, damped / 44));
+        ind.style.transform = 'translate(-50%, ' + (damped - 44) + 'px)';
+        if (lbl) {
+          lbl.textContent = ready
+            ? (isKo ? '놓아서 새로고침' : 'Release to refresh')
+            : (isKo ? '당겨서 새로고침' : 'Pull to refresh');
+        }
+      }, { passive: true });
+
+      on(document, 'touchend', function () {
+        if (!active || refreshing) return;
+        if (ready) {
+          refreshing = true;
+          var isKo = (document.documentElement.getAttribute('data-lang') || 'km') === 'km';
+          ind.classList.add('is-refreshing');
+          ind.style.opacity = '1';
+          ind.style.transform = 'translate(-50%, 16px)';
+          if (lbl) lbl.textContent = isKo ? '새로고침 중…' : 'Refreshing…';
+          if (typeof window.bsfaAppRefresh === 'function') {
+            window.bsfaAppRefresh();
+          } else {
+            window.location.reload();
+          }
+        } else {
+          resetPtr();
+        }
+      }, { passive: true });
+
+      on(document, 'touchcancel', resetPtr, { passive: true });
+    })();
+
     // Initial paint sync
     scheduleScrollUpdate();
     scheduleSegmentedSync();

@@ -80,7 +80,7 @@
       moreNoti: '매일 Q.T. 알림',
       moreGroupApp: '앱 및 지원',
       moreTips: '앱 사용 가이드',
-      moreUpdates: '업데이트 소식 (v0.2.5)',
+      moreUpdates: '업데이트 소식 (v0.2.6)',
       moreAbout: '앱 소개 및 주석 출처',
       moreFeedback: '피드백 보내기',
       moreInstall: '앱 설치 방법',
@@ -156,7 +156,7 @@
       moreNoti: 'Daily Notifications',
       moreGroupApp: 'App & Support',
       moreTips: 'Tips Guide',
-      moreUpdates: "What's New (v0.2.5)",
+      moreUpdates: "What's New (v0.2.6)",
       moreAbout: 'About & Sources',
       moreFeedback: 'Send Feedback',
       moreInstall: 'Install App Guide',
@@ -1264,7 +1264,34 @@
       btn.addEventListener('click', () => setTab(btn.getAttribute('data-v1-nav')));
     });
 
+    // v0.2.6: Shared SW update check + clean reload helper (used by Refresh button & Pull-to-Refresh)
+    window.bsfaAppRefresh = async function bsfaAppRefresh() {
+      const btn = document.getElementById('bsfa-v1-refresh-btn');
+      if (btn) btn.classList.add('is-spinning');
+      try {
+        if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+          const regs = await Promise.race([
+            navigator.serviceWorker.getRegistrations(),
+            new Promise((resolve) => setTimeout(() => resolve([]), 900))
+          ]);
+          if (Array.isArray(regs) && regs.length) {
+            await Promise.race([
+              Promise.allSettled(regs.map((r) => r.update().catch(() => null))),
+              new Promise((resolve) => setTimeout(resolve, 1100))
+            ]);
+          }
+        }
+      } catch (_) {}
+      window.location.reload();
+    };
+
     // Topbar & Rail actions
+    document.getElementById('bsfa-v1-refresh-btn')?.addEventListener('click', () => {
+      window.bsfaAppRefresh();
+    });
+    document.getElementById('bsfa-v1-feedback-btn')?.addEventListener('click', () => {
+      document.getElementById('dock-report')?.click();
+    });
     document.getElementById('bsfa-v1-search-btn')?.addEventListener('click', () => {
       document.getElementById('btn-global-search')?.click();
     });
@@ -1626,7 +1653,7 @@
     if (!el || !body) return;
 
     const isKo = getLang() === 'km';
-    setText('bsfa-ag-badge', 'GUIDE · v0.2.5');
+    setText('bsfa-ag-badge', 'GUIDE · v0.2.6');
     setText('bsfa-ag-title', isKo ? '앱 사용 가이드' : 'App Guide');
     setText('bsfa-ag-sub', isKo ? '1분 만에 핵심 기능을 익히고 바로 사용해 보세요.' : 'Explore key features and jump straight in.');
     setText('bsfa-ag-done-btn', isKo ? '확인' : 'Got it');

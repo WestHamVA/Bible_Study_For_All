@@ -162,7 +162,7 @@ const MOCK_MAEIL_BIBLE = {
   entries: MOCK_LIVING_LIFE.entries
 };
 
-const MOCK_RELEASE = { version: "0.2.5", userFacing: false };
+const MOCK_RELEASE = { version: "0.2.6", userFacing: false };
 
 const MOCK_BIBLE_KM = {
   bookOrder: 1,
@@ -708,6 +708,46 @@ async function runMobileInteractiveJourneys(page) {
   });
   assert(j8.shownWhenOffline, "J8: Offline banner did not appear on offline event");
   assert(j8.hiddenWhenOnline, "J8: Offline banner did not hide on online event");
+
+  // v0.2.6 Regression Guard: Topbar Refresh + 1-Tap Feedback (zero clipping on 375px) + Reader More Feedback tile
+  await page.evaluate(() => window.BSFA_Shell?.setTab("today"));
+  await page.waitForTimeout(200);
+  const topbarCheck = await page.evaluate(() => {
+    const bar = document.getElementById("bsfa-v1-topbar");
+    const refBtn = document.getElementById("bsfa-v1-refresh-btn");
+    const fbBtn = document.getElementById("bsfa-v1-feedback-btn");
+    const moreFb = document.getElementById("more-feedback-btn");
+    const ptr = document.getElementById("bsfa-ptr-indicator");
+    if (!bar) return { missing: true };
+    const barRect = bar.getBoundingClientRect();
+    const clipped = [];
+    bar.querySelectorAll("button").forEach((b) => {
+      const r = b.getBoundingClientRect();
+      if (r.width > 0 && r.right > barRect.right + 1.5) {
+        clipped.push({ id: b.id, overPx: Math.round(r.right - barRect.right) });
+      }
+    });
+    return {
+      missing: false,
+      hasRefresh: Boolean(refBtn && typeof window.bsfaAppRefresh === "function"),
+      hasTopbarFb: Boolean(fbBtn),
+      hasMoreFb: Boolean(moreFb),
+      hasPtr: Boolean(ptr),
+      clipped
+    };
+  });
+  assert(!topbarCheck.missing, "v0.2.6: #bsfa-v1-topbar missing");
+  assert(topbarCheck.hasRefresh, "v0.2.6: Missing #bsfa-v1-refresh-btn or window.bsfaAppRefresh");
+  assert(topbarCheck.hasTopbarFb, "v0.2.6: Missing #bsfa-v1-feedback-btn in topbar");
+  assert(topbarCheck.hasMoreFb, "v0.2.6: Missing #more-feedback-btn tile in Reader #more-popover");
+  assert(topbarCheck.hasPtr, "v0.2.6: Missing #bsfa-ptr-indicator for PWA Pull-to-Refresh");
+  assert(topbarCheck.clipped.length === 0, `v0.2.6: Topbar button(s) clipped on 375px: ${JSON.stringify(topbarCheck.clipped)}`);
+  await page.click("#bsfa-v1-feedback-btn");
+  await page.waitForTimeout(200);
+  const fbModalOpen = await page.evaluate(() => !document.getElementById("report-modal-backdrop")?.classList.contains("hidden"));
+  assert(fbModalOpen, "v0.2.6: Clicking topbar #bsfa-v1-feedback-btn did not open #report-modal-backdrop");
+  await page.click("#btn-close-report");
+  await page.waitForTimeout(150);
 
   return failures;
 }

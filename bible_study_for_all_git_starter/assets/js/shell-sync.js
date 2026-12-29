@@ -34,6 +34,7 @@
         setT('lbl-dock-print', isKo ? '인쇄' : 'Print');
         setT('lbl-top-favorites', isKo ? '즐겨찾기' : 'Favorites');
         setT('lbl-dock-noti', isKo ? '알림' : 'Alerts');
+        setT('lbl-more-feedback', isKo ? '피드백' : 'Feedback');
         setT('lbl-wk-inst-title', isKo ? '📲 홈 화면에 앱 저장하기' : '📲 Save App to Your Screen');
         setT('lbl-wk-inst-desc', isKo
           ? '홈 화면에 앱을 저장해 두시면 매번 주소를 찾을 필요 없이 아이콘 한 번만 눌러 바로 열 수 있습니다.'
@@ -78,6 +79,11 @@
         e.stopPropagation();
         if (morePop) morePop.classList.remove('open');
         document.getElementById('dock-share')?.click();
+      });
+      document.getElementById('more-feedback-btn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (morePop) morePop.classList.remove('open');
+        document.getElementById('dock-report')?.click();
       });
       // Clicking Aa+ inside legacy dock closes More and opens Aa+ popover cleanly
       if (aaBtn && morePop) {
@@ -1068,7 +1074,7 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '0.2.5',
+          version: '0.2.6',
           titleKo: "v0.2.5 — 안정성 및 오류 처리 강화",
           titleEn: "v0.2.5 — Reliability & Error Handling Hardening",
           highlightsKo: [
@@ -1087,7 +1093,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        const cleanVer = String(rel.version || '0.2.5').replace(/^v/i, '');
+        const cleanVer = String(rel.version || '0.2.6').replace(/^v/i, '');
         if (verEl) verEl.textContent = 'v' + cleanVer;
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
