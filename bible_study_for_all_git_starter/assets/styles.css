@@ -4573,19 +4573,66 @@
       color: #ffffff;
     }
     /* v1.6.4 RC7: Generous bottom clearance so always-visible #bottom-dock never hides bottom content */
+    /* v0.2.8: Trim legacy v1.6.4 double-stacked bottom clearance */
     #view-reader {
-      padding-bottom: calc(168px + env(safe-area-inset-bottom, 0px)) !important;
+      padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)) !important;
     }
     #view-library {
-      padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)) !important;
+      padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
     }
+    /* v0.2.8: Remove legacy 84px dead grey gap below .bible-drawer-foot & preserve --bsfa-kb-offset */
     .notes-drawer-body,
     .bible-drawer-body {
-      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+      padding-bottom: 24px !important;
     }
     .notes-drawer,
     .bible-drawer {
-      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+      padding-bottom: 0 !important;
+    }
+    .bible-drawer-foot {
+      padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px) + var(--bsfa-kb-offset, 0px)) !important;
+    }
+    .drawer-drag-handle {
+      display: none;
+      width: 100%;
+      padding: 8px 0 4px;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      flex-shrink: 0;
+      cursor: grab;
+      touch-action: none;
+    }
+    .drawer-drag-handle span {
+      display: block;
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border-strong, rgba(120, 110, 98, 0.38));
+    }
+    /* Critical: animation:none overrides bsfaDrawerBottomIn / bsfaSheetRise fill-mode:both transform lock */
+    .bible-drawer.is-dragging,
+    .bsfa-sheet-card.is-dragging,
+    .bsfa-guide-sheet.is-dragging {
+      animation: none !important;
+      transition: none !important;
+      will-change: transform;
+    }
+    .bible-drawer.is-snapping,
+    .bsfa-sheet-card.is-snapping,
+    .bsfa-guide-sheet.is-snapping {
+      animation: none !important;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    /* Hide drag handle when Notes drawer is in full-screen mobile keyboard focus mode */
+    #notes-drawer-backdrop.notes-editing-mode .drawer-drag-handle,
+    html.bsfa-kb-open #notes-drawer-backdrop .drawer-drag-handle {
+      display: none !important;
+    }
+    @media (max-width: 640px) {
+      .drawer-drag-handle {
+        display: flex;
+      }
     }
     /* v1.6.2 Always-Visible 1-Tap Mark Complete button inside #bottom-dock */
     /* =====================================================================
