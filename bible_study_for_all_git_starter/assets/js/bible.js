@@ -1064,12 +1064,156 @@
       window.closeBibleDrawer = (fromPopstate) => {
         if (!backdrop || backdrop.classList.contains('hidden')) return;
         backdrop.classList.add('hidden');
+        backdrop.classList.remove('is-half-sheet');
+        const halfBtn = document.getElementById('btn-bible-half-sheet');
+        if (halfBtn) {
+          halfBtn.setAttribute('aria-pressed', 'false');
+          halfBtn.classList.remove('active');
+        }
         if (typeof window.bsfaPopOverlayIfTop === 'function') {
           window.bsfaPopOverlayIfTop('bible', fromPopstate);
         }
       };
       document.getElementById('btn-close-bible-drawer')?.addEventListener('click', () => window.closeBibleDrawer(false));
       backdrop?.addEventListener('click', (e) => { if (e.target === backdrop) window.closeBibleDrawer(false); });
+
+      // v0.2.8: Smooth mobile drag-down-to-dismiss for all mobile bottom sheets (Bible, Notes, Q.T. History, TOC, Guide)
+      function attachDrawerSwipeDismiss(backdropEl, getCloseFn) {
+        if (!backdropEl || backdropEl.dataset.swipeDismissBound === '1') return;
+        const sheet = backdropEl.querySelector('.bible-drawer, .bsfa-sheet-card, .bsfa-guide-sheet');
+        const handle = backdropEl.querySelector('.drawer-drag-handle');
+        const head = backdropEl.querySelector('.bible-drawer-head, .bsfa-sheet-head, .bsfa-ag-head');
+        const body = backdropEl.querySelector('.bible-drawer-body, .bsfa-sheet-list, .bsfa-ag-body');
+        if (!sheet) return;
+        backdropEl.dataset.swipeDismissBound = '1';
+
+        let tracking = false;
+        let dragging = false;
+        let fromBody = false;
+        let startY = 0;
+        let startX = 0;
+        let startTime = 0;
+        let lastDy = 0;
+
+        function resetSheetStyles() {
+          sheet.classList.remove('is-dragging', 'is-snapping');
+          sheet.style.transform = '';
+        }
+
+        function onTouchStart(e) {
+          if (typeof window !== 'undefined' && window.innerWidth > 640) return;
+          if (!e.touches || e.touches.length !== 1) return;
+          if (backdropEl.classList.contains('hidden')) return;
+          if (backdropEl.classList.contains('notes-editing-mode')) return;
+          const target = e.target;
+          const inHandle = handle && handle.contains(target);
+          const inHead = head && head.contains(target);
+          const inBody = body && body.contains(target);
+          if (!inHandle && !inHead && !inBody) return;
+          if (!inHandle && target && target.closest && target.closest('button, select, input, textarea, a, label')) return;
+          if (inBody && body.scrollTop > 0) return;
+
+          tracking = true;
+          dragging = false;
+          fromBody = Boolean(inBody && !inHandle && !inHead);
+          startY = e.touches[0].clientY;
+          startX = e.touches[0].clientX;
+          startTime = Date.now();
+          lastDy = 0;
+        }
+
+        function onTouchMove(e) {
+          if (!tracking || !e.touches || e.touches.length !== 1) return;
+          const dy = e.touches[0].clientY - startY;
+          const dx = e.touches[0].clientX - startX;
+
+          if (!dragging) {
+            if (dy < 0) {
+              tracking = false;
+              return;
+            }
+            if (dy < 8) return;
+            if (Math.abs(dx) > Math.abs(dy) * 0.85) {
+              tracking = false;
+              return;
+            }
+            if (fromBody && body && body.scrollTop > 0) {
+              tracking = false;
+              return;
+            }
+            dragging = true;
+            sheet.classList.remove('is-snapping');
+            sheet.classList.add('is-dragging');
+          }
+
+          if (dragging) {
+            lastDy = Math.max(0, dy);
+            if (e.cancelable) e.preventDefault();
+            sheet.style.transform = `translateY(${lastDy}px)`;
+          }
+        }
+
+        function onTouchEnd() {
+          if (!tracking) return;
+          const wasDragging = dragging;
+          const dy = lastDy;
+          const dt = Math.max(1, Date.now() - startTime);
+          tracking = false;
+          dragging = false;
+          lastDy = 0;
+
+          if (!wasDragging) return;
+
+          const velocity = dy / dt;
+          const shouldDismiss = dy >= 80 || (velocity >= 0.45 && dy >= 35);
+          if (shouldDismiss) {
+            sheet.classList.remove('is-dragging');
+            sheet.classList.add('is-snapping');
+            sheet.style.transform = 'translateY(100%)';
+            const closeFn = getCloseFn();
+            setTimeout(() => {
+              resetSheetStyles();
+              if (typeof closeFn === 'function') closeFn(false);
+            }, 150);
+          } else {
+            sheet.classList.remove('is-dragging');
+            sheet.classList.add('is-snapping');
+            sheet.style.transform = 'translateY(0)';
+            setTimeout(resetSheetStyles, 230);
+          }
+        }
+
+        sheet.addEventListener('touchstart', onTouchStart, { passive: true });
+        sheet.addEventListener('touchmove', onTouchMove, { passive: false });
+        sheet.addEventListener('touchend', onTouchEnd, { passive: true });
+        sheet.addEventListener('touchcancel', onTouchEnd, { passive: true });
+      }
+
+      window.bsfaAttachSheetSwipeDismiss = attachDrawerSwipeDismiss;
+      attachDrawerSwipeDismiss(backdrop, () => window.closeBibleDrawer);
+      attachDrawerSwipeDismiss(document.getElementById('notes-drawer-backdrop'), () => window.closeNotesDrawer);
+      attachDrawerSwipeDismiss(document.getElementById('bsfa-qt-history-modal'), () => () => document.getElementById('bsfa-qt-hist-close')?.click());
+      attachDrawerSwipeDismiss(document.getElementById('bsfa-toc-sheet'), () => () => document.getElementById('bsfa-toc-close')?.click());
+      attachDrawerSwipeDismiss(document.getElementById('bsfa-app-guide-modal'), () => () => document.getElementById('bsfa-ag-close')?.click());
+
+      // v0.2.8: Ensure all non-blocking modals support backdrop tap-to-close on mobile
+      [
+        ['report-modal', 'btn-close-report'],
+        ['ios-install-modal', 'btn-close-ios-install'],
+        ['cloud-sync-prompt-modal', 'btn-close-cloud-prompt'],
+        ['post-install-handoff', 'btn-close-handoff'],
+        ['qt-blessing-modal', 'btn-close-qt-blessing']
+      ].forEach(([modalId, closeBtnId]) => {
+        const m = document.getElementById(modalId);
+        if (!m || m.dataset.backdropTapBound === '1') return;
+        m.dataset.backdropTapBound = '1';
+        m.addEventListener('click', (e) => {
+          if (e.target !== m) return;
+          const btn = document.getElementById(closeBtnId);
+          if (btn) btn.click();
+          else m.classList.add('hidden');
+        });
+      });
 
       document.getElementById('bible-sec-select')?.addEventListener('change', (e) => {
         bibleState.section = e.target.value;
