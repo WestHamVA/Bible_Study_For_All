@@ -4592,10 +4592,37 @@
     .bible-drawer-foot {
       padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px) + var(--bsfa-kb-offset, 0px)) !important;
     }
+    /* v0.2.8 Native-Grade Bottom-Sheet Physics & Background Scroll Lock */
+    html.bsfa-sheet-open,
+    body.bsfa-sheet-open {
+      overflow: hidden !important;
+      overscroll-behavior-y: none !important;
+    }
+    .bible-drawer-backdrop,
+    .bsfa-sheet-backdrop,
+    .bsfa-guide-backdrop {
+      overscroll-behavior: contain;
+      touch-action: none;
+    }
+    .bible-drawer-head,
+    .bsfa-sheet-head,
+    .bsfa-ag-head {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .bible-drawer-body,
+    .notes-drawer-body,
+    .bsfa-sheet-list,
+    .bsfa-ag-body {
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+    }
     .drawer-drag-handle {
       display: none;
       width: 100%;
-      padding: 8px 0 4px;
+      padding: 10px 0 6px;
       align-items: center;
       justify-content: center;
       background: transparent;
@@ -4605,10 +4632,10 @@
     }
     .drawer-drag-handle span {
       display: block;
-      width: 38px;
+      width: 40px;
       height: 4px;
       border-radius: 999px;
-      background: var(--border-strong, rgba(120, 110, 98, 0.38));
+      background: var(--border-strong, rgba(120, 110, 98, 0.42));
     }
     /* Critical: animation:none overrides bsfaDrawerBottomIn / bsfaSheetRise fill-mode:both transform lock */
     .bible-drawer.is-dragging,
@@ -4622,7 +4649,12 @@
     .bsfa-sheet-card.is-snapping,
     .bsfa-guide-sheet.is-snapping {
       animation: none !important;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+      transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1) !important;
+    }
+    .bible-drawer-backdrop.is-dragging-backdrop,
+    .bsfa-sheet-backdrop.is-dragging-backdrop,
+    .bsfa-guide-backdrop.is-dragging-backdrop {
+      transition: none !important;
     }
     /* Hide drag handle when Notes drawer is in full-screen mobile keyboard focus mode */
     #notes-drawer-backdrop.notes-editing-mode .drawer-drag-handle,
