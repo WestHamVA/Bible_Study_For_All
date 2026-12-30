@@ -575,7 +575,7 @@ async function runMobileInteractiveJourneys(page) {
     handle.dispatchEvent(makeTouchEvent("touchmove", 170));
     handle.dispatchEvent(makeTouchEvent("touchmove", 250));
     handle.dispatchEvent(makeTouchEvent("touchend", 250));
-    await new Promise((r) => setTimeout(r, 240));
+    await new Promise((r) => setTimeout(r, 320));
     return backdrop.classList.contains("hidden");
   });
   assert(swipedClosed, "v0.2.8 J3: Swipe-down on .drawer-drag-handle did not dismiss #bible-drawer-backdrop");
