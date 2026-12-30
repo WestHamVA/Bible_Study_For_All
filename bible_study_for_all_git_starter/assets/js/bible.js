@@ -1077,7 +1077,36 @@
       document.getElementById('btn-close-bible-drawer')?.addEventListener('click', () => window.closeBibleDrawer(false));
       backdrop?.addEventListener('click', (e) => { if (e.target === backdrop) window.closeBibleDrawer(false); });
 
-      // v0.2.8: Smooth mobile drag-down-to-dismiss for all mobile bottom sheets (Bible, Notes, Q.T. History, TOC, Guide)
+      // v0.2.8: Native-grade background scroll lock & 60fps GPU swipe-down-to-dismiss for all mobile bottom sheets
+      const SHEET_BACKDROP_IDS = [
+        'bible-drawer-backdrop',
+        'notes-drawer-backdrop',
+        'bsfa-qt-history-modal',
+        'bsfa-toc-sheet',
+        'bsfa-app-guide-modal'
+      ];
+
+      function syncSheetBodyLock() {
+        const shouldLock = SHEET_BACKDROP_IDS.some((id) => {
+          const el = document.getElementById(id);
+          if (!el || el.classList.contains('hidden')) return false;
+          // In half-sheet split mode, let user scroll the Q.T. page behind the drawer
+          if (id === 'bible-drawer-backdrop' && el.classList.contains('is-half-sheet')) return false;
+          return true;
+        });
+        document.documentElement.classList.toggle('bsfa-sheet-open', shouldLock);
+        document.body.classList.toggle('bsfa-sheet-open', shouldLock);
+      }
+
+      if (typeof MutationObserver === 'function') {
+        const lockObserver = new MutationObserver(syncSheetBodyLock);
+        SHEET_BACKDROP_IDS.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) lockObserver.observe(el, { attributes: true, attributeFilter: ['class'] });
+        });
+      }
+      syncSheetBodyLock();
+
       function attachDrawerSwipeDismiss(backdropEl, getCloseFn) {
         if (!backdropEl || backdropEl.dataset.swipeDismissBound === '1') return;
         const sheet = backdropEl.querySelector('.bible-drawer, .bsfa-sheet-card, .bsfa-guide-sheet');
@@ -1089,15 +1118,44 @@
 
         let tracking = false;
         let dragging = false;
-        let fromBody = false;
+        let fromHeader = false;
         let startY = 0;
         let startX = 0;
         let startTime = 0;
         let lastDy = 0;
+        let rafId = 0;
+        let pendingY = 0;
+        let snapTimer = 0;
+
+        function cancelRaf() {
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+        }
 
         function resetSheetStyles() {
+          cancelRaf();
+          if (snapTimer) { clearTimeout(snapTimer); snapTimer = 0; }
           sheet.classList.remove('is-dragging', 'is-snapping');
+          backdropEl.classList.remove('is-dragging-backdrop');
           sheet.style.transform = '';
+          backdropEl.style.opacity = '';
+        }
+
+        function paintFrame() {
+          rafId = 0;
+          const y = pendingY;
+          sheet.style.transform = `translate3d(0, ${y}px, 0)`;
+          if (!backdropEl.classList.contains('is-half-sheet')) {
+            const fade = Math.max(0.25, 1 - (Math.max(0, y) / 420));
+            backdropEl.style.opacity = String(fade);
+          }
+        }
+
+        function schedulePaint(y) {
+          pendingY = y;
+          if (!rafId) rafId = requestAnimationFrame(paintFrame);
         }
 
         function onTouchStart(e) {
@@ -1106,16 +1164,17 @@
           if (backdropEl.classList.contains('hidden')) return;
           if (backdropEl.classList.contains('notes-editing-mode')) return;
           const target = e.target;
-          const inHandle = handle && handle.contains(target);
-          const inHead = head && head.contains(target);
-          const inBody = body && body.contains(target);
+          const inHandle = Boolean(handle && handle.contains(target));
+          const inHead = Boolean(head && head.contains(target));
+          const inBody = Boolean(body && body.contains(target));
           if (!inHandle && !inHead && !inBody) return;
           if (!inHandle && target && target.closest && target.closest('button, select, input, textarea, a, label')) return;
-          if (inBody && body.scrollTop > 0) return;
+          if (inBody && !inHandle && !inHead && body.scrollTop > 1) return;
 
+          if (snapTimer) { clearTimeout(snapTimer); snapTimer = 0; }
           tracking = true;
           dragging = false;
-          fromBody = Boolean(inBody && !inHandle && !inHead);
+          fromHeader = inHandle || inHead;
           startY = e.touches[0].clientY;
           startX = e.touches[0].clientX;
           startTime = Date.now();
@@ -1128,28 +1187,41 @@
           const dx = e.touches[0].clientX - startX;
 
           if (!dragging) {
-            if (dy < 0) {
-              tracking = false;
-              return;
-            }
-            if (dy < 8) return;
-            if (Math.abs(dx) > Math.abs(dy) * 0.85) {
-              tracking = false;
-              return;
-            }
-            if (fromBody && body && body.scrollTop > 0) {
-              tracking = false;
-              return;
+            if (fromHeader) {
+              // On handle/header (touch-action:none): engage immediately on any vertical movement
+              if (Math.abs(dx) > Math.abs(dy) * 1.15 && Math.abs(dx) > 6) {
+                tracking = false;
+                return;
+              }
+              if (Math.abs(dy) < 2) return;
+            } else {
+              // On scrollable body at top: hand off upward scrolls to native scroll, catch downward pull immediately
+              if (dy <= 0) {
+                tracking = false;
+                return;
+              }
+              if (Math.abs(dx) > Math.abs(dy) * 0.9) {
+                tracking = false;
+                return;
+              }
+              if (body && body.scrollTop > 1) {
+                tracking = false;
+                return;
+              }
+              if (dy < 2) return;
             }
             dragging = true;
             sheet.classList.remove('is-snapping');
             sheet.classList.add('is-dragging');
+            backdropEl.classList.add('is-dragging-backdrop');
           }
 
           if (dragging) {
-            lastDy = Math.max(0, dy);
             if (e.cancelable) e.preventDefault();
-            sheet.style.transform = `translateY(${lastDy}px)`;
+            // Subtle rubber-band resistance if pulled slightly above resting position
+            const renderY = dy < 0 ? Math.round(dy * 0.18) : Math.round(dy);
+            lastDy = Math.max(0, dy);
+            schedulePaint(renderY);
           }
         }
 
@@ -1163,23 +1235,31 @@
           lastDy = 0;
 
           if (!wasDragging) return;
+          cancelRaf();
 
           const velocity = dy / dt;
-          const shouldDismiss = dy >= 80 || (velocity >= 0.45 && dy >= 35);
+          const sheetH = sheet.getBoundingClientRect().height || 520;
+          const shouldDismiss = dy >= Math.min(110, sheetH * 0.22) || (velocity >= 0.42 && dy >= 36);
+
+          backdropEl.classList.remove('is-dragging-backdrop');
+          sheet.classList.remove('is-dragging');
+          sheet.classList.add('is-snapping');
+
           if (shouldDismiss) {
-            sheet.classList.remove('is-dragging');
-            sheet.classList.add('is-snapping');
-            sheet.style.transform = 'translateY(100%)';
+            sheet.style.transform = 'translate3d(0, 100%, 0)';
+            if (!backdropEl.classList.contains('is-half-sheet')) {
+              backdropEl.style.opacity = '0';
+            }
             const closeFn = getCloseFn();
-            setTimeout(() => {
+            snapTimer = setTimeout(() => {
               resetSheetStyles();
               if (typeof closeFn === 'function') closeFn(false);
-            }, 150);
+              syncSheetBodyLock();
+            }, 220);
           } else {
-            sheet.classList.remove('is-dragging');
-            sheet.classList.add('is-snapping');
-            sheet.style.transform = 'translateY(0)';
-            setTimeout(resetSheetStyles, 230);
+            sheet.style.transform = 'translate3d(0, 0, 0)';
+            backdropEl.style.opacity = '';
+            snapTimer = setTimeout(resetSheetStyles, 290);
           }
         }
 
