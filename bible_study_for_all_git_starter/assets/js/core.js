@@ -2075,8 +2075,21 @@
         if (window._bsfaIgnorePopstateCount > 0) window._bsfaIgnorePopstateCount -= 1;
       }
     };
+    // v0.2.9: Lightweight native haptic helper (Android vibrate; safe no-op on iOS/reduced-motion)
+    window.bsfaHaptic = function bsfaHaptic(kind) {
+      try {
+        if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (kind === 'success') navigator.vibrate([12, 28, 12]);
+        else navigator.vibrate(10);
+      } catch (_) {}
+    };
+
     window.bsfaCloseTopActiveOverlay = function bsfaCloseTopActiveOverlay(fromPopstate) {
       const checks = [
+        ['bsfa-app-guide-modal', () => document.getElementById('bsfa-ag-close')?.click()],
+        ['bsfa-qt-history-modal', () => document.getElementById('bsfa-qt-hist-close')?.click()],
+        ['bsfa-toc-sheet', () => document.getElementById('bsfa-toc-close')?.click()],
         ['qt-blessing-modal', () => window.closeQtBlessingModal && window.closeQtBlessingModal(fromPopstate)],
         ['bsfa-global-search-modal', () => window.closeGlobalSearch && window.closeGlobalSearch(fromPopstate)],
         ['progress-modal', () => window.closeProgressModal ? window.closeProgressModal(fromPopstate) : document.getElementById('progress-modal')?.classList.add('hidden')],

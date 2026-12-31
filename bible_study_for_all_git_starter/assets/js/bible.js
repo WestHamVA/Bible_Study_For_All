@@ -1248,6 +1248,7 @@
 
           if (shouldDismiss) {
             dismissing = true;
+            if (typeof window.bsfaHaptic === 'function') window.bsfaHaptic('light');
             sheet.style.transform = 'translate3d(0, 100%, 0)';
             if (!backdropEl.classList.contains('is-half-sheet')) {
               backdropEl.style.backgroundColor = 'rgba(18, 16, 14, 0)';

@@ -2751,3 +2751,53 @@ body.bsfa-v1-shell #notes-drawer-backdrop .bible-drawer {
     height: 34px;
   }
 }
+
+/* =========================================================================
+   v0.2.9: Native iOS Left-Edge Swipe-Back Indicator Pill
+   ========================================================================= */
+#bsfa-edge-back-pill {
+  position: fixed;
+  left: -48px;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--v1-text, #2C221E);
+  border: 1px solid var(--v1-border, rgba(44, 34, 30, 0.14));
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 2900;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, 0, 0) scale(0.8);
+  transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.32, 0.72, 0, 1), background-color 0.16s ease, color 0.16s ease;
+  will-change: transform, opacity;
+}
+html[data-theme="dark"] #bsfa-edge-back-pill {
+  background: rgba(36, 36, 38, 0.92);
+  color: #F2F0EC;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+#bsfa-edge-back-pill.is-tracking {
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+#bsfa-edge-back-pill.is-ready {
+  background: var(--v1-accent, #B55239);
+  color: #ffffff;
+  border-color: transparent;
+}
+#bsfa-edge-back-pill svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

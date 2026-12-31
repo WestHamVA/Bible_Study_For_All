@@ -186,6 +186,15 @@ function runCheck() {
     }
   }
 
+  // v0.2.9: Verify zero stale ?v=X.Y.Z asset query strings in index.html and sw.js
+  for (const fp of [FILES.indexHtml, FILES.sw]) {
+    const txt = fileCache.get(fp) || readText(fp);
+    const stale = [...txt.matchAll(new RegExp(`\\?v=(${ANY_VER})`, "g"))].filter((m) => m[1] !== targetVer);
+    if (stale.length > 0) {
+      mismatches.push(`${rel(fp)}: ${stale.length} stale ?v= asset string(s) (found "${stale[0][1]}", expected "${targetVer}")`);
+    }
+  }
+
   if (mismatches.length > 0) {
     console.error(`FAIL: Version mismatch detected (release.json = ${targetVer}):`);
     for (const m of mismatches) {
@@ -243,6 +252,16 @@ function runBump(targetVer, userFacingOpt) {
       console.error(`  - ${p}`);
     }
     process.exit(1);
+  }
+
+  // v0.2.9: Also sync all ?v=X.Y.Z cache-busting query strings in index.html and sw.js
+  for (const fp of [FILES.indexHtml, FILES.sw]) {
+    let txt = readText(fp);
+    const re = new RegExp(`(\\?v=)(${ANY_VER})`, "g");
+    let count = 0;
+    txt = txt.replace(re, (_m, p1) => { count += 1; return `${p1}${targetVer}`; });
+    writeText(fp, txt);
+    console.log(`Synced ${rel(fp)}: ${count} ?v= cache-bust string(s) -> ?v=${targetVer}`);
   }
 
   console.log(`Done. Bumped all touchpoints to v${targetVer}.`);

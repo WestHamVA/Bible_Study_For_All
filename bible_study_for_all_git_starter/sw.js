@@ -1,12 +1,12 @@
-const CACHE_NAME = 'bsfa-v0-2-8';
+const CACHE_NAME = 'bsfa-v0-2-9';
 const CORE_ASSETS = [
   './', './index.html',
-  './assets/styles.css?v=0.2.8', './assets/css/tokens.css?v=0.2.8', './assets/css/shell.css?v=0.2.8', './assets/css/reader.css?v=0.2.8',
-  './assets/js/store.js?v=0.2.8', './assets/js/icons.js?v=0.2.8', './assets/js/adapters.js?v=0.2.8',
-  './assets/js/core.js?v=0.2.8', './assets/js/motion.js?v=0.2.8', './assets/js/pwa-release.js?v=0.2.8', './assets/js/qt.js?v=0.2.8',
-  './assets/js/bible.js?v=0.2.8', './assets/js/notes.js?v=0.2.8', './assets/js/shell-sync.js?v=0.2.8',
-  './assets/js/audio.js?v=0.2.8', './assets/js/worship-search.js?v=0.2.8', './assets/js/boot.js?v=0.2.8',
-  './assets/js/shell-router.js?v=0.2.8', './assets/js/telemetry.js?v=0.2.8',
+  './assets/styles.css?v=0.2.9', './assets/css/tokens.css?v=0.2.9', './assets/css/shell.css?v=0.2.9', './assets/css/reader.css?v=0.2.9',
+  './assets/js/store.js?v=0.2.9', './assets/js/icons.js?v=0.2.9', './assets/js/adapters.js?v=0.2.9',
+  './assets/js/core.js?v=0.2.9', './assets/js/motion.js?v=0.2.9', './assets/js/pwa-release.js?v=0.2.9', './assets/js/qt.js?v=0.2.9',
+  './assets/js/bible.js?v=0.2.9', './assets/js/notes.js?v=0.2.9', './assets/js/shell-sync.js?v=0.2.9',
+  './assets/js/audio.js?v=0.2.9', './assets/js/worship-search.js?v=0.2.9', './assets/js/boot.js?v=0.2.9',
+  './assets/js/shell-router.js?v=0.2.9', './assets/js/telemetry.js?v=0.2.9',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './icons/apple-touch-icon.png'
 ];

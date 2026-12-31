@@ -162,7 +162,7 @@ const MOCK_MAEIL_BIBLE = {
   entries: MOCK_LIVING_LIFE.entries
 };
 
-const MOCK_RELEASE = { version: "0.2.8", userFacing: false };
+const MOCK_RELEASE = { version: "0.2.9", userFacing: false };
 
 const MOCK_BIBLE_KM = {
   bookOrder: 1,
@@ -816,6 +816,23 @@ async function runMobileInteractiveJourneys(page) {
   assert(fbModalOpen, "v0.2.6: Clicking topbar #bsfa-v1-feedback-btn did not open #report-modal");
   await page.click("#btn-close-report");
   await page.waitForTimeout(150);
+
+  // v0.2.9 QC Gate: iOS Left-Edge Swipe-Back pill, bsfaHaptic, and unified overlay back-stack
+  const v029Check = await page.evaluate(async () => {
+    const hasPill = Boolean(document.getElementById("bsfa-edge-back-pill"));
+    const hasHaptic = typeof window.bsfaHaptic === "function";
+    const qtHist = document.getElementById("bsfa-qt-history-modal");
+    let overlayClosed = false;
+    if (qtHist && typeof window.bsfaCloseTopActiveOverlay === "function") {
+      qtHist.classList.remove("hidden");
+      window.bsfaCloseTopActiveOverlay(false);
+      overlayClosed = qtHist.classList.contains("hidden");
+    }
+    return { hasPill, hasHaptic, overlayClosed };
+  });
+  assert(v029Check.hasPill, "v0.2.9: Missing #bsfa-edge-back-pill for iOS left-edge swipe-back");
+  assert(v029Check.hasHaptic, "v0.2.9: Missing window.bsfaHaptic helper");
+  assert(v029Check.overlayClosed, "v0.2.9: bsfaCloseTopActiveOverlay did not close #bsfa-qt-history-modal");
 
   return failures;
 }
