@@ -3,6 +3,11 @@
    Light / Sepia / Dark + High-Contrast Senior Mode + Radius Discipline
    ========================================================================= */
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 :root,
 html[data-theme="light"] {
   --v1-bg: #EEF1F7;
