@@ -1846,7 +1846,7 @@ body.bsfa-v1-shell #tips-tour-card {
 .bsfa-guide-backdrop {
   position: fixed;
   inset: 0;
-  z-index: var(--z-modal);
+  z-index: 992;
   background: rgba(15, 20, 24, 0.48);
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);

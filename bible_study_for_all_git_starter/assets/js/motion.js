@@ -296,6 +296,11 @@
           }
 
           if (isHidden) {
+            if (el.dataset && el.dataset.skipExitAnim === '1') {
+              delete el.dataset.skipExitAnim;
+              el.classList.remove('bsfa-exiting');
+              return;
+            }
             if (!prefersReducedMotion()) {
               el.classList.add('bsfa-exiting');
               var timer = setTimeout(function () {
@@ -456,10 +461,14 @@
           '#bible-drawer-backdrop:not(.hidden)',
           '#notes-drawer-backdrop:not(.hidden)',
           '#left-nav-drawer-backdrop:not(.hidden)',
-          '#report-modal-backdrop:not(.hidden)',
+          '#report-modal:not(.hidden)',
+          '#progress-modal:not(.hidden)',
           '#bsfa-worship-modal:not(.hidden)',
-          '#bsfa-progress-modal:not(.hidden)',
           '#bsfa-global-search-modal:not(.hidden)',
+          '#bsfa-qt-history-modal:not(.hidden)',
+          '#bsfa-toc-sheet:not(.hidden)',
+          '#bsfa-app-guide-modal:not(.hidden)',
+          '.v31-modal-backdrop:not(.hidden)',
           '#aa-popover.open',
           '#more-popover.open'
         ];

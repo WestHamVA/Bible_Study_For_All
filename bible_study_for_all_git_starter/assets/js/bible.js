@@ -1064,12 +1064,240 @@
       window.closeBibleDrawer = (fromPopstate) => {
         if (!backdrop || backdrop.classList.contains('hidden')) return;
         backdrop.classList.add('hidden');
+        backdrop.classList.remove('is-half-sheet');
+        const halfBtn = document.getElementById('btn-bible-half-sheet');
+        if (halfBtn) {
+          halfBtn.setAttribute('aria-pressed', 'false');
+          halfBtn.classList.remove('active');
+        }
         if (typeof window.bsfaPopOverlayIfTop === 'function') {
           window.bsfaPopOverlayIfTop('bible', fromPopstate);
         }
       };
       document.getElementById('btn-close-bible-drawer')?.addEventListener('click', () => window.closeBibleDrawer(false));
       backdrop?.addEventListener('click', (e) => { if (e.target === backdrop) window.closeBibleDrawer(false); });
+
+      // v0.2.8: Native-grade background scroll lock & 60fps GPU swipe-down-to-dismiss for all mobile bottom sheets
+      const SHEET_BACKDROP_IDS = [
+        'bible-drawer-backdrop',
+        'notes-drawer-backdrop',
+        'bsfa-qt-history-modal',
+        'bsfa-toc-sheet',
+        'bsfa-app-guide-modal'
+      ];
+
+      function syncSheetBodyLock() {
+        const shouldLock = SHEET_BACKDROP_IDS.some((id) => {
+          const el = document.getElementById(id);
+          if (!el || el.classList.contains('hidden')) return false;
+          // In half-sheet split mode, let user scroll the Q.T. page behind the drawer
+          if (id === 'bible-drawer-backdrop' && el.classList.contains('is-half-sheet')) return false;
+          return true;
+        });
+        document.documentElement.classList.toggle('bsfa-sheet-open', shouldLock);
+        document.body.classList.toggle('bsfa-sheet-open', shouldLock);
+      }
+
+      if (typeof MutationObserver === 'function') {
+        const lockObserver = new MutationObserver(syncSheetBodyLock);
+        SHEET_BACKDROP_IDS.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) lockObserver.observe(el, { attributes: true, attributeFilter: ['class'] });
+        });
+      }
+      syncSheetBodyLock();
+
+      function attachDrawerSwipeDismiss(backdropEl, getCloseFn) {
+        if (!backdropEl || backdropEl.dataset.swipeDismissBound === '1') return;
+        const sheet = backdropEl.querySelector('.bible-drawer, .bsfa-sheet-card, .bsfa-guide-sheet');
+        const handle = backdropEl.querySelector('.drawer-drag-handle');
+        const head = backdropEl.querySelector('.bible-drawer-head, .bsfa-sheet-head, .bsfa-ag-head');
+        const body = backdropEl.querySelector('.bible-drawer-body, .bsfa-sheet-list, .bsfa-ag-body');
+        if (!sheet) return;
+        backdropEl.dataset.swipeDismissBound = '1';
+
+        let tracking = false;
+        let dragging = false;
+        let dismissing = false;
+        let fromHeader = false;
+        let startY = 0;
+        let startX = 0;
+        let startTime = 0;
+        let lastDy = 0;
+        let rafId = 0;
+        let pendingY = 0;
+        let snapTimer = 0;
+
+        function cancelRaf() {
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+        }
+
+        function resetSheetStyles() {
+          cancelRaf();
+          if (snapTimer) { clearTimeout(snapTimer); snapTimer = 0; }
+          dismissing = false;
+          sheet.classList.remove('is-dragging', 'is-snapping');
+          backdropEl.classList.remove('is-dragging-backdrop');
+          sheet.style.transform = '';
+          backdropEl.style.backgroundColor = '';
+        }
+
+        function paintFrame() {
+          rafId = 0;
+          const y = pendingY;
+          sheet.style.transform = `translate3d(0, ${y}px, 0)`;
+          if (!backdropEl.classList.contains('is-half-sheet')) {
+            // Only fade backdrop tint — NEVER backdropEl.style.opacity (which fades the white sheet itself!)
+            const alpha = Math.max(0.08, 0.5 * (1 - (Math.max(0, y) / 460)));
+            backdropEl.style.backgroundColor = `rgba(18, 16, 14, ${alpha.toFixed(3)})`;
+          }
+        }
+
+        function schedulePaint(y) {
+          pendingY = y;
+          if (!rafId) rafId = requestAnimationFrame(paintFrame);
+        }
+
+        function onTouchStart(e) {
+          if (dismissing) return;
+          if (typeof window !== 'undefined' && window.innerWidth > 640) return;
+          if (!e.touches || e.touches.length !== 1) return;
+          if (backdropEl.classList.contains('hidden')) return;
+          if (backdropEl.classList.contains('notes-editing-mode')) return;
+          const target = e.target;
+          const inHandle = Boolean(handle && handle.contains(target));
+          const inHead = Boolean(head && head.contains(target));
+          const inBody = Boolean(body && body.contains(target));
+          if (!inHandle && !inHead && !inBody) return;
+          if (!inHandle && target && target.closest && target.closest('button, select, input, textarea, a, label')) return;
+          if (inBody && !inHandle && !inHead && body.scrollTop > 1) return;
+
+          if (snapTimer) { clearTimeout(snapTimer); snapTimer = 0; }
+          tracking = true;
+          dragging = false;
+          fromHeader = inHandle || inHead;
+          startY = e.touches[0].clientY;
+          startX = e.touches[0].clientX;
+          startTime = Date.now();
+          lastDy = 0;
+        }
+
+        function onTouchMove(e) {
+          if (!tracking || dismissing || !e.touches || e.touches.length !== 1) return;
+          const dy = e.touches[0].clientY - startY;
+          const dx = e.touches[0].clientX - startX;
+
+          if (!dragging) {
+            if (fromHeader) {
+              if (Math.abs(dx) > Math.abs(dy) * 1.15 && Math.abs(dx) > 6) {
+                tracking = false;
+                return;
+              }
+              if (Math.abs(dy) < 2) return;
+            } else {
+              if (dy <= 0) {
+                tracking = false;
+                return;
+              }
+              if (Math.abs(dx) > Math.abs(dy) * 0.9) {
+                tracking = false;
+                return;
+              }
+              if (body && body.scrollTop > 1) {
+                tracking = false;
+                return;
+              }
+              if (dy < 2) return;
+            }
+            dragging = true;
+            sheet.classList.remove('is-snapping');
+            sheet.classList.add('is-dragging');
+            backdropEl.classList.add('is-dragging-backdrop');
+          }
+
+          if (dragging) {
+            if (e.cancelable) e.preventDefault();
+            const renderY = dy < 0 ? Math.round(dy * 0.16) : Math.round(dy);
+            lastDy = Math.max(0, dy);
+            schedulePaint(renderY);
+          }
+        }
+
+        function onTouchEnd() {
+          if (!tracking || dismissing) return;
+          const wasDragging = dragging;
+          const dy = lastDy;
+          const dt = Math.max(1, Date.now() - startTime);
+          tracking = false;
+          dragging = false;
+          lastDy = 0;
+
+          if (!wasDragging) return;
+          cancelRaf();
+
+          const velocity = dy / dt;
+          const sheetH = sheet.getBoundingClientRect().height || 520;
+          const shouldDismiss = dy >= Math.min(75, sheetH * 0.16) || (velocity >= 0.35 && dy >= 30);
+
+          backdropEl.classList.remove('is-dragging-backdrop');
+          sheet.classList.remove('is-dragging');
+          sheet.classList.add('is-snapping');
+
+          if (shouldDismiss) {
+            dismissing = true;
+            sheet.style.transform = 'translate3d(0, 100%, 0)';
+            if (!backdropEl.classList.contains('is-half-sheet')) {
+              backdropEl.style.backgroundColor = 'rgba(18, 16, 14, 0)';
+            }
+            const closeFn = getCloseFn();
+            snapTimer = setTimeout(() => {
+              // Skip motion.js .bsfa-exiting so the already-offscreen sheet NEVER teleports back to y=0
+              backdropEl.dataset.skipExitAnim = '1';
+              if (typeof closeFn === 'function') closeFn(false);
+              resetSheetStyles();
+              syncSheetBodyLock();
+            }, 190);
+          } else {
+            sheet.style.transform = 'translate3d(0, 0, 0)';
+            backdropEl.style.backgroundColor = '';
+            snapTimer = setTimeout(resetSheetStyles, 290);
+          }
+        }
+
+        sheet.addEventListener('touchstart', onTouchStart, { passive: true });
+        sheet.addEventListener('touchmove', onTouchMove, { passive: false });
+        sheet.addEventListener('touchend', onTouchEnd, { passive: true });
+        sheet.addEventListener('touchcancel', onTouchEnd, { passive: true });
+      }
+
+      window.bsfaAttachSheetSwipeDismiss = attachDrawerSwipeDismiss;
+      attachDrawerSwipeDismiss(backdrop, () => window.closeBibleDrawer);
+      attachDrawerSwipeDismiss(document.getElementById('notes-drawer-backdrop'), () => window.closeNotesDrawer);
+      attachDrawerSwipeDismiss(document.getElementById('bsfa-qt-history-modal'), () => () => document.getElementById('bsfa-qt-hist-close')?.click());
+      attachDrawerSwipeDismiss(document.getElementById('bsfa-toc-sheet'), () => () => document.getElementById('bsfa-toc-close')?.click());
+      attachDrawerSwipeDismiss(document.getElementById('bsfa-app-guide-modal'), () => () => document.getElementById('bsfa-ag-close')?.click());
+
+      // v0.2.8: Ensure all non-blocking modals support backdrop tap-to-close on mobile
+      [
+        ['report-modal', 'btn-close-report'],
+        ['ios-install-modal', 'btn-close-ios-install'],
+        ['cloud-sync-prompt-modal', 'btn-close-cloud-prompt'],
+        ['post-install-handoff', 'btn-close-handoff'],
+        ['qt-blessing-modal', 'btn-close-qt-blessing']
+      ].forEach(([modalId, closeBtnId]) => {
+        const m = document.getElementById(modalId);
+        if (!m || m.dataset.backdropTapBound === '1') return;
+        m.dataset.backdropTapBound = '1';
+        m.addEventListener('click', (e) => {
+          if (e.target !== m) return;
+          const btn = document.getElementById(closeBtnId);
+          if (btn) btn.click();
+          else m.classList.add('hidden');
+        });
+      });
 
       document.getElementById('bible-sec-select')?.addEventListener('change', (e) => {
         bibleState.section = e.target.value;

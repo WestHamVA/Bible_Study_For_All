@@ -649,7 +649,7 @@ body.bsfa-v1-shell.bsfa-in-reader #bottom-dock .dock-nav-chev:hover {
 .bsfa-sheet-backdrop {
   position: fixed;
   inset: 0;
-  z-index: var(--z-sheet);
+  z-index: 975;
   background: rgba(18, 16, 14, 0.42);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);

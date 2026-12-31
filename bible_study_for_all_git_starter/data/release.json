@@ -1,35 +1,35 @@
 {
-  "version": "0.2.7",
+  "version": "0.2.8",
   "userFacing": false,
-  "updatedAt": "2026-12-28T20:15:00Z",
-  "date": "2026-12-28",
-  "releasedAt": "2026-12-28",
-  "titleKo": "v0.2.5 — 안정성 및 오류 처리 강화",
-  "titleEn": "v0.2.5 — Reliability & Error Handling Hardening",
+  "updatedAt": "2026-12-30T21:55:00Z",
+  "date": "2026-12-30",
+  "releasedAt": "2026-12-30",
+  "titleKo": "v0.2.8 — 모바일 성경·노트 서랍 여백 수정 및 아래로 스와이프 닫기",
+  "titleEn": "v0.2.8 — Mobile Bible & Notes Drawer Bottom-Gap Fix & Swipe-Down Dismiss",
   "highlightsKo": [
-    "클립보드 복사는 표준 Clipboard API를 우선 사용하고 실패 시 안전한 대체 경로와 수동 복사 안내 메시지를 표시합니다.",
-    "클라우드 동기화·음성 재생·공유·업데이트의 사용자 작업 오류를 구조화된 로그로 기록하고 간결한 안내를 제공합니다.",
-    "오프라인 환경 및 백그라운드 자동 동기화는 불필요한 알림 없이 조용하게 유지됩니다."
+    "모바일 성경 및 노트 서랍 하단의 불필요한 84px 회색 여백을 제거하고 본문 하단 패딩을 정리했습니다.",
+    "성경 및 노트 서랍 상단에 모바일 드래그 핸들을 추가하고 아래로 스와이프하여 닫는 제스처를 지원합니다.",
+    "모바일(390x844) Q.T.→성경 서랍 레이아웃 및 스와이프 닫기 자동 QC 검증을 추가했습니다."
   ],
   "highlightsEn": [
-    "Clipboard copy now attempts the Clipboard API first with an accurate legacy fallback helper and a calm bilingual failure toast.",
-    "Replaced silent catch blocks on user-initiated sync, audio, share, and update actions with structured console warnings and calm bilingual feedback.",
-    "Kept offline boot and background auto-sync quiet without intrusive toast spam."
+    "Removed the legacy 84px dead grey bottom gap below the footer on mobile Bible and Notes drawers and trimmed excess body bottom padding.",
+    "Added a mobile drag handle pill and smooth swipe-down-to-dismiss gesture for both Bible and Notes drawers without interfering with verse scrolling.",
+    "Added mobile (390x844) Playwright QC assertions verifying zero bottom gap and swipe-down dismissal."
   ],
   "title": {
-    "km": "안정성 및 오류 처리 강화",
-    "en": "Reliability & Error Handling Hardening"
+    "km": "모바일 성경·노트 서랍 여백 수정 및 스와이프 닫기",
+    "en": "Mobile Bible & Notes Drawer Fix & Swipe-Down Dismiss"
   },
   "highlights": {
     "km": [
-      "클립보드 복사는 표준 Clipboard API를 우선 사용하고 실패 시 안전한 대체 경로와 수동 복사 안내 메시지를 표시합니다.",
-      "클라우드 동기화·음성 재생·공유·업데이트의 사용자 작업 오류를 구조화된 로그로 기록하고 간결한 안내를 제공합니다.",
-      "오프라인 환경 및 백그라운드 자동 동기화는 불필요한 알림 없이 조용하게 유지됩니다."
+      "모바일 성경 및 노트 서랍 하단의 불필요한 84px 회색 여백을 제거하고 본문 하단 패딩을 정리했습니다.",
+      "성경 및 노트 서랍 상단에 모바일 드래그 핸들을 추가하고 아래로 스와이프하여 닫는 제스처를 지원합니다.",
+      "모바일(390x844) Q.T.→성경 서랍 레이아웃 및 스와이프 닫기 자동 QC 검증을 추가했습니다."
     ],
     "en": [
-      "Clipboard copy now attempts the Clipboard API first with an accurate legacy fallback helper and a calm bilingual failure toast.",
-      "Replaced silent catch blocks on user-initiated sync, audio, share, and update actions with structured console warnings and calm bilingual feedback.",
-      "Kept offline boot and background auto-sync quiet without intrusive toast spam."
+      "Removed the legacy 84px dead grey bottom gap below the footer on mobile Bible and Notes drawers and trimmed excess body bottom padding.",
+      "Added a mobile drag handle pill and smooth swipe-down-to-dismiss gesture for both Bible and Notes drawers without interfering with verse scrolling.",
+      "Added mobile (390x844) Playwright QC assertions verifying zero bottom gap and swipe-down dismissal."
     ]
   }
 }

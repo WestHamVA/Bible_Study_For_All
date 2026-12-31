@@ -162,7 +162,7 @@ const MOCK_MAEIL_BIBLE = {
   entries: MOCK_LIVING_LIFE.entries
 };
 
-const MOCK_RELEASE = { version: "0.2.7", userFacing: false };
+const MOCK_RELEASE = { version: "0.2.8", userFacing: false };
 
 const MOCK_BIBLE_KM = {
   bookOrder: 1,
@@ -536,7 +536,52 @@ async function runMobileInteractiveJourneys(page) {
     await page.click("#btn-bible-half-sheet");
     await page.waitForTimeout(100);
   }
-  await page.click("#btn-close-bible-drawer");
+  // v0.2.8 QC Gate: Zero 84px dead grey bottom gap + visible drag handle + swipe-down-to-dismiss
+  const drawerLayout = await page.evaluate(() => {
+    const backdrop = document.getElementById("bible-drawer-backdrop");
+    const sheet = backdrop?.querySelector(".bible-drawer");
+    const foot = backdrop?.querySelector(".bible-drawer-foot");
+    const handle = backdrop?.querySelector(".drawer-drag-handle");
+    if (!sheet || !foot || !handle) return null;
+    const cs = getComputedStyle(sheet);
+    const sr = sheet.getBoundingClientRect();
+    const fr = foot.getBoundingClientRect();
+    const hr = handle.getBoundingClientRect();
+    return {
+      paddingBottom: parseFloat(cs.paddingBottom) || 0,
+      bottomGapPx: Math.round(sr.bottom - fr.bottom),
+      handleHeight: Math.round(hr.height),
+      handleWidth: Math.round(hr.width)
+    };
+  });
+  assert(Boolean(drawerLayout), "v0.2.8 J3: Missing .bible-drawer / .bible-drawer-foot / .drawer-drag-handle");
+  if (drawerLayout) {
+    assert(drawerLayout.paddingBottom <= 1, `v0.2.8 J3: Expected .bible-drawer padding-bottom <= 1px (no 84px dead gap), got ${drawerLayout.paddingBottom}px`);
+    assert(Math.abs(drawerLayout.bottomGapPx) <= 2, `v0.2.8 J3: .bible-drawer-foot not flush with drawer bottom (gap=${drawerLayout.bottomGapPx}px)`);
+    assert(drawerLayout.handleHeight > 0 && drawerLayout.handleWidth > 0, "v0.2.8 J3: .drawer-drag-handle not visible on mobile viewport");
+  }
+  const swipedClosed = await page.evaluate(async () => {
+    const backdrop = document.getElementById("bible-drawer-backdrop");
+    const handle = backdrop?.querySelector(".drawer-drag-handle");
+    if (!backdrop || !handle) return false;
+    const makeTouchEvent = (type, y) => {
+      const t = { clientX: 195, clientY: y, identifier: 1, target: handle };
+      const ev = new Event(type, { bubbles: true, cancelable: true });
+      Object.defineProperty(ev, "touches", { value: type === "touchend" ? [] : [t] });
+      Object.defineProperty(ev, "changedTouches", { value: [t] });
+      return ev;
+    };
+    handle.dispatchEvent(makeTouchEvent("touchstart", 120));
+    handle.dispatchEvent(makeTouchEvent("touchmove", 170));
+    handle.dispatchEvent(makeTouchEvent("touchmove", 250));
+    handle.dispatchEvent(makeTouchEvent("touchend", 250));
+    await new Promise((r) => setTimeout(r, 320));
+    return backdrop.classList.contains("hidden");
+  });
+  assert(swipedClosed, "v0.2.8 J3: Swipe-down on .drawer-drag-handle did not dismiss #bible-drawer-backdrop");
+  if (!swipedClosed) {
+    await page.click("#btn-close-bible-drawer");
+  }
   await page.waitForTimeout(200);
 
   // Journey 4: Journal Tab -> + 새 메모 -> Back Button Tab Retention
@@ -767,8 +812,8 @@ async function runMobileInteractiveJourneys(page) {
   assert(topbarCheck.clipped.length === 0, `v0.2.6: Topbar button(s) clipped on 375px: ${JSON.stringify(topbarCheck.clipped)}`);
   await page.click("#bsfa-v1-feedback-btn");
   await page.waitForTimeout(200);
-  const fbModalOpen = await page.evaluate(() => !document.getElementById("report-modal-backdrop")?.classList.contains("hidden"));
-  assert(fbModalOpen, "v0.2.6: Clicking topbar #bsfa-v1-feedback-btn did not open #report-modal-backdrop");
+  const fbModalOpen = await page.evaluate(() => !document.getElementById("report-modal")?.classList.contains("hidden"));
+  assert(fbModalOpen, "v0.2.6: Clicking topbar #bsfa-v1-feedback-btn did not open #report-modal");
   await page.click("#btn-close-report");
   await page.waitForTimeout(150);
 
