@@ -1074,7 +1074,7 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '0.3.10',
+          version: '0.3.20',
           titleKo: "v0.2.5 — 안정성 및 오류 처리 강화",
           titleEn: "v0.2.5 — Reliability & Error Handling Hardening",
           highlightsKo: [
@@ -1093,7 +1093,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        const cleanVer = String(rel.version || '0.3.10').replace(/^v/i, '');
+        const cleanVer = String(rel.version || '0.3.20').replace(/^v/i, '');
         if (verEl) verEl.textContent = 'v' + cleanVer;
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
@@ -1392,6 +1392,7 @@
       const BSFA_VAULT_API = 'https://bsfa-vault-api.dntrlwlak2929.workers.dev';
       const SYNC_CODE_KEY = 'bsfa_sync_code';
       const SYNC_LAST_AT_KEY = 'bsfa_sync_last_at';
+      const SYNC_PENDING_KEY = 'bsfa_sync_pending_push';
       const SYNC_WORDS = [
         'GRACE','PEACE','FAITH','LIGHT','TRUTH','MERCY','PSALM','GLORY','HOPE','WORD',
         'BLESS','PRAISE','AMEN','ZION','CROWN','RIVER','OLIVE','CEDAR','JOY','LOVE'
@@ -1636,12 +1637,17 @@
             await pullAndMergeCloudVault(code, true);
             return await pushCloudVault(code, false);
           }
-          if (!res.ok) return { ok: false, status: res.status };
+          if (!res.ok) {
+            try { _origLocalStorageSetItem(SYNC_PENDING_KEY, '1'); } catch (_) {}
+            return { ok: false, status: res.status };
+          }
           _origLocalStorageSetItem(SYNC_LAST_AT_KEY, String(Date.now()));
+          try { localStorage.removeItem(SYNC_PENDING_KEY); } catch (_) {}
           updateCloudSyncIndicators();
           return { ok: true };
         } catch (err) {
           console.warn('[BSFA:Sync]', err);
+          try { _origLocalStorageSetItem(SYNC_PENDING_KEY, '1'); } catch (_) {}
           return { ok: false, reason: 'error' };
         } finally {
           cloudSyncBusy = false;
@@ -1650,11 +1656,31 @@
 
       function scheduleCloudVaultPush() {
         if (!localStorage.getItem(SYNC_CODE_KEY)) return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          try { _origLocalStorageSetItem(SYNC_PENDING_KEY, '1'); } catch (_) {}
+          return;
+        }
         if (cloudSyncDebounceTimer) clearTimeout(cloudSyncDebounceTimer);
         cloudSyncDebounceTimer = setTimeout(() => {
           pushCloudVault();
         }, 2200);
       }
+
+      // v0.3.12: Auto-flush queued offline Cloud Sync pushes once connectivity returns (merge-first for conflict safety)
+      window.addEventListener('online', async () => {
+        try {
+          const code = localStorage.getItem(SYNC_CODE_KEY);
+          if (!code || localStorage.getItem(SYNC_PENDING_KEY) !== '1') return;
+          await pullAndMergeCloudVault(code, true);
+          const r = await pushCloudVault(code, true);
+          if (r && r.ok && typeof showToast === 'function') {
+            const isKoOn = typeof state !== 'undefined' && state && state.lang === 'km';
+            showToast(isKoOn ? '☁️ 온라인 복구 — 대기 중이던 묵상 동기화를 완료했습니다' : '☁️ Back online — synced queued study changes');
+          }
+        } catch (err) {
+          console.warn('[BSFA:Sync:OnlineRetry]', err);
+        }
+      });
 
       // Subscribe Cloud Vault sync cleanly to BSFA_Store (and bsfa:store-change), keeping fallback only if BSFA_Store is unavailable
       const _origLocalStorageSetItem = Storage.prototype.setItem.bind(localStorage);

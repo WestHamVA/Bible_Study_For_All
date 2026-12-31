@@ -251,6 +251,81 @@
       saveNotesV2(v2);
     }
 
+    let noteUndoTimer = null;
+    function showNoteUndoBanner(noteId, isKo) {
+      try {
+        let bar = document.getElementById('bsfa-note-undo-bar');
+        if (!bar) {
+          bar = document.createElement('div');
+          bar.id = 'bsfa-note-undo-bar';
+          bar.className = 'bsfa-undo-toast';
+          bar.setAttribute('role', 'status');
+          bar.setAttribute('aria-live', 'polite');
+          document.body.appendChild(bar);
+        }
+        bar.innerHTML = '';
+        const msg = document.createElement('span');
+        msg.textContent = isKo ? '휴지통으로 이동했습니다.' : 'Moved to Trash.';
+        const undoBtn = document.createElement('button');
+        undoBtn.type = 'button';
+        undoBtn.className = 'bsfa-undo-toast-btn';
+        undoBtn.textContent = isKo ? '실행 취소' : 'Undo';
+        undoBtn.addEventListener('click', () => {
+          if (noteUndoTimer) clearTimeout(noteUndoTimer);
+          bar.classList.remove('visible');
+          const restored = restoreNoteFromTrash(noteId);
+          if (restored) {
+            if (typeof renderNotesDrawer === 'function') renderNotesDrawer();
+            showToast(isKo ? '노트를 복원했습니다.' : 'Note restored.');
+          }
+        });
+        bar.appendChild(msg);
+        bar.appendChild(undoBtn);
+        bar.classList.add('visible');
+        if (noteUndoTimer) clearTimeout(noteUndoTimer);
+        noteUndoTimer = setTimeout(() => bar.classList.remove('visible'), 5200);
+      } catch (_) {
+        showToast(isKo ? '휴지통으로 이동했습니다.' : 'Moved to Trash.');
+      }
+    }
+
+    function exportNotesAsMarkdown() {
+      const isKo = state.lang === 'km';
+      const v2 = loadNotesV2();
+      const list = Array.isArray(v2.notes) ? v2.notes : [];
+      if (!list.length) {
+        showToast(isKo ? '내보낼 노트가 없습니다.' : 'No notes to export.');
+        return;
+      }
+      const lines = [
+        isKo ? '# 나를 위한 성경공부 — 묵상 노트' : '# Bible Study For Me — Study Notes',
+        `_${new Date().toISOString().slice(0, 10)}_`,
+        ''
+      ];
+      list.forEach((n) => {
+        const heading = String(n.title || n.studyTitle || n.date || 'Note').trim();
+        const dateTag = n.date ? ` (${n.date})` : '';
+        lines.push(`## ${heading}${dateTag}`);
+        if (n.passage) lines.push(`> ${String(n.passage).trim()}`);
+        lines.push('');
+        lines.push(String(n.text || n.body || '').trim());
+        lines.push('');
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `biblestudyfor-me-notes-${new Date().toISOString().slice(0, 10)}.md`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        URL.revokeObjectURL(url);
+        a.remove();
+      }, 400);
+      showToast(isKo ? 'Markdown(.md) 파일로 내보냈습니다.' : 'Exported notes as Markdown (.md).');
+    }
+    window.bsfaExportNotesMarkdown = exportNotesAsMarkdown;
+
     function restoreNoteFromTrash(noteId) {
       const trash = loadNotesTrash();
       const target = trash.find(t => t.id === noteId);
@@ -502,6 +577,7 @@
       setT('lbl-notes-foot-hint', isKo ? '이 기기에 자동 저장됩니다' : 'Auto-saved on this device');
       setT('btn-notes-copy-all', isKo ? '전체 복사' : 'Copy All');
       setT('btn-notes-export', isKo ? '전체 다운로드' : 'Download All');
+      setT('btn-notes-export-md', isKo ? 'Markdown (.md)' : 'Markdown (.md)');
       setT('btn-notes-qt-share', isKo ? '↗ 공유' : '↗ Share');
       const qtShareBtn = document.getElementById('btn-notes-qt-share');
       if (qtShareBtn) qtShareBtn.classList.add('hidden');
@@ -1310,10 +1386,9 @@
       delBtn.addEventListener('click', () => {
         const isSavedNow = loadNotesV2().notes.some(n => n.id === note.id);
         if (isSavedNow) {
-          deleteNoteV2(note.id);
-          showToast(isKo
-            ? '휴지통으로 이동했습니다. 72시간 후 자동으로 영구 삭제됩니다.'
-            : 'Moved to Trash. Auto-empties permanently after 72 hours.');
+          const deletedId = note.id;
+          deleteNoteV2(deletedId);
+          showNoteUndoBanner(deletedId, isKo);
         }
         notesState.draftNote = null;
         notesState.viewingNoteId = null; notesState.pickerMode = null; notesState.pickerBookOrder = null; notesState.pickerStudyMode = null;
@@ -1867,6 +1942,7 @@
           ? (isKo ? '전체 노트가 복사되었습니다.' : 'All notes copied.')
           : (isKo ? '복사에 실패했습니다. 직접 선택해 복사해 주세요.' : 'Could not copy automatically. Please select and copy manually.'));
       });
+      document.getElementById('btn-notes-export-md')?.addEventListener('click', exportNotesAsMarkdown);
       document.getElementById('btn-notes-export')?.addEventListener('click', () => {
         const txt = buildExportNotesText();
         const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });

@@ -1715,29 +1715,37 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    ctx.fillStyle = '#FAF7F2';
+    // v0.3.15: Theme-aware Verse Card palette (Light / Sepia / Dark) + biblestudyfor.me watermark
+    const activeTheme = (document.documentElement.getAttribute('data-theme') || 'light').toLowerCase();
+    const vcTheme = activeTheme === 'dark'
+      ? { bg: '#101521', border1: 'rgba(138, 180, 248, 0.30)', border2: 'rgba(138, 180, 248, 0.14)', accent: '#8AB4F8', title: '#F2F5FA', body: '#E2E8F0', muted: '#A3AFC4' }
+      : (activeTheme === 'sepia'
+        ? { bg: '#F5EEDB', border1: 'rgba(130, 84, 43, 0.28)', border2: 'rgba(130, 84, 43, 0.14)', accent: '#82542B', title: '#2E261E', body: '#352C23', muted: '#5C4E3E' }
+        : { bg: '#FAF7F2', border1: 'rgba(46, 111, 86, 0.24)', border2: 'rgba(46, 111, 86, 0.12)', accent: '#2E6F56', title: '#1F2421', body: '#262C28', muted: '#5C635E' });
+
+    ctx.fillStyle = vcTheme.bg;
     ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = 'rgba(46, 111, 86, 0.24)';
+    ctx.strokeStyle = vcTheme.border1;
     ctx.lineWidth = 4;
     ctx.strokeRect(48, 48, W - 96, H - 96);
-    ctx.strokeStyle = 'rgba(46, 111, 86, 0.12)';
+    ctx.strokeStyle = vcTheme.border2;
     ctx.lineWidth = 2;
     ctx.strokeRect(64, 64, W - 128, H - 128);
 
-    ctx.fillStyle = '#2E6F56';
+    ctx.fillStyle = vcTheme.accent;
     ctx.fillRect(108, 124, 96, 8);
-    ctx.fillStyle = '#2E6F56';
+    ctx.fillStyle = vcTheme.accent;
     ctx.font = '700 30px "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, sans-serif';
     ctx.fillText(isKo ? '오늘의 말씀' : 'TODAY’S SCRIPTURE', 108, 184);
 
-    ctx.fillStyle = '#1F2421';
+    ctx.fillStyle = vcTheme.title;
     ctx.font = '800 44px "Apple SD Gothic Neo", "Malgun Gothic", Georgia, serif';
     ctx.fillText(header, 108, 250);
 
     const maxW = W - 216;
     const fontSize = bodyText.length > 420 ? 30 : (bodyText.length > 240 ? 35 : 42);
     const lineH = Math.round(fontSize * 1.62);
-    ctx.fillStyle = '#262C28';
+    ctx.fillStyle = vcTheme.body;
     ctx.font = `500 ${fontSize}px "Apple SD Gothic Neo", "Malgun Gothic", Georgia, serif`;
 
     const wrapped = [];
@@ -1781,12 +1789,12 @@
       : (isKo
           ? (kmTag === '개역개정' ? '성경전서 개역개정 · 저작권 © (재)대한성서공회 (사용 허락)' : '대한성서공회 개역한글 · Bible Study For Me 가정예배')
           : 'Bible Study For Me · Family Worship');
-    ctx.fillStyle = '#5C635E';
+    ctx.fillStyle = vcTheme.muted;
     ctx.font = '500 22px "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, sans-serif';
     ctx.fillText(copyNote, 108, H - 122, W - 216);
-    ctx.fillStyle = '#2E6F56';
+    ctx.fillStyle = vcTheme.accent;
     ctx.font = '700 24px "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, sans-serif';
-    ctx.fillText('Bible Study For Me', 108, H - 84);
+    ctx.fillText('Bible Study For Me · biblestudyfor.me', 108, H - 84);
 
     canvas.toBlob(async (blob) => {
       if (!blob) return;

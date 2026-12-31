@@ -92,12 +92,63 @@
     }
   });
 
+  // v0.3.19: Capacitor Native WebView Bridge (graceful PWA fallback when running in browser)
+  const cap = root && root.Capacitor ? root.Capacitor : null;
+  const isNative = Boolean(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
+  const platformName = (cap && typeof cap.getPlatform === 'function') ? cap.getPlatform() : 'web';
+
+  const platformBridge = {
+    isNative,
+    platform: platformName,
+    async openExternalUrl(url) {
+      if (!url) return false;
+      try {
+        if (isNative && cap.Plugins && cap.Plugins.Browser && typeof cap.Plugins.Browser.open === 'function') {
+          await cap.Plugins.Browser.open({ url: String(url) });
+          return true;
+        }
+      } catch (_) {}
+      try {
+        window.open(String(url), '_blank', 'noopener,noreferrer');
+        return true;
+      } catch (_) { return false; }
+    },
+    async shareNative(payload) {
+      try {
+        if (isNative && cap.Plugins && cap.Plugins.Share && typeof cap.Plugins.Share.share === 'function') {
+          await cap.Plugins.Share.share(payload);
+          return true;
+        }
+      } catch (_) {}
+      try {
+        if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+          await navigator.share(payload);
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    },
+    hapticLight() {
+      try {
+        if (isNative && cap.Plugins && cap.Plugins.Haptics && typeof cap.Plugins.Haptics.impact === 'function') {
+          cap.Plugins.Haptics.impact({ style: 'LIGHT' });
+          return;
+        }
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(10);
+        }
+      } catch (_) {}
+    }
+  };
+
+  root.bsfaPlatform = platformBridge;
   root.BSFAAdapters = {
     registerTranslation,
     getTranslation,
     listTranslations,
     registerAudio,
     getAudio,
-    listAudio
+    listAudio,
+    platform: platformBridge
   };
 })(typeof window !== 'undefined' ? window : globalThis);
