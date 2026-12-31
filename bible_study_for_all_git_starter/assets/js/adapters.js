@@ -1,4 +1,4 @@
-/* Bible Study For All v0.2.0 — Pluggable Adapter Registry (window.BSFAAdapters)
+/* Bible Study For Me v0.2.0 — Pluggable Adapter Registry (window.BSFAAdapters)
  * Commercial-ready translation & audio provider registry for v1.0.0 runway.
  */
 (function (root) {

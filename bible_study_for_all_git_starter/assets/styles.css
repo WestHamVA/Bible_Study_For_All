@@ -3473,7 +3473,7 @@
       font-weight: 500;
     }
 
-    /* v1.2.1 Always show full "Bible Study For All" title without any topbar update pill squeezing it */
+    /* v1.2.1 Always show full "Bible Study For Me" title without any topbar update pill squeezing it */
     #btn-topbar-update { display: none !important; }
     header.topbar .brand-title {
       white-space: nowrap !important;
@@ -9864,4 +9864,69 @@ body.qt-container-mode #btn-fab-notes.notes-fab {
     border-top: 2px solid var(--accent) !important;
     box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.2) !important;
   }
+}
+
+/* v0.3.8 - v0.3.9: Recent Books Strip, Verse Jump Pulse & Reading Comfort */
+.bible-recent-books {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 6px 2px 2px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.bible-recent-books::-webkit-scrollbar { display: none; }
+.bible-recent-books.hidden { display: none; }
+.bible-recent-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--v1-muted, var(--muted));
+  flex-shrink: 0;
+  margin-right: 2px;
+}
+.bible-recent-chip {
+  flex-shrink: 0;
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--v1-border, var(--border));
+  background: var(--v1-surface-tint, var(--surface-alt));
+  color: var(--v1-text, var(--text));
+  font-family: var(--v1-font-sans, var(--font-sans));
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.bible-recent-chip:hover {
+  border-color: var(--v1-accent, var(--accent));
+  color: var(--v1-accent, var(--accent));
+}
+.bible-recent-chip.active {
+  background: var(--v1-accent-soft, rgba(58, 91, 160, 0.12));
+  border-color: var(--v1-accent, var(--accent));
+  color: var(--v1-accent, var(--accent));
+}
+.bible-verse-row {
+  line-height: var(--v1-reader-line-height, 1.78);
+}
+html[data-theme="sepia"] .bible-verse-row.highlighted {
+  background: rgba(164, 114, 52, 0.18);
+  border-left-color: #9E6B3E;
+}
+html[data-theme="dark"] .bible-verse-row.highlighted {
+  background: rgba(212, 167, 74, 0.22);
+  border-left-color: #E2B857;
+}
+@keyframes bsfaVersePulse {
+  0% { box-shadow: 0 0 0 0 rgba(197, 155, 67, 0.45); }
+  55% { box-shadow: 0 0 0 6px rgba(197, 155, 67, 0.16); }
+  100% { box-shadow: 0 0 0 0 rgba(197, 155, 67, 0); }
+}
+.bible-verse-row.bsfa-verse-pulse {
+  animation: bsfaVersePulse 1.5s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bible-verse-row.bsfa-verse-pulse { animation: none; }
 }

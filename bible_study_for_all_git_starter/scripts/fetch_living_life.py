@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Fetch public Living Life (생명의 삶) passage metadata ONLY from Duranno
-(no copyrighted Bible text, hymns, or prayers) for Bible Study For All.
+(no copyrighted Bible text, hymns, or prayers) for Bible Study For Me.
 
 Rolling window keyed by America/New_York (EST/EDT):
   - Yesterday (EST)

@@ -1,5 +1,5 @@
 /**
- * Bible Study For All — v0.0.3 Graphical Motion & UI Design System
+ * Bible Study For Me — v0.0.3 Graphical Motion & UI Design System
  * 60fps GPU-composited reading progress hairline, scroll-reactive floating-dock
  * frosted-glass topbar, sliding segmented pill indicators, and spring modal/drawer
  * exit orchestration.
@@ -595,7 +595,7 @@
         }
         var curTab = document.body.getAttribute('data-v1-tab') || 'today';
         if (curTab !== 'today') {
-          var todayBtn = document.getElementById('bsfa-v1-tab-today');
+          var todayBtn = document.querySelector('#bsfa-v1-nav [data-v1-nav="today"]');
           if (todayBtn) { todayBtn.click(); return true; }
         }
         return false;

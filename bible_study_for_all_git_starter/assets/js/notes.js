@@ -607,11 +607,6 @@
       if (detailTa && typeof detailTa._bsfaFlush === 'function') {
         try { detailTa._bsfaFlush(); } catch (_) {}
       }
-      const qtTa = document.getElementById('qt-today-textarea');
-      if (qtTa && qtTa.dataset.bsfaDirty === '1') {
-        saveTodayQtTextImmediate(qtTa.value, null, qtTa);
-        qtTa.dataset.bsfaDirty = '';
-      }
       const inTa = document.getElementById('qt-inline-textarea');
       if (inTa && inTa.dataset.bsfaDirty === '1') {
         saveTodayQtTextImmediate(inTa.value, null, inTa);

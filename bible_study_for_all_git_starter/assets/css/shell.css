@@ -1,5 +1,5 @@
 /* =========================================================================
-   Bible Study For All — v0.1.0 Flagship 4-Tab Shell (Strangler-Shell)
+   Bible Study For Me — v0.1.0 Flagship 4-Tab Shell (Strangler-Shell)
    Scoped cleanly under body.bsfa-v1-shell so legacy reader & modals stay intact.
    ========================================================================= */
 
@@ -756,7 +756,17 @@ html[data-theme="dark"] .bsfa-qt-hero-card .bsfa-v1-primary-btn {
   margin-bottom: 14px;
 }
 
-@media (max-width: 399px) {
+/* Keep 2-column Bento grid consistent on Galaxy Z Flip (360px), iPhones (375-393px), and S23+ (412px) */
+@media (max-width: 389px) {
+  .bsfa-today-tile-grid {
+    gap: 10px;
+  }
+  .bsfa-today-tile-grid .bsfa-continue-card,
+  .bsfa-today-tile-grid .bsfa-v1-card {
+    padding: 14px 12px;
+  }
+}
+@media (max-width: 319px) {
   .bsfa-today-tile-grid {
     grid-template-columns: 1fr;
   }

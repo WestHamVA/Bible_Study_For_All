@@ -1,12 +1,12 @@
-const CACHE_NAME = 'bsfa-v0-3-1';
+const CACHE_NAME = 'bsfa-v0-3-10';
 const CORE_ASSETS = [
   './', './index.html',
-  './assets/styles.css?v=0.3.1', './assets/css/tokens.css?v=0.3.1', './assets/css/shell.css?v=0.3.1', './assets/css/reader.css?v=0.3.1',
-  './assets/js/store.js?v=0.3.1', './assets/js/icons.js?v=0.3.1', './assets/js/adapters.js?v=0.3.1',
-  './assets/js/core.js?v=0.3.1', './assets/js/motion.js?v=0.3.1', './assets/js/pwa-release.js?v=0.3.1', './assets/js/qt.js?v=0.3.1',
-  './assets/js/bible.js?v=0.3.1', './assets/js/notes.js?v=0.3.1', './assets/js/shell-sync.js?v=0.3.1',
-  './assets/js/audio.js?v=0.3.1', './assets/js/worship-search.js?v=0.3.1', './assets/js/boot.js?v=0.3.1',
-  './assets/js/shell-router.js?v=0.3.1', './assets/js/telemetry.js?v=0.3.1',
+  './assets/styles.css?v=0.3.10', './assets/css/tokens.css?v=0.3.10', './assets/css/shell.css?v=0.3.10', './assets/css/reader.css?v=0.3.10',
+  './assets/js/store.js?v=0.3.10', './assets/js/icons.js?v=0.3.10', './assets/js/adapters.js?v=0.3.10',
+  './assets/js/core.js?v=0.3.10', './assets/js/motion.js?v=0.3.10', './assets/js/pwa-release.js?v=0.3.10', './assets/js/qt.js?v=0.3.10',
+  './assets/js/bible.js?v=0.3.10', './assets/js/notes.js?v=0.3.10', './assets/js/shell-sync.js?v=0.3.10',
+  './assets/js/audio.js?v=0.3.10', './assets/js/worship-search.js?v=0.3.10', './assets/js/boot.js?v=0.3.10',
+  './assets/js/shell-router.js?v=0.3.10', './assets/js/telemetry.js?v=0.3.10',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './icons/apple-touch-icon.png'
 ];
@@ -20,7 +20,30 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (!event.data) return;
+  if (event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+    return;
+  }
+  if (event.data.type === 'PRECACHE_URLS' && Array.isArray(event.data.urls)) {
+    const safeUrls = event.data.urls
+      .filter((u) => typeof u === 'string' && u.startsWith('./') && !u.includes('..') && !u.includes('/data/bible/km/'))
+      .slice(0, 12);
+    if (!safeUrls.length) return;
+    event.waitUntil(
+      caches.open(CACHE_NAME).then((cache) =>
+        Promise.allSettled(
+          safeUrls.map((u) =>
+            cache.match(u).then((hit) =>
+              hit || fetch(u, { cache: 'no-cache' })
+                .then((res) => (res && res.status === 200 ? cache.put(u, res) : null))
+                .catch(() => null)
+            )
+          )
+        )
+      )
+    );
+  }
 });
 
 self.addEventListener('activate', (event) => {

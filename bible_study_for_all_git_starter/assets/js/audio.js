@@ -311,11 +311,71 @@
       : DEFAULT_TTS_ENDPOINT;
   }
 
+  let mediaSessionWired = false;
+  function updateBibleMediaSession(playbackState) {
+    try {
+      if (typeof navigator === 'undefined' || !('mediaSession' in navigator) || !navigator.mediaSession) return;
+      const ms = navigator.mediaSession;
+      if (playbackState === 'none') {
+        ms.playbackState = 'none';
+        return;
+      }
+      const isKo = getUiLang() === 'km';
+      const curItem = bibleAudio.verses && bibleAudio.verses[bibleAudio.verseIndex];
+      const vNums = curItem && curItem.verseNum ? [curItem.verseNum] : [];
+      const refTitle = (typeof getCurrentBibleRefHeader === 'function' ? getCurrentBibleRefHeader(vNums) : '') || (isKo ? '성경 말씀 듣기' : 'Scripture Audio');
+      if (typeof window.MediaMetadata === 'function') {
+        ms.metadata = new window.MediaMetadata({
+          title: refTitle,
+          artist: isKo ? '나를 위한 성경공부' : 'Bible Study For Me',
+          album: isKo ? '성경 오디오' : 'Holy Bible Audio',
+          artwork: [
+            { src: './icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+            { src: './icons/icon-512.png', sizes: '512x512', type: 'image/png' }
+          ]
+        });
+      }
+      ms.playbackState = playbackState === 'paused' ? 'paused' : 'playing';
+      if (!mediaSessionWired) {
+        mediaSessionWired = true;
+        const safeAction = (name, fn) => {
+          try { ms.setActionHandler(name, fn); } catch (_) {}
+        };
+        safeAction('play', () => {
+          if (bibleAudio.paused) resumeBibleAudio();
+          else if (!bibleAudio.playing) toggleBibleAudio();
+        });
+        safeAction('pause', () => pauseBibleAudio());
+        safeAction('stop', () => stopBibleAudio());
+        safeAction('previoustrack', () => skipBibleVerse(-1));
+        safeAction('nexttrack', () => skipBibleVerse(1));
+      }
+    } catch (_) {}
+  }
+
   function ensureHtmlAudio() {
     if (!bibleAudio.htmlAudio && typeof Audio === 'function') {
       const a = new Audio();
       a.preload = 'auto';
       a.playsInline = true;
+      // v0.3.7 Seamless pause/resume sync on OS interruptions (calls, Bluetooth disconnect, other media)
+      a.addEventListener('pause', () => {
+        if (bibleAudio.playing && !bibleAudio.paused && !a.ended) {
+          bibleAudio.paused = true;
+          clearTimers();
+          updateBibleMediaSession('paused');
+          syncBibleAudioUI();
+        }
+      });
+      a.addEventListener('play', () => {
+        if (bibleAudio.paused) {
+          bibleAudio.paused = false;
+          bibleAudio.playing = true;
+          a.playbackRate = bibleAudio.rate;
+          updateBibleMediaSession('playing');
+          syncBibleAudioUI();
+        }
+      });
       bibleAudio.htmlAudio = a;
     }
     return bibleAudio.htmlAudio;
@@ -1191,6 +1251,7 @@
     bibleAudio.chunkIndex = 0;
     bibleAudio.rangeEndIndex = null;
     clearActiveHighlight();
+    updateBibleMediaSession('none');
     syncBibleAudioUI();
   }
 
@@ -1437,6 +1498,7 @@
     if (clampedC === 0 || bibleAudio.activeEl !== item.el) {
       setActiveHighlight(item.el);
     }
+    updateBibleMediaSession('playing');
     syncBibleAudioUI();
 
     const langCode = getSpeechLang(getSpokenBibleLangKey());
@@ -1529,6 +1591,7 @@
         }
       } catch (_) {}
     }
+    updateBibleMediaSession('paused');
     syncBibleAudioUI();
   }
 
@@ -1543,6 +1606,7 @@
         console.warn('[BSFA:Audio]', err);
         startBiblePlaybackAt(bibleAudio.verseIndex, bibleAudio.chunkIndex, { preserveRange: true });
       });
+      updateBibleMediaSession('playing');
       syncBibleAudioUI();
       return;
     }
@@ -2070,6 +2134,14 @@
   window.addEventListener('bsfa:langchange', () => {
     try { syncBibleAudioUI(); } catch (_) {}
     try { if (typeof syncVerseSelectionUI === 'function') syncVerseSelectionUI(); } catch (_) {}
+  });
+
+  window.addEventListener('pagehide', () => {
+    try {
+      if (isSpeechSupported(window) && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+      }
+    } catch (_) {}
   });
 
   if (document.readyState === 'loading') {

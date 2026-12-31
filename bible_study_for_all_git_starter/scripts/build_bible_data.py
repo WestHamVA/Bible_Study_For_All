@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Build static 66-book Bible JSON files for offline Bible Study For All v5 drawer:
+Build static 66-book Bible JSON files for offline Bible Study For Me v5 drawer:
   - data/bible/km/{1..66}.json
       * Primary: Official Korean NKRV (성경전서 개역개정) parsed at deploy time
         from the user's private Google Drive folder (never committed to public git).
