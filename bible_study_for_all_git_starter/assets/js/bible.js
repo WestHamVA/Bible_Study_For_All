@@ -431,7 +431,7 @@
       if (!bibleBookCache.has(cacheKey)) {
         const prodMirrorBase = (typeof PROD_DATA_BASE === 'string' && PROD_DATA_BASE)
           ? PROD_DATA_BASE.replace(/\/+$/, '')
-          : 'https://westhamva.github.io/Bible_Study_For_All';
+          : 'https://biblestudyfor.me';
         const urls = [
           `./data/bible/${langCode}/${order}.json`,
           `${prodMirrorBase}/data/bible/${langCode}/${order}.json`,
@@ -1455,7 +1455,7 @@
 
       const isKo = state.lang === 'km';
       const testPrefix = (IS_STAGING && FORCE_TEST_RELEASE) ? '[TEST] ' : '';
-      const title = testPrefix + (isKo ? 'Bible Study For All 새 업데이트' : 'Bible Study For All — New Update');
+      const title = testPrefix + (isKo ? 'Bible Study For Me 새 업데이트' : 'Bible Study For Me — New Update');
       const det = (typeof window._extractReleaseDetails === 'function')
         ? window._extractReleaseDetails(releaseData, isKo)
         : { summary: '', items: [] };

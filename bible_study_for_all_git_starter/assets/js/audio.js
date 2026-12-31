@@ -1715,14 +1715,14 @@
     const copyNote = (view !== 'km' && enTag === 'ESV')
       ? 'Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway.'
       : (isKo
-          ? (kmTag === '개역개정' ? '성경전서 개역개정 · 저작권 © (재)대한성서공회 (사용 허락)' : '대한성서공회 개역한글 · Bible Study For All 가정예배')
-          : 'Bible Study For All · Family Worship');
+          ? (kmTag === '개역개정' ? '성경전서 개역개정 · 저작권 © (재)대한성서공회 (사용 허락)' : '대한성서공회 개역한글 · Bible Study For Me 가정예배')
+          : 'Bible Study For Me · Family Worship');
     ctx.fillStyle = '#5C635E';
     ctx.font = '500 22px "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, sans-serif';
     ctx.fillText(copyNote, 108, H - 122, W - 216);
     ctx.fillStyle = '#2E6F56';
     ctx.font = '700 24px "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, sans-serif';
-    ctx.fillText('Bible Study For All', 108, H - 84);
+    ctx.fillText('Bible Study For Me', 108, H - 84);
 
     canvas.toBlob(async (blob) => {
       if (!blob) return;

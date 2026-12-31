@@ -28,7 +28,7 @@ GIT_RELEASE_PATH = "bible_study_for_all_git_starter/data/release.json"
 OUT_PATH = APP_DIR / "data" / "release.json"
 MANIFEST_PATH = APP_DIR / "data" / "manifest.json"
 STATE_PATH = APP_DIR / "data" / ".release_state.json"
-LIVE_RELEASE_URL = "https://westhamva.github.io/Bible_Study_For_All/data/release.json"
+LIVE_RELEASE_URL = "https://biblestudyfor.me/data/release.json"
 
 DEFAULT_KO = "새로운 성경공부 업데이트와 앱 개선 사항이 반영되었습니다."
 DEFAULT_EN = "New Bible study updates and app improvements are now available."

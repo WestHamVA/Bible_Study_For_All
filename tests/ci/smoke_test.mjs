@@ -162,7 +162,7 @@ const MOCK_MAEIL_BIBLE = {
   entries: MOCK_LIVING_LIFE.entries
 };
 
-const MOCK_RELEASE = { version: "0.2.9", userFacing: false };
+const MOCK_RELEASE = { version: "0.3.0", userFacing: false };
 
 const MOCK_BIBLE_KM = {
   bookOrder: 1,
@@ -868,7 +868,7 @@ try {
       return route.fulfill({ status: 204, body: "" });
     });
 
-    await page.route("https://westhamva.github.io/Bible_Study_For_All/data/**", (route) => {
+    await page.route("https://biblestudyfor.me/data/**", (route) => {
       const reqUrl = route.request().url();
       let payload = MOCK_MANIFEST_ALL;
       if (reqUrl.includes("living_life.json")) payload = MOCK_LIVING_LIFE;

@@ -286,7 +286,7 @@
       return [];
     }
 
-    const PROD_DATA_ORIGIN = 'https://westhamva.github.io/Bible_Study_For_All';
+    const PROD_DATA_ORIGIN = 'https://biblestudyfor.me';
     const IS_STAGING_DATA_HOST = /(?:workers\.dev|pages\.dev|localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
     let ACTIVE_DATA_BASE = '.';
 
@@ -2269,7 +2269,7 @@
     window.bsfaCopyTextSafely = copyTextSafely;
     document.getElementById('dock-share').onclick = async () => {
       const url = window.location.href;
-      const shareTitle = state.currentStudy?.label || 'Bible Study For All';
+      const shareTitle = state.currentStudy?.label || 'Bible Study For Me';
       if (navigator.share) {
         try {
           await navigator.share({ title: shareTitle, url });

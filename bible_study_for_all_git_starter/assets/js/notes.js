@@ -1350,7 +1350,7 @@
       if (title) lines.push(`📖 ${title}`);
       if (passageSummary) lines.push('', `💡 ${passageSummary}`);
       if (txt) lines.push('', isKo ? '📝 나의 노트' : '📝 My Note', txt);
-      lines.push('', '— Bible Study For All');
+      lines.push('', '— Bible Study For Me');
       return lines.join('\n').trim();
     }
 
@@ -1822,7 +1822,7 @@
 
     function buildExportNotesText() {
       const v2 = loadNotesV2();
-      const lines = ['=== Bible Study For All — Study Notes ===', ''];
+      const lines = ['=== Bible Study For Me — Study Notes ===', ''];
       const generals = v2.notes.filter(n => n.type === 'general' && (n.text || '').trim());
       if (generals.length) {
         lines.push('=== General Notes ===', '');

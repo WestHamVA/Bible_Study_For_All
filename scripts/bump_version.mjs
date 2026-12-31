@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Zero-dependency CLI to bump or verify all version touchpoints across
- * Bible Study For All.
+ * Bible Study For Me.
  *
  * Usage:
  *   node scripts/bump_version.mjs <X.Y.Z> [--user-facing=true|false]
@@ -87,7 +87,7 @@ function buildRules(expectedVer) {
     {
       file: FILES.indexHtml,
       label: "index.html #left-nav-ver-btn",
-      regex: new RegExp(`(id=["']left-nav-ver-btn["'][^>]*>Bible Study For All · v)(${ANY_VER})(</div>)`),
+      regex: new RegExp(`(id=["']left-nav-ver-btn["'][^>]*>Bible Study For Me · v)(${ANY_VER})(</div>)`),
       expected: expectedVer,
       format: (m, p1, _p2, p3) => `${p1}${expectedVer}${p3}`
     },
@@ -101,7 +101,7 @@ function buildRules(expectedVer) {
     {
       file: FILES.indexHtml,
       label: "index.html .bsfa-more-version-foot",
-      regex: new RegExp(`(class=["']bsfa-more-version-foot["'][^>]*>Bible Study For All · v)(${ANY_VER})(</p>)`),
+      regex: new RegExp(`(class=["']bsfa-more-version-foot["'][^>]*>Bible Study For Me · v)(${ANY_VER})(</p>)`),
       expected: expectedVer,
       format: (m, p1, _p2, p3) => `${p1}${expectedVer}${p3}`
     },

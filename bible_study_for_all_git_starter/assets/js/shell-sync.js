@@ -38,7 +38,7 @@
         setT('lbl-wk-inst-title', isKo ? '📲 홈 화면에 앱 저장하기' : '📲 Save App to Your Screen');
         setT('lbl-wk-inst-desc', isKo
           ? '홈 화면에 앱을 저장해 두시면 매번 주소를 찾을 필요 없이 아이콘 한 번만 눌러 바로 열 수 있습니다.'
-          : 'Save Bible Study For All to your home screen for one-tap access and offline reading.');
+          : 'Save Bible Study For Me to your home screen for one-tap access and offline reading.');
         setT('lbl-wk-shot-btn', isKo ? '앱 설치' : 'Install App');
         setT('lbl-wk-shot-arrow', isKo ? '⬆ 화면 오른쪽 위 이 버튼을 눌러주세요!' : '⬆ Tap this button at the top right!');
         setT('btn-wk-inst-now', isKo ? '지금 설치 / 1-2-3 안내 보기' : 'Install / Show 1-2-3 Steps');
@@ -280,7 +280,7 @@
                 ],
             frames: [
               `<div class="ig-bar-top"><span>✕ 카카오톡</span><span>bible_study...</span><span></span></div>
-               <div class="ig-mock-body"><div style="font-size:11px;font-weight:700;color:var(--v1-accent);">Bible Study For All</div><div style="font-size:9px;color:#78716C;">${isKo ? '인앱 브라우저에서는 설치 불가' : 'Cannot install inside KakaoTalk'}</div></div>
+               <div class="ig-mock-body"><div style="font-size:11px;font-weight:700;color:var(--v1-accent);">Bible Study For Me</div><div style="font-size:9px;color:#78716C;">${isKo ? '인앱 브라우저에서는 설치 불가' : 'Cannot install inside KakaoTalk'}</div></div>
                <div class="ig-bar-bottom"><span>‹</span><span>›</span><span>↻</span><span class="ig-pulse-target">⋮</span></div>`,
               `<div class="ig-bar-top"><span>✕ 카카오톡</span><span>bible_study...</span><span></span></div>
                <div class="ig-mock-body">
@@ -314,7 +314,7 @@
                     'Tap "Install as web app" from the sheet, then tap "Install"!'
                   ],
               frames: [
-                `<div class="ig-bar-top"><span>🔒 westhamva.github.io</span><span>Samsung</span></div>
+                `<div class="ig-bar-top"><span>🔒 biblestudyfor.me</span><span>Samsung</span></div>
                  <div class="ig-mock-body">
                    <div class="ig-mock-sheet">
                      <div class="ig-mock-row" style="opacity:0.55;">${isKo ? '북마크 · 공유' : 'Bookmarks · Share'}</div>
@@ -345,7 +345,7 @@
                   'Tap "Install" on the popup to install the app!'
                 ],
             frames: [
-              `<div class="ig-bar-top"><span>🔒 westhamva.github.io</span><span class="ig-pulse-target">⋮</span></div>
+              `<div class="ig-bar-top"><span>🔒 biblestudyfor.me</span><span class="ig-pulse-target">⋮</span></div>
                <div class="ig-mock-body">
                  <div class="ig-mock-menu" style="background:#2B2C30;color:#F1F3F4;border-color:#3F4147;">
                    <div class="ig-mock-row" style="opacity:0.65;font-size:8.5px;">${isKo ? '읽기 모드 보기' : 'Show Reading mode'}</div>
@@ -354,10 +354,10 @@
                  </div>
                </div>
                <div class="ig-bar-bottom"><span>◁</span><span>○</span><span>▢</span></div>`,
-              `<div class="ig-bar-top"><span>🔒 westhamva.github.io</span><span>⋮</span></div>
+              `<div class="ig-bar-top"><span>🔒 biblestudyfor.me</span><span>⋮</span></div>
                <div class="ig-mock-body">
                  <div class="ig-mock-sheet" style="text-align:center;">
-                   <div style="font-size:10.5px;font-weight:800;">${isKo ? 'Bible Study For All 설치?' : 'Install Bible Study For All?'}</div>
+                   <div style="font-size:10.5px;font-weight:800;">${isKo ? 'Bible Study For Me 설치?' : 'Install Bible Study For Me?'}</div>
                    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;align-items:center;">
                      <span style="font-size:9.5px;color:#78716C;">${isKo ? '취소' : 'Cancel'}</span>
                      <span class="ig-pulse-target" style="font-size:9.5px;">${isKo ? '설치' : 'Install'}</span>
@@ -387,7 +387,7 @@
           frames: [
             `<div class="ig-bar-top"><span>Safari</span><span>1 / 4</span></div>
              <div class="ig-mock-body">
-               <div style="font-size:12px;font-weight:800;color:var(--v1-accent);">Bible Study For All</div>
+               <div style="font-size:12px;font-weight:800;color:var(--v1-accent);">Bible Study For Me</div>
                <div style="font-size:10px;color:#57534E;font-weight:700;">${isKo ? '맨 아래 공유 버튼 터치!' : 'Tap Share at the bottom!'}</div>
              </div>
              <div class="ig-bar-bottom" style="justify-content:space-around;">
@@ -421,7 +421,7 @@
             `<div class="ig-bar-top"><span>${isKo ? '취소' : 'Cancel'}</span><span style="font-weight:800;">${isKo ? '홈 화면에 추가' : 'Add to Home'}</span><span class="ig-pulse-target" style="font-size:10.5px;font-weight:800;padding:2px 8px;">${isKo ? '추가' : 'Add'}</span></div>
              <div class="ig-mock-body">
                <div style="width:42px;height:42px;border-radius:11px;background:var(--v1-accent);color:var(--v1-accent-contrast);display:grid;place-items:center;font-weight:800;font-size:17px;box-shadow:0 4px 12px var(--v1-accent-soft);">✝</div>
-               <div style="font-size:11px;font-weight:800;margin-top:4px;">Bible Study For All</div>
+               <div style="font-size:11px;font-weight:800;margin-top:4px;">Bible Study For Me</div>
              </div>
              <div class="ig-bar-bottom" style="justify-content:center;"><span style="font-size:9.5px;font-weight:700;color:var(--v1-accent);">${isKo ? '오른쪽 위 "추가"를 누르면 끝!' : 'Tap "Add" at top-right — Done!'}</span></div>`
           ]
@@ -471,8 +471,8 @@
             directCardEl.onclick = null;
             directCardEl.innerHTML = `
               <div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 4px;">
-                <img src="./icons/icon-192.png" alt="Bible Study For All" style="width:64px;height:64px;border-radius:16px;box-shadow:0 6px 16px rgba(0,0,0,0.14);" />
-                <div style="font-size:1.08rem;font-weight:800;color:var(--text);">Bible Study For All</div>
+                <img src="./icons/icon-192.png" alt="Bible Study For Me" style="width:64px;height:64px;border-radius:16px;box-shadow:0 6px 16px rgba(0,0,0,0.14);" />
+                <div style="font-size:1.08rem;font-weight:800;color:var(--text);">Bible Study For Me</div>
                 <div style="font-size:0.95rem;font-weight:700;color:var(--v1-accent);">⏳ ${isKo ? '1초 앱 설치 버튼 준비 중...' : 'Preparing 1-tap install button...'}</div>
               </div>
             `;
@@ -488,8 +488,8 @@
                 <span style="display:inline-block;background:var(--v1-accent-soft);color:var(--v1-accent);font-size:0.82rem;font-weight:800;padding:4px 12px;border-radius:999px;">
                   ✨ ${isKo ? '설치 준비 완료! 아래 버튼을 누르세요' : 'Ready to Install — Tap Below'}
                 </span>
-                <img src="./icons/icon-192.png" alt="Bible Study For All" style="width:64px;height:64px;border-radius:16px;box-shadow:0 6px 16px rgba(0,0,0,0.14);" />
-                <div style="font-size:1.1rem;font-weight:800;color:var(--text);">Bible Study For All</div>
+                <img src="./icons/icon-192.png" alt="Bible Study For Me" style="width:64px;height:64px;border-radius:16px;box-shadow:0 6px 16px rgba(0,0,0,0.14);" />
+                <div style="font-size:1.1rem;font-weight:800;color:var(--text);">Bible Study For Me</div>
                 <button type="button" id="btn-ig-native-install" class="v31-submit-btn ig-hero-install-btn" style="width:100%;padding:16px 18px;font-size:1.12rem;font-weight:800;background:#B55239;color:#FAF9F6;border-radius:14px;letter-spacing:-0.01em;">
                   📲 ${isKo ? '여기를 눌러 앱 설치하기!' : 'Tap Here to Install App!'}
                 </button>
@@ -855,7 +855,7 @@
         if (!box) return;
         box.innerHTML = isKo
           ? `
-            <h3 style="margin:0 0 8px;font-size:1.05rem;">Bible Study For All</h3>
+            <h3 style="margin:0 0 8px;font-size:1.05rem;">Bible Study For Me</h3>
             <p style="margin:0 0 12px;color:var(--text-muted);">모든 가정과 성도들이 매일 말씀 안에서 교제하고 예배할 수 있도록 제작된 무료 성경공부 가이드입니다.</p>
             <div class="left-about-box">
               <div class="left-about-heading">📚 신학 연구 시 참고한 보수 정통 주석 및 자료</div>
@@ -880,7 +880,7 @@
             <p class="left-about-doxology">모든 영광을 성삼위 하나님께 올려드립니다.</p>
           `
           : `
-            <h3 style="margin:0 0 8px;font-size:1.05rem;">Bible Study For All</h3>
+            <h3 style="margin:0 0 8px;font-size:1.05rem;">Bible Study For Me</h3>
             <p style="margin:0 0 12px;color:var(--text-muted);">A free family worship and small-group Bible study guide designed to help believers dwell in Scripture daily.</p>
             <div class="left-about-box">
               <div class="left-about-heading">📚 Conservative Theological References Studied</div>
@@ -1074,7 +1074,7 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '0.2.9',
+          version: '0.3.0',
           titleKo: "v0.2.5 — 안정성 및 오류 처리 강화",
           titleEn: "v0.2.5 — Reliability & Error Handling Hardening",
           highlightsKo: [
@@ -1093,7 +1093,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        const cleanVer = String(rel.version || '0.2.9').replace(/^v/i, '');
+        const cleanVer = String(rel.version || '0.3.0').replace(/^v/i, '');
         if (verEl) verEl.textContent = 'v' + cleanVer;
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
@@ -1764,11 +1764,11 @@
           });
           document.getElementById('btn-cloud-share-link')?.addEventListener('click', async () => {
             const shareText = isKo
-              ? `내 Bible Study For All 노트 동기화 코드: ${code}\n아래 링크를 열면 내 노트가 자동 복원됩니다:`
-              : `My Bible Study For All Sync Code: ${code}\nOpen this link to restore my notes:`;
+              ? `내 Bible Study For Me 노트 동기화 코드: ${code}\n아래 링크를 열면 내 노트가 자동 복원됩니다:`
+              : `My Bible Study For Me Sync Code: ${code}\nOpen this link to restore my notes:`;
             if (navigator.share) {
               try {
-                await navigator.share({ title: 'Bible Study For All Sync', text: shareText, url: magicUrl });
+                await navigator.share({ title: 'Bible Study For Me Sync', text: shareText, url: magicUrl });
                 return;
               } catch (err) {
                 if (err && err.name === 'AbortError') return;
@@ -2835,7 +2835,7 @@
             title: isKo ? '클라우드 동기화 & 홈 화면 추가' : 'Cloud Sync & Home Screen Install',
             desc: isKo
               ? '<strong>더보기</strong>에서 로그인 없이 <strong>클라우드 노트 보관</strong> 코드 하나로 휴대폰·태블릿·PC의 노트를 이어보고, <strong>앱 설치 방법</strong>으로 홈 화면에 바로 추가해 두세요.'
-              : 'Open <strong>More</strong> to link devices with one login-free <strong>Cloud Sync Code</strong> or add Bible Study For All to your Home Screen.'
+              : 'Open <strong>More</strong> to link devices with one login-free <strong>Cloud Sync Code</strong> or add Bible Study For Me to your Home Screen.'
           }
         ];
       }
