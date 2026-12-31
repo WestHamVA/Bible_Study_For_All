@@ -1429,9 +1429,6 @@
       }
       bodyEl.style.opacity = '';
       wireLeaderControls();
-      if (state.qtSession && typeof window.bsfaRenderInlineQtPassageCard === 'function') {
-        try { window.bsfaRenderInlineQtPassageCard(bodyEl); } catch (_) {}
-      }
       if (typeof syncQtCompleteBox === 'function') syncQtCompleteBox(study);
       if (typeof injectPerQuestionBibleButtons === 'function') injectPerQuestionBibleButtons(study);
       if (typeof buildReaderSectionTabs === 'function') buildReaderSectionTabs();

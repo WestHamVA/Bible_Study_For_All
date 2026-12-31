@@ -371,17 +371,9 @@ async function runMobileInteractiveJourneys(page) {
   assert(!j1.qTexts.some(t => t.includes("12절")), "J1: Out-of-range v.12 question leaked into unified Q.T.");
   assert(j1.tItems === 2, `J1: Expected 2 Critical Thinking Q1 items (1 per study), got ${j1.tItems}`);
 
-  // v0.2.6 Regression Guard: Collapsible inline Q.T. passage card present & expandable
-  const hasInlineQtCard = await page.isVisible("#btn-qt-inline-passage-toggle");
-  assert(hasInlineQtCard, "v0.2.6 J1: Missing collapsible inline Q.T. passage card (#btn-qt-inline-passage-toggle)");
-  if (hasInlineQtCard) {
-    await page.click("#btn-qt-inline-passage-toggle");
-    await page.waitForTimeout(250);
-    const ipExpanded = await page.evaluate(() => !document.getElementById("qt-inline-passage-body")?.classList.contains("hidden"));
-    assert(ipExpanded, "v0.2.6 J1: Clicking #btn-qt-inline-passage-toggle did not expand inline passage");
-    await page.click("#btn-qt-inline-passage-toggle");
-    await page.waitForTimeout(100);
-  }
+  // v0.2.9 Regression Guard: Redundant inline Q.T. passage card removed (users tap Bible button directly)
+  const hasInlineQtCard = await page.evaluate(() => Boolean(document.getElementById("qt-inline-passage-card")));
+  assert(!hasInlineQtCard, "v0.2.9 J1: Inline Q.T. passage card should not be rendered");
 
   // Expand Prayer and switch to Option 2
   await page.click("#btn-opening-prayer-toggle");
