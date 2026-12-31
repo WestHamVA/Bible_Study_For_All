@@ -1,0 +1,130 @@
+name: Auto-Apply Drive Patch to Test
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/15 * * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: "bsfa-auto-patch-test"
+  cancel-in-progress: false
+
+jobs:
+  apply-patch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout test branch
+        uses: actions/checkout@v7
+        with:
+          ref: test
+          fetch-depth: 0
+
+      - name: Set up Python & Node
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Drive dependencies
+        run: pip install google-auth requests
+
+      - name: Fetch & extract newest patch zip from BSFA-Auto-Patch
+        id: fetch_patch
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          PATCH_FOLDER_ID: 1Q9oVHL8NDr96qWJidRtUXN_43Nh0SdVQ
+        run: |
+          python3 - << 'EOF'
+          import io, json, os, sys, zipfile
+          import requests
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import Request
+
+          sa_raw = os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON", "").strip()
+          if not sa_raw:
+              print("No GOOGLE_SERVICE_ACCOUNT_JSON configured; exiting.")
+              sys.exit(0)
+
+          creds = service_account.Credentials.from_service_account_info(
+              json.loads(sa_raw),
+              scopes=["https://www.googleapis.com/auth/drive.readonly"]
+          )
+          creds.refresh(Request())
+          headers = {"Authorization": f"Bearer {creds.token}"}
+
+          folder_id = os.environ["PATCH_FOLDER_ID"]
+          q = f"'{folder_id}' in parents and trashed = false and name contains '.zip'"
+          r = requests.get(
+              "https://www.googleapis.com/drive/v3/files",
+              headers=headers,
+              params={
+                  "q": q,
+                  "orderBy": "modifiedTime desc",
+                  "pageSize": 5,
+                  "fields": "files(id,name,modifiedTime,size)"
+              },
+              timeout=30
+          )
+          r.raise_for_status()
+          files = r.json().get("files", [])
+          if not files:
+              print("No patch zip found in BSFA-Auto-Patch.")
+              sys.exit(0)
+
+          latest = files[0]
+          print(f"Found newest patch: {latest['name']} ({latest['modifiedTime']})")
+
+          dl = requests.get(
+              f"https://www.googleapis.com/drive/v3/files/{latest['id']}?alt=media",
+              headers=headers,
+              timeout=60
+          )
+          dl.raise_for_status()
+
+          ALLOWED_PREFIXES = (
+              "bible_study_for_all_git_starter/",
+              "scripts/",
+              "tests/ci/",
+          )
+
+          with zipfile.ZipFile(io.BytesIO(dl.content)) as zf:
+              names = zf.namelist()
+              for name in names:
+                  if name.startswith("/") or ".." in name.split("/"):
+                      raise RuntimeError(f"Blocked unsafe zip path: {name}")
+                  if not name.startswith(ALLOWED_PREFIXES):
+                      raise RuntimeError(f"Blocked disallowed path outside app/scripts/tests: {name}")
+                  if name.startswith("bible_study_for_all_git_starter/data/bible/km/"):
+                      raise RuntimeError(f"Blocked copyrighted NKRV path: {name}")
+              zf.extractall(".")
+              print(f"Extracted {len(names)} verified files from {latest['name']}.")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"patch_name={latest['name']}\n")
+          EOF
+
+      - name: Verify version parity & repo integrity before pushing
+        if: steps.fetch_patch.outputs.patch_name != ''
+        run: |
+          node scripts/bump_version.mjs --check
+          node tests/ci/check_integrity.mjs
+
+      - name: Commit & push to test if files changed
+        if: steps.fetch_patch.outputs.patch_name != ''
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Patch ${{ steps.fetch_patch.outputs.patch_name }} is already applied on test. Nothing to push."
+            exit 0
+          fi
+          git config user.name "bsfa-auto-patch[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bible_study_for_all_git_starter/ scripts/ tests/ci/
+          git commit -m "chore(auto-patch): apply ${{ steps.fetch_patch.outputs.patch_name }}"
+          git push origin test
