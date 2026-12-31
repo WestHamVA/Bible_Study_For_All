@@ -705,8 +705,32 @@
     state.initialized = false;
   }
 
+  // v0.3.17: Keyboard Focus-Trap & Escape accessibility helper for open drawers/modals
+  function bindGlobalA11yKeys() {
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Tab') {
+        var openModal = document.querySelector('#bsfa-global-search-modal:not(.hidden), #bible-drawer-backdrop:not(.hidden), #notes-drawer-backdrop:not(.hidden)');
+        if (!openModal) return;
+        var focusables = Array.prototype.slice.call(
+          openModal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+        ).filter(function (el) { return el.offsetParent !== null; });
+        if (!focusables.length) return;
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+  }
+  bindGlobalA11yKeys();
+
   global.BSFAMotion = {
-    version: '0.0.3',
+    version: '0.3.20',
     _initialized: true,
     init: init,
     refresh: function () {

@@ -2,7 +2,7 @@
   "name": "Bible Study For Me",
   "short_name": "Bible Study",
   "description": "Korean (KM) and English (EM) Family Worship & Scripture Guides",
-  "start_url": "./index.html",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#FAF9F6",
   "theme_color": "#2C221E",
@@ -19,5 +19,7 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "id": "./",
+  "scope": "./"
 }

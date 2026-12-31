@@ -600,7 +600,10 @@
       '마태': 40, '마가': 41, '누가': 42, '요한': 43, '사도': 44, '로마': 45,
       '고린도전': 46, '고린도후': 47, '갈라디아': 48, '에베소': 49, '빌립보': 50, '골로새': 51,
       '데살로니가전': 52, '데살로니가후': 53, '디모데전': 54, '디모데후': 55,
-      '히브리': 58, '야고보': 59, '베드로전': 60, '베드로후': 61, '요한계시': 66, '계시록': 66
+      '히브리': 58, '야고보': 59, '베드로전': 60, '베드로후': 61, '요한계시': 66, '계시록': 66,
+      'ps': 19, 'psa': 19, 'psalm': 19, 'psalms': 19, 'gen': 1, 'ex': 2, 'exod': 2, 'prov': 20,
+      'isa': 23, 'matt': 40, 'mt': 40, 'mk': 41, 'lk': 42, 'jn': 43, 'john': 43, 'rom': 45,
+      '1cor': 46, '2cor': 47, 'gal': 48, 'eph': 49, 'phil': 50, 'col': 51, 'heb': 58, 'jas': 59, 'rev': 66
     };
     Object.keys(EXTRA_ALIASES).forEach(k => add(k, EXTRA_ALIASES[k]));
     return Array.from(map.entries()).sort((a, b) => b[0].length - a[0].length);
@@ -718,7 +721,36 @@
     const showBible = gsState.tab === 'all' || gsState.tab === 'bible';
     const showNotes = gsState.tab === 'all' || gsState.tab === 'notes';
 
+    const RECENT_SEARCH_KEY = 'bsfa_recent_searches';
+    const saveRecentSearch = (term) => {
+      try {
+        const clean = String(term || '').trim();
+        if (clean.length < 2) return;
+        let list = [];
+        try { list = JSON.parse(localStorage.getItem(RECENT_SEARCH_KEY) || '[]'); } catch (_) {}
+        if (!Array.isArray(list)) list = [];
+        list = list.filter((x) => typeof x === 'string' && x.toLowerCase() !== clean.toLowerCase());
+        list.unshift(clean);
+        localStorage.setItem(RECENT_SEARCH_KEY, JSON.stringify(list.slice(0, 5)));
+      } catch (_) {}
+    };
+    window.__bsfaSaveRecentSearch = saveRecentSearch;
+
     const sections = [];
+    if (!q) {
+      let recents = [];
+      try { recents = JSON.parse(localStorage.getItem(RECENT_SEARCH_KEY) || '[]'); } catch (_) {}
+      if (Array.isArray(recents) && recents.length) {
+        sections.push(`
+          <div class="bsfa-gs-group bsfa-gs-recents-group">
+            <div class="bsfa-gs-group-title">${isKo ? '최근 검색어' : 'Recent Searches'}</div>
+            <div class="bsfa-gs-recent-chips">
+              ${recents.slice(0, 5).map(r => `<button type="button" class="bsfa-gs-recent-chip" data-gs-recent="${esc(r)}">${esc(r)}</button>`).join('')}
+            </div>
+          </div>
+        `);
+      }
+    }
 
     // A. Bible Direct Passage Jump & Cached Verses
     if (showBible && q.length > 0) {
@@ -871,6 +903,20 @@
       });
     });
 
+    listEl.querySelectorAll('[data-gs-recent]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const term = btn.getAttribute('data-gs-recent') || '';
+        gsState.query = term;
+        const inp = document.getElementById('bsfa-gs-input');
+        if (inp) { inp.value = term; inp.focus(); }
+        renderGlobalSearchResults();
+      });
+    });
+    if (q.length >= 2) {
+      listEl.querySelectorAll('.bsfa-gs-item').forEach(el => {
+        el.addEventListener('click', () => saveRecentSearch(rawQ), { once: true });
+      });
+    }
     listEl.querySelectorAll('[data-gs-bible-jump]').forEach(btn => {
       btn.addEventListener('click', () => {
         const parts = String(btn.dataset.gsBibleJump || '').split(':').map(Number);
@@ -1402,6 +1448,14 @@
               </div>
             ` : ''}
           </div>
+          <div class="bsfa-wp-prayer-list-card">
+            <div class="bsfa-wp-prayer-list-head">${isKo ? '🕊️ 우리 가족 기도 제목' : '🕊️ Saved Family Prayer List'}</div>
+            <div class="bsfa-wp-prayer-add-row">
+              <input type="text" id="bsfa-wp-prayer-input" class="bsfa-wp-prayer-input" maxlength="140" placeholder="${isKo ? '가족 기도 제목 추가...' : 'Add a family prayer request...'}" />
+              <button type="button" id="bsfa-wp-prayer-add" class="bsfa-wp-prayer-add-btn">${isKo ? '추가' : 'Add'}</button>
+            </div>
+            <div id="bsfa-wp-prayer-items" class="bsfa-wp-prayer-items"></div>
+          </div>
           <div class="bsfa-wp-cta-row">
             <button type="button" class="bsfa-wp-primary-cta" id="bsfa-wp-open-notes">
               ${bsfaIco('note', '📝')} ${isKo ? '오늘의 예배 노트 적기' : 'Write Worship Note'}
@@ -1416,6 +1470,77 @@
         wpState.lordsPrayerOpen = !wpState.lordsPrayerOpen;
         renderWorshipStep();
       });
+      // v0.3.13: Persistent Family Prayer List
+      (function wireFamilyPrayerList() {
+        const PRAYER_KEY = 'bsfa_family_prayers';
+        const itemsWrap = body.querySelector('#bsfa-wp-prayer-items');
+        const inputEl = body.querySelector('#bsfa-wp-prayer-input');
+        const addBtn = body.querySelector('#bsfa-wp-prayer-add');
+        if (!itemsWrap) return;
+        const loadPrayers = () => {
+          try {
+            const raw = JSON.parse(localStorage.getItem(PRAYER_KEY) || '[]');
+            return Array.isArray(raw) ? raw : [];
+          } catch (_) { return []; }
+        };
+        const savePrayers = (arr) => {
+          try { localStorage.setItem(PRAYER_KEY, JSON.stringify(arr.slice(0, 30))); } catch (_) {}
+        };
+        const renderList = () => {
+          const list = loadPrayers();
+          itemsWrap.innerHTML = '';
+          if (!list.length) {
+            const empty = document.createElement('div');
+            empty.className = 'bsfa-wp-prayer-empty';
+            empty.textContent = isKo ? '아직 등록된 기도 제목이 없습니다.' : 'No saved family prayer requests yet.';
+            itemsWrap.appendChild(empty);
+            return;
+          }
+          list.forEach((item) => {
+            const row = document.createElement('div');
+            row.className = 'bsfa-wp-prayer-row' + (item.answered ? ' is-answered' : '');
+            const chk = document.createElement('button');
+            chk.type = 'button';
+            chk.className = 'bsfa-wp-prayer-chk';
+            chk.setAttribute('aria-pressed', item.answered ? 'true' : 'false');
+            chk.textContent = item.answered ? '✓' : '';
+            chk.title = isKo ? '응답 체크' : 'Mark answered';
+            chk.addEventListener('click', () => {
+              const cur = loadPrayers().map((x) => x.id === item.id ? { ...x, answered: !x.answered } : x);
+              savePrayers(cur);
+              renderList();
+            });
+            const txt = document.createElement('span');
+            txt.className = 'bsfa-wp-prayer-txt';
+            txt.textContent = item.text;
+            const rm = document.createElement('button');
+            rm.type = 'button';
+            rm.className = 'bsfa-wp-prayer-rm';
+            rm.setAttribute('aria-label', isKo ? '삭제' : 'Remove');
+            rm.textContent = '×';
+            rm.addEventListener('click', () => {
+              savePrayers(loadPrayers().filter((x) => x.id !== item.id));
+              renderList();
+            });
+            row.appendChild(chk);
+            row.appendChild(txt);
+            row.appendChild(rm);
+            itemsWrap.appendChild(row);
+          });
+        };
+        const addPrayer = () => {
+          const val = String((inputEl && inputEl.value) || '').trim();
+          if (!val) return;
+          const cur = loadPrayers();
+          cur.unshift({ id: 'pr_' + Date.now(), text: val, answered: false, createdAt: Date.now() });
+          savePrayers(cur);
+          if (inputEl) inputEl.value = '';
+          renderList();
+        };
+        addBtn?.addEventListener('click', addPrayer);
+        inputEl?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addPrayer(); } });
+        renderList();
+      })();
       body.querySelector('#bsfa-wp-open-notes')?.addEventListener('click', () => {
         if (typeof openNotesDrawer === 'function') {
           openNotesDrawer();
