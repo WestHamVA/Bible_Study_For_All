@@ -1124,7 +1124,7 @@
       ta.style.minHeight = '195px';
       ta.maxLength = NOTE_MAX_CHARS;
       ta.value = note.text || '';
-      ta.placeholder = isKo ? '여기에 묵상이나 메모를 작성하고 저장 버튼을 눌러주세요...' : 'Write your reflection or study note here, then tap Save...';
+      ta.placeholder = isKo ? '여기에 묵상이나 메모를 자유롭게 적어보세요 (자동 저장됨)...' : 'Write your reflection or study note here (auto-saved)...';
 
       ta.addEventListener('focus', () => {
         document.body.classList.add('bsfa-note-ta-focused');

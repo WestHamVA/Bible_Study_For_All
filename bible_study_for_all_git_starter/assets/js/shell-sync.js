@@ -1742,7 +1742,7 @@
               <div class="cloud-steps-box">
                 <div style="font-size:0.78rem;font-weight:800;color:var(--v1-accent);margin-bottom:2px;">📖 ${isKo ? '다른 기기에서 노트 불러오는 방법' : 'How to See Your Notes on Another Device'}</div>
                 <div class="cloud-step-row"><span class="cloud-step-num">1</span><span>${isKo ? '위 <strong>코드 복사</strong> 또는 <strong>복원 링크 공유</strong>를 눌러 나에게(메모장·카톡) 저장해 두세요.' : 'Tap <strong>Copy Code</strong> or <strong>Share Link</strong> and save it somewhere safe (Notes or message to yourself).'}</span></div>
-                <div class="cloud-step-row"><span class="cloud-step-num">2</span><span>${isKo ? '새 휴대폰·태블릿·PC에서 앱을 열고 <strong>복원 링크를 열거나</strong> 메뉴 → <strong>노트 클라우드 동기화</strong>에 코드를 입력하세요.' : 'On your new phone, tablet, or computer, open the <strong>Restore Link</strong> or enter this code under Menu → <strong>Cloud Note Sync</strong>.'}</span></div>
+                <div class="cloud-step-row"><span class="cloud-step-num">2</span><span>${isKo ? '새 휴대폰·태블릿·PC에서 앱을 열고 <strong>복원 링크를 열거나</strong> <strong>더보기 → 클라우드 노트 보관</strong>에 코드를 입력하세요.' : 'On your new phone, tablet, or computer, open the <strong>Restore Link</strong> or enter this code under <strong>More → Save Notes Online (Sync)</strong>.'}</span></div>
                 <div class="cloud-step-row"><span class="cloud-step-num">3</span><span>${isKo ? '그때부터 모든 기기의 묵상 노트, 즐겨찾기, Q.T. 진도가 자동으로 동기화됩니다.' : 'Your notes, favorites, and Q.T. progress will stay automatically synced everywhere.'}</span></div>
               </div>
               <div style="font-size:0.76rem;color:var(--text-muted);background:var(--surface-alt);border-radius:10px;padding:8px 11px;line-height:1.45;">
@@ -1986,7 +1986,7 @@
             closeCloudSyncPromptModal();
             showToast(isKo
               ? '언제든 더보기 → 클라우드 노트 보관에서 켜실 수 있어요.'
-              : 'You can turn this on anytime in More → Cloud Note Sync.', 4700);
+              : 'You can turn this on anytime in More → Save Notes Online (Sync).', 4700);
           });
         } else {
           body.innerHTML = `
@@ -2802,7 +2802,7 @@
             tab: 'today',
             scrollTop: false,
             kicker: isKo ? 'STEP 3 · 읽기 화면 & 탐색' : 'STEP 3 · STUDY READER & TABS',
-            title: isKo ? '오늘 · 공과 · 기록 · 더보기 4개 탭' : '4 Simple Tabs & Calm Study Reader',
+            title: isKo ? '오늘 · 성경·공과 · 기록 · 더보기 4개 탭' : '4 Simple Tabs & Calm Study Reader',
             desc: isKo
               ? '하단 탭으로 <strong>성경 66권 공과</strong>와 <strong>성경 본문</strong>을 오가세요. 공과를 읽을 때는 상단 제목을 눌러 원하는 섹션으로 이동하고, <strong>홈 아이콘</strong>으로 바로 돌아올 수 있어요.'
               : 'Use the bottom tabs to move between <strong>Today, Study, Journal, and More</strong>. Inside any study, tap the passage title to jump sections or the <strong>Home icon</strong> to return.'
@@ -2834,7 +2834,7 @@
             kicker: isKo ? 'STEP 6 · 동기화 & 앱 설치' : 'STEP 6 · SYNC & INSTALL',
             title: isKo ? '클라우드 동기화 & 홈 화면 추가' : 'Cloud Sync & Home Screen Install',
             desc: isKo
-              ? '<strong>더보기</strong>에서 로그인 없이 <strong>클라우드 동기화 코드</strong> 하나로 휴대폰·태블릿·PC의 노트를 이어보고, <strong>앱 설치 가이드</strong>로 홈 화면에 바로 추가해 두세요.'
+              ? '<strong>더보기</strong>에서 로그인 없이 <strong>클라우드 노트 보관</strong> 코드 하나로 휴대폰·태블릿·PC의 노트를 이어보고, <strong>앱 설치 방법</strong>으로 홈 화면에 바로 추가해 두세요.'
               : 'Open <strong>More</strong> to link devices with one login-free <strong>Cloud Sync Code</strong> or add Bible Study For All to your Home Screen.'
           }
         ];

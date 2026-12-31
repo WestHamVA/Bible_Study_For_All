@@ -77,7 +77,7 @@
       moreExportMd: '내 노트 파일 저장 (텍스트)',
       syncLocal: '기기 저장 중',
       syncOn: '동기화됨',
-      moreNoti: '매일 Q.T. 알림',
+      moreNoti: '업데이트 알림',
       moreGroupApp: '앱 및 지원',
       moreTips: '앱 사용 가이드',
       moreUpdates: '업데이트 소식 (v0.2.9)',
@@ -153,9 +153,9 @@
       moreExportMd: 'Download My Notes (Text File)',
       syncLocal: 'Local only',
       syncOn: 'Synced',
-      moreNoti: 'Daily Notifications',
+      moreNoti: 'Update Notifications',
       moreGroupApp: 'App & Support',
-      moreTips: 'Tips Guide',
+      moreTips: 'App Guide',
       moreUpdates: "What's New (v0.2.9)",
       moreAbout: 'About & Sources',
       moreFeedback: 'Send Feedback',
@@ -1663,7 +1663,7 @@
         kicker: isKo ? '01 · 오늘의 Q.T. & 지난 Q.T.' : "01 · TODAY'S & PAST Q.T.",
         title: isKo ? '생명의 삶 · 매일성경 전환과 지난 말씀 보기' : 'Switch Plans & Revisit Past Q.T. Dates',
         desc: isKo
-          ? '오늘 화면에서 생명의 삶과 매일성경을 눌러 본문을 미리 보고, 준비되면 [오늘의 Q.T. 시작]을 누르세요. [지난 Q.T.] 버튼으로 이전 날짜 말씀과 묵상 기록도 언제든 다시 열 수 있습니다.'
+          ? '오늘 화면에서 생명의 삶과 매일성경을 눌러 본문을 미리 보고, 준비되면 [오늘의 Q.T. 시작하기]를 누르세요. [지난 Q.T. 보기]로 이전 날짜 말씀과 묵상 기록도 언제든 다시 열 수 있습니다.'
           : 'Preview Living Life or Daily Bible right on Today, tap Start Today\'s Q.T. when ready, or tap Past Q.T. to open any previous date.',
         cta: isKo ? '오늘 탭 보기' : 'Go to Today',
         action: () => { closeAppGuide(); setTab('today'); }
@@ -1672,7 +1672,7 @@
         kicker: isKo ? '02 · 4단계 가정예배' : '02 · 4-STEP FAMILY WORSHIP',
         title: isKo ? '여는 기도·찬송부터 주기도문까지 한 번에' : 'Guided Worship from Opening Prayer to Closing',
         desc: isKo
-          ? '오늘 화면의 [가정예배 시작]을 누르면 여는 기도 & 찬송 → 말씀 읽기 → 나눔 질문 → 주기도문까지 온 가족이 함께 보기 편한 집중 화면으로 진행됩니다.'
+          ? '오늘 화면의 [가정예배 시작하기]를 누르면 여는 기도 & 찬송 → 말씀 읽기 → 나눔 질문 → 주기도문까지 온 가족이 함께 보기 편한 집중 화면으로 진행됩니다.'
           : 'Tap Start Family Worship on Today for a calm 4-step flow: Opening Prayer & Hymn → Scripture → Discussion → Lord\'s Prayer.',
         cta: isKo ? '가정예배 열기' : 'Try Worship',
         action: () => { closeAppGuide(); openFamilyWorshipFromHome(); }
@@ -1708,7 +1708,7 @@
         kicker: isKo ? '06 · 클라우드 동기화 & 홈 화면 설치' : '06 · CLOUD SYNC & INSTALL APP',
         title: isKo ? '로그인 없는 기기 동기화 & 원터치 앱 실행' : 'Login-Free Device Sync & Home Screen App',
         desc: isKo
-          ? '더보기에서 클라우드 동기화 코드 하나로 휴대폰·태블릿·PC의 노트를 안전하게 이어볼 수 있습니다. 아이폰 Safari나 안드로이드 Chrome에서 홈 화면에 추가해 앱처럼 사용해 보세요.'
+          ? '더보기 → [클라우드 노트 보관]에서 동기화 코드 하나로 휴대폰·태블릿·PC의 노트를 안전하게 이어볼 수 있습니다. 아이폰 Safari나 안드로이드 Chrome에서 홈 화면에 추가해 앱처럼 사용해 보세요.'
           : 'Link devices with one encrypted Cloud Sync Code in More, and add the app to your Home Screen for full-screen access.',
         cta: isKo ? '동기화 열기' : 'Open Sync',
         action: () => { closeAppGuide(); document.getElementById('left-nav-cloud-sync')?.click(); }

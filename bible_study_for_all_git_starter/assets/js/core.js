@@ -91,7 +91,7 @@
         hideBtn: 'Hide Answers',
         peekBtn: 'Hold to Peek',
         noResults: 'No matching study guides found.',
-        bookmarksEmpty: 'No saved favorites yet. Tap ☆ Save while reading to add a study.',
+        bookmarksEmpty: 'No saved favorites yet. Tap ⋯ → ☆ Save at the top right while reading to add a study.',
         copied: 'Share link copied!',
         saved: 'Saved to bookmarks',
         removed: 'Removed from bookmarks'
@@ -112,7 +112,7 @@
         hideBtn: '해설 숨기기',
         peekBtn: '꾹 눌러 미리보기',
         noResults: '일치하는 성경 공부 가이드가 없습니다.',
-        bookmarksEmpty: '저장된 즐겨찾기가 없습니다. 말씀 읽기 화면 하단의 ☆ 저장을 눌러 추가하세요.',
+        bookmarksEmpty: '저장된 즐겨찾기가 없습니다. 공과 읽기 화면 오른쪽 위 ⋯ 메뉴에서 ☆ 저장을 눌러 추가하세요.',
         copied: '공유 링크가 복사되었습니다!',
         saved: '즐겨찾기에 저장되었습니다',
         removed: '즐겨찾기에서 제거되었습니다'
