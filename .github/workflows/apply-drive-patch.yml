@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: "bsfa-auto-patch-test"
@@ -117,10 +118,12 @@ jobs:
           node tests/ci/check_integrity.mjs
 
       - name: Commit & push to test if files changed
+        id: push_test
         if: steps.fetch_patch.outputs.patch_name != ''
         run: |
           if [ -z "$(git status --porcelain)" ]; then
             echo "Patch ${{ steps.fetch_patch.outputs.patch_name }} is already applied on test. Nothing to push."
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git config user.name "bsfa-auto-patch[bot]"
@@ -128,3 +131,28 @@ jobs:
           git add bible_study_for_all_git_starter/ scripts/ tests/ci/
           git commit -m "chore(auto-patch): apply ${{ steps.fetch_patch.outputs.patch_name }}"
           git push origin test
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Auto-create or update PR (test -> main)
+        if: steps.fetch_patch.outputs.patch_name != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VER=$(node -e "console.log(JSON.parse(require('fs').readFileSync('bible_study_for_all_git_starter/data/release.json','utf8')).version)")
+          TITLE="Release v${VER} — Bible Study For Me"
+          BODY="Automated staging patch \`${{ steps.fetch_patch.outputs.patch_name }}\` applied to \`test\`.\n\n- Staging preview: https://test.biblestudyfor.me\n- Production target: https://biblestudyfor.me\n- Verified \`bump_version.mjs --check\` & \`check_integrity.mjs\` before push.\n\nVerify on staging and click **Merge pull request** when ready."
+
+          git fetch origin main
+          AHEAD=$(git rev-list --count origin/main..origin/test)
+          if [ "$AHEAD" -eq 0 ]; then
+            echo "test is already even with main; skipping PR."
+            exit 0
+          fi
+
+          EXISTING=$(gh pr list --base main --head test --state open --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            gh pr edit "$EXISTING" --title "$TITLE" --body "$BODY"
+            echo "Updated open PR #${EXISTING} -> ${TITLE}"
+          else
+            gh pr create --base main --head test --title "$TITLE" --body "$BODY"
+          fi
