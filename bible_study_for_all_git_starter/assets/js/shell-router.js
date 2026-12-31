@@ -1,5 +1,5 @@
 /* =========================================================================
-   Bible Study For All — v0.1.5 Strangler-Shell Router
+   Bible Study For Me — v0.1.5 Strangler-Shell Router
    Manages 4-Tab Navigation (Today / Study / Journal / More), calm 3-card
    Today Home, Past Q.T. History, Slim Reader Topbar & TOC Sheet, mobile
    Back-button tab history, System Dark Mode auto-follow, and zero-conflict
@@ -77,15 +77,15 @@
       moreExportMd: '내 노트 파일 저장 (텍스트)',
       syncLocal: '기기 저장 중',
       syncOn: '동기화됨',
-      moreNoti: '매일 Q.T. 알림',
+      moreNoti: '업데이트 알림',
       moreGroupApp: '앱 및 지원',
       moreTips: '앱 사용 가이드',
-      moreUpdates: '업데이트 소식 (v0.2.8)',
+      moreUpdates: '업데이트 소식 (v0.3.0)',
       moreAbout: '앱 소개 및 주석 출처',
       moreFeedback: '피드백 보내기',
       moreInstall: '앱 설치 방법',
       morePrivacyTitle: '개인정보 보호 안내',
-      morePrivacyBody: '모두의 성경공부는 앱 개선을 위해 익명 집계 통계(기기·OS 종류, 국가·지역, 언어, 열람 페이지 수)만 수집합니다. IP 주소, 이름, 계정, 광고 추적기는 저장하지 않으며, 개인 묵상 노트는 내 기기에만 보관됩니다.',
+      morePrivacyBody: '나를 위한 성경공부는 앱 개선을 위해 익명 집계 통계(기기·OS 종류, 국가·지역, 언어, 열람 페이지 수)만 수집합니다. IP 주소, 이름, 계정, 광고 추적기는 저장하지 않으며, 개인 묵상 노트는 내 기기에만 보관됩니다.',
       qtHistoryBtn: '지난 Q.T. 보기 →',
       qtHistoryTitle: '지난 Q.T. 보기',
       qtHistoryDone: '완료 ✓',
@@ -153,15 +153,15 @@
       moreExportMd: 'Download My Notes (Text File)',
       syncLocal: 'Local only',
       syncOn: 'Synced',
-      moreNoti: 'Daily Notifications',
+      moreNoti: 'Update Notifications',
       moreGroupApp: 'App & Support',
-      moreTips: 'Tips Guide',
-      moreUpdates: "What's New (v0.2.8)",
+      moreTips: 'App Guide',
+      moreUpdates: "What's New (v0.3.0)",
       moreAbout: 'About & Sources',
       moreFeedback: 'Send Feedback',
       moreInstall: 'Install App Guide',
       morePrivacyTitle: 'Privacy Notice',
-      morePrivacyBody: 'Bible Study For All collects only anonymous aggregate usage counts (OS/device type, country/region, language, and pages viewed) to improve the app. No IP addresses, names, accounts, or ad trackers are stored, and personal study notes stay saved locally on your device.',
+      morePrivacyBody: 'Bible Study For Me collects only anonymous aggregate usage counts (OS/device type, country/region, language, and pages viewed) to improve the app. No IP addresses, names, accounts, or ad trackers are stored, and personal study notes stay saved locally on your device.',
       qtHistoryBtn: 'Past Q.T. History →',
       qtHistoryTitle: 'Q.T. History',
       qtHistoryDone: 'Done ✓',
@@ -367,7 +367,7 @@
   async function fetchFreshQtJson(fileName) {
     const prodOrigin = (typeof PROD_DATA_ORIGIN !== 'undefined' && PROD_DATA_ORIGIN)
       ? PROD_DATA_ORIGIN
-      : 'https://westhamva.github.io/Bible_Study_For_All';
+      : 'https://biblestudyfor.me';
     const todayKey = getTodayKey();
     const bases = ['.', prodOrigin];
     let best = null;
@@ -1385,7 +1385,7 @@
         : `📖 [${planLabel} · ${dateStr}]\n${passage}${theme ? '\n' + theme : ''}\n\nMeditate on today's Word together:`;
       if (navigator.share) {
         try {
-          await navigator.share({ title: `Bible Study For All — ${passage}`, text, url: shareUrl });
+          await navigator.share({ title: `Bible Study For Me — ${passage}`, text, url: shareUrl });
           return;
         } catch (err) {
           if (err && err.name === 'AbortError') return;
@@ -1653,7 +1653,7 @@
     if (!el || !body) return;
 
     const isKo = getLang() === 'km';
-    setText('bsfa-ag-badge', 'GUIDE · v0.2.8');
+    setText('bsfa-ag-badge', 'GUIDE · v0.3.0');
     setText('bsfa-ag-title', isKo ? '앱 사용 가이드' : 'App Guide');
     setText('bsfa-ag-sub', isKo ? '1분 만에 핵심 기능을 익히고 바로 사용해 보세요.' : 'Explore key features and jump straight in.');
     setText('bsfa-ag-done-btn', isKo ? '확인' : 'Got it');
@@ -1663,7 +1663,7 @@
         kicker: isKo ? '01 · 오늘의 Q.T. & 지난 Q.T.' : "01 · TODAY'S & PAST Q.T.",
         title: isKo ? '생명의 삶 · 매일성경 전환과 지난 말씀 보기' : 'Switch Plans & Revisit Past Q.T. Dates',
         desc: isKo
-          ? '오늘 화면에서 생명의 삶과 매일성경을 눌러 본문을 미리 보고, 준비되면 [오늘의 Q.T. 시작]을 누르세요. [지난 Q.T.] 버튼으로 이전 날짜 말씀과 묵상 기록도 언제든 다시 열 수 있습니다.'
+          ? '오늘 화면에서 생명의 삶과 매일성경을 눌러 본문을 미리 보고, 준비되면 [오늘의 Q.T. 시작하기]를 누르세요. [지난 Q.T. 보기]로 이전 날짜 말씀과 묵상 기록도 언제든 다시 열 수 있습니다.'
           : 'Preview Living Life or Daily Bible right on Today, tap Start Today\'s Q.T. when ready, or tap Past Q.T. to open any previous date.',
         cta: isKo ? '오늘 탭 보기' : 'Go to Today',
         action: () => { closeAppGuide(); setTab('today'); }
@@ -1672,7 +1672,7 @@
         kicker: isKo ? '02 · 4단계 가정예배' : '02 · 4-STEP FAMILY WORSHIP',
         title: isKo ? '여는 기도·찬송부터 주기도문까지 한 번에' : 'Guided Worship from Opening Prayer to Closing',
         desc: isKo
-          ? '오늘 화면의 [가정예배 시작]을 누르면 여는 기도 & 찬송 → 말씀 읽기 → 나눔 질문 → 주기도문까지 온 가족이 함께 보기 편한 집중 화면으로 진행됩니다.'
+          ? '오늘 화면의 [가정예배 시작하기]를 누르면 여는 기도 & 찬송 → 말씀 읽기 → 나눔 질문 → 주기도문까지 온 가족이 함께 보기 편한 집중 화면으로 진행됩니다.'
           : 'Tap Start Family Worship on Today for a calm 4-step flow: Opening Prayer & Hymn → Scripture → Discussion → Lord\'s Prayer.',
         cta: isKo ? '가정예배 열기' : 'Try Worship',
         action: () => { closeAppGuide(); openFamilyWorshipFromHome(); }
@@ -1708,7 +1708,7 @@
         kicker: isKo ? '06 · 클라우드 동기화 & 홈 화면 설치' : '06 · CLOUD SYNC & INSTALL APP',
         title: isKo ? '로그인 없는 기기 동기화 & 원터치 앱 실행' : 'Login-Free Device Sync & Home Screen App',
         desc: isKo
-          ? '더보기에서 클라우드 동기화 코드 하나로 휴대폰·태블릿·PC의 노트를 안전하게 이어볼 수 있습니다. 아이폰 Safari나 안드로이드 Chrome에서 홈 화면에 추가해 앱처럼 사용해 보세요.'
+          ? '더보기 → [클라우드 노트 보관]에서 동기화 코드 하나로 휴대폰·태블릿·PC의 노트를 안전하게 이어볼 수 있습니다. 아이폰 Safari나 안드로이드 Chrome에서 홈 화면에 추가해 앱처럼 사용해 보세요.'
           : 'Link devices with one encrypted Cloud Sync Code in More, and add the app to your Home Screen for full-screen access.',
         cta: isKo ? '동기화 열기' : 'Open Sync',
         action: () => { closeAppGuide(); document.getElementById('left-nav-cloud-sync')?.click(); }
@@ -1833,7 +1833,7 @@
     }
     const today = new Date().toISOString().slice(0, 10);
     const lines = [
-      '# Bible Study For All — My Notes',
+      '# Bible Study For Me — My Notes',
       '',
       `Exported: ${today} · Total: ${notes.length}`,
       ''
@@ -1985,7 +1985,7 @@
       shareBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         const headerLine = dt.textContent ? `${resolvedTitle} (${dt.textContent})` : resolvedTitle;
-        const payload = `${headerLine}\n\n${cleanBody}\n\n— Bible Study For All`;
+        const payload = `${headerLine}\n\n${cleanBody}\n\n— Bible Study For Me`;
         if (window.__bsfaQtShare && typeof window.__bsfaQtShare.shareTextWithFallback === 'function') {
           window.__bsfaQtShare.shareTextWithFallback(
             payload,
@@ -2111,7 +2111,7 @@
       badge.textContent = info.isKakao ? (isKo ? 'Android · 카카오톡' : 'Android · KakaoTalk') : 'Android';
       title.textContent = isKo ? '휴대폰에 앱으로 설치하세요' : 'Install the App on Android';
       desc.textContent = hasNative
-        ? (isKo ? '버튼 한 번으로 홈 화면에 앱이 바로 설치됩니다.' : 'Tap once to install Bible Study For All directly to your Home Screen.')
+        ? (isKo ? '버튼 한 번으로 홈 화면에 앱이 바로 설치됩니다.' : 'Tap once to install Bible Study For Me directly to your Home Screen.')
         : (isKo ? 'Chrome 또는 삼성 인터넷에서 홈 화면에 추가하면 앱처럼 편하게 볼 수 있습니다.' : 'Add to your Home Screen from Chrome or Samsung Internet for quick app access.');
       steps.classList.add('hidden');
       primary.textContent = hasNative

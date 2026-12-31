@@ -545,6 +545,137 @@
       on(document, 'touchcancel', resetPtr, { passive: true });
     })();
 
+    // v0.2.9: Native iOS-style Left-Edge Swipe-Right-to-Go-Back (critical for iPhone standalone PWAs without a Back button)
+    (function initEdgeSwipeBack() {
+      var pill = document.getElementById('bsfa-edge-back-pill');
+      if (!pill) {
+        pill = document.createElement('div');
+        pill.id = 'bsfa-edge-back-pill';
+        pill.setAttribute('aria-hidden', 'true');
+        pill.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>';
+        document.body.appendChild(pill);
+      }
+
+      var tracking = false;
+      var active = false;
+      var readyFired = false;
+      var startX = 0;
+      var startY = 0;
+      var startTime = 0;
+      var lastDx = 0;
+      var rafId = 0;
+
+      function canGoBack() {
+        if (document.documentElement.classList.contains('bsfa-kb-open')) return false;
+        var notesBd = document.getElementById('notes-drawer-backdrop');
+        if (notesBd && notesBd.classList.contains('notes-editing-mode')) return false;
+        var overlayOpen = document.querySelector(
+          '#bible-drawer-backdrop:not(.hidden), #notes-drawer-backdrop:not(.hidden), ' +
+          '#bsfa-qt-history-modal:not(.hidden), #bsfa-toc-sheet:not(.hidden), #bsfa-app-guide-modal:not(.hidden), ' +
+          '#bsfa-worship-modal:not(.hidden), #bsfa-global-search-modal:not(.hidden), #left-nav-drawer-backdrop:not(.hidden), ' +
+          '.v31-modal-backdrop:not(.hidden)'
+        );
+        if (overlayOpen) return true;
+        var reader = document.getElementById('view-reader');
+        if (reader && !reader.classList.contains('hidden')) return true;
+        var curTab = document.body.getAttribute('data-v1-tab') || 'today';
+        return curTab !== 'today';
+      }
+
+      function executeBack() {
+        if (typeof window.bsfaHaptic === 'function') window.bsfaHaptic('light');
+        if (typeof window.bsfaCloseTopActiveOverlay === 'function' && window.bsfaCloseTopActiveOverlay(false)) {
+          return true;
+        }
+        var reader = document.getElementById('view-reader');
+        if (reader && !reader.classList.contains('hidden')) {
+          var backBtn = document.getElementById('bsfa-rt-back-btn') || document.getElementById('btn-back-library');
+          if (backBtn) { backBtn.click(); return true; }
+          if (typeof window.bsfaExitReaderToHome === 'function') { window.bsfaExitReaderToHome(); return true; }
+        }
+        var curTab = document.body.getAttribute('data-v1-tab') || 'today';
+        if (curTab !== 'today') {
+          var todayBtn = document.getElementById('bsfa-v1-tab-today');
+          if (todayBtn) { todayBtn.click(); return true; }
+        }
+        return false;
+      }
+
+      function paintPill() {
+        rafId = 0;
+        var progress = Math.min(1, Math.max(0, lastDx / 72));
+        var tx = Math.min(72, Math.round(lastDx * 0.78));
+        var scale = (0.82 + 0.18 * progress).toFixed(3);
+        pill.style.opacity = String(Math.min(1, progress * 1.15).toFixed(3));
+        pill.style.transform = 'translate3d(' + tx + 'px, 0, 0) scale(' + scale + ')';
+        var isReady = lastDx >= 72;
+        pill.classList.toggle('is-ready', isReady);
+        if (isReady && !readyFired) {
+          readyFired = true;
+          if (typeof window.bsfaHaptic === 'function') window.bsfaHaptic('light');
+        }
+      }
+
+      function resetPill() {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+        pill.classList.remove('is-tracking', 'is-ready');
+        pill.style.opacity = '0';
+        pill.style.transform = 'translate3d(0, 0, 0) scale(0.8)';
+      }
+
+      on(document, 'touchstart', function (e) {
+        if (window.innerWidth > 640) return;
+        if (!e.touches || e.touches.length !== 1) return;
+        var x = e.touches[0].clientX;
+        if (x > 28) return; // Strictly left-edge 28px zone
+        var t = e.target;
+        if (t && t.closest && t.closest('input, textarea, select')) return;
+        if (!canGoBack()) return;
+        tracking = true;
+        active = false;
+        readyFired = false;
+        startX = x;
+        startY = e.touches[0].clientY;
+        startTime = Date.now();
+        lastDx = 0;
+      }, { passive: true });
+
+      on(document, 'touchmove', function (e) {
+        if (!tracking || !e.touches || e.touches.length !== 1) return;
+        var dx = e.touches[0].clientX - startX;
+        var dy = e.touches[0].clientY - startY;
+        if (!active) {
+          if (dx < 0) { tracking = false; return; }
+          if (Math.abs(dy) > Math.abs(dx) * 0.75 && Math.abs(dy) > 8) { tracking = false; return; }
+          if (dx < 10) return;
+          active = true;
+          pill.classList.add('is-tracking');
+        }
+        if (active) {
+          if (e.cancelable) e.preventDefault();
+          lastDx = Math.max(0, dx);
+          if (!rafId) rafId = requestAnimationFrame(paintPill);
+        }
+      }, { passive: false });
+
+      function endEdgeSwipe() {
+        if (!tracking) return;
+        var wasActive = active;
+        var dx = lastDx;
+        var dt = Math.max(1, Date.now() - startTime);
+        tracking = false;
+        active = false;
+        lastDx = 0;
+        if (!wasActive) return;
+        var shouldBack = dx >= 72 || ((dx / dt) >= 0.45 && dx >= 40);
+        resetPill();
+        if (shouldBack) executeBack();
+      }
+
+      on(document, 'touchend', endEdgeSwipe, { passive: true });
+      on(document, 'touchcancel', endEdgeSwipe, { passive: true });
+    })();
+
     // Initial paint sync
     scheduleScrollUpdate();
     scheduleSegmentedSync();

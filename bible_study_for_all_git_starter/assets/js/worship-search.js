@@ -1430,7 +1430,7 @@
           : `🏠 [Family Worship] ${passageTitle}${firstQ ? '\n💬 Question: ' + firstQ : ''}\n\nWorship together with our family:`;
         if (navigator.share) {
           try {
-            await navigator.share({ title: `Bible Study For All — ${passageTitle}`, text, url: shareUrl });
+            await navigator.share({ title: `Bible Study For Me — ${passageTitle}`, text, url: shareUrl });
             return;
           } catch (err) {
             if (err && err.name === 'AbortError') return;
@@ -1489,8 +1489,8 @@
       if (typeof window.MediaMetadata === 'function') {
         ms.metadata = new window.MediaMetadata({
           title: String(title),
-          artist: isKo ? '모두의 성경공부 · 가정 예배' : 'Bible Study For All · Family Worship',
-          album: 'Bible Study For All'
+          artist: isKo ? '나를 위한 성경공부 · 가정 예배' : 'Bible Study For Me · Family Worship',
+          album: 'Bible Study For Me'
         });
       }
       try { ms.playbackState = 'playing'; } catch (_) {}

@@ -91,7 +91,7 @@
         hideBtn: 'Hide Answers',
         peekBtn: 'Hold to Peek',
         noResults: 'No matching study guides found.',
-        bookmarksEmpty: 'No saved favorites yet. Tap ☆ Save while reading to add a study.',
+        bookmarksEmpty: 'No saved favorites yet. Tap ⋯ → ☆ Save at the top right while reading to add a study.',
         copied: 'Share link copied!',
         saved: 'Saved to bookmarks',
         removed: 'Removed from bookmarks'
@@ -112,7 +112,7 @@
         hideBtn: '해설 숨기기',
         peekBtn: '꾹 눌러 미리보기',
         noResults: '일치하는 성경 공부 가이드가 없습니다.',
-        bookmarksEmpty: '저장된 즐겨찾기가 없습니다. 말씀 읽기 화면 하단의 ☆ 저장을 눌러 추가하세요.',
+        bookmarksEmpty: '저장된 즐겨찾기가 없습니다. 공과 읽기 화면 오른쪽 위 ⋯ 메뉴에서 ☆ 저장을 눌러 추가하세요.',
         copied: '공유 링크가 복사되었습니다!',
         saved: '즐겨찾기에 저장되었습니다',
         removed: '즐겨찾기에서 제거되었습니다'
@@ -286,7 +286,7 @@
       return [];
     }
 
-    const PROD_DATA_ORIGIN = 'https://westhamva.github.io/Bible_Study_For_All';
+    const PROD_DATA_ORIGIN = 'https://biblestudyfor.me';
     const IS_STAGING_DATA_HOST = /(?:workers\.dev|pages\.dev|localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
     let ACTIVE_DATA_BASE = '.';
 
@@ -1429,9 +1429,6 @@
       }
       bodyEl.style.opacity = '';
       wireLeaderControls();
-      if (state.qtSession && typeof window.bsfaRenderInlineQtPassageCard === 'function') {
-        try { window.bsfaRenderInlineQtPassageCard(bodyEl); } catch (_) {}
-      }
       if (typeof syncQtCompleteBox === 'function') syncQtCompleteBox(study);
       if (typeof injectPerQuestionBibleButtons === 'function') injectPerQuestionBibleButtons(study);
       if (typeof buildReaderSectionTabs === 'function') buildReaderSectionTabs();
@@ -2075,8 +2072,21 @@
         if (window._bsfaIgnorePopstateCount > 0) window._bsfaIgnorePopstateCount -= 1;
       }
     };
+    // v0.2.9: Lightweight native haptic helper (Android vibrate; safe no-op on iOS/reduced-motion)
+    window.bsfaHaptic = function bsfaHaptic(kind) {
+      try {
+        if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (kind === 'success') navigator.vibrate([12, 28, 12]);
+        else navigator.vibrate(10);
+      } catch (_) {}
+    };
+
     window.bsfaCloseTopActiveOverlay = function bsfaCloseTopActiveOverlay(fromPopstate) {
       const checks = [
+        ['bsfa-app-guide-modal', () => document.getElementById('bsfa-ag-close')?.click()],
+        ['bsfa-qt-history-modal', () => document.getElementById('bsfa-qt-hist-close')?.click()],
+        ['bsfa-toc-sheet', () => document.getElementById('bsfa-toc-close')?.click()],
         ['qt-blessing-modal', () => window.closeQtBlessingModal && window.closeQtBlessingModal(fromPopstate)],
         ['bsfa-global-search-modal', () => window.closeGlobalSearch && window.closeGlobalSearch(fromPopstate)],
         ['progress-modal', () => window.closeProgressModal ? window.closeProgressModal(fromPopstate) : document.getElementById('progress-modal')?.classList.add('hidden')],
@@ -2259,7 +2269,7 @@
     window.bsfaCopyTextSafely = copyTextSafely;
     document.getElementById('dock-share').onclick = async () => {
       const url = window.location.href;
-      const shareTitle = state.currentStudy?.label || 'Bible Study For All';
+      const shareTitle = state.currentStudy?.label || 'Bible Study For Me';
       if (navigator.share) {
         try {
           await navigator.share({ title: shareTitle, url });

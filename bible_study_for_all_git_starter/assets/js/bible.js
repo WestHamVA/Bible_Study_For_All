@@ -431,7 +431,7 @@
       if (!bibleBookCache.has(cacheKey)) {
         const prodMirrorBase = (typeof PROD_DATA_BASE === 'string' && PROD_DATA_BASE)
           ? PROD_DATA_BASE.replace(/\/+$/, '')
-          : 'https://westhamva.github.io/Bible_Study_For_All';
+          : 'https://biblestudyfor.me';
         const urls = [
           `./data/bible/${langCode}/${order}.json`,
           `${prodMirrorBase}/data/bible/${langCode}/${order}.json`,
@@ -1089,7 +1089,11 @@
       function syncSheetBodyLock() {
         const shouldLock = SHEET_BACKDROP_IDS.some((id) => {
           const el = document.getElementById(id);
-          if (!el || el.classList.contains('hidden')) return false;
+          if (!el) return false;
+          if (el.classList.contains('hidden')) {
+            el.querySelector('.bsfa-no-enter-anim')?.classList.remove('bsfa-no-enter-anim');
+            return false;
+          }
           // In half-sheet split mode, let user scroll the Q.T. page behind the drawer
           if (id === 'bible-drawer-backdrop' && el.classList.contains('is-half-sheet')) return false;
           return true;
@@ -1135,11 +1139,17 @@
           }
         }
 
-        function resetSheetStyles() {
+        function resetSheetStyles(isClosing) {
           cancelRaf();
           if (snapTimer) { clearTimeout(snapTimer); snapTimer = 0; }
           dismissing = false;
           sheet.classList.remove('is-dragging', 'is-snapping');
+          if (isClosing) {
+            sheet.classList.remove('bsfa-no-enter-anim');
+          } else {
+            // Keep entrance animation suppressed while sheet stays open so CSS never replays bsfaDrawerBottomIn
+            sheet.classList.add('bsfa-no-enter-anim');
+          }
           backdropEl.classList.remove('is-dragging-backdrop');
           sheet.style.transform = '';
           backdropEl.style.backgroundColor = '';
@@ -1248,6 +1258,7 @@
 
           if (shouldDismiss) {
             dismissing = true;
+            if (typeof window.bsfaHaptic === 'function') window.bsfaHaptic('light');
             sheet.style.transform = 'translate3d(0, 100%, 0)';
             if (!backdropEl.classList.contains('is-half-sheet')) {
               backdropEl.style.backgroundColor = 'rgba(18, 16, 14, 0)';
@@ -1257,13 +1268,14 @@
               // Skip motion.js .bsfa-exiting so the already-offscreen sheet NEVER teleports back to y=0
               backdropEl.dataset.skipExitAnim = '1';
               if (typeof closeFn === 'function') closeFn(false);
-              resetSheetStyles();
+              resetSheetStyles(true);
               syncSheetBodyLock();
             }, 190);
           } else {
+            sheet.classList.add('bsfa-no-enter-anim');
             sheet.style.transform = 'translate3d(0, 0, 0)';
             backdropEl.style.backgroundColor = '';
-            snapTimer = setTimeout(resetSheetStyles, 290);
+            snapTimer = setTimeout(() => resetSheetStyles(false), 210);
           }
         }
 
@@ -1443,7 +1455,7 @@
 
       const isKo = state.lang === 'km';
       const testPrefix = (IS_STAGING && FORCE_TEST_RELEASE) ? '[TEST] ' : '';
-      const title = testPrefix + (isKo ? 'Bible Study For All 새 업데이트' : 'Bible Study For All — New Update');
+      const title = testPrefix + (isKo ? 'Bible Study For Me 새 업데이트' : 'Bible Study For Me — New Update');
       const det = (typeof window._extractReleaseDetails === 'function')
         ? window._extractReleaseDetails(releaseData, isKo)
         : { summary: '', items: [] };
@@ -1597,148 +1609,3 @@
       bd.classList.toggle('is-half-sheet');
       syncHalfSheetBtnLabel();
     });
-
-    window.bsfaRenderInlineQtPassageCard = function bsfaRenderInlineQtPassageCard(bodyEl) {
-      if (!bodyEl || !state.qtSession) return;
-      const existing = bodyEl.querySelector('#qt-inline-passage-card');
-      if (existing) existing.remove();
-
-      const sess = state.qtSession;
-      const isKo = state.lang === 'km';
-      const ranges = [];
-      if (Array.isArray(sess.ranges) && sess.ranges.length) {
-        sess.ranges.forEach((r) => {
-          const bOrd = Number(r.bookOrder || r.book || 0);
-          const ch = Number(r.chapter || r.c1 || 0);
-          const vStart = Number(r.startVerse || r.v1 || 1);
-          const vEnd = Number(r.endVerse || r.v2 || vStart);
-          if (bOrd > 0 && ch > 0) ranges.push({ bookOrder: bOrd, chapter: ch, startV: vStart, endV: vEnd });
-        });
-      }
-      if (!ranges.length && state.currentStudy && typeof parseVerseTuple === 'function') {
-        const tup = parseVerseTuple(state.currentStudy);
-        const bOrd = Number(state.currentStudy.bookOrder || tup[0] || 0);
-        const ch = Number(tup[1] || state.currentStudy.chapter || 0);
-        const v1 = Number(tup[2] || 1);
-        const v2 = Number(tup[3] || v1);
-        if (bOrd > 0 && ch > 0) ranges.push({ bookOrder: bOrd, chapter: ch, startV: v1, endV: v2 });
-      }
-      if (!ranges.length) return;
-
-      const card = document.createElement('section');
-      card.className = 'worship-card qt-inline-passage-card is-collapsed';
-      card.id = 'qt-inline-passage-card';
-
-      const refTxt = sess.refLabel || (state.currentStudy ? state.currentStudy.label : '');
-      const showLbl = isKo ? '본문 펼치기 ▾' : 'Show Passage ▾';
-      const hideLbl = isKo ? '본문 접기 ▴' : 'Hide Passage ▴';
-
-      const toggleBtn = document.createElement('button');
-      toggleBtn.type = 'button';
-      toggleBtn.id = 'btn-qt-inline-passage-toggle';
-      toggleBtn.className = 'qt-inline-passage-toggle';
-      toggleBtn.setAttribute('aria-expanded', 'false');
-      toggleBtn.innerHTML = `<span class="qt-ip-title"><span>📖</span><span>${escapeHtml(isKo ? '오늘의 성경 본문' : "Today's Passage")}</span>${refTxt ? `<span class="qt-ip-ref">${escapeHtml(refTxt)}</span>` : ''}</span><span class="prayer-toggle-pill" id="lbl-qt-ip-pill">${escapeHtml(showLbl)}</span>`;
-
-      const bodyWrap = document.createElement('div');
-      bodyWrap.className = 'qt-inline-passage-body hidden';
-      bodyWrap.id = 'qt-inline-passage-body';
-
-      let inlineView = isKo ? 'km' : 'em';
-      let loadedOnce = false;
-
-      const controls = document.createElement('div');
-      controls.className = 'qt-ip-controls';
-      controls.innerHTML = `
-        <div class="seg-control" role="group" aria-label="Inline passage translation">
-          <button type="button" class="seg-btn ${inlineView === 'km' ? 'active' : ''}" data-qt-ip-view="km">개역개정</button>
-          <button type="button" class="seg-btn ${inlineView === 'em' ? 'active' : ''}" data-qt-ip-view="em">ESV</button>
-          <button type="button" class="seg-btn ${inlineView === 'parallel' ? 'active' : ''}" data-qt-ip-view="parallel">한/영</button>
-        </div>
-        <button type="button" class="bible-ext-chip" id="btn-qt-ip-open-drawer">${isKo ? '전체 성경 ↗' : 'Full Bible ↗'}</button>
-      `;
-
-      const versesBox = document.createElement('div');
-      versesBox.className = 'qt-ip-verses';
-      versesBox.id = 'qt-inline-passage-verses';
-
-      bodyWrap.appendChild(controls);
-      bodyWrap.appendChild(versesBox);
-      card.appendChild(toggleBtn);
-      card.appendChild(bodyWrap);
-
-      async function loadAndRenderInlineVerses() {
-        versesBox.innerHTML = `<div class="qt-ip-loading">${isKo ? '말씀을 불러오는 중...' : 'Loading passage...'}</div>`;
-        try {
-          const chunks = [];
-          for (const rg of ranges) {
-            const kmData = (inlineView === 'km' || inlineView === 'parallel')
-              ? await fetchBibleChapter('km', rg.bookOrder, rg.chapter).catch(() => null)
-              : null;
-            const emData = (inlineView === 'em' || inlineView === 'parallel')
-              ? await fetchBibleChapter('em', rg.bookOrder, rg.chapter).catch(() => null)
-              : null;
-            const kmList = (kmData && Array.isArray(kmData.verses)) ? kmData.verses : [];
-            const emList = (emData && Array.isArray(emData.verses)) ? emData.verses : [];
-            const kmMap = new Map(kmList.map(v => [Number(v.v), v.text || '']));
-            const emMap = new Map(emList.map(v => [Number(v.v), v.text || '']));
-            const allNums = [...new Set([...kmMap.keys(), ...emMap.keys()])]
-              .filter(n => n >= rg.startV && (rg.endV <= 0 || n <= rg.endV))
-              .sort((a, b) => a - b);
-            const useNums = allNums.length ? allNums : [...new Set([...kmMap.keys(), ...emMap.keys()])].sort((a, b) => a - b).slice(0, 20);
-            useNums.forEach((vNum) => {
-              const kTxt = kmMap.get(vNum) || '';
-              const eTxt = emMap.get(vNum) || '';
-              if (inlineView === 'parallel') {
-                chunks.push(`<p class="qt-ip-v"><sup class="qt-ip-vnum">${vNum}</sup>${escapeHtml(kTxt)}${eTxt ? `<span class="qt-ip-v-en">${escapeHtml(eTxt)}</span>` : ''}</p>`);
-              } else if (inlineView === 'km') {
-                if (kTxt) chunks.push(`<p class="qt-ip-v"><sup class="qt-ip-vnum">${vNum}</sup>${escapeHtml(kTxt)}</p>`);
-              } else {
-                if (eTxt) chunks.push(`<p class="qt-ip-v"><sup class="qt-ip-vnum">${vNum}</sup>${escapeHtml(eTxt)}</p>`);
-              }
-            });
-          }
-          if (!chunks.length) {
-            versesBox.innerHTML = `<div class="qt-ip-loading">${isKo ? '본문을 불러오지 못했습니다. 위 "전체 성경 ↗"을 눌러주세요.' : 'Could not load verses inline. Tap "Full Bible ↗" above.'}</div>`;
-            return;
-          }
-          const copyLine = (inlineView === 'km' || inlineView === 'parallel')
-            ? `<div class="qt-ip-attr">성경전서 개역개정판 · (재)대한성서공회 허락 사용</div>`
-            : `<div class="qt-ip-attr">Scripture quotations are from the ESV® Bible (Crossway).</div>`;
-          versesBox.innerHTML = chunks.join('') + copyLine;
-        } catch (_) {
-          versesBox.innerHTML = `<div class="qt-ip-loading">${isKo ? '본문을 불러오는 중 오류가 발생했습니다.' : 'Error loading passage.'}</div>`;
-        }
-      }
-
-      controls.querySelectorAll('[data-qt-ip-view]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          inlineView = btn.getAttribute('data-qt-ip-view') || 'km';
-          controls.querySelectorAll('[data-qt-ip-view]').forEach((b) => b.classList.toggle('active', b === btn));
-          loadAndRenderInlineVerses();
-        });
-      });
-
-      controls.querySelector('#btn-qt-ip-open-drawer')?.addEventListener('click', () => {
-        const first = ranges[0];
-        if (first && typeof openBibleDrawer === 'function') {
-          openBibleDrawer(first.bookOrder, first.chapter, first.startV, first.endV);
-        }
-      });
-
-      toggleBtn.addEventListener('click', () => {
-        const isOpen = !bodyWrap.classList.contains('hidden');
-        bodyWrap.classList.toggle('hidden', isOpen);
-        card.classList.toggle('is-collapsed', isOpen);
-        toggleBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
-        const pill = toggleBtn.querySelector('#lbl-qt-ip-pill');
-        if (pill) pill.textContent = isOpen ? showLbl : hideLbl;
-        if (!isOpen && !loadedOnce) {
-          loadedOnce = true;
-          loadAndRenderInlineVerses();
-        }
-      });
-
-      bodyEl.insertBefore(card, bodyEl.firstChild);
-    };
-

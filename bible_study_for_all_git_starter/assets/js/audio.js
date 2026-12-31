@@ -631,7 +631,7 @@
       multiBtn.id = 'btn-bible-multi-select';
       multiBtn.className = 'bible-copy-mode-btn';
       multiBtn.title = isKoInit ? '여러 절을 선택해 복사' : 'Select multiple verses to copy';
-      multiBtn.textContent = isKoInit ? '📋 여러절 복사' : '📋 Select Verses';
+      multiBtn.textContent = isKoInit ? '📋 여러절 복사' : '📋 Copy Range';
       const syncEl = document.getElementById('lbl-bible-sync');
       if (syncEl) {
         drawerFoot.insertBefore(multiBtn, syncEl);
@@ -771,8 +771,8 @@
     if (lbl) {
       if (count === 0) {
         lbl.textContent = isKo
-          ? '시작 절과 끝 절을 누르거나 드래그하세요'
-          : 'Tap start & end verses or drag across verses';
+          ? '시작 절과 끝 절을 차례로 눌러주세요'
+          : 'Tap the start verse, then the end verse';
       } else {
         const refHeader = getCurrentBibleRefHeader([...verseSelection.selectedVerses]);
         lbl.textContent = isKo ? `${refHeader} (${count}절 선택)` : `${refHeader} (${count} selected)`;
@@ -1089,8 +1089,8 @@
 
     if (hintEl) {
       hintEl.textContent = isKo
-        ? '구절 탭: 1절 복사 · 드래그 또는 여러절 복사'
-        : 'Tap verse to copy · Drag or Copy Range';
+        ? '구절 탭: 1절 복사 · 여러 절은 [여러절 복사]'
+        : 'Tap verse to copy · Use Copy Range for multiple';
     }
 
     if (playBtn) {
@@ -1715,14 +1715,14 @@
     const copyNote = (view !== 'km' && enTag === 'ESV')
       ? 'Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway.'
       : (isKo
-          ? (kmTag === '개역개정' ? '성경전서 개역개정 · 저작권 © (재)대한성서공회 (사용 허락)' : '대한성서공회 개역한글 · Bible Study For All 가정예배')
-          : 'Bible Study For All · Family Worship');
+          ? (kmTag === '개역개정' ? '성경전서 개역개정 · 저작권 © (재)대한성서공회 (사용 허락)' : '대한성서공회 개역한글 · Bible Study For Me 가정예배')
+          : 'Bible Study For Me · Family Worship');
     ctx.fillStyle = '#5C635E';
     ctx.font = '500 22px "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, sans-serif';
     ctx.fillText(copyNote, 108, H - 122, W - 216);
     ctx.fillStyle = '#2E6F56';
     ctx.font = '700 24px "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, sans-serif';
-    ctx.fillText('Bible Study For All', 108, H - 84);
+    ctx.fillText('Bible Study For Me', 108, H - 84);
 
     canvas.toBlob(async (blob) => {
       if (!blob) return;

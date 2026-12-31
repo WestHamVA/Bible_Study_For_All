@@ -30,7 +30,7 @@
         sentOk: 'Thank you! Your feedback has been sent.',
         sentErr: 'Could not send feedback right now. Please try again.',
         iosTitle: 'Add to Home Screen',
-        iosIntro: 'Open Bible Study For All full-screen like a native app from your iPhone or iPad Home Screen.',
+        iosIntro: 'Open Bible Study For Me full-screen like a native app from your iPhone or iPad Home Screen.',
         iosStep1: 'Tap the <strong>Share</strong> icon (square with upward arrow ↑) in Safari\'s toolbar.',
         iosStep2: 'Scroll down and tap <strong>"Add to Home Screen"</strong>, then tap <strong>Add</strong>.'
       },
@@ -140,13 +140,13 @@
           } else {
             s0.innerHTML = isKo
               ? '<strong>바탕화면에 이미 아이콘이 있는지</strong> 먼저 확인해 보세요!'
-              : '<strong>First, check</strong> if the <em>Bible Study For All</em> icon is already on your screen.';
+              : '<strong>First, check</strong> if the <em>Bible Study For Me</em> icon is already on your screen.';
             s1.innerHTML = isKo
               ? '브라우저 주소창 오른쪽의 <strong>앱 설치 아이콘</strong> 또는 <strong>메뉴(⋮)</strong>를 눌러주세요.'
               : 'Tap the <strong>Install icon</strong> in your browser address bar, or open the browser <strong>Menu (⋮)</strong>.';
             s2.innerHTML = isKo
-              ? '<strong>"Bible Study For All 설치"</strong> (또는 Safari에서는 <strong>"Dock에 추가"</strong>)를 선택하세요.'
-              : 'Select <strong>"Install Bible Study For All"</strong> (or <strong>"Add to Dock"</strong> in Mac Safari).';
+              ? '<strong>"Bible Study For Me 설치"</strong> (또는 Safari에서는 <strong>"Dock에 추가"</strong>)를 선택하세요.'
+              : 'Select <strong>"Install Bible Study For Me"</strong> (or <strong>"Add to Dock"</strong> in Mac Safari).';
             s3.innerHTML = isKo
               ? '<strong>설치 / 추가</strong>를 누르면 언제든 한 번에 열 수 있습니다!'
               : 'Tap <strong>Install / Add</strong> and you are all set!';
@@ -283,7 +283,7 @@
         const study = state.currentStudy;
         const formData = new FormData();
         if (REPORT_ACCESS_KEY) formData.append('access_key', REPORT_ACCESS_KEY);
-        formData.append('from_name', 'Bible Study For All');
+        formData.append('from_name', 'Bible Study For Me');
         formData.append('subject', `[BSFA ${selectedReportCat.toUpperCase()}] ${study ? study.label : 'General Feedback'}`);
         formData.append('category', selectedReportCat);
         formData.append('passage', study ? study.label : 'Library Home');
@@ -420,7 +420,7 @@
           window.__bsfaLatestRelease = data;
           if (data && data.version) {
             const vt = document.getElementById('app-ver-tag'); if (vt) vt.textContent = 'v' + data.version;
-            const lv = document.getElementById('left-nav-ver-btn'); if (lv) lv.textContent = 'Bible Study For All · v' + data.version;
+            const lv = document.getElementById('left-nav-ver-btn'); if (lv) lv.textContent = 'Bible Study For Me · v' + data.version;
           }
           // Suppress staging auto-reload / update popups while keeping What's New metadata fresh
           if (SUPPRESS_STAGING_ALERTS) return;

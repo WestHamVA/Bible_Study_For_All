@@ -270,7 +270,7 @@ def fetch_page(url: str, retries: int = 3) -> str:
     headers = {
         "User-Agent": (
             "Mozilla/5.0 (compatible; BibleStudyForAllBot/8.0; "
-            "+https://westhamva.github.io/Bible_Study_For_All/)"
+            "+https://biblestudyfor.me/)"
         ),
         "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.5",
     }

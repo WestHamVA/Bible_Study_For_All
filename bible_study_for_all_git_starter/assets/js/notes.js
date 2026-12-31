@@ -1124,7 +1124,7 @@
       ta.style.minHeight = '195px';
       ta.maxLength = NOTE_MAX_CHARS;
       ta.value = note.text || '';
-      ta.placeholder = isKo ? '여기에 묵상이나 메모를 작성하고 저장 버튼을 눌러주세요...' : 'Write your reflection or study note here, then tap Save...';
+      ta.placeholder = isKo ? '여기에 묵상이나 메모를 자유롭게 적어보세요 (자동 저장됨)...' : 'Write your reflection or study note here (auto-saved)...';
 
       ta.addEventListener('focus', () => {
         document.body.classList.add('bsfa-note-ta-focused');
@@ -1350,7 +1350,7 @@
       if (title) lines.push(`📖 ${title}`);
       if (passageSummary) lines.push('', `💡 ${passageSummary}`);
       if (txt) lines.push('', isKo ? '📝 나의 노트' : '📝 My Note', txt);
-      lines.push('', '— Bible Study For All');
+      lines.push('', '— Bible Study For Me');
       return lines.join('\n').trim();
     }
 
@@ -1822,7 +1822,7 @@
 
     function buildExportNotesText() {
       const v2 = loadNotesV2();
-      const lines = ['=== Bible Study For All — Study Notes ===', ''];
+      const lines = ['=== Bible Study For Me — Study Notes ===', ''];
       const generals = v2.notes.filter(n => n.type === 'general' && (n.text || '').trim());
       if (generals.length) {
         lines.push('=== General Notes ===', '');

@@ -162,7 +162,7 @@ const MOCK_MAEIL_BIBLE = {
   entries: MOCK_LIVING_LIFE.entries
 };
 
-const MOCK_RELEASE = { version: "0.2.8", userFacing: false };
+const MOCK_RELEASE = { version: "0.3.0", userFacing: false };
 
 const MOCK_BIBLE_KM = {
   bookOrder: 1,
@@ -371,17 +371,9 @@ async function runMobileInteractiveJourneys(page) {
   assert(!j1.qTexts.some(t => t.includes("12절")), "J1: Out-of-range v.12 question leaked into unified Q.T.");
   assert(j1.tItems === 2, `J1: Expected 2 Critical Thinking Q1 items (1 per study), got ${j1.tItems}`);
 
-  // v0.2.6 Regression Guard: Collapsible inline Q.T. passage card present & expandable
-  const hasInlineQtCard = await page.isVisible("#btn-qt-inline-passage-toggle");
-  assert(hasInlineQtCard, "v0.2.6 J1: Missing collapsible inline Q.T. passage card (#btn-qt-inline-passage-toggle)");
-  if (hasInlineQtCard) {
-    await page.click("#btn-qt-inline-passage-toggle");
-    await page.waitForTimeout(250);
-    const ipExpanded = await page.evaluate(() => !document.getElementById("qt-inline-passage-body")?.classList.contains("hidden"));
-    assert(ipExpanded, "v0.2.6 J1: Clicking #btn-qt-inline-passage-toggle did not expand inline passage");
-    await page.click("#btn-qt-inline-passage-toggle");
-    await page.waitForTimeout(100);
-  }
+  // v0.2.9 Regression Guard: Redundant inline Q.T. passage card removed (users tap Bible button directly)
+  const hasInlineQtCard = await page.evaluate(() => Boolean(document.getElementById("qt-inline-passage-card")));
+  assert(!hasInlineQtCard, "v0.2.9 J1: Inline Q.T. passage card should not be rendered");
 
   // Expand Prayer and switch to Option 2
   await page.click("#btn-opening-prayer-toggle");
@@ -817,6 +809,23 @@ async function runMobileInteractiveJourneys(page) {
   await page.click("#btn-close-report");
   await page.waitForTimeout(150);
 
+  // v0.2.9 QC Gate: iOS Left-Edge Swipe-Back pill, bsfaHaptic, and unified overlay back-stack
+  const v029Check = await page.evaluate(async () => {
+    const hasPill = Boolean(document.getElementById("bsfa-edge-back-pill"));
+    const hasHaptic = typeof window.bsfaHaptic === "function";
+    const qtHist = document.getElementById("bsfa-qt-history-modal");
+    let overlayClosed = false;
+    if (qtHist && typeof window.bsfaCloseTopActiveOverlay === "function") {
+      qtHist.classList.remove("hidden");
+      window.bsfaCloseTopActiveOverlay(false);
+      overlayClosed = qtHist.classList.contains("hidden");
+    }
+    return { hasPill, hasHaptic, overlayClosed };
+  });
+  assert(v029Check.hasPill, "v0.2.9: Missing #bsfa-edge-back-pill for iOS left-edge swipe-back");
+  assert(v029Check.hasHaptic, "v0.2.9: Missing window.bsfaHaptic helper");
+  assert(v029Check.overlayClosed, "v0.2.9: bsfaCloseTopActiveOverlay did not close #bsfa-qt-history-modal");
+
   return failures;
 }
 
@@ -859,7 +868,7 @@ try {
       return route.fulfill({ status: 204, body: "" });
     });
 
-    await page.route("https://westhamva.github.io/Bible_Study_For_All/data/**", (route) => {
+    await page.route("https://biblestudyfor.me/data/**", (route) => {
       const reqUrl = route.request().url();
       let payload = MOCK_MANIFEST_ALL;
       if (reqUrl.includes("living_life.json")) payload = MOCK_LIVING_LIFE;
