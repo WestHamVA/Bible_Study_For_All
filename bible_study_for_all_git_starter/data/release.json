@@ -1,31 +1,31 @@
 {
-  "version": "0.3.1",
+  "version": "0.3.3",
   "userFacing": false,
-  "updatedAt": "2026-12-31T16:40:00Z",
+  "updatedAt": "2026-12-31T20:15:00Z",
   "date": "2026-12-31",
   "releasedAt": "2026-12-31",
-  "titleKo": "v0.3.1 — 카카오톡 링크 미리보기 & 메타데이터 정비",
-  "titleEn": "v0.3.1 — Social Link Previews & Release Metadata Parity",
+  "titleKo": "v0.3.3 — iOS 탭 스와이프 뒤로가기 수정 및 레거시 코드 정리",
+  "titleEn": "v0.3.3 — iOS Tab Swipe-Back Fix & Legacy DOM Cleanup",
   "highlightsKo": [
-    "카카오톡·문자 공유 시 Bible Study For Me(biblestudyfor.me) 미리보기 카드(Open Graph)와 정규 URL을 추가했습니다.",
-    "릴리스 안내 메타데이터를 v0.3.1 기준으로 통합 정비했습니다."
+    "성경·공과, 기록, 더보기 탭에서 왼쪽 가장자리 스와이프로 오늘 탭으로 바로 돌아가도록 선택자를 수정했습니다.",
+    "사용하지 않는 이전 버전 DOM 참조와 내부 문서 헤더를 정리했습니다."
   ],
   "highlightsEn": [
-    "Added Open Graph social link previews and canonical URL metadata for biblestudyfor.me.",
-    "Unified bilingual release metadata schema for v0.3.1."
+    "Fixed iOS left-edge swipe-back returning to Today from Study, Journal, and More tabs.",
+    "Removed dead legacy DOM lookups and updated remaining internal doc/file headers to Bible Study For Me."
   ],
   "title": {
-    "km": "v0.3.1 — 카카오톡 링크 미리보기 & 메타데이터 정비",
-    "em": "v0.3.1 — Social Link Previews & Release Metadata Parity"
+    "km": "v0.3.3 — iOS 탭 스와이프 뒤로가기 수정 및 레거시 코드 정리",
+    "em": "v0.3.3 — iOS Tab Swipe-Back Fix & Legacy DOM Cleanup"
   },
   "highlights": {
     "km": [
-      "카카오톡·문자 공유 시 Bible Study For Me(biblestudyfor.me) 미리보기 카드(Open Graph)와 정규 URL을 추가했습니다.",
-      "릴리스 안내 메타데이터를 v0.3.1 기준으로 통합 정비했습니다."
+      "성경·공과, 기록, 더보기 탭에서 왼쪽 가장자리 스와이프로 오늘 탭으로 바로 돌아가도록 선택자를 수정했습니다.",
+      "사용하지 않는 이전 버전 DOM 참조와 내부 문서 헤더를 정리했습니다."
     ],
     "em": [
-      "Added Open Graph social link previews and canonical URL metadata for biblestudyfor.me.",
-      "Unified bilingual release metadata schema for v0.3.1."
+      "Fixed iOS left-edge swipe-back returning to Today from Study, Journal, and More tabs.",
+      "Removed dead legacy DOM lookups and updated remaining internal doc/file headers to Bible Study For Me."
     ]
   }
 }

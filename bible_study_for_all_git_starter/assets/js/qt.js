@@ -629,6 +629,30 @@
           </button>
           <div class="leader-wrap" id="leader-wrap"><div class="leader-inner" id="leader-inner"></div></div>
         `;
+      function sanitizeSafeRichHtml(rawHtml) {
+        const str = String(rawHtml || '');
+        if (!str) return '';
+        try {
+          const doc = new DOMParser().parseFromString(str, 'text/html');
+          doc.querySelectorAll('script,iframe,object,embed,style,link,meta,base,form').forEach(el => el.remove());
+          doc.querySelectorAll('*').forEach(el => {
+            [...el.attributes].forEach(attr => {
+              const name = attr.name.toLowerCase();
+              const val = String(attr.value || '').trim().toLowerCase();
+              if (name.startsWith('on') || name === 'srcdoc') {
+                el.removeAttribute(attr.name);
+              } else if ((name === 'href' || name === 'src' || name === 'xlink:href') &&
+                         (val.startsWith('javascript:') || val.startsWith('vbscript:') || val.startsWith('data:text/html'))) {
+                el.removeAttribute(attr.name);
+              }
+            });
+          });
+          return doc.body ? doc.body.innerHTML : '';
+        } catch (_) {
+          return escapeHtml(str);
+        }
+      }
+
         const leaderInner = sec.querySelector('#leader-inner');
         if (finalQuestions.some(q => q.answerHtml)) {
           const qHead = document.createElement('h3');
@@ -637,14 +661,14 @@
           finalQuestions.forEach((q, idx) => {
             if (!q.answerHtml) return;
             const wrap = document.createElement('div');
-            wrap.innerHTML = q.answerHtml;
+            wrap.innerHTML = sanitizeSafeRichHtml(q.answerHtml);
             const firstEl = wrap.firstElementChild;
             if (firstEl) {
               firstEl.innerHTML = `<strong>${idx + 1}.</strong> ` + stripLeadingQNumHtml(firstEl.innerHTML);
               [...wrap.children].forEach(ch => leaderInner.appendChild(ch));
             } else {
               const p = document.createElement('p');
-              p.innerHTML = `<strong>${idx + 1}.</strong> ${q.answerHtml}`;
+              p.innerHTML = `<strong>${idx + 1}.</strong> ${sanitizeSafeRichHtml(q.answerHtml)}`;
               leaderInner.appendChild(p);
             }
           });
@@ -656,14 +680,14 @@
           pickedThinking.forEach((tItem, idx) => {
             if (!tItem.answerHtml) return;
             const wrap = document.createElement('div');
-            wrap.innerHTML = tItem.answerHtml;
+            wrap.innerHTML = sanitizeSafeRichHtml(tItem.answerHtml);
             const firstEl = wrap.firstElementChild;
             if (firstEl) {
               firstEl.innerHTML = `<strong>Q${idx + 1}.</strong> ` + stripLeadingQNumHtml(firstEl.innerHTML);
               [...wrap.children].forEach(ch => leaderInner.appendChild(ch));
             } else {
               const p = document.createElement('p');
-              p.innerHTML = `<strong>Q${idx + 1}.</strong> ${tItem.answerHtml}`;
+              p.innerHTML = `<strong>Q${idx + 1}.</strong> ${sanitizeSafeRichHtml(tItem.answerHtml)}`;
               leaderInner.appendChild(p);
             }
           });
@@ -1070,7 +1094,7 @@
     }
 
     function syncAllQtTextareas(textValue, sourceEl) {
-      ['qt-inline-textarea', 'qt-today-textarea', 'qt-blessing-textarea'].forEach(id => {
+      ['qt-inline-textarea', 'qt-blessing-textarea'].forEach(id => {
         const el = document.getElementById(id);
         if (el && el !== sourceEl) {
           if (el.value !== textValue) el.value = textValue;
@@ -1161,14 +1185,12 @@
         (!detailEl.dataset.bsfaNotePlan || detailEl.dataset.bsfaNotePlan === plan)
       );
       const inEl = document.getElementById('qt-inline-textarea');
-      const drEl = document.getElementById('qt-today-textarea');
       const mdEl = document.getElementById('qt-blessing-textarea');
       const mdVisible = isElVisible(mdEl);
       const inVisible = isElVisible(inEl);
-      const drVisible = isElVisible(drEl);
       const candidates = mdVisible
-        ? [mdEl.value, detailMatchesQt ? detailEl.value : '', inVisible ? inEl.value : '', drVisible ? drEl.value : '', stored]
-        : [detailMatchesQt ? detailEl.value : '', inVisible ? inEl.value : '', drVisible ? drEl.value : '', stored];
+        ? [mdEl.value, detailMatchesQt ? detailEl.value : '', inVisible ? inEl.value : '', stored]
+        : [detailMatchesQt ? detailEl.value : '', inVisible ? inEl.value : '', stored];
       return candidates.find(v => String(v || '').trim().length > 0) || stored || '';
     }
 

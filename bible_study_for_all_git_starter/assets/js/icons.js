@@ -1,5 +1,5 @@
 /**
- * Bible Study For All — v0.2.0 Monochrome Line Icon System
+ * Bible Study For Me — v0.2.0 Monochrome Line Icon System
  * Crisp 1.6px stroke Lucide-style inline SVGs inheriting currentColor.
  * Exposes: window.BSFAIcons
  */

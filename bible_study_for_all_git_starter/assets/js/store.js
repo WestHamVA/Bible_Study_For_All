@@ -1,4 +1,4 @@
-/* Bible Study For All v0.2.0 — Storage Facade (window.BSFA_Store)
+/* Bible Study For Me v0.2.0 — Storage Facade (window.BSFA_Store)
  * Zero-dependency localStorage wrapper with safe quota pruning, change
  * subscriptions, CustomEvent dispatch, and non-destructive schema migration.
  */

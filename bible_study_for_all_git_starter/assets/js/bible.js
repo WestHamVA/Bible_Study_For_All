@@ -717,13 +717,11 @@
     function syncBibleDrawerExternalAnchors(bookMeta) {
       const nkrvEl = document.getElementById('link-bible-nkrv');
       const esvEl = document.getElementById('link-bible-esv');
-      const parEl = document.getElementById('link-bible-nkrv-esv');
       const bskUrl = buildBskoreaUrl(bibleState.bookOrder, bibleState.chapter);
       const enName = bookMeta ? bookMeta.en : 'Genesis';
       const esvUrl = `${ESV_ATTRIBUTION_URL}/${encodeURIComponent(enName + ' ' + bibleState.chapter)}/`;
       if (nkrvEl) nkrvEl.href = bskUrl;
       if (esvEl) esvEl.href = esvUrl;
-      if (parEl) parEl.href = BSKOREA_PLATFORM_URL;
     }
 
     function openBibleDrawer(bookOrder, chapterNum, startV, endV) {
@@ -1060,7 +1058,6 @@
     (function initBibleDrawerControls() {
       const backdrop = document.getElementById('bible-drawer-backdrop');
       document.getElementById('dock-bible')?.addEventListener('click', () => openBibleDrawer());
-      document.getElementById('btn-fab-bible')?.addEventListener('click', () => openBibleDrawer());
       window.closeBibleDrawer = (fromPopstate) => {
         if (!backdrop || backdrop.classList.contains('hidden')) return;
         backdrop.classList.add('hidden');
@@ -1352,9 +1349,7 @@
         if (lbl) lbl.textContent = isKo ? '성경' : 'Bible';
         const versePh = isKo ? '절' : 'v.';
         const vj = document.getElementById('bible-verse-jump');
-        const vi = document.getElementById('bible-verse-input');
         if (vj) vj.placeholder = versePh;
-        if (vi) vi.placeholder = versePh;
         if (backdrop && !backdrop.classList.contains('hidden')) {
           if (bibleState.view !== 'parallel') {
             bibleState.view = isKo ? 'km' : 'em';

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Bible Study For All — Authenticated Incremental Google Drive Sync Script
+Bible Study For Me — Authenticated Incremental Google Drive Sync Script
 - Uses Google Service Account OAuth2 (GOOGLE_SERVICE_ACCOUNT_JSON) for full Drive API quota with zero CAPTCHA blocks
 - Falls back to GOOGLE_DRIVE_API_KEY if no Service Account is configured
 - Unwraps intermediate for_sharing_* wrapper folders dynamically
@@ -840,8 +840,16 @@ def sync_hymn_suggestions(root_items: list):
                     if res and isinstance(res[1], dict) and isinstance(res[1].get("hymns"), dict):
                         valid_hymns = {}
                         for k, v in res[1]["hymns"].items():
-                            vid = (v.get("ytId") if isinstance(v, dict) else v) or ""
-                            if isinstance(vid, str) and re.fullmatch(r"[A-Za-z0-9_-]{11}", vid):
+                            if isinstance(v, dict):
+                                v_id = (v.get("vocal", {}).get("ytId") if isinstance(v.get("vocal"), dict) else v.get("vocal")) or ""
+                                i_id = (v.get("inst", {}).get("ytId") if isinstance(v.get("inst"), dict) else v.get("inst")) or ""
+                                top_id = v.get("ytId") or ""
+                                ok_v = isinstance(v_id, str) and bool(re.fullmatch(r"[A-Za-z0-9_-]{11}", v_id))
+                                ok_i = isinstance(i_id, str) and bool(re.fullmatch(r"[A-Za-z0-9_-]{11}", i_id))
+                                ok_t = isinstance(top_id, str) and bool(re.fullmatch(r"[A-Za-z0-9_-]{11}", top_id))
+                                if ok_v or ok_i or ok_t:
+                                    valid_hymns[str(k)] = v
+                            elif isinstance(v, str) and re.fullmatch(r"[A-Za-z0-9_-]{11}", v):
                                 valid_hymns[str(k)] = v
                         cleaned_map = dict(res[1])
                         cleaned_map["hymns"] = valid_hymns

@@ -1,4 +1,4 @@
-# Bible Study For All — v3.1 Drop-In Package (`test` Branch)
+# Bible Study For Me — v3.1 Drop-In Package (`test` Branch)
 
 Copy the contents of this archive directly into `bible_study_for_all_git_starter/` on the `test` branch to preview on Cloudflare (`https://bible-study-for-all-test.dntrlwlak2929.workers.dev`), then open a PR to `main`.
 

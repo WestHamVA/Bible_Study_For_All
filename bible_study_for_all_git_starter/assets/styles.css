@@ -3473,7 +3473,7 @@
       font-weight: 500;
     }
 
-    /* v1.2.1 Always show full "Bible Study For All" title without any topbar update pill squeezing it */
+    /* v1.2.1 Always show full "Bible Study For Me" title without any topbar update pill squeezing it */
     #btn-topbar-update { display: none !important; }
     header.topbar .brand-title {
       white-space: nowrap !important;

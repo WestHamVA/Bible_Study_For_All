@@ -1,1 +1,1 @@
-# Bible Study For All
+# Bible Study For Me

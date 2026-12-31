@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Bible Study For All — Maeil Bible (매일성경 / Scripture Union Korea) Daily Passage Fetcher
+Bible Study For Me — Maeil Bible (매일성경 / Scripture Union Korea) Daily Passage Fetcher
 Fetches passage metadata (date, book, chapter/verse ranges, title) from:
   https://sum.su.or.kr:8888/bible/today
   https://sum.su.or.kr:8888/Ajax/Bible/BodyTop
