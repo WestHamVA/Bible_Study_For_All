@@ -1118,6 +1118,7 @@
 
         let tracking = false;
         let dragging = false;
+        let dismissing = false;
         let fromHeader = false;
         let startY = 0;
         let startX = 0;
@@ -1137,10 +1138,11 @@
         function resetSheetStyles() {
           cancelRaf();
           if (snapTimer) { clearTimeout(snapTimer); snapTimer = 0; }
+          dismissing = false;
           sheet.classList.remove('is-dragging', 'is-snapping');
           backdropEl.classList.remove('is-dragging-backdrop');
           sheet.style.transform = '';
-          backdropEl.style.opacity = '';
+          backdropEl.style.backgroundColor = '';
         }
 
         function paintFrame() {
@@ -1148,8 +1150,9 @@
           const y = pendingY;
           sheet.style.transform = `translate3d(0, ${y}px, 0)`;
           if (!backdropEl.classList.contains('is-half-sheet')) {
-            const fade = Math.max(0.25, 1 - (Math.max(0, y) / 420));
-            backdropEl.style.opacity = String(fade);
+            // Only fade backdrop tint — NEVER backdropEl.style.opacity (which fades the white sheet itself!)
+            const alpha = Math.max(0.08, 0.5 * (1 - (Math.max(0, y) / 460)));
+            backdropEl.style.backgroundColor = `rgba(18, 16, 14, ${alpha.toFixed(3)})`;
           }
         }
 
@@ -1159,6 +1162,7 @@
         }
 
         function onTouchStart(e) {
+          if (dismissing) return;
           if (typeof window !== 'undefined' && window.innerWidth > 640) return;
           if (!e.touches || e.touches.length !== 1) return;
           if (backdropEl.classList.contains('hidden')) return;
@@ -1182,20 +1186,18 @@
         }
 
         function onTouchMove(e) {
-          if (!tracking || !e.touches || e.touches.length !== 1) return;
+          if (!tracking || dismissing || !e.touches || e.touches.length !== 1) return;
           const dy = e.touches[0].clientY - startY;
           const dx = e.touches[0].clientX - startX;
 
           if (!dragging) {
             if (fromHeader) {
-              // On handle/header (touch-action:none): engage immediately on any vertical movement
               if (Math.abs(dx) > Math.abs(dy) * 1.15 && Math.abs(dx) > 6) {
                 tracking = false;
                 return;
               }
               if (Math.abs(dy) < 2) return;
             } else {
-              // On scrollable body at top: hand off upward scrolls to native scroll, catch downward pull immediately
               if (dy <= 0) {
                 tracking = false;
                 return;
@@ -1218,15 +1220,14 @@
 
           if (dragging) {
             if (e.cancelable) e.preventDefault();
-            // Subtle rubber-band resistance if pulled slightly above resting position
-            const renderY = dy < 0 ? Math.round(dy * 0.18) : Math.round(dy);
+            const renderY = dy < 0 ? Math.round(dy * 0.16) : Math.round(dy);
             lastDy = Math.max(0, dy);
             schedulePaint(renderY);
           }
         }
 
         function onTouchEnd() {
-          if (!tracking) return;
+          if (!tracking || dismissing) return;
           const wasDragging = dragging;
           const dy = lastDy;
           const dt = Math.max(1, Date.now() - startTime);
@@ -1239,26 +1240,29 @@
 
           const velocity = dy / dt;
           const sheetH = sheet.getBoundingClientRect().height || 520;
-          const shouldDismiss = dy >= Math.min(110, sheetH * 0.22) || (velocity >= 0.42 && dy >= 36);
+          const shouldDismiss = dy >= Math.min(75, sheetH * 0.16) || (velocity >= 0.35 && dy >= 30);
 
           backdropEl.classList.remove('is-dragging-backdrop');
           sheet.classList.remove('is-dragging');
           sheet.classList.add('is-snapping');
 
           if (shouldDismiss) {
+            dismissing = true;
             sheet.style.transform = 'translate3d(0, 100%, 0)';
             if (!backdropEl.classList.contains('is-half-sheet')) {
-              backdropEl.style.opacity = '0';
+              backdropEl.style.backgroundColor = 'rgba(18, 16, 14, 0)';
             }
             const closeFn = getCloseFn();
             snapTimer = setTimeout(() => {
-              resetSheetStyles();
+              // Skip motion.js .bsfa-exiting so the already-offscreen sheet NEVER teleports back to y=0
+              backdropEl.dataset.skipExitAnim = '1';
               if (typeof closeFn === 'function') closeFn(false);
+              resetSheetStyles();
               syncSheetBodyLock();
-            }, 220);
+            }, 190);
           } else {
             sheet.style.transform = 'translate3d(0, 0, 0)';
-            backdropEl.style.opacity = '';
+            backdropEl.style.backgroundColor = '';
             snapTimer = setTimeout(resetSheetStyles, 290);
           }
         }

@@ -296,6 +296,11 @@
           }
 
           if (isHidden) {
+            if (el.dataset && el.dataset.skipExitAnim === '1') {
+              delete el.dataset.skipExitAnim;
+              el.classList.remove('bsfa-exiting');
+              return;
+            }
             if (!prefersReducedMotion()) {
               el.classList.add('bsfa-exiting');
               var timer = setTimeout(function () {
