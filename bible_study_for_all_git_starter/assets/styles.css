@@ -4645,11 +4645,16 @@
       transition: none !important;
       will-change: transform;
     }
+    .bible-drawer.bsfa-no-enter-anim,
+    .bsfa-sheet-card.bsfa-no-enter-anim,
+    .bsfa-guide-sheet.bsfa-no-enter-anim {
+      animation: none !important;
+    }
     .bible-drawer.is-snapping,
     .bsfa-sheet-card.is-snapping,
     .bsfa-guide-sheet.is-snapping {
       animation: none !important;
-      transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1) !important;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
     .bible-drawer-backdrop.is-dragging-backdrop,
     .bsfa-sheet-backdrop.is-dragging-backdrop,

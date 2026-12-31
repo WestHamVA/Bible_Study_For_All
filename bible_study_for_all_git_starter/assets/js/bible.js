@@ -1089,7 +1089,11 @@
       function syncSheetBodyLock() {
         const shouldLock = SHEET_BACKDROP_IDS.some((id) => {
           const el = document.getElementById(id);
-          if (!el || el.classList.contains('hidden')) return false;
+          if (!el) return false;
+          if (el.classList.contains('hidden')) {
+            el.querySelector('.bsfa-no-enter-anim')?.classList.remove('bsfa-no-enter-anim');
+            return false;
+          }
           // In half-sheet split mode, let user scroll the Q.T. page behind the drawer
           if (id === 'bible-drawer-backdrop' && el.classList.contains('is-half-sheet')) return false;
           return true;
@@ -1135,11 +1139,17 @@
           }
         }
 
-        function resetSheetStyles() {
+        function resetSheetStyles(isClosing) {
           cancelRaf();
           if (snapTimer) { clearTimeout(snapTimer); snapTimer = 0; }
           dismissing = false;
           sheet.classList.remove('is-dragging', 'is-snapping');
+          if (isClosing) {
+            sheet.classList.remove('bsfa-no-enter-anim');
+          } else {
+            // Keep entrance animation suppressed while sheet stays open so CSS never replays bsfaDrawerBottomIn
+            sheet.classList.add('bsfa-no-enter-anim');
+          }
           backdropEl.classList.remove('is-dragging-backdrop');
           sheet.style.transform = '';
           backdropEl.style.backgroundColor = '';
@@ -1258,13 +1268,14 @@
               // Skip motion.js .bsfa-exiting so the already-offscreen sheet NEVER teleports back to y=0
               backdropEl.dataset.skipExitAnim = '1';
               if (typeof closeFn === 'function') closeFn(false);
-              resetSheetStyles();
+              resetSheetStyles(true);
               syncSheetBodyLock();
             }, 190);
           } else {
+            sheet.classList.add('bsfa-no-enter-anim');
             sheet.style.transform = 'translate3d(0, 0, 0)';
             backdropEl.style.backgroundColor = '';
-            snapTimer = setTimeout(resetSheetStyles, 290);
+            snapTimer = setTimeout(() => resetSheetStyles(false), 210);
           }
         }
 
