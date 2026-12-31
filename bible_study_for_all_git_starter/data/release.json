@@ -1,31 +1,35 @@
 {
-  "version": "0.3.3",
+  "version": "0.3.10",
   "userFacing": false,
-  "updatedAt": "2026-12-31T20:15:00Z",
+  "updatedAt": "2026-12-31T20:20:00Z",
   "date": "2026-12-31",
   "releasedAt": "2026-12-31",
-  "titleKo": "v0.3.3 — iOS 탭 스와이프 뒤로가기 수정 및 레거시 코드 정리",
-  "titleEn": "v0.3.3 — iOS Tab Swipe-Back Fix & Legacy DOM Cleanup",
+  "titleKo": "v0.3.10 — 오프라인 프리캐시·잠금화면 오디오·최근 성경·가독성 종합 개선",
+  "titleEn": "v0.3.10 — Offline Pre-Caching, Lock-Screen Audio, Recent Books & Reading Comfort",
   "highlightsKo": [
-    "성경·공과, 기록, 더보기 탭에서 왼쪽 가장자리 스와이프로 오늘 탭으로 바로 돌아가도록 선택자를 수정했습니다.",
-    "사용하지 않는 이전 버전 DOM 참조와 내부 문서 헤더를 정리했습니다."
+    "오늘의 Q.T.와 최근 읽은 성경을 백그라운드에서 미리 캐시해 오프라인에서도 빠르게 열립니다.",
+    "작성 중인 묵상이나 읽기 흐름을 끊지 않는 스마트 업데이트와 잠금화면·블루투스 오디오 제어를 추가했습니다.",
+    "성경 서랍 최근 책 바로가기, 부드러운 구절 점프 하이라이트, 세피아·다크 모드 가독성과 iOS 스와이프 뒤로가기를 개선했습니다."
   ],
   "highlightsEn": [
-    "Fixed iOS left-edge swipe-back returning to Today from Study, Journal, and More tabs.",
-    "Removed dead legacy DOM lookups and updated remaining internal doc/file headers to Bible Study For Me."
+    "Added background offline pre-caching for today's Q.T. plans and active Bible book.",
+    "Added smart update deferral while editing/reading plus lock-screen & Bluetooth MediaSession audio controls and interruption sync.",
+    "Added Bible Drawer recent books strip, smooth verse-jump pulse highlight, Sepia/Dark contrast polish, and iOS left-edge swipe-back fix."
   ],
   "title": {
-    "km": "v0.3.3 — iOS 탭 스와이프 뒤로가기 수정 및 레거시 코드 정리",
-    "em": "v0.3.3 — iOS Tab Swipe-Back Fix & Legacy DOM Cleanup"
+    "km": "v0.3.10 — 오프라인 프리캐시·잠금화면 오디오·최근 성경·가독성 종합 개선",
+    "em": "v0.3.10 — Offline Pre-Caching, Lock-Screen Audio, Recent Books & Reading Comfort"
   },
   "highlights": {
     "km": [
-      "성경·공과, 기록, 더보기 탭에서 왼쪽 가장자리 스와이프로 오늘 탭으로 바로 돌아가도록 선택자를 수정했습니다.",
-      "사용하지 않는 이전 버전 DOM 참조와 내부 문서 헤더를 정리했습니다."
+      "오늘의 Q.T.와 최근 읽은 성경을 백그라운드에서 미리 캐시해 오프라인에서도 빠르게 열립니다.",
+      "작성 중인 묵상이나 읽기 흐름을 끊지 않는 스마트 업데이트와 잠금화면·블루투스 오디오 제어를 추가했습니다.",
+      "성경 서랍 최근 책 바로가기, 부드러운 구절 점프 하이라이트, 세피아·다크 모드 가독성과 iOS 스와이프 뒤로가기를 개선했습니다."
     ],
     "em": [
-      "Fixed iOS left-edge swipe-back returning to Today from Study, Journal, and More tabs.",
-      "Removed dead legacy DOM lookups and updated remaining internal doc/file headers to Bible Study For Me."
+      "Added background offline pre-caching for today's Q.T. plans and active Bible book.",
+      "Added smart update deferral while editing/reading plus lock-screen & Bluetooth MediaSession audio controls and interruption sync.",
+      "Added Bible Drawer recent books strip, smooth verse-jump pulse highlight, Sepia/Dark contrast polish, and iOS left-edge swipe-back fix."
     ]
   }
 }

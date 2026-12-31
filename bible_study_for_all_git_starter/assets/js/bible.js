@@ -724,6 +724,75 @@
       if (esvEl) esvEl.href = esvUrl;
     }
 
+    const RECENT_BIBLE_KEY = 'bsfa_recent_bible_books';
+
+    function recordRecentBibleBook(bookOrder, chapterNum) {
+      try {
+        const order = Number(bookOrder);
+        const ch = Number(chapterNum) || 1;
+        if (!(order >= 1 && order <= 66)) return;
+        let list = [];
+        try {
+          const raw = JSON.parse(localStorage.getItem(RECENT_BIBLE_KEY) || '[]');
+          if (Array.isArray(raw)) list = raw;
+        } catch (_) {}
+        list = list.filter((x) => x && Number(x.bookOrder) !== order);
+        list.unshift({ bookOrder: order, chapter: ch, ts: Date.now() });
+        localStorage.setItem(RECENT_BIBLE_KEY, JSON.stringify(list.slice(0, 5)));
+      } catch (_) {}
+    }
+
+    function renderRecentBibleBooks() {
+      const wrap = document.getElementById('bible-recent-books');
+      if (!wrap) return;
+      let list = [];
+      try {
+        const raw = JSON.parse(localStorage.getItem(RECENT_BIBLE_KEY) || '[]');
+        if (Array.isArray(raw)) list = raw.filter((x) => x && Number(x.bookOrder) >= 1 && Number(x.bookOrder) <= 66);
+      } catch (_) {}
+      if (list.length < 2) {
+        wrap.classList.add('hidden');
+        wrap.innerHTML = '';
+        return;
+      }
+      const isKo = state.lang === 'km';
+      wrap.innerHTML = '';
+      const label = document.createElement('span');
+      label.className = 'bible-recent-label';
+      label.textContent = isKo ? '최근' : 'Recent';
+      wrap.appendChild(label);
+      list.slice(0, 5).forEach((item) => {
+        const meta = BIBLE_BOOKS.find((b) => Number(b.order) === Number(item.bookOrder));
+        if (!meta) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bible-recent-chip' + (Number(item.bookOrder) === Number(bibleState.bookOrder) && Number(item.chapter) === Number(bibleState.chapter) ? ' active' : '');
+        const shortName = isKo ? (meta.shortKo || meta.ko.slice(0, 2)) : (meta.shortEn || meta.en.slice(0, 3));
+        btn.textContent = `${shortName} ${item.chapter}`;
+        btn.title = isKo ? `${meta.ko} ${item.chapter}장` : `${meta.en} ${item.chapter}`;
+        btn.addEventListener('click', () => {
+          bibleState.bookOrder = Number(item.bookOrder);
+          bibleState.chapter = Number(item.chapter) || 1;
+          bibleState.highlightStart = null;
+          bibleState.highlightEnd = null;
+          recordRecentBibleBook(bibleState.bookOrder, bibleState.chapter);
+          renderBibleDrawer();
+        });
+        wrap.appendChild(btn);
+      });
+      wrap.classList.remove('hidden');
+    }
+
+    function pulseVerseRow(target) {
+      if (!target) return;
+      const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+      target.classList.remove('bsfa-verse-pulse');
+      void target.offsetWidth;
+      target.classList.add('bsfa-verse-pulse');
+      setTimeout(() => target.classList.remove('bsfa-verse-pulse'), 1650);
+    }
+
     function openBibleDrawer(bookOrder, chapterNum, startV, endV) {
       if (typeof closeNotesDrawer === 'function') {
         closeNotesDrawer(true);
@@ -758,13 +827,18 @@
         const bookMeta = (typeof BIBLE_BOOKS !== 'undefined' && Array.isArray(BIBLE_BOOKS))
           ? BIBLE_BOOKS.find(b => Number(b.order) === orderNum)
           : null;
+        const chNum = Number(bibleState.chapter) || 1;
         localStorage.setItem('bsfa_lastBible', JSON.stringify({
           bookOrder: orderNum,
-          chapter: Number(bibleState.chapter) || 1,
+          chapter: chNum,
           bookKo: bookMeta ? bookMeta.ko : '',
           bookEn: bookMeta ? bookMeta.en : '',
           ts: Date.now()
         }));
+        recordRecentBibleBook(orderNum, chNum);
+        if (typeof window.bsfaPrecacheOfflineUrls === 'function') {
+          window.bsfaPrecacheOfflineUrls([`./data/bible/em/${orderNum}.json`]);
+        }
       } catch (_) {}
       syncHalfSheetBtnLabel();
       renderBibleDrawer();
@@ -1049,9 +1123,10 @@
         bodyEl.appendChild(footer);
       }
 
+      renderRecentBibleBooks();
       if (bibleState.highlightStart) {
         const target = document.getElementById(`bible-v-${bibleState.highlightStart}`);
-        if (target) setTimeout(() => target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60);
+        if (target) setTimeout(() => pulseVerseRow(target), 60);
       }
     }
 
@@ -1317,11 +1392,13 @@
         bibleState.bookOrder = Number(e.target.value);
         bibleState.chapter = 1;
         bibleState.highlightStart = null; bibleState.highlightEnd = null;
+        recordRecentBibleBook(bibleState.bookOrder, bibleState.chapter);
         renderBibleDrawer();
       });
       document.getElementById('bible-ch-select')?.addEventListener('change', (e) => {
         bibleState.chapter = Number(e.target.value);
         bibleState.highlightStart = null; bibleState.highlightEnd = null;
+        recordRecentBibleBook(bibleState.bookOrder, bibleState.chapter);
         renderBibleDrawer();
       });
       document.getElementById('bible-verse-jump')?.addEventListener('input', (e) => {
@@ -1329,8 +1406,12 @@
         if (v > 0) {
           bibleState.highlightStart = v;
           bibleState.highlightEnd = v;
+          document.querySelectorAll('#bible-drawer-body .bible-verse-row.highlighted').forEach((r) => r.classList.remove('highlighted'));
           const target = document.getElementById(`bible-v-${v}`);
-          if (target) target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          if (target) {
+            target.classList.add('highlighted');
+            pulseVerseRow(target);
+          }
         }
       });
       document.querySelectorAll('[data-bible-view]').forEach(btn => {

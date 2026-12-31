@@ -322,7 +322,7 @@
     })();
 
     // =========================================================================
-    const IS_STAGING = /(?:workers\.dev|pages\.dev|localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+    const IS_STAGING = /(?:^test\.|workers\.dev$|pages\.dev$|localhost$|127\.0\.0\.1$)/i.test(window.location.hostname);
     const FORCE_TEST_RELEASE = new URLSearchParams(window.location.search).get('testRelease') === '1';
     const SUPPRESS_STAGING_ALERTS = IS_STAGING && !FORCE_TEST_RELEASE;
 
@@ -453,11 +453,39 @@
             }
           } catch (_) {}
 
+          // v0.3.5 Smart SW Update UX: never reload while user is actively typing, in a drawer, or scrolled mid-study
+          const isUserBusyForReload = () => {
+            try {
+              const ae = document.activeElement;
+              if (ae && (ae.tagName === 'TEXTAREA' || ae.tagName === 'INPUT' || ae.isContentEditable)) return true;
+              const openIds = ['notes-drawer-backdrop', 'bible-drawer-backdrop', 'bsfa-worship-overlay'];
+              for (const oid of openIds) {
+                const el = document.getElementById(oid);
+                if (el && !el.classList.contains('hidden')) return true;
+              }
+              if ((window.scrollY || 0) > 220) return true;
+            } catch (_) {}
+            return false;
+          };
+
           // v1.2.1 Zero-Click Silent Auto-Update (zero popup, zero topbar pill, loop-safe)
           const isLocalCiHost = /^(127\.0\.0\.1|localhost)$/i.test(window.location.hostname || '');
           const alreadyAutoReloaded = sessionStorage.getItem('bsfa_auto_updated_to') === String(data.version);
           if ((FORCE_TEST_RELEASE || String(savedVersion) !== String(data.version)) && !isLocalCiHost && !alreadyAutoReloaded) {
             pendingRelease = data;
+            if (!FORCE_TEST_RELEASE && isUserBusyForReload()) {
+              if (!window.__bsfaDeferredUpdateNotified) {
+                window.__bsfaDeferredUpdateNotified = true;
+                window.__bsfaDeferredUpdate = data;
+                const isKoDef = typeof state !== 'undefined' && state && state.lang === 'km';
+                if (typeof showToast === 'function') {
+                  showToast(isKoDef
+                    ? `✨ 새 버전(v${data.version})이 준비되었습니다 — 현재 작업을 마치면 자동 적용됩니다`
+                    : `✨ Update v${data.version} ready — will apply once you finish editing`);
+                }
+              }
+              return;
+            }
             try {
               localStorage.setItem(VERSION_KEY, String(data.version));
               sessionStorage.setItem('bsfa_auto_updated_to', String(data.version));
@@ -536,8 +564,47 @@
         });
       }
 
+      // v0.3.4 Offline-First background pre-caching of today's Q.T. + active Bible book
+      function scheduleOfflinePrecache(extraUrls) {
+        try {
+          if (typeof navigator === 'undefined' || navigator.onLine === false) return;
+          if (!('serviceWorker' in navigator)) return;
+          const run = () => {
+            const ctrl = navigator.serviceWorker.controller;
+            if (!ctrl) return;
+            const urls = [
+              './data/living_life.json',
+              './data/maeil_bible.json',
+              './data/manifest_km.json',
+              './data/manifest_em.json'
+            ];
+            let activeBookOrder = 1;
+            try {
+              const last = JSON.parse(localStorage.getItem('bsfa_lastBible') || 'null');
+              if (last && Number(last.bookOrder) >= 1 && Number(last.bookOrder) <= 66) {
+                activeBookOrder = Number(last.bookOrder);
+              }
+            } catch (_) {}
+            urls.push(`./data/bible/em/${activeBookOrder}.json`);
+            if (Array.isArray(extraUrls)) {
+              for (const u of extraUrls) {
+                if (typeof u === 'string' && !urls.includes(u)) urls.push(u);
+              }
+            }
+            ctrl.postMessage({ type: 'PRECACHE_URLS', urls });
+          };
+          if (typeof window.requestIdleCallback === 'function') {
+            window.requestIdleCallback(run, { timeout: 4000 });
+          } else {
+            setTimeout(run, 2800);
+          }
+        } catch (_) {}
+      }
+      window.bsfaPrecacheOfflineUrls = scheduleOfflinePrecache;
+
       // Check on initial load and when returning to the tab
       checkRelease(true);
+      scheduleOfflinePrecache();
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') checkRelease(false);
       });

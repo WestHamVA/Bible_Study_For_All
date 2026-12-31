@@ -7,7 +7,7 @@
 html[data-theme="light"] {
   --v1-bg: #EEF1F7;
   --v1-text: #16181F;
-  --v1-muted: #5F6675;
+  --v1-muted: #555D6D;
   --v1-border: rgba(22, 24, 31, 0.09);
   --v1-accent: #3A5BA0;
   --v1-accent-hover: #2E4A87;
@@ -38,6 +38,8 @@ html[data-theme="light"] {
   /* Typography */
   --v1-font-serif: 'Gowun Batang', 'Newsreader', Georgia, serif;
   --v1-font-sans: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+  --v1-reader-line-height: 1.78;
+  --v1-reader-measure: 66ch;
 
   /* Shell dimensions */
   --v1-topbar-h: 54px;
@@ -61,7 +63,7 @@ html[data-theme="light"] {
 html[data-theme="sepia"] {
   --v1-bg: #F3ECD9;
   --v1-text: #2E261E;
-  --v1-muted: #665847;
+  --v1-muted: #5C4E3E;
   --v1-border: rgba(46, 38, 30, 0.11);
   --v1-accent: #82542B;
   --v1-accent-hover: #6B4320;
@@ -87,7 +89,7 @@ html[data-theme="sepia"] {
 html[data-theme="dark"] {
   --v1-bg: #0A0D14;
   --v1-text: #F2F5FA;
-  --v1-muted: #94A0B5;
+  --v1-muted: #A3AFC4;
   --v1-border: rgba(255, 255, 255, 0.12);
   --v1-accent: #8AB4F8;
   --v1-accent-hover: #A6C8FF;
@@ -150,7 +152,7 @@ html[data-theme="dark"][data-contrast="high"] {
   :root:not([data-theme]) {
     --v1-bg: #0A0D14;
     --v1-text: #F2F5FA;
-    --v1-muted: #94A0B5;
+    --v1-muted: #A3AFC4;
     --v1-border: rgba(255, 255, 255, 0.12);
     --v1-accent: #8AB4F8;
     --v1-accent-hover: #A6C8FF;
@@ -192,6 +194,7 @@ html[data-lang="em"] .bsfa-wp-passage-title {
 
 html[data-lang="km"] {
   --v1-font-serif: 'Gowun Batang', 'Noto Serif KR', serif;
+  --v1-reader-line-height: 1.84;
   word-break: keep-all;
 }
 
