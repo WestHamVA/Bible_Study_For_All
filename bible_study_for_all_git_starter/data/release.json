@@ -1,35 +1,31 @@
 {
-  "version": "0.3.0",
-  "userFacing": true,
-  "updatedAt": "2026-12-31T02:18:00Z",
-  "date": "2026-12-30",
+  "version": "0.3.1",
+  "userFacing": false,
+  "updatedAt": "2026-12-31T16:40:00Z",
+  "date": "2026-12-31",
   "releasedAt": "2026-12-31",
-  "titleKo": "v0.2.9 — iOS 왼쪽 가장자리 뒤로가기 스와이프 및 네이티브 내비게이션",
-  "titleEn": "v0.2.9 — iOS Left-Edge Swipe-Back & Unified Native Navigation",
+  "titleKo": "v0.3.1 — 카카오톡 링크 미리보기 & 메타데이터 정비",
+  "titleEn": "v0.3.1 — Social Link Previews & Release Metadata Parity",
   "highlightsKo": [
-    "아이폰(iOS) 홈 화면 앱에서도 화면 왼쪽 가장자리를 오른쪽으로 스와이프하여 뒤로가기 및 서랍 닫기를 지원합니다.",
-    "안드로이드 뒤로가기 버튼이 Q.T. 히스토리·목차·가이드 시트까지 일관되게 닫도록 통합했습니다.",
-    "탭 전환·스와이프 뒤로가기·서랍 닫기에 부드러운 햅틱 피드백과 자동 캐시 버전 동기화를 추가했습니다."
+    "카카오톡·문자 공유 시 Bible Study For Me(biblestudyfor.me) 미리보기 카드(Open Graph)와 정규 URL을 추가했습니다.",
+    "릴리스 안내 메타데이터를 v0.3.1 기준으로 통합 정비했습니다."
   ],
   "highlightsEn": [
-    "Added native iOS-style left-edge swipe-right-to-go-back gesture with a translucent edge chevron indicator for standalone iPhone PWAs.",
-    "Unified Android hardware back-button and overlay dismissal across Q.T. History, Reader TOC, and App Guide sheets.",
-    "Added lightweight haptic feedback and automated ?v= asset cache-bust synchronization in bump_version.mjs."
+    "Added Open Graph social link previews and canonical URL metadata for biblestudyfor.me.",
+    "Unified bilingual release metadata schema for v0.3.1."
   ],
   "title": {
-    "km": "Bible Study For Me · 새 주소 biblestudyfor.me 오픈",
-    "em": "Welcome to Bible Study For Me (biblestudyfor.me)"
+    "km": "v0.3.1 — 카카오톡 링크 미리보기 & 메타데이터 정비",
+    "em": "v0.3.1 — Social Link Previews & Release Metadata Parity"
   },
   "highlights": {
     "km": [
-      "새 이름 \"Bible Study For Me\"와 전용 주소 biblestudyfor.me로 새롭게 시작합니다.",
-      "아이폰에서도 왼쪽 가장자리 스와이프로 간편하게 뒤로 가기, 부드러운 성경 창 닫기 및 안내 문구를 개선했습니다.",
-      "이전 주소에서 작성한 노트는 [더보기 → 클라우드 노트 보관]의 동기화 코드로 그대로 불러올 수 있습니다."
+      "카카오톡·문자 공유 시 Bible Study For Me(biblestudyfor.me) 미리보기 카드(Open Graph)와 정규 URL을 추가했습니다.",
+      "릴리스 안내 메타데이터를 v0.3.1 기준으로 통합 정비했습니다."
     ],
     "em": [
-      "Rebranded to Bible Study For Me with our new dedicated address: biblestudyfor.me.",
-      "Added iOS left-edge swipe-back, smoother bottom-sheet gestures, and cleaner in-app copy.",
-      "Bring your notes over anytime using your Cloud Sync Code under More → Save Notes Online (Sync)."
+      "Added Open Graph social link previews and canonical URL metadata for biblestudyfor.me.",
+      "Unified bilingual release metadata schema for v0.3.1."
     ]
   }
 }
