@@ -199,13 +199,14 @@
     }
 
     function parseLeaderAnswersMap(rootEl) {
-      const result = { questions: new Map(), thinking: new Map() };
+      const result = { questions: new Map(), thinking: new Map(), thinkingFallback: '' };
       const leaderContent = rootEl || document.getElementById('leader-inner') || document.querySelector('#leader-wrap .leader-inner') || document.getElementById('leader-wrap');
       if (!leaderContent) return result;
 
       let bucket = 'questions';
       let currentNum = null;
       let currentNodes = [];
+      const unnumberedThinkingNodes = [];
 
       const flush = () => {
         if (currentNum != null && currentNodes.length) {
@@ -218,8 +219,9 @@
         currentNodes = [];
       };
 
-      const children = Array.from(leaderContent.children);
-      children.forEach(el => {
+      const LEAD_NUM_RE = /^(?:(?:Guide|Guidance|Hint|Answer|Reflection|가이드|해설|길잡이|묵상\s*가이드|답변\s*가이드|힌트)\s*(?:for\s*)?)?(?:Q\s*)?(\d+)\s*(?:[.)\]:]|번|가이드|해설|길잡이|답변|힌트|guide|guidance|answer|hint|\s*[-–—])/i;
+
+      const processNode = (el) => {
         const tag = el.tagName ? el.tagName.toLowerCase() : '';
         const txt = (el.textContent || '').trim();
         if (!txt) return;
@@ -245,13 +247,24 @@
           return;
         }
 
+        // v0.3.20 Fix: Unwrap <blockquote> when not already inside a numbered item (restores ~70% of Critical Thinking guides)
+        if (tag === 'blockquote' && currentNum == null) {
+          const bqKids = Array.from(el.children);
+          if (bqKids.length) {
+            bqKids.forEach(processNode);
+          } else if (bucket === 'thinking') {
+            unnumberedThinkingNodes.push(el.outerHTML);
+          }
+          return;
+        }
+
         // Handle ordered/unordered list of answers directly
         if (tag === 'ol' || tag === 'ul') {
           const lis = Array.from(el.querySelectorAll(':scope > li'));
           if (lis.length && currentNum == null) {
             lis.forEach((li, idx) => {
               const liTxt = (li.textContent || '').trim();
-              const mNum = liTxt.match(/^(?:Q\s*)?(\d+)\s*[.)\]:]/i);
+              const mNum = liTxt.match(LEAD_NUM_RE) || liTxt.match(/^(?:Q\s*)?(\d+)\s*[.)\]:]/i);
               const qn = mNum ? parseInt(mNum[1], 10) : (idx + 1);
               if (!result[bucket].has(qn)) {
                 result[bucket].set(qn, `<p>${li.innerHTML}</p>`);
@@ -261,10 +274,10 @@
           }
         }
 
-        // Detect numbered answer header: e.g., <p><strong>1. ...</strong></p> or <p><strong>Q1 가이드:</strong></p>
-        const mLead = txt.match(/^(?:Q\s*)?(\d+)\s*(?:[.)\]:]|번|가이드|guide|\s*[-–—])/i);
+        // Detect numbered answer header: e.g., <p><strong>1. ...</strong></p>, <p><strong>Q1 가이드:</strong></p>, <p><strong>Guide for Q1:</strong></p>, <p><strong>Q1 Guidance:</strong></p>
+        const mLead = txt.match(LEAD_NUM_RE);
         const leadStrong = el.querySelector(':scope > strong, :scope > b');
-        const isNumberedStart = !!(mLead && (tag === 'p' || tag === 'h3' || tag === 'h4' || tag === 'div') && (leadStrong || txt.length < 180));
+        const isNumberedStart = !!(mLead && (tag === 'p' || tag === 'h3' || tag === 'h4' || tag === 'div') && (leadStrong || txt.length < 220));
 
         if (isNumberedStart) {
           flush();
@@ -272,9 +285,21 @@
           currentNodes.push(el.outerHTML);
         } else if (currentNum != null) {
           currentNodes.push(el.outerHTML);
+        } else if (bucket === 'thinking') {
+          unnumberedThinkingNodes.push(el.outerHTML);
         }
-      });
+      };
+
+      Array.from(leaderContent.children).forEach(processNode);
       flush();
+
+      // Fallback for studies with a single general/unnumbered Critical Thinking guide paragraph
+      if (result.thinking.size === 0 && unnumberedThinkingNodes.length > 0) {
+        const fbHtml = unnumberedThinkingNodes.join('');
+        result.thinkingFallback = fbHtml;
+        result.thinking.set(0, fbHtml);
+        result.thinking.set(1, fbHtml);
+      }
       return result;
     }
 
@@ -336,7 +361,7 @@
           }
 
           const isThinkingItem = isThinkingCard || (/^Q\s*\d+/i.test(txt) && leaderMap.thinking.has(qNum));
-          const croppedAnswerHtml = (isThinkingItem ? leaderMap.thinking.get(qNum) : leaderMap.questions.get(qNum)) || null;
+          const croppedAnswerHtml = (isThinkingItem ? (leaderMap.thinking.get(qNum) || leaderMap.thinkingFallback || leaderMap.thinking.get(0)) : leaderMap.questions.get(qNum)) || null;
           if (!refs.length && !croppedAnswerHtml && !qNum) return;
 
           const row = document.createElement('div');
