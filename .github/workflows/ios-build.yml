@@ -70,18 +70,18 @@ jobs:
           print("Generated assets/icon-only.png (1024x1024 RGB), splash.png, splash-dark.png")
           PYEOF
 
-      - name: Inject private 66-book Korean NKRV pack (km/1.json..66.json)
-        env:
-          GH_TOKEN: ${{ secrets.PRIVATE_ASSETS_TOKEN }}
+      - name: Checkout private 66-book Korean NKRV pack
+        uses: actions/checkout@v4
+        with:
+          repository: WestHamVA/bsfa-private-assets
+          token: ${{ secrets.PRIVATE_ASSETS_TOKEN }}
+          path: _bsfa_private
+
+      - name: Stage private 66-book Korean NKRV pack (km/1.json..66.json)
         run: |
-          if [ -z "$GH_TOKEN" ]; then
-            echo "ERROR: PRIVATE_ASSETS_TOKEN secret is missing."
-            exit 1
-          fi
-          git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/WestHamVA/bsfa-private-assets.git" /tmp/bsfa-private
           mkdir -p bible_study_for_all_git_starter/data/bible/km
-          cp /tmp/bsfa-private/data/bible/km/*.json bible_study_for_all_git_starter/data/bible/km/
-          rm -rf /tmp/bsfa-private
+          cp _bsfa_private/data/bible/km/*.json bible_study_for_all_git_starter/data/bible/km/
+          rm -rf _bsfa_private
           SRC_COUNT=$(ls -1 bible_study_for_all_git_starter/data/bible/km/*.json | wc -l | tr -d ' ')
           echo "Staged $SRC_COUNT/66 Korean NKRV JSON files in webDir"
           if [ "$SRC_COUNT" -ne 66 ]; then
