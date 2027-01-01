@@ -18,7 +18,7 @@ on:
       app_version:
         description: "Marketing Version (CFBundleShortVersionString)"
         required: true
-        default: "0.4.2"
+        default: "0.4.3"
       build_number:
         description: "iOS Build Number (CFBundleVersion — increment each upload)"
         required: true
