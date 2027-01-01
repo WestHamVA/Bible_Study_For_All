@@ -314,7 +314,7 @@
             if (trailMatch) refs = extractVersesFromText(trailMatch[1], baseCh);
           }
         }
-        const answerHtml = (leaderBucketMap && leaderBucketMap.get(qNum)) || '';
+        const answerHtml = (leaderBucketMap && (leaderBucketMap.get(qNum) || (isThinking ? leaderBucketMap.get(0) : ''))) || '';
         items.push({
           origNum: qNum,
           innerHtml: el.innerHTML,
