@@ -1403,14 +1403,14 @@
         try {
           if (!nativeSocialLoginInited && typeof plugin.initialize === 'function') {
             await plugin.initialize({
-              google: { webClientId: GOOGLE_CLIENT_ID }
+              google: { webClientId: GOOGLE_CLIENT_ID, mode: 'online' }
             });
             nativeSocialLoginInited = true;
           }
           pendingGoogleAction = actionMode;
           const res = await plugin.login({
             provider: 'google',
-            options: { scopes: ['email', 'profile'] }
+            options: {}
           });
           const idToken = res?.result?.idToken || res?.idToken || '';
           if (!idToken) {
@@ -1424,7 +1424,10 @@
           const msg = String(err?.message || err || '');
           if (/cancel/i.test(msg)) return;
           console.warn('[BSFA:NativeGoogle]', err);
-          showToast(isKo ? 'Google 로그인에 실패했습니다. 다시 시도해 주세요.' : 'Google sign-in failed. Please try again.');
+          const shortErr = msg.replace(/\s+/g, ' ').trim().slice(0, 72);
+          showToast(isKo
+            ? `Google 로그인 실패${shortErr ? ` (${shortErr})` : ''}`
+            : `Google sign-in failed${shortErr ? ` (${shortErr})` : ''}`);
         }
       }
 
