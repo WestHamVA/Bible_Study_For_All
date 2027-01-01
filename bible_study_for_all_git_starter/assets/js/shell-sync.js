@@ -1514,6 +1514,7 @@
           _origLocalStorageSetItem(SYNC_CODE_KEY, linkedCode);
           await pushCloudVault(linkedCode, true);
           updateCloudSyncIndicators();
+          closeCloudSyncPromptModal();
           renderCloudSyncModal();
           if (data.preservedExistingVault) {
             showToast(isKo ? '✓ 기존 동기화 코드가 Google 계정에 안전하게 연결되었습니다!' : '✓ Your existing Sync Code is now linked to your Google account!');
@@ -2163,104 +2164,63 @@
       const SYNC_PROMPT_DISMISSED_KEY = 'bsfa_sync_prompt_dismissed';
       let cloudPromptStep = 'ask'; // 'ask' | 'warn'
 
+      const GOOGLE_NUDGE_SNOOZE_KEY = 'bsfa_google_nudge_snooze_date';
+      function getLocalDateKeyForNudge() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+      function snoozeGoogleNudgeForToday() {
+        try { _origLocalStorageSetItem(GOOGLE_NUDGE_SNOOZE_KEY, getLocalDateKeyForNudge()); } catch (_) {}
+      }
+
       function renderCloudSyncPromptModal() {
         const isKo = state.lang === 'km';
         const body = document.getElementById('cloud-sync-prompt-body');
         if (!body) return;
+        const isNativeApp = isNativeCapacitorWebView();
 
-        if (cloudPromptStep === 'warn') {
-          body.innerHTML = `
-            <div style="display:flex;flex-direction:column;gap:12px;">
-              <div style="display:inline-flex;align-items:center;gap:6px;margin:0 auto;padding:4px 12px;border-radius:999px;background:rgba(181,82,57,0.12);color:#B55239;font-size:0.78rem;font-weight:800;">
-                ⚠️ ${isKo ? '잠깐만요! 확인해 주세요' : 'Just a Quick Heads-Up'}
-              </div>
-              <h3 class="v31-modal-title" id="lbl-cloud-prompt-title" style="margin:0;font-size:1.1rem;line-height:1.35;">
-                ${isKo ? '노트가 새 기기로 옮겨지지 않아요' : "Your Notes Won't Transfer to New Devices"}
-              </h3>
-              <div class="cloud-warn-banner">
-                ${isKo
-                  ? '동기화 없이 사용하시면 묵상 노트와 진도가 <strong>지금 이 기기에만 저장</strong>되어, 새 휴대폰이나 다른 기기로 옮겨지지 않습니다.<br/><br/>나만의 <strong>동기화 코드</strong> 하나만 있으면 로그인 없이 <strong>어디서나(휴대폰·태블릿·PC)</strong> 내 노트와 진도를 그대로 볼 수 있어요.'
-                  : 'Without a Sync Code, your notes and progress stay on <strong>this device only</strong> and <strong>won\'t be transferred over to new devices</strong>.<br/><br/>With your personal <strong>Sync Code</strong>, you can see your notes and progress <strong>everywhere</strong>—on your phone, tablet, or computer—with no login needed.'}
-              </div>
-              <button type="button" id="btn-prompt-warn-yes" class="v31-submit-btn" style="width:100%;padding:13px 16px;font-size:14.5px;font-weight:800;background:var(--v1-accent);color:var(--v1-accent-contrast);">
-                ✨ ${isKo ? '지금 동기화 코드 만들기' : 'Create My Sync Code Now'}
-              </button>
-              <button type="button" id="btn-prompt-warn-skip" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text-muted);font-size:0.84rem;font-weight:700;cursor:pointer;">
-                ${isKo ? '이해했어요, 이 기기에만 저장할게요' : 'I understand, keep on this device only'}
-              </button>
+        const signInControl = isNativeApp
+          ? `<button type="button" id="btn-prompt-native-google" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:300px;padding:12px 18px;border-radius:999px;border:1px solid #dadce0;background:#ffffff;color:#1f1f1f;font-size:14.5px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.08);">
+              <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+              <span>${isKo ? 'Google로 계속하기' : 'Continue with Google'}</span>
+            </button>`
+          : `<div id="bsfa-prompt-google-slot" style="display:flex;justify-content:center;min-height:44px;width:100%;"></div>`;
+
+        body.innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:12px;text-align:center;align-items:center;">
+            <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:var(--v1-accent-soft);color:var(--v1-accent);font-size:0.78rem;font-weight:800;">
+              ☁️ ${isKo ? '무료 클라우드 동기화' : 'Free Cloud Sync'}
             </div>
-          `;
-          document.getElementById('btn-prompt-warn-yes')?.addEventListener('click', async () => {
-            await acceptCloudSyncFromPrompt();
-          });
-          document.getElementById('btn-prompt-warn-skip')?.addEventListener('click', () => {
-            try { _origLocalStorageSetItem(SYNC_PROMPT_DISMISSED_KEY, '1'); } catch (_) {}
-            closeCloudSyncPromptModal();
-            showToast(isKo
-              ? '언제든 더보기 → 클라우드 노트 보관에서 켜실 수 있어요.'
-              : 'You can turn this on anytime in More → Save Notes Online (Sync).', 4700);
+            <h3 class="v31-modal-title" id="lbl-cloud-prompt-title" style="margin:0;font-size:1.12rem;line-height:1.38;">
+              ${isKo ? 'Google 로그인으로<br/>내 묵상과 Q.T. 기록을 안전하게 보관하세요' : 'Sign in with Google to<br/>Keep Your Notes & Q.T. Progress Safe'}
+            </h3>
+            <p style="margin:0;font-size:0.84rem;color:var(--text-muted);line-height:1.52;max-width:320px;">
+              ${isKo
+                ? '로그인해 두시면 휴대폰, 태블릿, PC 어디서나 묵상 노트와 Q.T. 연속 기록이 자동으로 이어지고, 기기를 바꿔도 사라지지 않아요.'
+                : 'Track your daily Q.T. streak, study progress, and notes seamlessly across your phone, tablet, and computer—never lose your progress.'}
+            </p>
+            <div style="width:100%;display:flex;justify-content:center;margin-top:4px;">
+              ${signInControl}
+            </div>
+            <button type="button" id="btn-prompt-snooze-today" style="width:100%;max-width:300px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text-muted);font-size:0.83rem;font-weight:700;cursor:pointer;">
+              ${isKo ? '오늘 하루 보지 않기' : 'Snooze for today'}
+            </button>
+          </div>
+        `;
+
+        if (isNativeApp) {
+          document.getElementById('btn-prompt-native-google')?.addEventListener('click', () => {
+            triggerNativeGoogleSignIn('signin');
           });
         } else {
-          body.innerHTML = `
-            <div style="display:flex;flex-direction:column;gap:12px;">
-              <div style="display:inline-flex;align-items:center;gap:6px;margin:0 auto;padding:4px 12px;border-radius:999px;background:var(--v1-accent-soft);color:var(--v1-accent);font-size:0.78rem;font-weight:800;">
-                ☁️ ${isKo ? '무료 · 로그인 없음' : 'Free · No Login Needed'}
-              </div>
-              <h3 class="v31-modal-title" id="lbl-cloud-prompt-title" style="margin:0;font-size:1.12rem;line-height:1.35;">
-                ${isKo ? '내 묵상 노트와 진도를<br/>어디서나 이어서 볼까요?' : 'Save Your Notes & Progress<br/>to See Everywhere?'}
-              </h3>
-              <p style="margin:0;font-size:0.85rem;color:var(--text-muted);line-height:1.5;">
-                ${isKo
-                  ? '구글 로그인이나 회원가입 없이 <strong>나만의 동기화 코드</strong> 하나로 휴대폰·태블릿·PC 어디서나 내 노트를 안전하게 동기화할 수 있어요.'
-                  : 'Keep your study notes, favorites, and Q.T. progress synced across all your devices with one simple <strong>Sync Code</strong>—no account required.'}
-              </p>
-              <div class="cloud-steps-box">
-                <div class="cloud-step-row"><span class="cloud-step-num">1</span><span>${isKo ? '<strong>1초 만에 코드 생성:</strong> 예) GRACE-4829 같은 기억하기 쉬운 코드가 만들어집니다.' : '<strong>1-Second Setup:</strong> Get a simple personal code like GRACE-4829.'}</span></div>
-                <div class="cloud-step-row"><span class="cloud-step-num">2</span><span>${isKo ? '<strong>자동 암호화 백업:</strong> 노트를 적을 때마다 내 기기에서 암호화되어 자동 저장됩니다.' : '<strong>Private Auto-Save:</strong> Notes & progress encrypt on your device and back up automatically.'}</span></div>
-                <div class="cloud-step-row"><span class="cloud-step-num">3</span><span>${isKo ? '<strong>어디서나 복원:</strong> 새 기기에서 코드만 입력하면 모든 기록이 바로 열립니다.' : '<strong>Access Everywhere:</strong> Enter your code on any new device to restore everything.'}</span></div>
-              </div>
-              <button type="button" id="btn-prompt-sync-yes" class="v31-submit-btn" style="width:100%;padding:13px 16px;font-size:14.5px;font-weight:800;background:var(--v1-accent);color:var(--v1-accent-contrast);">
-                ✨ ${isKo ? '네, 내 동기화 코드 만들기' : 'Yes, Create My Sync Code'}
-              </button>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                <button type="button" id="btn-prompt-sync-have" style="padding:10px 8px;border-radius:10px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font-size:0.82rem;font-weight:700;cursor:pointer;">
-                  🔗 ${isKo ? '이미 코드가 있어요' : 'I Have a Code'}
-                </button>
-                <button type="button" id="btn-prompt-sync-no" style="padding:10px 8px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text-muted);font-size:0.82rem;font-weight:700;cursor:pointer;">
-                  ${isKo ? '아니요' : 'No, Thanks'}
-                </button>
-              </div>
-            </div>
-          `;
-          document.getElementById('btn-prompt-sync-yes')?.addEventListener('click', async () => {
-            await acceptCloudSyncFromPrompt();
-          });
-          document.getElementById('btn-prompt-sync-have')?.addEventListener('click', () => {
-            try { _origLocalStorageSetItem(SYNC_PROMPT_DISMISSED_KEY, '1'); } catch (_) {}
-            closeCloudSyncPromptModal();
-            openCloudSyncModal();
-            setTimeout(() => document.getElementById('inp-cloud-sync-code')?.focus(), 80);
-          });
-          document.getElementById('btn-prompt-sync-no')?.addEventListener('click', () => {
-            cloudPromptStep = 'warn';
-            renderCloudSyncPromptModal();
-          });
+          mountGoogleSignInButton('bsfa-prompt-google-slot', { action: 'signin', context: 'signin', text: 'continue_with' });
         }
-      }
 
-      async function acceptCloudSyncFromPrompt() {
-        const isKo = state.lang === 'km';
-        const newCode = generateSyncCode();
-        _origLocalStorageSetItem(SYNC_CODE_KEY, newCode);
-        try { _origLocalStorageSetItem(SYNC_PROMPT_DISMISSED_KEY, '1'); } catch (_) {}
-        updateCloudSyncIndicators();
-        closeCloudSyncPromptModal();
-        openCloudSyncModal();
-        const r = await pushCloudVault(newCode, true);
-        renderCloudSyncModal();
-        showToast(r.ok
-          ? (isKo ? `✓ 동기화 코드(${newCode}) 생성 완료! 코드를 복사해 보관해 주세요.` : `✓ Sync Code (${newCode}) ready! Copy or share it to keep safe.`)
-          : (isKo ? `코드(${newCode})가 생성되었습니다. 온라인 시 자동 동기화됩니다.` : `Code (${newCode}) created. Will sync once online.`));
+        document.getElementById('btn-prompt-snooze-today')?.addEventListener('click', () => {
+          snoozeGoogleNudgeForToday();
+          closeCloudSyncPromptModal();
+          showToast(isKo ? '내일 다시 안내해 드릴게요. 언제든 기록 탭에서 로그인할 수 있어요.' : 'Snoozed for today. You can sign in anytime from the Journal tab.');
+        });
       }
 
       function openCloudSyncPromptModal() {
@@ -2274,6 +2234,7 @@
       function closeCloudSyncPromptModal(fromPopstate) {
         const m = document.getElementById('cloud-sync-prompt-modal');
         const wasOpen = m && !m.classList.contains('hidden');
+        if (wasOpen && !getSavedGoogleUser()) snoozeGoogleNudgeForToday();
         m?.classList.add('hidden');
         if (wasOpen && typeof window.bsfaPopOverlayIfTop === 'function') window.bsfaPopOverlayIfTop('cloud-sync-prompt', fromPopstate);
       }
@@ -2292,8 +2253,9 @@
       }
 
       function maybePromptCloudSyncOnboarding() {
-        if (localStorage.getItem(SYNC_CODE_KEY)) return;
-        if (localStorage.getItem(SYNC_PROMPT_DISMISSED_KEY)) return;
+        if (typeof navigator !== 'undefined' && navigator.webdriver) return;
+        if (getSavedGoogleUser()) return;
+        if (localStorage.getItem(GOOGLE_NUDGE_SNOOZE_KEY) === getLocalDateKeyForNudge()) return;
         if (!window.crypto || !crypto.subtle) return;
         if (hasAnyBlockingModalOpen()) return;
         openCloudSyncPromptModal();
@@ -2329,8 +2291,9 @@
         } catch (_) {}
         if (localStorage.getItem(SYNC_CODE_KEY)) {
           await pullAndMergeCloudVault(null, true);
-        } else if (localStorage.getItem('bsfa_tips_tour_done')) {
-          /* v0.5.0: Sync Code onboarding popup removed */
+        }
+        if (!getSavedGoogleUser()) {
+          setTimeout(maybePromptCloudSyncOnboarding, 2200);
         }
       })();
 
