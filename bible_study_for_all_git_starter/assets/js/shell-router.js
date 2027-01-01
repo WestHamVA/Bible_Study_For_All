@@ -80,7 +80,7 @@
       moreNoti: '업데이트 알림',
       moreGroupApp: '앱 및 지원',
       moreTips: '앱 사용 가이드',
-      moreUpdates: '업데이트 소식 (v0.3.25)',
+      moreUpdates: '업데이트 소식 (v0.3.29)',
       moreAbout: '앱 소개 및 주석 출처',
       moreFeedback: '피드백 보내기',
       moreInstall: '앱 설치 방법',
@@ -156,7 +156,7 @@
       moreNoti: 'Update Notifications',
       moreGroupApp: 'App & Support',
       moreTips: 'App Guide',
-      moreUpdates: "What's New (v0.3.25)",
+      moreUpdates: "What's New (v0.3.29)",
       moreAbout: 'About & Sources',
       moreFeedback: 'Send Feedback',
       moreInstall: 'Install App Guide',
@@ -1654,7 +1654,7 @@
     if (!el || !body) return;
 
     const isKo = getLang() === 'km';
-    setText('bsfa-ag-badge', 'GUIDE · v0.3.25');
+    setText('bsfa-ag-badge', 'GUIDE · v0.3.29');
     setText('bsfa-ag-title', isKo ? '앱 사용 가이드' : 'App Guide');
     setText('bsfa-ag-sub', isKo ? '1분 만에 핵심 기능을 익히고 바로 사용해 보세요.' : 'Explore key features and jump straight in.');
     setText('bsfa-ag-done-btn', isKo ? '확인' : 'Got it');
@@ -2079,11 +2079,12 @@
     const isStandalone = isRunningAsPwa();
     const isKakao = /KAKAOTALK/i.test(ua);
     const isInApp = isKakao || /Instagram|FBAN|FBAV|Line\/|NAVER\(|DaumApps|Whale\/|Twitter/i.test(ua);
-    const isIos = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isIpad = /iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isIphone = !isIpad && /iPhone|iPod/i.test(ua);
     const isAndroid = /Android/i.test(ua);
-    const isMac = !isIos && /Macintosh|Mac OS X/i.test(ua);
+    const isMac = !isIpad && !isIphone && /Macintosh|Mac OS X/i.test(ua);
     const isWin = /Windows/i.test(ua);
-    const os = isIos ? 'ios' : (isAndroid ? 'android' : (isMac ? 'macos' : (isWin ? 'windows' : 'desktop')));
+    const os = isIpad ? 'ipad' : (isIphone ? 'ios' : (isAndroid ? 'android' : (isMac ? 'macos' : (isWin ? 'windows' : 'desktop'))));
 
     let browser = 'other';
     if (isKakao) browser = 'kakao';
@@ -2209,21 +2210,26 @@
       };
     }
 
-    if (info.os === 'ios') {
+    if (info.os === 'ipad' || info.os === 'ios') {
       const isSafari = info.browser === 'safari';
+      const isIpad = info.os === 'ipad';
       return {
-        badge: isSafari ? 'iPhone · Safari' : `iPhone · ${info.browser.toUpperCase()}`,
-        title: isKo ? '홈 화면에 앱으로 추가하세요' : 'Add to Your iPhone Home Screen',
+        badge: isSafari ? 'Apple · Safari' : `Apple · ${info.browser.toUpperCase()}`,
+        title: isKo ? '홈 화면에 앱으로 추가하세요' : 'Add to Your Apple Home Screen',
         desc: isKo
-          ? '한 번만 추가하면 다음부터 주소창 없이 진짜 앱처럼 전체 화면에서 바로 열 수 있어요.'
+          ? '한 번만 추가하면 주소창 없이 진짜 앱처럼 전체 화면에서 빠르고 편하게 매일 Q.T.를 볼 수 있어요.'
           : 'Add once to launch full-screen like a native app right from your Home Screen—no browser bar.',
-        steps: isSafari
-          ? (isKo ? 'Safari 하단 공유 버튼(↑) → "홈 화면에 추가(＋)" → "추가"' : 'Safari Share (↑) at bottom → "Add to Home Screen (＋)" → "Add"')
-          : (isKo ? '주소창 공유 버튼(↑) → "홈 화면에 추가(＋)" → "추가" (안 보이면 Safari로 열기)' : 'Tap Share (↑) in the address bar → "Add to Home Screen (＋)" → "Add" (or open in Safari)'),
-        primary: isKo ? '아이폰 설치 가이드 보기' : 'See iPhone Install Steps',
+        steps: isIpad
+          ? (isKo ? '오른쪽 위 주소창 옆 공유 버튼(↑) → "홈 화면에 추가(＋)" → "추가"' : 'Tap Share (↑) in the top-right address bar → "Add to Home Screen (＋)" → "Add"')
+          : (isSafari
+              ? (isKo ? '공유 버튼(↑, 하단 또는 주소창 옆) → "홈 화면에 추가(＋)" → "추가"' : 'Tap Share (↑, bottom or address bar) → "Add to Home Screen (＋)" → "Add"')
+              : (isKo ? '주소창 오른쪽 공유 버튼(↑) → "홈 화면에 추가(＋)" → "추가"' : 'Tap Share (↑) in the top-right address bar → "Add to Home Screen (＋)" → "Add"')),
+        primary: isKo ? 'Apple 설치 가이드 보기' : 'See Apple Install Guide',
         barTitle: isKo ? '홈 화면에 앱으로 추가하세요' : 'Add Bible Study For Me to Home Screen',
-        barSub: isKo ? '공유(↑) → 홈 화면에 추가 · 전체 화면 앱' : 'Tap Share (↑) → Add to Home Screen',
-        barCta: isKo ? '설치 방법' : 'Install Guide',
+        barSub: isIpad
+          ? (isKo ? '오른쪽 위 공유(↑) → 홈 화면에 추가 · 전체 화면 앱' : 'Top-right Share (↑) → Add to Home Screen')
+          : (isKo ? '공유(↑) → 홈 화면에 추가 · 전체 화면 앱' : 'Tap Share (↑) → Add to Home Screen'),
+        barCta: isKo ? '설치 가이드' : 'Install Guide',
         isNative: false,
         alreadyInstalled: false
       };
@@ -2358,7 +2364,7 @@
     primary.textContent = copy.primary;
     dismiss.textContent = isKo ? '이번만 브라우저로 계속 보기' : 'Continue in browser for now';
 
-    if (copy.alreadyInstalled || (info.os !== 'ios' && info.os !== 'android' && !copy.isNative && !info.isKakao && !info.isInApp)) {
+    if (copy.alreadyInstalled) {
       primary.onclick = dismissWebInstallNudge;
     } else {
       primary.onclick = () => { triggerUniversalInstallAction(); };
