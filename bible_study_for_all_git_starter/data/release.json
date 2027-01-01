@@ -1,31 +1,35 @@
 {
-  "version": "0.3.21",
+  "version": "0.3.22",
   "userFacing": false,
   "updatedAt": "2026-12-31T20:55:00Z",
   "date": "2026-12-31",
   "releasedAt": "2026-12-31",
-  "titleKo": "v0.3.21 — Critical Thinking 가이드 파서 핫픽스",
-  "titleEn": "v0.3.21 — Critical Thinking Guide Parser Hotfix",
+  "titleKo": "v0.3.21 — Critical Thinking 가이드 복원 및 Q.T. 말씀카드 스튜디오",
+  "titleEn": "v0.3.21 — Critical Thinking Guide Hotfix & Q.T. Verse Card Studio",
   "highlightsKo": [
     "blockquote 래퍼, 'Guide for Q1:' / 'Q1 Guidance:' 형식, 단일 통합 가이드 문단을 모두 인식하도록 parseLeaderAnswersMap(bible.js)과 qt.js를 수정했습니다.",
-    "공과 리더, 통합 Q.T. 리더, 가정예배 모달에서 누락되던 Critical Thinking 가이드 버튼을 100% 복원했습니다."
+    "공과 리더, 통합 Q.T. 리더, 가정예배 모달에서 누락되던 Critical Thinking 가이드 버튼을 100% 복원했습니다.",
+    "Q.T. 리더에 '한 구절 말씀카드' 바로가기와 4가지 에디토리얼 테마(아이보리·세피아·세이지·미드나잇)·한 줄 묵상 입력·실시간 1080×1350 PNG 미리보기·공유/저장 모달을 추가했습니다."
   ],
   "highlightsEn": [
     "Fixed parseLeaderAnswersMap (bible.js) and qt.js to unwrap <blockquote> containers, recognize 'Guide for Q1:' / 'Q1 Guidance:' and bilingual synonyms, and support unnumbered single-paragraph guides.",
-    "Restored missing Critical Thinking Guide chips across ~70% of studies in the Study Reader, Unified Q.T. Reader, and Family Worship modal."
+    "Restored missing Critical Thinking Guide chips across ~70% of studies in the Study Reader, Unified Q.T. Reader, and Family Worship modal.",
+    "Added 'Pick a Verse Card' shortcut in the Q.T. Reader and an offline 1080×1350 Verse Card Studio modal with 4 curated themes (Cream/Sepia/Sage/Dark), optional 1-line Q.T. reflection, and one-tap Share/PNG download."
   ],
   "title": {
-    "km": "v0.3.21 — Critical Thinking 가이드 파서 핫픽스",
-    "em": "v0.3.21 — Critical Thinking Guide Parser Hotfix"
+    "km": "v0.3.21 — Critical Thinking 가이드 복원 및 Q.T. 말씀카드 스튜디오",
+    "em": "v0.3.21 — Critical Thinking Guide Hotfix & Q.T. Verse Card Studio"
   },
   "highlights": {
     "km": [
       "blockquote 래퍼, 'Guide for Q1:' / 'Q1 Guidance:' 형식, 단일 통합 가이드 문단을 모두 인식하도록 parseLeaderAnswersMap(bible.js)과 qt.js를 수정했습니다.",
-      "공과 리더, 통합 Q.T. 리더, 가정예배 모달에서 누락되던 Critical Thinking 가이드 버튼을 100% 복원했습니다."
+      "공과 리더, 통합 Q.T. 리더, 가정예배 모달에서 누락되던 Critical Thinking 가이드 버튼을 100% 복원했습니다.",
+      "Q.T. 리더에 '한 구절 말씀카드' 바로가기와 4가지 에디토리얼 테마(아이보리·세피아·세이지·미드나잇)·한 줄 묵상 입력·실시간 1080×1350 PNG 미리보기·공유/저장 모달을 추가했습니다."
     ],
     "em": [
       "Fixed parseLeaderAnswersMap (bible.js) and qt.js to unwrap <blockquote> containers, recognize 'Guide for Q1:' / 'Q1 Guidance:' and bilingual synonyms, and support unnumbered single-paragraph guides.",
-      "Restored missing Critical Thinking Guide chips across ~70% of studies in the Study Reader, Unified Q.T. Reader, and Family Worship modal."
+      "Restored missing Critical Thinking Guide chips across ~70% of studies in the Study Reader, Unified Q.T. Reader, and Family Worship modal.",
+      "Added 'Pick a Verse Card' shortcut in the Q.T. Reader and an offline 1080×1350 Verse Card Studio modal with 4 curated themes (Cream/Sepia/Sage/Dark), optional 1-line Q.T. reflection, and one-tap Share/PNG download."
     ]
   }
 }

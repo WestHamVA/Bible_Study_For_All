@@ -1467,3 +1467,76 @@ html[data-theme="dark"] #more-popover .more-grid-unified .more-tile.is-saved {
   color: #f3d2a7;
 }
 
+/* v0.3.22 Persistent Today PWA Install Bar (100% hidden inside standalone PWA) */
+.bsfa-today-pwa-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--v1-surface);
+  border: 1.5px solid color-mix(in srgb, var(--v1-accent) 42%, var(--v1-border));
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+
+.bsfa-today-pwa-bar.hidden {
+  display: none !important;
+}
+
+.bsfa-today-pwa-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.bsfa-today-pwa-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--v1-text);
+}
+
+.bsfa-today-pwa-sub {
+  font-size: 0.78rem;
+  line-height: 1.38;
+  color: var(--v1-muted);
+}
+
+.bsfa-today-pwa-cta {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--v1-accent);
+  color: var(--v1-accent-contrast, #fff);
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.bsfa-today-pwa-cta:hover {
+  filter: brightness(1.06);
+}
+
+.bsfa-today-pwa-cta:active {
+  transform: scale(0.97);
+}
+
+@media (max-width: 375px) {
+  .bsfa-today-pwa-bar {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .bsfa-today-pwa-cta {
+    width: 100%;
+    text-align: center;
+  }
+}

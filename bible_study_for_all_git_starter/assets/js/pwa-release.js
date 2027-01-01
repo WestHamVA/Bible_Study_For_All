@@ -66,7 +66,7 @@
       let deferredInstallPrompt = null;
       let selectedReportCat = 'typo';
 
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const isStandalone = Boolean((window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || window.matchMedia('(display-mode: minimal-ui)').matches || window.matchMedia('(display-mode: window-controls-overlay)').matches)) || window.navigator.standalone === true || (typeof document !== 'undefined' && typeof document.referrer === 'string' && document.referrer.startsWith('android-app://')) || Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()));
       const ua = navigator.userAgent || '';
       const isIpad = /iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       const isIphone = /iPhone|iPod/.test(ua);
@@ -189,11 +189,17 @@
         if (typeof window.__bsfaOnInstallPromptReady === 'function') {
           window.__bsfaOnInstallPromptReady();
         }
+        if (typeof window.__bsfaRefreshInstallUi === 'function') {
+          window.__bsfaRefreshInstallUi({ promptJustArrived: true });
+        }
       });
       window.addEventListener('appinstalled', () => {
         deferredInstallPrompt = null;
         window.__bsfaDeferredPrompt = null;
         if (installBtn) installBtn.classList.add('hidden');
+        if (typeof window.__bsfaRefreshInstallUi === 'function') {
+          window.__bsfaRefreshInstallUi({ installedNow: true });
+        }
       });
 
       if (installBtn) {

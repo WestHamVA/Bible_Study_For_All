@@ -52,15 +52,30 @@
     try {
       const isStandaloneMedia = Boolean(
         typeof window !== 'undefined' &&
-        window.matchMedia &&
-        window.matchMedia('(display-mode: standalone)').matches
+        window.matchMedia && (
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.matchMedia('(display-mode: fullscreen)').matches ||
+          window.matchMedia('(display-mode: minimal-ui)').matches ||
+          window.matchMedia('(display-mode: window-controls-overlay)').matches
+        )
       );
       const isIosStandalone = Boolean(
         typeof window !== 'undefined' &&
         window.navigator &&
         window.navigator.standalone === true
       );
-      return (isStandaloneMedia || isIosStandalone) ? 'pwa' : 'browser';
+      const isAndroidTwa = Boolean(
+        typeof document !== 'undefined' &&
+        typeof document.referrer === 'string' &&
+        document.referrer.startsWith('android-app://')
+      );
+      const isCapacitor = Boolean(
+        typeof window !== 'undefined' &&
+        window.Capacitor &&
+        typeof window.Capacitor.isNativePlatform === 'function' &&
+        window.Capacitor.isNativePlatform()
+      );
+      return (isStandaloneMedia || isIosStandalone || isAndroidTwa || isCapacitor) ? 'pwa' : 'browser';
     } catch (_) {
       return 'browser';
     }
