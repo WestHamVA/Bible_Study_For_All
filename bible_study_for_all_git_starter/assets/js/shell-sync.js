@@ -226,6 +226,22 @@
       const heroBanner = document.getElementById('install-hero-banner');
       const heroCta = document.getElementById('btn-install-hero-cta');
 
+      // v0.3.26 Editorial Liquid Glass Universal Install Guide Engine (Android / iPhone / iPad / Mac & PC)
+      const _igUa = navigator.userAgent || '';
+      const isIpadDev = /iPad/i.test(_igUa) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isIphoneDev = !isIpadDev && /iPhone|iPod/i.test(_igUa);
+      const isMacDev = !isIpadDev && !isIphoneDev && /Macintosh|Mac OS X/i.test(_igUa);
+      const isSamsungBrowser = /SamsungBrowser/i.test(_igUa);
+      const isFirefoxBrowser = /FxiOS|Firefox/i.test(_igUa);
+      const isChromeOrEdge = /CriOS|Chrome|Chromium|Edg|EdgiOS|EdgA/i.test(_igUa);
+      const isInAppAny = isKakaoInApp || /Instagram|FBAN|FBAV|Line\/|NAVER\(|DaumApps|Twitter/i.test(_igUa);
+
+      function detectDefaultIgTab() {
+        if (isIpadDev || isIphoneDev) return 'apple';
+        if (isMacDev && !isChromeOrEdge && !isFirefoxBrowser) return 'apple';
+        return 'android';
+      }
+
       let igActiveTab = detectDefaultIgTab();
       let igActiveStep = 0;
       let igTimer = null;
@@ -264,21 +280,6 @@
           : (isKo ? '복사에 실패했습니다. 직접 선택해 복사해 주세요.' : 'Could not copy automatically. Please select and copy manually.'));
       }
 
-      // v0.3.26 Editorial Liquid Glass Universal Install Guide Engine (Android / iPhone / iPad / Mac & PC)
-      const _igUa = navigator.userAgent || '';
-      const isIpadDev = /iPad/i.test(_igUa) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      const isIphoneDev = !isIpadDev && /iPhone|iPod/i.test(_igUa);
-      const isMacDev = !isIpadDev && !isIphoneDev && /Macintosh|Mac OS X/i.test(_igUa);
-      const isSamsungBrowser = /SamsungBrowser/i.test(_igUa);
-      const isFirefoxBrowser = /FxiOS|Firefox/i.test(_igUa);
-      const isChromeOrEdge = /CriOS|Chrome|Chromium|Edg|EdgiOS|EdgA/i.test(_igUa);
-      const isInAppAny = isKakaoInApp || /Instagram|FBAN|FBAV|Line\/|NAVER\(|DaumApps|Twitter/i.test(_igUa);
-
-      function detectDefaultIgTab() {
-        if (isIpadDev || isIphoneDev) return 'apple';
-        if (isMacDev && !isChromeOrEdge && !isFirefoxBrowser) return 'apple';
-        return 'android';
-      }
 
       let igShowManualDirect = false;
       let igSubBrowser = {
@@ -1061,7 +1062,7 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '0.3.30',
+          version: '0.3.31',
           titleKo: "v0.2.5 — 안정성 및 오류 처리 강화",
           titleEn: "v0.2.5 — Reliability & Error Handling Hardening",
           highlightsKo: [
@@ -1080,7 +1081,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        const cleanVer = String(rel.version || '0.3.30').replace(/^v/i, '');
+        const cleanVer = String(rel.version || '0.3.31').replace(/^v/i, '');
         if (verEl) verEl.textContent = 'v' + cleanVer;
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
