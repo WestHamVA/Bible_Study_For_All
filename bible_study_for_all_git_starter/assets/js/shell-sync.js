@@ -1062,7 +1062,7 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '0.4.2',
+          version: '0.4.3',
           titleKo: "v0.2.5 — 안정성 및 오류 처리 강화",
           titleEn: "v0.2.5 — Reliability & Error Handling Hardening",
           highlightsKo: [
@@ -1081,7 +1081,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        const cleanVer = String(rel.version || '0.4.2').replace(/^v/i, '');
+        const cleanVer = String(rel.version || '0.4.3').replace(/^v/i, '');
         if (verEl) verEl.textContent = 'v' + cleanVer;
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
@@ -1381,6 +1381,162 @@
       const SYNC_CODE_KEY = 'bsfa_sync_code';
       const SYNC_LAST_AT_KEY = 'bsfa_sync_last_at';
       const SYNC_PENDING_KEY = 'bsfa_sync_pending_push';
+      const GOOGLE_CLIENT_ID = '749394269948-35cs057rm9eaptn8prtqe6lcqj4h5vh6.apps.googleusercontent.com';
+      const GOOGLE_USER_KEY = 'bsfa_google_user';
+      let pendingGoogleAction = 'signin';
+      let googleBtnMountTimer = null;
+
+      function isNativeCapacitorWebView() {
+        return !!(window.bsfaPlatform && window.bsfaPlatform.isNative);
+      }
+
+      function getSavedGoogleUser() {
+        try {
+          const raw = localStorage.getItem(GOOGLE_USER_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          return (parsed && typeof parsed === 'object') ? parsed : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function saveGoogleUser(userObj) {
+        try {
+          _origLocalStorageSetItem(GOOGLE_USER_KEY, JSON.stringify({
+            name: String(userObj?.name || '').slice(0, 80),
+            emailMasked: String(userObj?.emailMasked || '').slice(0, 120)
+          }));
+        } catch (_) {}
+      }
+
+      function clearGoogleUser() {
+        try {
+          localStorage.removeItem(GOOGLE_USER_KEY);
+          window.google?.accounts?.id?.disableAutoSelect?.();
+        } catch (_) {}
+      }
+
+      async function handleGoogleCredentialResponse(response) {
+        const isKo = state.lang === 'km';
+        const credential = String(response?.credential || '').trim();
+        if (!credential) {
+          showToast(isKo ? 'Google 인증 정보를 받지 못했습니다. 다시 시도해 주세요.' : 'Could not receive Google sign-in token. Please try again.');
+          return;
+        }
+
+        const action = pendingGoogleAction;
+        pendingGoogleAction = 'signin';
+
+        if (action === 'unlink_delete') {
+          showToast(isKo ? '☁️ Google 연결 및 클라우드 데이터 삭제 중...' : '☁️ Removing Google link & cloud data...');
+          try {
+            const res = await fetch(`${BSFA_VAULT_API}/v1/auth/google/unlink`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ credential, deleteCloudData: true })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.ok) {
+              showToast(isKo ? '삭제 요청에 실패했습니다. 잠시 후 다시 시도해 주세요.' : 'Could not delete cloud data. Please try again.');
+              return;
+            }
+            clearGoogleUser();
+            localStorage.removeItem(SYNC_CODE_KEY);
+            localStorage.removeItem(SYNC_LAST_AT_KEY);
+            updateCloudSyncIndicators();
+            renderCloudSyncModal();
+            showToast(isKo ? '✓ Google 연결과 클라우드 데이터가 삭제되었습니다. (기기 노트는 유지됩니다)' : '✓ Google link and cloud data deleted. Local notes are kept.');
+          } catch (err) {
+            console.warn('[BSFA:GoogleUnlink]', err);
+            showToast(isKo ? '네트워크 오류가 발생했습니다. 다시 시도해 주세요.' : 'Network error. Please try again.');
+          }
+          return;
+        }
+
+        showToast(isKo ? '☁️ Google 계정 연결 및 동기화 중...' : '☁️ Connecting Google account...');
+        try {
+          const existingSyncCode = normalizeSyncCode(localStorage.getItem(SYNC_CODE_KEY) || '');
+          const res = await fetch(`${BSFA_VAULT_API}/v1/auth/google`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              credential,
+              existingSyncCode: existingSyncCode.length >= 5 ? existingSyncCode : undefined
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok || !data.syncCode) {
+            showToast(isKo ? 'Google 로그인 연결에 실패했습니다. 다시 시도해 주세요.' : 'Google sign-in failed. Please try again.');
+            return;
+          }
+          const linkedCode = normalizeSyncCode(data.syncCode);
+          saveGoogleUser(data.user || {});
+          await pullAndMergeCloudVault(linkedCode, false);
+          _origLocalStorageSetItem(SYNC_CODE_KEY, linkedCode);
+          await pushCloudVault(linkedCode, true);
+          updateCloudSyncIndicators();
+          renderCloudSyncModal();
+          if (data.preservedExistingVault) {
+            showToast(isKo ? '✓ 기존 동기화 코드가 Google 계정에 안전하게 연결되었습니다!' : '✓ Your existing Sync Code is now linked to your Google account!');
+          } else if (!data.isNewLink) {
+            showToast(isKo ? '✓ Google 계정으로 로그인되어 노트를 동기화했습니다!' : '✓ Signed in with Google and synced your notes!');
+          } else {
+            showToast(isKo ? '✓ Google 계정으로 클라우드 동기화를 시작했습니다!' : '✓ Signed in with Google — cloud sync is active!');
+          }
+        } catch (err) {
+          console.warn('[BSFA:GoogleAuth]', err);
+          showToast(isKo ? '네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.' : 'Network error during Google sign-in. Please try again.');
+        }
+      }
+
+      function mountGoogleSignInButton(containerId, opts = {}) {
+        if (googleBtnMountTimer) {
+          clearTimeout(googleBtnMountTimer);
+          googleBtnMountTimer = null;
+        }
+        if (isNativeCapacitorWebView()) return;
+        let attempts = 0;
+        const tryRender = () => {
+          const el = document.getElementById(containerId);
+          if (!el) return;
+          if (window.google && window.google.accounts && window.google.accounts.id) {
+            try {
+              pendingGoogleAction = opts.action || 'signin';
+              window.google.accounts.id.initialize({
+                client_id: GOOGLE_CLIENT_ID,
+                callback: handleGoogleCredentialResponse,
+                ux_mode: 'popup',
+                context: opts.context || 'signin',
+                auto_select: false
+              });
+              el.innerHTML = '';
+              const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+              const targetW = Math.min(320, Math.max(220, (el.parentElement?.clientWidth || 280) - 4));
+              window.google.accounts.id.renderButton(el, {
+                type: 'standard',
+                theme: isDark ? 'filled_black' : 'outline',
+                size: 'large',
+                text: opts.text || 'continue_with',
+                shape: 'pill',
+                width: targetW,
+                locale: state.lang === 'km' ? 'ko' : 'en'
+              });
+            } catch (err) {
+              console.warn('[BSFA:GIS]', err);
+            }
+            return;
+          }
+          attempts += 1;
+          if (attempts < 24) {
+            googleBtnMountTimer = setTimeout(tryRender, 250);
+          } else {
+            const isKo = state.lang === 'km';
+            el.innerHTML = `<div style="font-size:0.78rem;color:var(--text-muted);text-align:center;padding:6px 0;">${isKo ? 'Google 로그인을 불러오지 못했습니다. 아래 동기화 코드를 이용해 주세요.' : 'Google Sign-In could not load (offline or blocked). You can still use a Sync Code below.'}</div>`;
+          }
+        };
+        tryRender();
+      }
       const SYNC_WORDS = [
         'GRACE','PEACE','FAITH','LIGHT','TRUTH','MERCY','PSALM','GLORY','HOPE','WORD',
         'BLESS','PRAISE','AMEN','ZION','CROWN','RIVER','OLIVE','CEDAR','JOY','LOVE'
@@ -1468,18 +1624,42 @@
       function mergeVaultPayload(remote) {
         if (!remote || typeof remote !== 'object') return false;
         let changed = false;
-        // 1. Merge notes (per-key newest updatedAt wins)
+        // 1. Merge notes — supports canonical bsfa_notes_v2 ({ version: 2, notes: [...] }) AND legacy key-value map
         let localNotes = {};
         try { localNotes = JSON.parse(localStorage.getItem('bsfa_notes_v2') || '{}') || {}; } catch (_) {}
         const remoteNotes = (remote.notes && typeof remote.notes === 'object') ? remote.notes : {};
-        for (const [k, rVal] of Object.entries(remoteNotes)) {
-          if (!rVal || typeof rVal !== 'object') continue;
-          const lVal = localNotes[k];
-          const rTs = Number(rVal.updatedAt || 0);
-          const lTs = lVal ? Number(lVal.updatedAt || 0) : -1;
-          if (!lVal || rTs > lTs || (rTs === lTs && (rVal.text || '').length > (lVal.text || '').length)) {
-            localNotes[k] = rVal;
-            changed = true;
+        if (Array.isArray(remoteNotes.notes) || Array.isArray(localNotes.notes)) {
+          const localArr = Array.isArray(localNotes.notes) ? localNotes.notes : [];
+          const remoteArr = Array.isArray(remoteNotes.notes) ? remoteNotes.notes : [];
+          const byId = new Map();
+          for (const item of localArr) {
+            if (item && typeof item === 'object' && item.id) byId.set(String(item.id), item);
+          }
+          for (const rItem of remoteArr) {
+            if (!rItem || typeof rItem !== 'object' || !rItem.id) continue;
+            const id = String(rItem.id);
+            const lItem = byId.get(id);
+            const rTs = Number(rItem.updatedAt || 0);
+            const lTs = lItem ? Number(lItem.updatedAt || 0) : -1;
+            if (!lItem || rTs > lTs || (rTs === lTs && String(rItem.text || '').length > String(lItem.text || '').length)) {
+              byId.set(id, rItem);
+              changed = true;
+            }
+          }
+          if (changed) {
+            const mergedArr = Array.from(byId.values()).sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
+            localNotes = { version: 2, notes: mergedArr };
+          }
+        } else {
+          for (const [k, rVal] of Object.entries(remoteNotes)) {
+            if (!rVal || typeof rVal !== 'object') continue;
+            const lVal = localNotes[k];
+            const rTs = Number(rVal.updatedAt || 0);
+            const lTs = lVal ? Number(lVal.updatedAt || 0) : -1;
+            if (!lVal || rTs > lTs || (rTs === lTs && (rVal.text || '').length > (lVal.text || '').length)) {
+              localNotes[k] = rVal;
+              changed = true;
+            }
           }
         }
         // 2. Union bookmarks (canonical bsfa_bookmarks + legacy bsfa_bookmarks_v1)
@@ -1532,6 +1712,7 @@
             state.bookmarks = bmSet;
             if (typeof updateBookmarkCount === 'function') updateBookmarkCount();
           }
+          try { window.dispatchEvent(new CustomEvent('bsfa:noteschange', { detail: { fromCloud: true } })); } catch (_) {}
         }
         return changed;
       }
@@ -1577,7 +1758,9 @@
           jPill.classList.toggle('is-offline', isOff);
         }
         if (jLbl) {
+          const gUser = getSavedGoogleUser();
           if (isOff) jLbl.textContent = isKo ? '오프라인' : 'Offline';
+          else if (linked && gUser) jLbl.textContent = isKo ? 'Google 동기화됨' : 'Google Synced';
           else if (linked) jLbl.textContent = isKo ? '동기화됨' : 'Synced';
           else jLbl.textContent = isKo ? '클라우드 연결' : 'Cloud Sync';
         }
@@ -1693,6 +1876,21 @@
           showToast(msg);
         }
       });
+      // Always listen to bsfa:noteschange (dispatched by notes.js on every save) so note edits auto-push to cloud
+      window.addEventListener('bsfa:noteschange', (ev) => {
+        if (ev && ev.detail && ev.detail.fromCloud) return;
+        scheduleCloudVaultPush();
+      });
+      // Auto-pull latest cloud notes when returning to this browser tab (throttled to once per 15s)
+      let _lastVisibilityPullAt = 0;
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible') return;
+        if (!localStorage.getItem(SYNC_CODE_KEY)) return;
+        const now = Date.now();
+        if (now - _lastVisibilityPullAt < 15000) return;
+        _lastVisibilityPullAt = now;
+        pullAndMergeCloudVault(null, true);
+      });
       if (window.BSFA_Store && typeof window.BSFA_Store.subscribe === 'function') {
         window.BSFA_Store.subscribe(({ key }) => {
           if (isVaultSyncKey(key)) scheduleCloudVaultPush();
@@ -1735,11 +1933,50 @@
         if (!body) return;
         const code = localStorage.getItem(SYNC_CODE_KEY) || '';
         const lastAt = localStorage.getItem(SYNC_LAST_AT_KEY) || '';
+        const googleUser = getSavedGoogleUser();
+        const isNativeApp = isNativeCapacitorWebView();
 
         if (code) {
           const magicUrl = `${window.location.origin}${window.location.pathname}?sync=${encodeURIComponent(code)}`;
+          const googleBanner = googleUser
+            ? `<div style="padding:11px 13px;border-radius:12px;border:1.5px solid rgba(52,168,83,0.35);background:rgba(52,168,83,0.08);display:flex;flex-direction:column;gap:4px;">
+                <div style="font-size:0.86rem;font-weight:800;color:var(--text);display:flex;align-items:center;gap:6px;">
+                  <span>✓</span>
+                  <span>${isKo ? 'Google 계정 연결됨' : 'Connected with Google'}</span>
+                </div>
+                <div style="font-size:0.8rem;color:var(--text-muted);line-height:1.4;">
+                  ${escapeHtml(googleUser.name || 'Google')}${googleUser.emailMasked ? ` (${escapeHtml(googleUser.emailMasked)})` : ''} · ${isKo ? '다른 기기에서도 같은 Google 계정으로 로그인하면 노트가 자동 복원됩니다.' : 'Sign in with this Google account on another browser to restore your notes automatically.'}
+                </div>
+              </div>`
+            : (!isNativeApp
+              ? `<div style="padding:11px 13px;border-radius:12px;border:1px solid var(--border);background:var(--surface-alt);display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;">
+                  <div style="font-size:0.83rem;font-weight:800;color:var(--text);">
+                    🔗 ${isKo ? 'Google 계정에도 연결해 두기 (선택)' : 'Link to Google Account (Optional)'}
+                  </div>
+                  <div style="font-size:0.77rem;color:var(--text-muted);line-height:1.45;">
+                    ${isKo ? '현재 동기화 코드를 Google 계정에 연결해 두면 코드를 외우지 않아도 다른 기기에서 바로 로그인해 복원할 수 있습니다.' : 'Link your current Sync Code to Google so you can sign in on another browser without typing your code.'}
+                  </div>
+                  <div id="bsfa-google-link-slot" style="display:flex;justify-content:center;min-height:40px;width:100%;"></div>
+                </div>`
+              : '');
+
+          const googleDeleteBlock = (googleUser && !isNativeApp)
+            ? `<div style="text-align:center;">
+                <button type="button" id="btn-cloud-google-delete" style="background:none;border:none;color:#b42318;font-size:0.78rem;text-decoration:underline;cursor:pointer;">
+                  🗑️ ${isKo ? 'Google 연결 해제 및 클라우드 데이터 삭제' : 'Unlink Google & Delete Cloud Data'}
+                </button>
+                <div id="bsfa-google-reauth-wrap" class="hidden" style="margin-top:8px;padding:10px;border-radius:10px;border:1px solid rgba(180,35,24,0.35);background:rgba(180,35,24,0.06);display:flex;flex-direction:column;gap:6px;align-items:center;">
+                  <div style="font-size:0.77rem;color:var(--text);line-height:1.4;">
+                    ${isKo ? '본인 확인을 위해 아래 Google 버튼을 한 번 더 눌러주세요. 클라우드 보관함만 삭제되며 이 기기의 노트는 유지됩니다.' : 'Confirm your identity with Google below to delete your cloud vault. Your local notes on this device will stay safe.'}
+                  </div>
+                  <div id="bsfa-google-reauth-slot" style="display:flex;justify-content:center;min-height:40px;width:100%;"></div>
+                </div>
+              </div>`
+            : '';
+
           body.innerHTML = `
             <div style="display:flex;flex-direction:column;gap:12px;">
+              ${googleBanner}
               <div style="text-align:center;font-size:0.86rem;color:var(--text-muted);line-height:1.5;">
                 ${isKo ? '이 기기의 모든 묵상 노트와 즐겨찾기가 자동으로 암호화 저장됩니다.<br/>새 휴대폰이나 태블릿에서 아래 코드를 입력하면 바로 복원돼요.' : 'All notes and favorites auto-sync with end-to-end encryption.<br/>Enter this code on any other phone or tablet to restore.'}
               </div>
@@ -1762,12 +1999,25 @@
               <div style="font-size:0.76rem;color:var(--text-muted);background:var(--surface-alt);border-radius:10px;padding:8px 11px;line-height:1.45;">
                 🔒 ${isKo ? '내 동기화 코드는 기기 암호화 키로만 사용되므로 서버에서도 개인 기도제목이나 노트를 볼 수 없습니다.' : 'Encrypted on your device before upload—even the server cannot read your notes.'}
               </div>
+              ${googleDeleteBlock}
               <div style="display:flex;justify-content:center;gap:14px;padding-top:4px;border-top:1px solid var(--border);">
                 <button type="button" id="btn-cloud-export-json" style="background:none;border:none;color:var(--text-muted);font-size:0.8rem;text-decoration:underline;cursor:pointer;">💾 ${isKo ? '파일 백업 (.json)' : 'Export File'}</button>
                 <button type="button" id="btn-cloud-import-json" style="background:none;border:none;color:var(--text-muted);font-size:0.8rem;text-decoration:underline;cursor:pointer;">📂 ${isKo ? '파일 복원' : 'Import File'}</button>
               </div>
             </div>
           `;
+          if (!googleUser && !isNativeApp) {
+            mountGoogleSignInButton('bsfa-google-link-slot', { action: 'signin', context: 'signin', text: 'continue_with' });
+          }
+          document.getElementById('btn-cloud-google-delete')?.addEventListener('click', () => {
+            const ok = window.confirm(isKo
+              ? 'Google 계정 연결과 클라우드에 저장된 암호화 노트를 삭제할까요?\n(이 기기에 저장된 로컬 노트는 삭제되지 않습니다.)'
+              : 'Remove your Google link and delete your encrypted cloud vault?\n(Your local notes on this device will not be deleted.)');
+            if (!ok) return;
+            const wrap = document.getElementById('bsfa-google-reauth-wrap');
+            if (wrap) wrap.classList.remove('hidden');
+            mountGoogleSignInButton('bsfa-google-reauth-slot', { action: 'unlink_delete', context: 'use', text: 'continue_with' });
+          });
           document.getElementById('btn-cloud-copy-code')?.addEventListener('click', async () => {
             const copied = typeof window.bsfaCopyTextSafely === 'function'
               ? await window.bsfaCopyTextSafely(code)
@@ -1778,8 +2028,10 @@
           });
           document.getElementById('btn-cloud-share-link')?.addEventListener('click', async () => {
             const shareText = isKo
-              ? `내 Bible Study For Me 노트 동기화 코드: ${code}\n아래 링크를 열면 내 노트가 자동 복원됩니다:`
-              : `My Bible Study For Me Sync Code: ${code}\nOpen this link to restore my notes:`;
+              ? `내 Bible Study For Me 노트 동기화 코드: ${code}
+아래 링크를 열면 내 노트가 자동 복원됩니다:`
+              : `My Bible Study For Me Sync Code: ${code}
+Open this link to restore my notes:`;
             if (navigator.share) {
               try {
                 await navigator.share({ title: 'Bible Study For Me Sync', text: shareText, url: magicUrl });
@@ -1789,7 +2041,8 @@
                 console.warn('[BSFA:Share]', err);
               }
             }
-            const payload = `${shareText}\n${magicUrl}`;
+            const payload = `${shareText}
+${magicUrl}`;
             const copied = typeof window.bsfaCopyTextSafely === 'function'
               ? await window.bsfaCopyTextSafely(payload)
               : false;
@@ -1805,6 +2058,7 @@
             showToast(r.ok ? (isKo ? '✓ 클라우드 동기화 완료!' : '✓ Cloud sync complete!') : (isKo ? '동기화에 실패했습니다. 잠시 후 다시 시도해 주세요.' : 'Sync failed. Please try again.'));
           });
           document.getElementById('btn-cloud-disconnect')?.addEventListener('click', () => {
+            clearGoogleUser();
             localStorage.removeItem(SYNC_CODE_KEY);
             localStorage.removeItem(SYNC_LAST_AT_KEY);
             updateCloudSyncIndicators();
@@ -1816,8 +2070,29 @@
           try {
             const existingNotes = JSON.parse(localStorage.getItem('bsfa_notes_v2') || '{}');
             const existingBms = JSON.parse(localStorage.getItem('bsfa_bookmarks') || localStorage.getItem('bsfa_bookmarks_v1') || '[]');
-            isEmptyDevice = Object.keys(existingNotes || {}).length === 0 && (!Array.isArray(existingBms) || existingBms.length === 0);
+            const noteCount = Array.isArray(existingNotes?.notes) ? existingNotes.notes.length : Object.keys(existingNotes || {}).length;
+            isEmptyDevice = noteCount === 0 && (!Array.isArray(existingBms) || existingBms.length === 0);
           } catch (_) {}
+          const googleSignInBlock = !isNativeApp
+            ? `<div style="padding:13px 13px;border-radius:12px;border:1.5px solid rgba(66,133,244,0.35);background:rgba(66,133,244,0.06);display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;">
+                <div style="font-size:0.9rem;font-weight:800;color:var(--text);">
+                  ☁️ ${isKo ? 'Google로 간편하게 동기화 (선택)' : 'Quick Sync with Google (Optional)'}
+                </div>
+                <p style="margin:0;font-size:0.79rem;color:var(--text-muted);line-height:1.48;">
+                  ${isKo
+                    ? '동기화 코드를 외우지 않아도 Google 계정으로 로그인하면 다른 기기에서 노트를 바로 이어서 볼 수 있습니다.'
+                    : 'Sign in with Google to automatically sync and restore your notes across browsers—no code to memorize.'}
+                </p>
+                <div id="bsfa-google-signin-slot" style="display:flex;justify-content:center;min-height:42px;width:100%;"></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;font-size:0.75rem;color:var(--text-muted);">
+                <span style="flex:1;height:1px;background:var(--border);"></span>
+                <span>${isKo ? '또는 로그인 없이 동기화 코드 사용' : 'Or use a Sync Code (no account needed)'}</span>
+                <span style="flex:1;height:1px;background:var(--border);"></span>
+              </div>`
+            : `<div style="font-size:0.78rem;color:var(--text-muted);background:var(--surface-alt);border-radius:10px;padding:8px 11px;line-height:1.45;">
+                📱 ${isKo ? '앱에서는 회원가입 없이 아래 <strong>동기화 코드</strong>로 모든 기기와 안전하게 동기화할 수 있습니다.' : 'In the mobile app, use a private <strong>Sync Code</strong> below to sync securely across all your devices without signing in.'}
+              </div>`;
           const restoreBlock = `
               <div style="padding:12px 13px;border-radius:12px;border:1.5px solid rgba(181,82,57,0.35);background:rgba(181,82,57,0.06);display:flex;flex-direction:column;gap:8px;">
                 <label for="inp-cloud-sync-code" style="display:block;font-size:0.9rem;font-weight:800;color:var(--text);margin:0;">
@@ -1850,8 +2125,9 @@
           body.innerHTML = `
             <div style="display:flex;flex-direction:column;gap:12px;">
               <p style="margin:0;font-size:0.86rem;color:var(--text-muted);line-height:1.52;">
-                ${isKo ? '구글 로그인이나 회원가입 없이 <strong>나만의 동기화 코드</strong> 하나로 어디서나 내 묵상 노트와 Q.T. 진도를 안전하게 이어서 보세요.' : 'Keep your notes and Q.T. progress synced <strong>everywhere</strong> with one personal <strong>Sync Code</strong>—no account or password needed.'}
+                ${isKo ? '<strong>Google 간편 로그인</strong> 또는 회원가입 없는 <strong>동기화 코드</strong> 중 편한 방법으로 어디서나 내 묵상 노트와 Q.T. 진도를 안전하게 이어서 보세요.' : 'Sync your notes and Q.T. progress across devices with <strong>Google Sign-In</strong> or a private <strong>Sync Code</strong>—your choice.'}
               </p>
+              ${googleSignInBlock}
               ${isEmptyDevice ? (restoreBlock + createBlock) : (createBlock + restoreBlock)}
               <div style="display:flex;justify-content:center;gap:14px;padding-top:6px;border-top:1px solid var(--border);">
                 <button type="button" id="btn-cloud-export-json" style="background:none;border:none;color:var(--text-muted);font-size:0.8rem;text-decoration:underline;cursor:pointer;">💾 ${isKo ? '파일 백업 (.json)' : 'Export File'}</button>
@@ -1859,6 +2135,9 @@
               </div>
             </div>
           `;
+          if (!isNativeApp) {
+            mountGoogleSignInButton('bsfa-google-signin-slot', { action: 'signin', context: 'signin', text: 'continue_with' });
+          }
           document.getElementById('btn-cloud-create-code')?.addEventListener('click', async () => {
             const newCode = generateSyncCode();
             _origLocalStorageSetItem(SYNC_CODE_KEY, newCode);
