@@ -92,19 +92,41 @@
     }
   });
 
-  // v0.3.19: Capacitor Native WebView Bridge (graceful PWA fallback when running in browser)
+  // v0.4.1: Capacitor 6 Native WebView Bridge (registerPlugin + graceful PWA fallback)
   const cap = root && root.Capacitor ? root.Capacitor : null;
   const isNative = Boolean(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
   const platformName = (cap && typeof cap.getPlatform === 'function') ? cap.getPlatform() : 'web';
+  const pluginCache = Object.create(null);
+
+  function getCapPlugin(name) {
+    if (!isNative || !cap) return null;
+    if (pluginCache[name]) return pluginCache[name];
+    try {
+      if (cap.Plugins && cap.Plugins[name]) {
+        pluginCache[name] = cap.Plugins[name];
+        return pluginCache[name];
+      }
+      if (typeof cap.isPluginAvailable === 'function' && !cap.isPluginAvailable(name)) {
+        return null;
+      }
+      if (typeof cap.registerPlugin === 'function') {
+        pluginCache[name] = cap.registerPlugin(name);
+        return pluginCache[name];
+      }
+    } catch (_) {}
+    return null;
+  }
 
   const platformBridge = {
     isNative,
     platform: platformName,
+    getPlugin: getCapPlugin,
     async openExternalUrl(url) {
       if (!url) return false;
       try {
-        if (isNative && cap.Plugins && cap.Plugins.Browser && typeof cap.Plugins.Browser.open === 'function') {
-          await cap.Plugins.Browser.open({ url: String(url) });
+        const Browser = getCapPlugin('Browser');
+        if (Browser && typeof Browser.open === 'function') {
+          await Browser.open({ url: String(url) });
           return true;
         }
       } catch (_) {}
@@ -115,8 +137,9 @@
     },
     async shareNative(payload) {
       try {
-        if (isNative && cap.Plugins && cap.Plugins.Share && typeof cap.Plugins.Share.share === 'function') {
-          await cap.Plugins.Share.share(payload);
+        const Share = getCapPlugin('Share');
+        if (Share && typeof Share.share === 'function') {
+          await Share.share(payload);
           return true;
         }
       } catch (_) {}
@@ -130,8 +153,9 @@
     },
     hapticLight() {
       try {
-        if (isNative && cap.Plugins && cap.Plugins.Haptics && typeof cap.Plugins.Haptics.impact === 'function') {
-          cap.Plugins.Haptics.impact({ style: 'LIGHT' });
+        const Haptics = getCapPlugin('Haptics');
+        if (Haptics && typeof Haptics.impact === 'function') {
+          Haptics.impact({ style: 'LIGHT' });
           return;
         }
         if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
@@ -140,16 +164,21 @@
       } catch (_) {}
     },
     async syncStatusBar(theme) {
-      if (!isNative || !cap.Plugins || !cap.Plugins.StatusBar) return false;
+      const sb = getCapPlugin('StatusBar');
+      if (!sb) return false;
       try {
-        const sb = cap.Plugins.StatusBar;
         const isDark = theme === 'dark';
         const bgMap = { dark: '#0A0D14', sepia: '#F3ECD9', light: '#EEF1F7' };
         if (typeof sb.setStyle === 'function') {
           await sb.setStyle({ style: isDark ? 'DARK' : 'LIGHT' });
         }
-        if (platformName === 'android' && typeof sb.setBackgroundColor === 'function') {
-          await sb.setBackgroundColor({ color: bgMap[theme] || '#EEF1F7' });
+        if (platformName === 'android') {
+          if (typeof sb.setOverlaysWebView === 'function') {
+            await sb.setOverlaysWebView({ overlay: false }).catch(() => {});
+          }
+          if (typeof sb.setBackgroundColor === 'function') {
+            await sb.setBackgroundColor({ color: bgMap[theme] || '#EEF1F7' });
+          }
         }
         return true;
       } catch (_) {
@@ -157,28 +186,41 @@
       }
     },
     async hideSplash() {
-      if (!isNative || !cap.Plugins || !cap.Plugins.SplashScreen) return false;
+      const SplashScreen = getCapPlugin('SplashScreen');
+      if (!SplashScreen) return false;
       try {
-        if (typeof cap.Plugins.SplashScreen.hide === 'function') {
-          await cap.Plugins.SplashScreen.hide();
+        if (typeof SplashScreen.hide === 'function') {
+          await SplashScreen.hide();
           return true;
         }
       } catch (_) {}
       return false;
     },
     bindNativeBackButton() {
-      if (!isNative || platformName !== 'android' || !cap.Plugins || !cap.Plugins.App) return false;
+      if (!isNative || platformName !== 'android') return false;
+      const App = getCapPlugin('App');
+      if (!App || typeof App.addListener !== 'function') return false;
       try {
-        if (typeof cap.Plugins.App.addListener === 'function') {
-          cap.Plugins.App.addListener('backButton', ({ canGoBack }) => {
-            if (window.history && window.history.length > 1 && canGoBack) {
-              window.history.back();
-            } else if (typeof cap.Plugins.App.minimizeApp === 'function') {
-              cap.Plugins.App.minimizeApp();
-            }
-          });
-          return true;
-        }
+        App.addListener('backButton', ({ canGoBack }) => {
+          const openModal = document.querySelector(
+            '.modal-backdrop.open, .bsfa-modal.open, #ios-install-modal.open, #bsfa-bible-drawer.open'
+          );
+          if (openModal) {
+            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+            return;
+          }
+          const activeTab = document.body?.dataset?.v1Tab;
+          if (activeTab && activeTab !== 'today' && typeof root.bsfaNavigateTab === 'function') {
+            root.bsfaNavigateTab('today');
+            return;
+          }
+          if (window.history && window.history.length > 1 && canGoBack) {
+            window.history.back();
+          } else if (typeof App.minimizeApp === 'function') {
+            App.minimizeApp();
+          }
+        });
+        return true;
       } catch (_) {}
       return false;
     }
