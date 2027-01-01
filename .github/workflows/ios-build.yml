@@ -18,15 +18,23 @@ on:
       app_version:
         description: "Marketing Version (CFBundleShortVersionString)"
         required: true
-        default: "0.4.1"
+        default: "0.4.2"
       build_number:
         description: "iOS Build Number (CFBundleVersion — increment each upload)"
         required: true
         default: "1"
+      runner:
+        description: "macOS Runner"
+        required: true
+        type: choice
+        default: "macos-15-intel"
+        options:
+          - macos-15-intel
+          - macos-latest
 
 jobs:
   ios-build:
-    runs-on: macos-15-intel
+    runs-on: ${{ inputs.runner }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -43,7 +51,7 @@ jobs:
           npm install
           npm install --no-save @capacitor/ios@6 @capacitor/assets
 
-      - name: Generate Apple-compliant 1024x1024 opaque icon & 2732x2732 splashes
+      - name: Generate Apple-compliant 1024x1024 opaque icon (v0.4.2 adaptive) & 2732x2732 splashes
         run: |
           python3 -m venv /tmp/imgvenv
           /tmp/imgvenv/bin/pip install -q pillow
@@ -51,23 +59,24 @@ jobs:
           import os
           from PIL import Image
 
-          src = Image.open("bible_study_for_all_git_starter/icons/icon-512.png").convert("RGBA")
           os.makedirs("assets", exist_ok=True)
 
-          # 1024x1024 opaque RGB icon (no alpha channel for App Store Connect)
-          icon_bg = Image.new("RGB", (1024, 1024), (247, 243, 235))
-          icon_resized = src.resize((1024, 1024), Image.Resampling.LANCZOS)
+          # 1024x1024 opaque RGB icon from v0.4.2 padded icon-adaptive-1024.png
+          adaptive = Image.open("bible_study_for_all_git_starter/icons/icon-adaptive-1024.png").convert("RGBA")
+          icon_bg = Image.new("RGB", (1024, 1024), (251, 251, 249))
+          icon_resized = adaptive.resize((1024, 1024), Image.Resampling.LANCZOS)
           icon_bg.paste(icon_resized, (0, 0), icon_resized)
           icon_bg.save("assets/icon-only.png", "PNG")
 
-          # 2732x2732 light & dark splash screens
+          # 2732x2732 light & dark splash screens from icon-512.png
+          src = Image.open("bible_study_for_all_git_starter/icons/icon-512.png").convert("RGBA")
           logo = src.resize((768, 768), Image.Resampling.LANCZOS)
           offset = (2732 - 768) // 2
           for fname, rgb in [("splash.png", (247, 243, 235)), ("splash-dark.png", (18, 21, 28))]:
               canvas = Image.new("RGB", (2732, 2732), rgb)
               canvas.paste(logo, (offset, offset), logo)
               canvas.save(f"assets/{fname}", "PNG")
-          print("Generated assets/icon-only.png (1024x1024 RGB), splash.png, splash-dark.png")
+          print("Generated assets/icon-only.png (v0.4.2 adaptive 1024x1024 RGB), splash.png, splash-dark.png")
           PYEOF
 
       - name: Checkout private 66-book Korean NKRV pack
@@ -95,7 +104,7 @@ jobs:
       - name: Apply iOS icons and launch splash assets
         run: |
           npx capacitor-assets generate --ios \
-            --iconBackgroundColor "#F7F3EB" \
+            --iconBackgroundColor "#FBFBF9" \
             --splashBackgroundColor "#F7F3EB" \
             --splashBackgroundColorDark "#12151C"
 
