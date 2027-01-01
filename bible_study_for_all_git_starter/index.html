@@ -28,10 +28,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://bsfa-vault-api.dntrlwlak2929.workers.dev" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./assets/styles.css?v=0.3.21" />
-  <link rel="stylesheet" href="./assets/css/tokens.css?v=0.3.21" />
-  <link rel="stylesheet" href="./assets/css/shell.css?v=0.3.21" />
-  <link rel="stylesheet" href="./assets/css/reader.css?v=0.3.21" />
+  <link rel="stylesheet" href="./assets/styles.css?v=0.3.31" />
+  <link rel="stylesheet" href="./assets/css/tokens.css?v=0.3.31" />
+  <link rel="stylesheet" href="./assets/css/shell.css?v=0.3.31" />
+  <link rel="stylesheet" href="./assets/css/reader.css?v=0.3.31" />
   <script>
     (function(){
       try {
@@ -62,7 +62,7 @@
     })();
   </script>
 </head>
-<body>
+<body class="bsfa-v1-shell" data-v1-tab="today">
   <header class="topbar" id="topbar">
     <div class="topbar-inner">
       <div class="brand v16-menu-pill" id="btn-home" title="Menu / Home" role="button" tabindex="0" aria-label="Open Navigation Menu">
@@ -71,7 +71,7 @@
           <img class="brand-icon" src="./icons/icon-192.png" alt="Bible Study For Me" />
           <span class="brand-update-dot hidden" id="brand-update-dot" aria-hidden="true"></span>
         </span>
-        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v0.3.21</span>
+        <span class="app-ver-tag hidden" id="app-ver-tag" aria-hidden="true">v0.3.31</span>
         <span class="brand-sub hidden" id="brand-sub" aria-hidden="true">Family Worship Guide</span>
       </div>
       <div class="topbar-qt-center">
@@ -188,7 +188,7 @@
         </nav>
 
         <div class="left-drawer-foot">
-          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For Me · v0.3.21</div>
+          <div id="left-nav-ver-btn" class="left-ver-btn" style="cursor:default;opacity:0.75;">Bible Study For Me · v0.3.31</div>
         </div>
       </div>
 
@@ -429,8 +429,18 @@
     <!-- v0.1.0 Calm 3-Card Today Home -->
     <section id="bsfa-v1-today" class="bsfa-v1-screen is-active" aria-label="Today">
       <div class="bsfa-today-hero-head">
-        <p class="bsfa-today-eyebrow" id="bsfa-today-eyebrow">12월 22일 · 오늘</p>
+        <p class="bsfa-today-eyebrow" id="bsfa-today-eyebrow">&nbsp;</p>
         <h2 class="bsfa-today-greeting" id="bsfa-today-greeting">평안한 아침입니다</h2>
+      </div>
+
+      <!-- v0.3.22 Persistent PWA Install Bar (100% hidden when running as installed PWA) -->
+      <div class="bsfa-today-pwa-bar hidden" id="bsfa-today-pwa-bar" role="region" aria-label="Install App">
+        <img class="bsfa-today-pwa-icon" src="./icons/icon-192.png" alt="" aria-hidden="true" width="36" height="36" />
+        <div class="bsfa-today-pwa-copy">
+          <strong class="bsfa-today-pwa-title" id="bsfa-today-pwa-title">앱으로 설치해 전체 화면으로 보세요</strong>
+          <span class="bsfa-today-pwa-sub" id="bsfa-today-pwa-sub">주소창 없이 빠르고 편하게 매일 Q.T.</span>
+        </div>
+        <button type="button" class="bsfa-today-pwa-cta" id="bsfa-today-pwa-cta">앱 설치</button>
       </div>
 
       <!-- Card 1: Today's 10-Min Q.T. Hero Card -->
@@ -632,7 +642,7 @@
         <button type="button" class="bsfa-more-row" id="bsfa-more-updates-btn">
           <span class="bsfa-more-row-left">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1Z"/></svg>
-            <span id="bsfa-more-lbl-updates">업데이트 소식 (v0.3.21)</span>
+            <span id="bsfa-more-lbl-updates">업데이트 소식 (v0.3.31)</span>
           </span>
           <span class="bsfa-more-row-right"><span>›</span></span>
         </button>
@@ -664,7 +674,7 @@
         <p id="bsfa-more-privacy-body" style="margin:0;font-size:0.84rem;line-height:1.6;color:var(--v1-muted, var(--muted));">나를 위한 성경공부는 앱 개선을 위해 익명 집계 통계(기기·OS 종류, 국가·지역, 언어, 열람 페이지 수)만 수집합니다. IP 주소, 이름, 계정, 광고 추적기는 저장하지 않으며, 개인 묵상 노트는 내 기기에만 보관됩니다.</p>
       </div>
 
-      <p class="bsfa-more-version-foot">Bible Study For Me · v0.3.21</p>
+      <p class="bsfa-more-version-foot">Bible Study For Me · v0.3.31</p>
     </section>
 
     <!-- Library View -->
@@ -838,51 +848,43 @@
     </div>
   </div>
 
-  <!-- v1.1.0 Smart 3-Tab Animated Install Guide (KakaoTalk / Android / iOS) -->
+  <!-- v0.3.26 Premium Editorial Liquid Glass Universal Install Guide (Android / iPhone / iPad / Mac & PC) -->
   <div class="v31-modal-backdrop hidden" id="ios-install-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-ios-install-title">
-    <div class="v31-modal-card install-guide-card">
-      <div class="v31-modal-head v31-modal-head--with-lang" style="margin-bottom:10px;">
-        <h3 class="v31-modal-title" id="lbl-ios-install-title">앱 설치 방법</h3>
-        <div class="modal-head-actions">
+    <div class="v31-modal-card ig-v2-sheet">
+      <div class="ig-v2-head">
+        <div class="ig-v2-head-left">
+          <img class="ig-v2-app-icon" src="./icons/icon-192.png" alt="" aria-hidden="true" width="42" height="42" />
+          <div>
+            <span class="ig-v2-detected-pill" id="ig-detected-pill">앱 설치 가이드</span>
+            <h3 class="ig-v2-title" id="lbl-ios-install-title">홈 화면에 앱 설치하기</h3>
+          </div>
+        </div>
+        <div class="ig-v2-head-actions">
           <div class="modal-head-lang" role="group" aria-label="Language Switcher">
             <button type="button" class="seg-btn" data-lang-btn="km">한국어</button>
             <button type="button" class="seg-btn" data-lang-btn="em">English</button>
           </div>
-          <button class="v31-close-btn" id="btn-close-ios-install" type="button" aria-label="Close">✕</button>
+          <button class="v31-close-btn ig-v2-close" id="btn-close-ios-install" type="button" aria-label="Close">✕</button>
         </div>
       </div>
 
-      <div class="ig-tabs ig-tabs--two" role="tablist" aria-label="Device Install Guide">
-        <button type="button" class="ig-tab" data-ig-tab="android" id="tab-ig-android">🤖 갤럭시 / Chrome</button>
-        <button type="button" class="ig-tab" data-ig-tab="ios" id="tab-ig-ios">🍎 아이폰</button>
-      </div>
-      <div id="ig-direct-install-card" class="hidden" style="text-align:center;padding:16px 14px;margin:6px 0 10px;background:var(--surface-alt);border:1.5px solid var(--border);border-radius:16px;"></div>
-
-      <div class="ig-stage" id="ig-stage" aria-live="polite">
-        <div class="ig-phone">
-          <div class="ig-phone-notch"></div>
-          <div class="ig-phone-screen" id="ig-phone-screen"></div>
-        </div>
-        <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px;">
-          <button type="button" id="btn-ig-prev-step" style="border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;">◀ 이전</button>
-          <div class="ig-step-dots" id="ig-step-dots" style="margin:0;">
-            <button type="button" class="ig-dot active" data-ig-step="0" aria-label="Step 1"></button>
-            <button type="button" class="ig-dot" data-ig-step="1" aria-label="Step 2"></button>
-            <button type="button" class="ig-dot" data-ig-step="2" aria-label="Step 3"></button>
-            <button type="button" class="ig-dot hidden" data-ig-step="3" aria-label="Step 4"></button>
-          </div>
-          <button type="button" id="btn-ig-next-step" style="border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;">다음 ▶</button>
-        </div>
-        <div class="ig-caption" id="ig-caption"></div>
+      <div class="ig-v2-tabs" role="tablist" aria-label="Device Install Guide">
+        <button type="button" class="ig-v2-tab" data-ig-tab="android" id="tab-ig-android" role="tab">Android / Desktop</button>
+        <button type="button" class="ig-v2-tab" data-ig-tab="apple" id="tab-ig-apple" role="tab">Apple</button>
       </div>
 
-      <div class="ig-steps-list" id="ig-steps-list"></div>
+      <div class="ig-v2-body" id="ig-v2-body">
+        <div id="ig-direct-install-card" class="hidden"></div>
+        <div class="ig-v2-subtabs hidden" id="ig-v2-subtabs" role="tablist" aria-label="Browser selector"></div>
+        <div class="ig-v2-spotlight hidden" id="ig-v2-spotlight"></div>
+        <div class="ig-v2-steps" id="ig-steps-list"></div>
+        <div class="ig-v2-wait-note" id="ig-v2-wait-note"></div>
+        <div class="ig-v2-actions" id="ig-action-row"></div>
+      </div>
 
-      <div class="ig-action-row" id="ig-action-row"></div>
-
-      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:10px;">
-        <button class="v31-submit-btn" id="btn-installed-complete" type="button" style="width:100%;padding:11px 14px;font-size:14px;background:var(--v1-accent);color:var(--v1-accent-contrast);">✓ 설치 완료했어요!</button>
-        <button type="button" id="btn-done-ios-install" class="ig-subtle-browser-link">아니요, 브라우저에서 계속 볼게요</button>
+      <div class="ig-v2-foot">
+        <button class="v31-submit-btn ig-v2-complete-btn" id="btn-installed-complete" type="button">✓ 설치 완료했어요!</button>
+        <button type="button" id="btn-done-ios-install" class="ig-v2-browser-link">이번만 브라우저에서 계속 보기</button>
       </div>
     </div>
   </div>
@@ -1247,21 +1249,21 @@
 
   <div id="toast"></div>
 
-  <script defer src="./assets/js/store.js?v=0.3.21"></script>
-  <script defer src="./assets/js/icons.js?v=0.3.21"></script>
-  <script defer src="./assets/js/adapters.js?v=0.3.21"></script>
-  <script defer src="./assets/js/core.js?v=0.3.21"></script>
-  <script defer src="./assets/js/pwa-release.js?v=0.3.21"></script>
-  <script defer src="./assets/js/qt.js?v=0.3.21"></script>
-  <script defer src="./assets/js/bible.js?v=0.3.21"></script>
-  <script defer src="./assets/js/notes.js?v=0.3.21"></script>
-  <script defer src="./assets/js/shell-sync.js?v=0.3.21"></script>
-  <script defer src="./assets/js/audio.js?v=0.3.21"></script>
-  <script defer src="./assets/js/worship-search.js?v=0.3.21"></script>
-  <script defer src="./assets/js/boot.js?v=0.3.21"></script>
-  <script defer src="./assets/js/shell-router.js?v=0.3.21"></script>
-  <script src="./assets/js/motion.js?v=0.3.21" defer></script>
-  <script defer src="./assets/js/telemetry.js?v=0.3.21"></script>
+  <script defer src="./assets/js/store.js?v=0.3.31"></script>
+  <script defer src="./assets/js/icons.js?v=0.3.31"></script>
+  <script defer src="./assets/js/adapters.js?v=0.3.31"></script>
+  <script defer src="./assets/js/core.js?v=0.3.31"></script>
+  <script defer src="./assets/js/pwa-release.js?v=0.3.31"></script>
+  <script defer src="./assets/js/qt.js?v=0.3.31"></script>
+  <script defer src="./assets/js/bible.js?v=0.3.31"></script>
+  <script defer src="./assets/js/notes.js?v=0.3.31"></script>
+  <script defer src="./assets/js/shell-sync.js?v=0.3.31"></script>
+  <script defer src="./assets/js/audio.js?v=0.3.31"></script>
+  <script defer src="./assets/js/worship-search.js?v=0.3.31"></script>
+  <script defer src="./assets/js/boot.js?v=0.3.31"></script>
+  <script defer src="./assets/js/shell-router.js?v=0.3.31"></script>
+  <script src="./assets/js/motion.js?v=0.3.31" defer></script>
+  <script defer src="./assets/js/telemetry.js?v=0.3.31"></script>
 <!-- Cloudflare Web Analytics (Production Only) --><script>(function(){if(location.hostname==='biblestudyfor.me'||location.hostname==='www.biblestudyfor.me'){var s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "32e1d4627f8b41409ece809b0e4626b2"}');document.body.appendChild(s);}})();</script><!-- End Cloudflare Web Analytics -->
   <!-- v0.1.5 Smart OS-Aware Web Install Nudge (hidden when installed as standalone PWA) -->
   <div class="bsfa-install-nudge-backdrop hidden" id="bsfa-web-install-nudge" role="dialog" aria-modal="true" aria-labelledby="bsfa-in-title">
@@ -1277,7 +1279,7 @@
       <div class="bsfa-in-steps hidden" id="bsfa-in-steps"></div>
       <div class="bsfa-in-actions">
         <button type="button" class="bsfa-in-primary" id="bsfa-in-primary"></button>
-        <button type="button" class="bsfa-in-dismiss" id="bsfa-in-dismiss">나중에 (7일 동안 숨기기)</button>
+        <button type="button" class="bsfa-in-dismiss" id="bsfa-in-dismiss">이번만 브라우저로 계속 보기</button>
       </div>
     </div>
   </div>
@@ -1287,7 +1289,7 @@
       <div class="drawer-drag-handle" aria-hidden="true"><span></span></div>
       <div class="bsfa-ag-head">
         <div>
-          <span class="bsfa-ag-badge" id="bsfa-ag-badge">GUIDE · v0.3.21</span>
+          <span class="bsfa-ag-badge" id="bsfa-ag-badge">GUIDE · v0.3.31</span>
           <h2 class="bsfa-ag-title" id="bsfa-ag-title">앱 사용 가이드</h2>
           <p class="bsfa-ag-sub" id="bsfa-ag-sub">1분 만에 핵심 기능을 익히고 바로 사용해 보세요.</p>
         </div>

@@ -80,7 +80,7 @@
       moreNoti: '업데이트 알림',
       moreGroupApp: '앱 및 지원',
       moreTips: '앱 사용 가이드',
-      moreUpdates: '업데이트 소식 (v0.3.21)',
+      moreUpdates: '업데이트 소식 (v0.3.31)',
       moreAbout: '앱 소개 및 주석 출처',
       moreFeedback: '피드백 보내기',
       moreInstall: '앱 설치 방법',
@@ -156,7 +156,7 @@
       moreNoti: 'Update Notifications',
       moreGroupApp: 'App & Support',
       moreTips: 'App Guide',
-      moreUpdates: "What's New (v0.3.21)",
+      moreUpdates: "What's New (v0.3.31)",
       moreAbout: 'About & Sources',
       moreFeedback: 'Send Feedback',
       moreInstall: 'Install App Guide',
@@ -633,6 +633,7 @@
     // Today screen
     setText('bsfa-today-eyebrow', formatDateEyebrow(lang));
     setText('bsfa-today-greeting', getGreeting(lang));
+    syncTodayPwaBar();
     renderTodayRhythmStrip(counts, lang);
     setText('bsfa-qt-pill-living', t.qtLiving);
     setText('bsfa-qt-pill-maeil', t.qtMaeil);
@@ -1653,7 +1654,7 @@
     if (!el || !body) return;
 
     const isKo = getLang() === 'km';
-    setText('bsfa-ag-badge', 'GUIDE · v0.3.21');
+    setText('bsfa-ag-badge', 'GUIDE · v0.3.31');
     setText('bsfa-ag-title', isKo ? '앱 사용 가이드' : 'App Guide');
     setText('bsfa-ag-sub', isKo ? '1분 만에 핵심 기능을 익히고 바로 사용해 보세요.' : 'Explore key features and jump straight in.');
     setText('bsfa-ag-done-btn', isKo ? '확인' : 'Got it');
@@ -2048,37 +2049,298 @@
     });
   }
 
-  // v0.1.5 Smart OS-Aware Web Install Nudge (Apple iOS vs Android vs Desktop; hidden when installed)
-  const INSTALL_NUDGE_KEY = 'bsfa_install_nudge_dismissed_at';
-  const INSTALL_NUDGE_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
+  // v0.3.22 Universal PWA-First Install Engine (All Mobile & Desktop Browsers; 100% hidden inside installed PWA)
+  const INSTALL_NUDGE_SESSION_KEY = 'bsfa_install_nudge_session_dismissed';
+  let _installedRelatedAppDetected = false;
+  let _installedNowFlag = false;
+
+  function isRunningAsPwa() {
+    if (_installedNowFlag) return true;
+    try {
+      const standaloneMedia = Boolean(
+        window.matchMedia && (
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.matchMedia('(display-mode: fullscreen)').matches ||
+          window.matchMedia('(display-mode: minimal-ui)').matches ||
+          window.matchMedia('(display-mode: window-controls-overlay)').matches
+        )
+      );
+      const iosStandalone = window.navigator && window.navigator.standalone === true;
+      const androidTwa = typeof document !== 'undefined' && typeof document.referrer === 'string' && document.referrer.startsWith('android-app://');
+      const nativeCap = Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+      return Boolean(standaloneMedia || iosStandalone || androidTwa || nativeCap);
+    } catch (_) {
+      return false;
+    }
+  }
 
   function detectClientOs() {
     const ua = navigator.userAgent || '';
-    const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    const isStandalone = isRunningAsPwa();
     const isKakao = /KAKAOTALK/i.test(ua);
-    const isIos = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isInApp = isKakao || /Instagram|FBAN|FBAV|Line\/|NAVER\(|DaumApps|Whale\/|Twitter/i.test(ua);
+    const isIpad = /iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isIphone = !isIpad && /iPhone|iPod/i.test(ua);
     const isAndroid = /Android/i.test(ua);
-    const os = isIos ? 'ios' : (isAndroid ? 'android' : 'desktop');
-    return { os, isStandalone, isKakao };
+    const isMac = !isIpad && !isIphone && /Macintosh|Mac OS X/i.test(ua);
+    const isWin = /Windows/i.test(ua);
+    const os = isIpad ? 'ipad' : (isIphone ? 'ios' : (isAndroid ? 'android' : (isMac ? 'macos' : (isWin ? 'windows' : 'desktop'))));
+
+    let browser = 'other';
+    if (isKakao) browser = 'kakao';
+    else if (isInApp) browser = 'inapp';
+    else if (/SamsungBrowser/i.test(ua)) browser = 'samsung';
+    else if (/Edg|EdgiOS|EdgA/i.test(ua)) browser = 'edge';
+    else if (/FxiOS|Firefox/i.test(ua)) browser = 'firefox';
+    else if (/CriOS|Chrome|Chromium/i.test(ua)) browser = 'chrome';
+    else if (/Safari/i.test(ua)) browser = 'safari';
+
+    return { os, browser, isStandalone, isKakao, isInApp };
+  }
+
+  function isNudgeDismissedThisSession() {
+    try {
+      return sessionStorage.getItem(INSTALL_NUDGE_SESSION_KEY) === '1';
+    } catch (_) {
+      return false;
+    }
   }
 
   function dismissWebInstallNudge() {
     const el = document.getElementById('bsfa-web-install-nudge');
     if (el) el.classList.add('hidden');
-    try { localStorage.setItem(INSTALL_NUDGE_KEY, String(Date.now())); } catch (_) {}
+    try { sessionStorage.setItem(INSTALL_NUDGE_SESSION_KEY, '1'); } catch (_) {}
   }
 
-  function showWebInstallNudge() {
+  async function triggerUniversalInstallAction() {
+    const info = detectClientOs();
+    const dp = window.__bsfaDeferredPrompt;
+    if (dp && typeof dp.prompt === 'function') {
+      try {
+        dp.prompt();
+        const choice = await dp.userChoice;
+        window.__bsfaDeferredPrompt = null;
+        if (choice && choice.outcome === 'accepted') {
+          _installedNowFlag = true;
+          refreshInstallUi({ installedNow: true });
+          if (typeof window.__bsfaShowPostInstallHandoff === 'function') {
+            window.__bsfaShowPostInstallHandoff(false);
+          }
+          return true;
+        }
+      } catch (_) {}
+      refreshInstallUi();
+      return false;
+    }
+
+    if (info.isKakao) {
+      const redirectBtn = document.getElementById('btn-kakao-must-redirect');
+      if (redirectBtn) {
+        dismissWebInstallNudge();
+        redirectBtn.click();
+        return false;
+      }
+    }
+
+    dismissWebInstallNudge();
+    document.getElementById('left-nav-install')?.click();
+    return false;
+  }
+
+  function getInstallUiCopy(info, isKo) {
+    const hasNative = Boolean(window.__bsfaDeferredPrompt && typeof window.__bsfaDeferredPrompt.prompt === 'function');
+
+    if (_installedRelatedAppDetected) {
+      return {
+        badge: isKo ? '앱 설치됨' : 'App Installed',
+        title: isKo ? '이미 앱이 설치되어 있어요' : 'App is already installed',
+        desc: isKo
+          ? '브라우저 대신 휴대폰 홈 화면의 Bible Study For Me 아이콘을 눌러 열면 주소창 없이 전체 화면으로 사용할 수 있어요.'
+          : 'Open the Bible Study For Me icon on your Home Screen for the full-screen app experience without the browser bar.',
+        steps: '',
+        primary: isKo ? '알겠습니다' : 'Got it',
+        barTitle: isKo ? '이미 앱이 설치되어 있어요' : 'App is already installed',
+        barSub: isKo ? '홈 화면의 앱 아이콘으로 열어주세요' : 'Open from your Home Screen icon for full screen',
+        barCta: isKo ? '설치 안내' : 'Guide',
+        isNative: false,
+        alreadyInstalled: true
+      };
+    }
+
+    if (hasNative) {
+      const isDesktop = info.os !== 'android' && info.os !== 'ios';
+      return {
+        badge: isDesktop
+          ? (isKo ? '컴퓨터 앱 · 1초 설치' : 'Desktop App · 1-Tap Install')
+          : (isKo ? 'Android · 1초 앱 설치' : 'Android · 1-Tap Install'),
+        title: isKo ? '앱으로 설치해 전체 화면으로 보세요' : 'Install as an App (Full Screen)',
+        desc: isKo
+          ? '버튼 한 번만 누르면 홈 화면에 앱이 바로 설치되어 주소창 없이 빠르고 편하게 매일 Q.T.를 볼 수 있어요.'
+          : 'Tap once to install Bible Study For Me to your Home Screen—full-screen, fast, and offline-ready without the browser bar.',
+        steps: '',
+        primary: isKo ? '📲 지금 바로 앱 설치하기' : '📲 Install App Now',
+        barTitle: isKo ? '앱으로 설치해 전체 화면으로 보세요' : 'Install the App for Full Screen',
+        barSub: isKo ? '버튼 한 번으로 홈 화면에 바로 설치' : '1-tap install · no browser bar · offline ready',
+        barCta: isKo ? '앱 설치' : 'Install App',
+        isNative: true,
+        alreadyInstalled: false
+      };
+    }
+
+    if (info.isKakao || info.isInApp) {
+      return {
+        badge: info.isKakao
+          ? (isKo ? '카카오톡 브라우저' : 'KakaoTalk Browser')
+          : (isKo ? '앱 내 브라우저' : 'In-App Browser'),
+        title: isKo ? 'Chrome 또는 Safari에서 열어 앱으로 설치하세요' : 'Open in Chrome or Safari to Install',
+        desc: isKo
+          ? '현재 앱 내 브라우저에서는 설치가 제한됩니다. 외부 브라우저로 열면 바로 앱으로 설치할 수 있어요.'
+          : 'In-app browsers block app installation. Open this page in Chrome or Safari to install it as an app.',
+        steps: isKo
+          ? '오른쪽 위/아래 메뉴(⋮ 또는 ⋯) → "다른 브라우저로 열기" → 앱 설치'
+          : 'Tap menu (⋮ or ⋯) → "Open in Chrome / Safari" → Install App',
+        primary: info.isKakao
+          ? (isKo ? 'Chrome/Safari로 바로 열기' : 'Open in Chrome / Safari')
+          : (isKo ? '설치 방법 보기' : 'See Install Steps'),
+        barTitle: isKo ? '외부 브라우저에서 앱으로 설치하세요' : 'Open in Chrome/Safari to Install App',
+        barSub: isKo ? '주소창 없는 전체 화면 앱으로 사용' : 'Full-screen app experience without browser bar',
+        barCta: isKo ? '열기 / 안내' : 'How to Install',
+        isNative: false,
+        alreadyInstalled: false
+      };
+    }
+
+    if (info.os === 'ipad' || info.os === 'ios') {
+      const isSafari = info.browser === 'safari';
+      const isIpad = info.os === 'ipad';
+      return {
+        badge: isSafari ? 'Apple · Safari' : `Apple · ${info.browser.toUpperCase()}`,
+        title: isKo ? '홈 화면에 앱으로 추가하세요' : 'Add to Your Apple Home Screen',
+        desc: isKo
+          ? '한 번만 추가하면 주소창 없이 진짜 앱처럼 전체 화면에서 빠르고 편하게 매일 Q.T.를 볼 수 있어요.'
+          : 'Add once to launch full-screen like a native app right from your Home Screen—no browser bar.',
+        steps: isIpad
+          ? (isKo ? '오른쪽 위 주소창 옆 공유 버튼(↑) → "홈 화면에 추가(＋)" → "추가"' : 'Tap Share (↑) in the top-right address bar → "Add to Home Screen (＋)" → "Add"')
+          : (isSafari
+              ? (isKo ? '공유 버튼(↑, 하단 또는 주소창 옆) → "홈 화면에 추가(＋)" → "추가"' : 'Tap Share (↑, bottom or address bar) → "Add to Home Screen (＋)" → "Add"')
+              : (isKo ? '주소창 오른쪽 공유 버튼(↑) → "홈 화면에 추가(＋)" → "추가"' : 'Tap Share (↑) in the top-right address bar → "Add to Home Screen (＋)" → "Add"')),
+        primary: isKo ? 'Apple 설치 가이드 보기' : 'See Apple Install Guide',
+        barTitle: isKo ? '홈 화면에 앱으로 추가하세요' : 'Add Bible Study For Me to Home Screen',
+        barSub: isIpad
+          ? (isKo ? '오른쪽 위 공유(↑) → 홈 화면에 추가 · 전체 화면 앱' : 'Top-right Share (↑) → Add to Home Screen')
+          : (isKo ? '공유(↑) → 홈 화면에 추가 · 전체 화면 앱' : 'Tap Share (↑) → Add to Home Screen'),
+        barCta: isKo ? '설치 가이드' : 'Install Guide',
+        isNative: false,
+        alreadyInstalled: false
+      };
+    }
+
+    if (info.os === 'android') {
+      let stepTxt = isKo
+        ? '브라우저 오른쪽 위 메뉴(⋮) → "앱 설치" 또는 "홈 화면에 추가"'
+        : 'Tap browser menu (⋮) → "Install app" or "Add to Home screen"';
+      if (info.browser === 'samsung') {
+        stepTxt = isKo
+          ? '주소창 ↓(설치) 아이콘 또는 하단 메뉴(≡) → "현재 페이지 추가" → "홈 화면"'
+          : 'Tap the ↓ icon in the address bar, or Menu (≡) → "Add page to" → "Home screen"';
+      } else if (info.browser === 'firefox') {
+        stepTxt = isKo
+          ? '오른쪽 메뉴(⋮) → "설치" (또는 "홈 화면에 추가")'
+          : 'Tap Menu (⋮) → "Install" (or "Add to Home screen")';
+      }
+      return {
+        badge: info.browser === 'samsung' ? 'Android · Samsung Internet' : (info.browser === 'firefox' ? 'Android · Firefox' : 'Android'),
+        title: isKo ? '휴대폰에 앱으로 설치하세요' : 'Install the App on Android',
+        desc: isKo
+          ? '홈 화면에 앱을 설치하면 주소창 없이 빠르고 편하게 매일 Q.T.를 볼 수 있어요.'
+          : 'Install to your Home Screen for a fast, full-screen app experience with no browser bar.',
+        steps: stepTxt,
+        primary: isKo ? '안드로이드 설치 가이드 보기' : 'See Android Install Steps',
+        barTitle: isKo ? '앱으로 설치해 전체 화면으로 보세요' : 'Install the App on Android',
+        barSub: isKo ? '주소창 없이 빠르고 편하게 매일 Q.T.' : 'Full-screen app · no browser bar',
+        barCta: isKo ? '설치 방법' : 'Install App',
+        isNative: false,
+        alreadyInstalled: false
+      };
+    }
+
+    if (info.os === 'macos' && info.browser === 'safari') {
+      return {
+        badge: 'Mac · Safari',
+        title: isKo ? 'Mac Dock에 앱으로 추가하세요' : 'Add to Your Mac Dock',
+        desc: isKo
+          ? 'Safari에서 Dock에 추가하면 브라우저 탭 없이 전용 앱 창으로 바로 열 수 있어요.'
+          : 'Add to your Dock from Safari to open Bible Study For Me in its own clean app window.',
+        steps: isKo
+          ? 'Safari 상단 메뉴 "파일" → "Dock에 추가..." 클릭'
+          : 'Safari menu bar: File → "Add to Dock..."',
+        primary: isKo ? '확인' : 'Got it',
+        barTitle: isKo ? 'Mac Dock에 앱으로 추가하세요' : 'Install as a Mac App',
+        barSub: isKo ? 'Safari 상단 파일 → Dock에 추가' : 'Safari File menu → Add to Dock',
+        barCta: isKo ? '방법 보기' : 'How to',
+        isNative: false,
+        alreadyInstalled: false
+      };
+    }
+
+    return {
+      badge: isKo ? '데스크톱 앱' : 'Desktop App',
+      title: isKo ? '컴퓨터에 앱으로 설치해 보세요' : 'Install as a Desktop App',
+      desc: isKo
+        ? '주소창 오른쪽의 설치 아이콘(⊕)을 클릭하면 브라우저 없이 전용 앱으로 바로 열 수 있어요.'
+        : 'Click the install icon (⊕) in the address bar (Chrome or Edge) to launch it as a dedicated app.',
+      steps: info.browser === 'firefox'
+        ? (isKo ? 'Chrome, Edge, 또는 Safari에서 열면 원클릭 앱 설치를 지원해요.' : 'Open in Chrome, Edge, or Safari to install as a standalone app.')
+        : (isKo ? '주소창 오른쪽 설치 아이콘(⊕) 클릭 → "설치"' : 'Click the install icon (⊕) in the address bar → "Install"'),
+      primary: isKo ? '확인' : 'Got it',
+      barTitle: isKo ? '컴퓨터에 앱으로 설치해 보세요' : 'Install as a Desktop App',
+      barSub: isKo ? '주소창 설치 아이콘(⊕)으로 전용 앱 실행' : 'Click the install icon (⊕) in your browser',
+      barCta: isKo ? '설치 안내' : 'Install Guide',
+      isNative: false,
+      alreadyInstalled: false
+    };
+  }
+
+  function syncTodayPwaBar() {
+    const bar = document.getElementById('bsfa-today-pwa-bar');
+    if (!bar) return;
+    const info = detectClientOs();
+    if (info.isStandalone) {
+      bar.classList.add('hidden');
+      return;
+    }
+    const isKo = getLang() === 'km';
+    const copy = getInstallUiCopy(info, isKo);
+    setText('bsfa-today-pwa-title', copy.barTitle);
+    setText('bsfa-today-pwa-sub', copy.barSub);
+    const cta = document.getElementById('bsfa-today-pwa-cta');
+    if (cta) {
+      cta.textContent = copy.barCta;
+      cta.onclick = () => {
+        if (copy.isNative) {
+          triggerUniversalInstallAction();
+        } else {
+          showWebInstallNudge({ force: true });
+        }
+      };
+    }
+    bar.classList.remove('hidden');
+  }
+
+  function showWebInstallNudge(opts = {}) {
     const el = document.getElementById('bsfa-web-install-nudge');
     if (!el) return;
     const info = detectClientOs();
-    if (info.isStandalone) return;
-    if (document.body.classList.contains('bsfa-in-reader')) return;
-    if (isAnyBlockingOverlayOpen()) return;
-    try {
-      const last = Number(localStorage.getItem(INSTALL_NUDGE_KEY) || '0');
-      if (last && Date.now() - last < INSTALL_NUDGE_SNOOZE_MS) return;
-    } catch (_) {}
+    if (info.isStandalone) {
+      el.classList.add('hidden');
+      return;
+    }
+    if (!opts.force) {
+      if (_installedRelatedAppDetected) return;
+      if (document.body.classList.contains('bsfa-in-reader')) return;
+      if (isAnyBlockingOverlayOpen()) return;
+      if (isNudgeDismissedThisSession()) return;
+    }
 
     const isKo = getLang() === 'km';
     const badge = document.getElementById('bsfa-in-badge');
@@ -2089,61 +2351,48 @@
     const dismiss = document.getElementById('bsfa-in-dismiss');
     if (!badge || !title || !desc || !steps || !primary || !dismiss) return;
 
-    dismiss.textContent = isKo ? '나중에 (7일 동안 숨기기)' : 'Maybe later (hide for 7 days)';
-
-    if (info.os === 'ios') {
-      badge.textContent = info.isKakao ? (isKo ? 'iPhone · 카카오톡' : 'iPhone · KakaoTalk') : 'iPhone · iPad';
-      title.textContent = isKo ? '홈 화면에 앱으로 추가하세요' : 'Add to your iPhone Home Screen';
-      desc.textContent = isKo
-        ? 'Safari에서 한 번만 추가하면 다음부터 앱 아이콘으로 전체 화면에서 빠르게 열 수 있습니다.'
-        : 'Add once from Safari for instant full-screen access right from your Home Screen.';
+    const copy = getInstallUiCopy(info, isKo);
+    badge.textContent = copy.badge;
+    title.textContent = copy.title;
+    desc.textContent = copy.desc;
+    if (copy.steps) {
+      steps.textContent = copy.steps;
       steps.classList.remove('hidden');
-      steps.textContent = isKo
-        ? 'Safari 하단 공유(↑) → 홈 화면에 추가(＋) → 추가'
-        : 'Safari Share (↑) → Add to Home Screen (＋) → Add';
-      primary.textContent = isKo ? '아이폰 설치 가이드 보기' : 'See iPhone Install Steps';
-      primary.onclick = () => {
-        dismissWebInstallNudge();
-        document.getElementById('left-nav-install')?.click();
-      };
-    } else if (info.os === 'android') {
-      const hasNative = Boolean(window.__bsfaDeferredPrompt);
-      badge.textContent = info.isKakao ? (isKo ? 'Android · 카카오톡' : 'Android · KakaoTalk') : 'Android';
-      title.textContent = isKo ? '휴대폰에 앱으로 설치하세요' : 'Install the App on Android';
-      desc.textContent = hasNative
-        ? (isKo ? '버튼 한 번으로 홈 화면에 앱이 바로 설치됩니다.' : 'Tap once to install Bible Study For Me directly to your Home Screen.')
-        : (isKo ? 'Chrome 또는 삼성 인터넷에서 홈 화면에 추가하면 앱처럼 편하게 볼 수 있습니다.' : 'Add to your Home Screen from Chrome or Samsung Internet for quick app access.');
-      steps.classList.add('hidden');
-      primary.textContent = hasNative
-        ? (isKo ? '지금 앱 설치하기' : 'Install App Now')
-        : (isKo ? '안드로이드 설치 가이드 보기' : 'See Android Install Steps');
-      primary.onclick = async () => {
-        const dp = window.__bsfaDeferredPrompt;
-        if (dp && typeof dp.prompt === 'function') {
-          try {
-            dp.prompt();
-            await dp.userChoice;
-          } catch (_) {}
-          window.__bsfaDeferredPrompt = null;
-          dismissWebInstallNudge();
-        } else {
-          dismissWebInstallNudge();
-          document.getElementById('left-nav-install')?.click();
-        }
-      };
     } else {
-      badge.textContent = isKo ? '데스크톱 웹' : 'Desktop Web';
-      title.textContent = isKo ? '브라우저에서 앱처럼 쓰기' : 'Install on Your Computer';
-      desc.textContent = isKo
-        ? 'Chrome 또는 Edge 주소창 오른쪽의 설치 아이콘(⊕)을 누르거나 북마크해 두면 언제든 빠르게 열 수 있습니다.'
-        : 'Click the install icon (⊕) in the Chrome/Edge address bar, or bookmark this page for quick access.';
       steps.classList.add('hidden');
-      primary.textContent = isKo ? '확인' : 'Got it';
+    }
+    primary.textContent = copy.primary;
+    dismiss.textContent = isKo ? '이번만 브라우저로 계속 보기' : 'Continue in browser for now';
+
+    if (copy.alreadyInstalled) {
       primary.onclick = dismissWebInstallNudge;
+    } else {
+      primary.onclick = () => { triggerUniversalInstallAction(); };
     }
 
     el.classList.remove('hidden');
   }
+
+  function refreshInstallUi(opts = {}) {
+    if (opts && opts.installedNow) _installedNowFlag = true;
+    const info = detectClientOs();
+    syncTodayPwaBar();
+    const el = document.getElementById('bsfa-web-install-nudge');
+    if (info.isStandalone) {
+      if (el) el.classList.add('hidden');
+      return;
+    }
+    if (opts && opts.promptJustArrived) {
+      const isOpen = Boolean(el && !el.classList.contains('hidden'));
+      if (isOpen) {
+        showWebInstallNudge({ force: true });
+      } else if (!isNudgeDismissedThisSession()) {
+        showWebInstallNudge();
+      }
+    }
+  }
+
+  window.__bsfaRefreshInstallUi = refreshInstallUi;
 
   function initWebInstallNudge() {
     document.getElementById('bsfa-in-close')?.addEventListener('click', dismissWebInstallNudge);
@@ -2151,10 +2400,36 @@
     document.getElementById('bsfa-web-install-nudge')?.addEventListener('click', (e) => {
       if (e.target && e.target.id === 'bsfa-web-install-nudge') dismissWebInstallNudge();
     });
+
+    try {
+      const mq = window.matchMedia && window.matchMedia('(display-mode: standalone)');
+      if (mq && typeof mq.addEventListener === 'function') {
+        mq.addEventListener('change', () => refreshInstallUi());
+      }
+    } catch (_) {}
+
     const info = detectClientOs();
-    if (!info.isStandalone) {
-      setTimeout(showWebInstallNudge, 2400);
+    if (info.isStandalone) {
+      syncTodayPwaBar();
+      return;
     }
+
+    const checkRelatedAndPrompt = async () => {
+      try {
+        if ('getInstalledRelatedApps' in navigator && typeof navigator.getInstalledRelatedApps === 'function') {
+          const apps = await navigator.getInstalledRelatedApps();
+          _installedRelatedAppDetected = Array.isArray(apps) && apps.length > 0;
+        }
+      } catch (_) {
+        _installedRelatedAppDetected = false;
+      }
+      syncTodayPwaBar();
+      if (!_installedRelatedAppDetected) {
+        setTimeout(() => showWebInstallNudge(), 1400);
+      }
+    };
+
+    checkRelatedAndPrompt();
   }
 
   function init() {

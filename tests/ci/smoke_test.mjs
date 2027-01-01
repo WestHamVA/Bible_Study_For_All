@@ -162,7 +162,7 @@ const MOCK_MAEIL_BIBLE = {
   entries: MOCK_LIVING_LIFE.entries
 };
 
-const MOCK_RELEASE = { version: "0.3.21", userFacing: false };
+const MOCK_RELEASE = { version: "0.3.31", userFacing: false };
 
 const MOCK_BIBLE_KM = {
   bookOrder: 1,
@@ -854,6 +854,8 @@ try {
         localStorage.setItem("bsfa_lang", "km");
         localStorage.setItem("bsfa_tips_tour_done", "1");
         localStorage.setItem("bsfa_sync_prompt_dismissed", "1");
+        sessionStorage.setItem("bsfa_install_nudge_session_dismissed", "1");
+        localStorage.setItem("bsfa_install_nudge_dismissed_at", String(Date.now()));
         localStorage.setItem("bsfa_device_id", "legacy-test-uuid");
         localStorage.setItem("bsfa_lastBible", JSON.stringify({ bookOrder: 44, chapter: 2, ts: Date.now() }));
       } catch (_) {}

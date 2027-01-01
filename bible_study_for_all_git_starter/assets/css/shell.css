@@ -2586,8 +2586,13 @@ body.bsfa-v1-shell #notes-drawer-backdrop .bible-drawer {
   }
 
   #bsfa-v1-today.is-active .bsfa-today-hero-head,
+  #bsfa-v1-today.is-active .bsfa-today-pwa-bar,
   #bsfa-v1-today.is-active .bsfa-today-footer-link {
     grid-column: 1 / -1;
+  }
+
+  #bsfa-v1-today.is-active .bsfa-today-pwa-bar {
+    margin-bottom: 0;
   }
 
   #bsfa-v1-today.is-active .bsfa-qt-hero-card {
