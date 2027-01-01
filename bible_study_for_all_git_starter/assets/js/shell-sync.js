@@ -497,7 +497,7 @@
                   ${isKo ? '버튼을 누르고 팝업에서 <strong>"설치"</strong>만 누르면 끝!' : 'Tap the button, then tap <strong>"Install"</strong> — done!'}
                 </p>
                 <div style="width:100%;background:rgba(181,82,57,0.11);border:2px solid #B55239;border-radius:12px;padding:10px 12px;font-size:0.95rem;line-height:1.45;font-weight:800;color:#8E3621;">
-                  ⏳ ${isKo ? '설치 후 앱 아이콘이 바탕화면에 생성되기까지<br/>10초~2분 정도 걸릴 수 있어요!' : 'After tapping Install, the app icon may take<br/>10 seconds to 2 minutes to appear!'}
+                  ⏳ ${isKo ? '설치 후 홈 화면에 앱 아이콘이 나타나기까지<br/>최대 30초 정도 걸릴 수 있어요. 잠시만 기다려 주세요!' : 'It may take up to 30 seconds for the app icon<br/>to show up on your Home Screen. Please wait!'}
                 </div>
                 <button type="button" id="btn-ig-show-manual" style="background:none;border:none;color:var(--text-muted);font-size:0.8rem;text-decoration:underline;cursor:pointer;margin-top:2px;">
                   ${isKo ? '버튼이 안 뜨나요? 메뉴에서 직접 설치하기' : 'Button not working? Show manual steps'}
@@ -780,8 +780,8 @@
         const subEl = document.getElementById('lbl-handoff-sub');
         if (subEl) {
           subEl.innerHTML = isKo
-            ? '<div class="handoff-alert-box"><strong>"홈 화면에 추가"</strong> 또는 <strong>"설치"</strong>를 완료하셨다면,<br/>바탕화면에서 아래 아이콘을 찾거나 <strong>"Bible Study"</strong>를 검색해 열어주세요.</div>아직 설치되지 않았다면 아래 <strong>"설치 방법 다시 보기"</strong>를 눌러 안내를 다시 따라해 주세요.'
-            : '<div class="handoff-alert-box">If you tapped <strong>"Add to Home Screen"</strong> or <strong>"Install"</strong>,<br/>look for this icon on your Home Screen or search <strong>"Bible Study"</strong>.</div>If it is not there yet, tap <strong>"Follow Install Steps Again"</strong> below.';
+            ? '<div class="handoff-alert-box"><strong>⏳ 앱 아이콘이 나타나기까지 최대 30초 정도 걸릴 수 있어요. 잠시만 기다려 주세요!</strong><br/><br/>홈 화면에서 아래 아이콘을 찾거나 <strong>"Bible Study"</strong>를 검색해 열어주세요.</div>아직 설치되지 않았다면 아래 <strong>"설치 방법 다시 보기"</strong>를 눌러 안내를 다시 따라해 주세요.'
+            : '<div class="handoff-alert-box"><strong>⏳ It may take up to 30 seconds for the app icon to show up. Please wait!</strong><br/><br/>Look for this icon on your Home Screen or search <strong>"Bible Study"</strong> to open the app.</div>If it is not there yet, tap <strong>"Follow Install Steps Again"</strong> below.';
         }
         setT('btn-handoff-close-tab', isKo ? '이 브라우저 창 닫기' : 'Close This Browser Tab');
         setT('btn-handoff-stay', isKo ? '그냥 웹에서 계속 보기' : 'Continue in browser anyway');
@@ -1074,7 +1074,7 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '0.3.22',
+          version: '0.3.24',
           titleKo: "v0.2.5 — 안정성 및 오류 처리 강화",
           titleEn: "v0.2.5 — Reliability & Error Handling Hardening",
           highlightsKo: [
@@ -1093,7 +1093,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        const cleanVer = String(rel.version || '0.3.22').replace(/^v/i, '');
+        const cleanVer = String(rel.version || '0.3.24').replace(/^v/i, '');
         if (verEl) verEl.textContent = 'v' + cleanVer;
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
