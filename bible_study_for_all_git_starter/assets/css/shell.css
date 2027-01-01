@@ -2932,3 +2932,16 @@ html.bsfa-native body.bsfa-v1-shell.bsfa-in-reader #app-main {
 html.bsfa-native #bsfa-v1-nav {
   bottom: calc(10px + var(--bsfa-safe-bottom));
 }
+
+/* v0.5.0 Hide all PWA install guides inside native Android/iOS apps */
+html.bsfa-native #btn-install-app,
+html.bsfa-native #left-nav-install,
+html.bsfa-native #bsfa-today-pwa-bar,
+html.bsfa-native #bsfa-more-install-btn,
+html.bsfa-native #main-install-arrow-hint,
+html.bsfa-native #ios-install-modal,
+html.bsfa-native #post-install-handoff,
+html.bsfa-native #bsfa-web-install-nudge,
+html.bsfa-native #weekly-install-modal {
+  display: none !important;
+}

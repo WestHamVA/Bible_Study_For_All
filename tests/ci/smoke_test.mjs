@@ -162,7 +162,7 @@ const MOCK_MAEIL_BIBLE = {
   entries: MOCK_LIVING_LIFE.entries
 };
 
-const MOCK_RELEASE = { version: "0.4.3", userFacing: false };
+const MOCK_RELEASE = { version: "0.5.0", userFacing: false };
 
 const MOCK_BIBLE_KM = {
   bookOrder: 1,

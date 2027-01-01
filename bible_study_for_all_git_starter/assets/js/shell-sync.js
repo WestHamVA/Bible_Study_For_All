@@ -1062,7 +1062,7 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '0.4.3',
+          version: '0.5.0',
           titleKo: "v0.2.5 — 안정성 및 오류 처리 강화",
           titleEn: "v0.2.5 — Reliability & Error Handling Hardening",
           highlightsKo: [
@@ -1081,7 +1081,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        const cleanVer = String(rel.version || '0.4.3').replace(/^v/i, '');
+        const cleanVer = String(rel.version || '0.5.0').replace(/^v/i, '');
         if (verEl) verEl.textContent = 'v' + cleanVer;
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
@@ -1388,6 +1388,44 @@
 
       function isNativeCapacitorWebView() {
         return !!(window.bsfaPlatform && window.bsfaPlatform.isNative);
+      }
+
+      let nativeSocialLoginInited = false;
+      async function triggerNativeGoogleSignIn(actionMode = 'signin') {
+        const isKo = state.lang === 'km';
+        const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SocialLogin;
+        if (!plugin || typeof plugin.login !== 'function') {
+          showToast(isKo
+            ? '네이티브 Google 로그인 플러그인이 아직 설치되지 않았습니다. 앱을 최신 버전으로 업데이트해 주세요.'
+            : 'Native Google Sign-In plugin is not available in this build yet.');
+          return;
+        }
+        try {
+          if (!nativeSocialLoginInited && typeof plugin.initialize === 'function') {
+            await plugin.initialize({
+              google: { webClientId: GOOGLE_CLIENT_ID }
+            });
+            nativeSocialLoginInited = true;
+          }
+          pendingGoogleAction = actionMode;
+          const res = await plugin.login({
+            provider: 'google',
+            options: { scopes: ['email', 'profile'] }
+          });
+          const idToken = res?.result?.idToken || res?.idToken || '';
+          if (!idToken) {
+            pendingGoogleAction = 'signin';
+            showToast(isKo ? 'Google 로그인 토큰을 가져오지 못했습니다. 다시 시도해 주세요.' : 'Could not obtain Google sign-in token. Please try again.');
+            return;
+          }
+          await handleGoogleCredentialResponse({ credential: idToken });
+        } catch (err) {
+          pendingGoogleAction = 'signin';
+          const msg = String(err?.message || err || '');
+          if (/cancel/i.test(msg)) return;
+          console.warn('[BSFA:NativeGoogle]', err);
+          showToast(isKo ? 'Google 로그인에 실패했습니다. 다시 시도해 주세요.' : 'Google sign-in failed. Please try again.');
+        }
       }
 
       function getSavedGoogleUser() {
@@ -1928,7 +1966,7 @@
       function renderCloudSyncModal() {
         const isKo = state.lang === 'km';
         const titleEl = document.getElementById('lbl-cloud-sync-title');
-        if (titleEl) titleEl.textContent = isKo ? '☁️ 노트 클라우드 동기화' : '☁️ Cloud Note Sync';
+        if (titleEl) titleEl.textContent = isKo ? '☁️ Google 클라우드 동기화' : '☁️ Google Cloud Sync';
         const body = document.getElementById('cloud-sync-body');
         if (!body) return;
         const code = localStorage.getItem(SYNC_CODE_KEY) || '';
@@ -1936,120 +1974,51 @@
         const googleUser = getSavedGoogleUser();
         const isNativeApp = isNativeCapacitorWebView();
 
-        if (code) {
-          const magicUrl = `${window.location.origin}${window.location.pathname}?sync=${encodeURIComponent(code)}`;
-          const googleBanner = googleUser
-            ? `<div style="padding:11px 13px;border-radius:12px;border:1.5px solid rgba(52,168,83,0.35);background:rgba(52,168,83,0.08);display:flex;flex-direction:column;gap:4px;">
-                <div style="font-size:0.86rem;font-weight:800;color:var(--text);display:flex;align-items:center;gap:6px;">
-                  <span>✓</span>
-                  <span>${isKo ? 'Google 계정 연결됨' : 'Connected with Google'}</span>
+        if (code && googleUser) {
+          body.innerHTML = `
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div style="padding:14px;border-radius:14px;border:1.5px solid rgba(52,168,83,0.35);background:rgba(52,168,83,0.08);display:flex;flex-direction:column;gap:5px;text-align:center;">
+                <div style="font-size:0.94rem;font-weight:800;color:var(--text);">
+                  ✓ ${isKo ? 'Google 계정으로 동기화 중' : 'Connected with Google'}
                 </div>
-                <div style="font-size:0.8rem;color:var(--text-muted);line-height:1.4;">
-                  ${escapeHtml(googleUser.name || 'Google')}${googleUser.emailMasked ? ` (${escapeHtml(googleUser.emailMasked)})` : ''} · ${isKo ? '다른 기기에서도 같은 Google 계정으로 로그인하면 노트가 자동 복원됩니다.' : 'Sign in with this Google account on another browser to restore your notes automatically.'}
+                <div style="font-size:0.84rem;font-weight:600;color:var(--text);">
+                  ${escapeHtml(googleUser.name || 'Google')}${googleUser.emailMasked ? ` (${escapeHtml(googleUser.emailMasked)})` : ''}
                 </div>
-              </div>`
-            : (!isNativeApp
-              ? `<div style="padding:11px 13px;border-radius:12px;border:1px solid var(--border);background:var(--surface-alt);display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;">
-                  <div style="font-size:0.83rem;font-weight:800;color:var(--text);">
-                    🔗 ${isKo ? 'Google 계정에도 연결해 두기 (선택)' : 'Link to Google Account (Optional)'}
-                  </div>
-                  <div style="font-size:0.77rem;color:var(--text-muted);line-height:1.45;">
-                    ${isKo ? '현재 동기화 코드를 Google 계정에 연결해 두면 코드를 외우지 않아도 다른 기기에서 바로 로그인해 복원할 수 있습니다.' : 'Link your current Sync Code to Google so you can sign in on another browser without typing your code.'}
-                  </div>
-                  <div id="bsfa-google-link-slot" style="display:flex;justify-content:center;min-height:40px;width:100%;"></div>
-                </div>`
-              : '');
-
-          const googleDeleteBlock = (googleUser && !isNativeApp)
-            ? `<div style="text-align:center;">
+                <div style="font-size:0.79rem;font-weight:700;color:var(--v1-accent);margin-top:2px;">
+                  ${escapeHtml(formatSyncTimeAgo(lastAt, isKo))}
+                </div>
+              </div>
+              <div style="text-align:center;font-size:0.83rem;color:var(--text-muted);line-height:1.5;">
+                ${isKo
+                  ? '모든 묵상 노트, 즐겨찾기, Q.T. 진도가 Google 계정과 자동으로 동기화됩니다.<br/>다른 기기에서도 같은 Google 계정으로 로그인하면 바로 이어서 볼 수 있어요.'
+                  : 'Your notes, favorites, and Q.T. progress sync automatically.<br/>Sign in with the same Google account on any device to pick up right where you left off.'}
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button type="button" id="btn-cloud-sync-now" class="v31-submit-btn" style="padding:10px;font-size:13.5px;background:var(--v1-accent);color:var(--v1-accent-contrast);">🔄 ${isKo ? '지금 동기화' : 'Sync Now'}</button>
+                <button type="button" id="btn-cloud-disconnect" style="padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text-muted);font-size:13.5px;font-weight:700;cursor:pointer;">${isKo ? '로그아웃' : 'Sign Out'}</button>
+              </div>
+              <div style="font-size:0.76rem;color:var(--text-muted);background:var(--surface-alt);border-radius:10px;padding:9px 11px;line-height:1.45;">
+                🔒 ${isKo ? '노트는 기기에서 종단간 암호화되어 저장되므로 서버에서도 개인 기도제목이나 묵상 내용을 볼 수 없습니다.' : 'Encrypted on your device before upload—even the server cannot read your private notes.'}
+              </div>
+              <div style="text-align:center;">
                 <button type="button" id="btn-cloud-google-delete" style="background:none;border:none;color:#b42318;font-size:0.78rem;text-decoration:underline;cursor:pointer;">
                   🗑️ ${isKo ? 'Google 연결 해제 및 클라우드 데이터 삭제' : 'Unlink Google & Delete Cloud Data'}
                 </button>
-                <div id="bsfa-google-reauth-wrap" class="hidden" style="margin-top:8px;padding:10px;border-radius:10px;border:1px solid rgba(180,35,24,0.35);background:rgba(180,35,24,0.06);display:flex;flex-direction:column;gap:6px;align-items:center;">
+                <div id="bsfa-google-reauth-wrap" class="hidden" style="margin-top:8px;padding:10px;border-radius:10px;border:1px solid rgba(180,35,24,0.35);background:rgba(180,35,24,0.06);display:flex;flex-direction:column;gap:8px;align-items:center;">
                   <div style="font-size:0.77rem;color:var(--text);line-height:1.4;">
-                    ${isKo ? '본인 확인을 위해 아래 Google 버튼을 한 번 더 눌러주세요. 클라우드 보관함만 삭제되며 이 기기의 노트는 유지됩니다.' : 'Confirm your identity with Google below to delete your cloud vault. Your local notes on this device will stay safe.'}
+                    ${isKo ? '본인 확인을 위해 Google로 한 번 더 인증해 주세요. 클라우드 보관함만 삭제되며 이 기기의 노트는 유지됩니다.' : 'Confirm with Google below to delete your cloud backup. Your local notes on this device will stay safe.'}
                   </div>
-                  <div id="bsfa-google-reauth-slot" style="display:flex;justify-content:center;min-height:40px;width:100%;"></div>
+                  ${isNativeApp
+                    ? `<button type="button" id="btn-native-google-reauth" class="v31-submit-btn" style="padding:10px 16px;font-size:13px;background:#b42318;color:#fff;">Google 본인 확인 후 삭제</button>`
+                    : `<div id="bsfa-google-reauth-slot" style="display:flex;justify-content:center;min-height:40px;width:100%;"></div>`}
                 </div>
-              </div>`
-            : '';
-
-          body.innerHTML = `
-            <div style="display:flex;flex-direction:column;gap:12px;">
-              ${googleBanner}
-              <div style="text-align:center;font-size:0.86rem;color:var(--text-muted);line-height:1.5;">
-                ${isKo ? '이 기기의 모든 묵상 노트와 즐겨찾기가 자동으로 암호화 저장됩니다.<br/>새 휴대폰이나 태블릿에서 아래 코드를 입력하면 바로 복원돼요.' : 'All notes and favorites auto-sync with end-to-end encryption.<br/>Enter this code on any other phone or tablet to restore.'}
               </div>
-              <div class="cloud-code-box" id="cloud-active-code">${escapeHtml(code)}</div>
-              <div style="text-align:center;font-size:0.8rem;font-weight:700;color:var(--v1-accent);">✓ ${escapeHtml(formatSyncTimeAgo(lastAt, isKo))}</div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                <button type="button" id="btn-cloud-copy-code" class="v31-submit-btn" style="padding:10px;font-size:13.5px;background:var(--v1-accent);color:var(--v1-accent-contrast);">📋 ${isKo ? '코드 복사' : 'Copy Code'}</button>
-                <button type="button" id="btn-cloud-share-link" class="v31-submit-btn" style="padding:10px;font-size:13.5px;background:#B55239;">🔗 ${isKo ? '복원 링크 공유' : 'Share Link'}</button>
-              </div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                <button type="button" id="btn-cloud-sync-now" style="padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font-size:13px;font-weight:700;cursor:pointer;">🔄 ${isKo ? '지금 동기화' : 'Sync Now'}</button>
-                <button type="button" id="btn-cloud-disconnect" style="padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text-muted);font-size:13px;font-weight:700;cursor:pointer;">${isKo ? '연결 해제' : 'Disconnect'}</button>
-              </div>
-              <div class="cloud-steps-box">
-                <div style="font-size:0.78rem;font-weight:800;color:var(--v1-accent);margin-bottom:2px;">📖 ${isKo ? '다른 기기에서 노트 불러오는 방법' : 'How to See Your Notes on Another Device'}</div>
-                <div class="cloud-step-row"><span class="cloud-step-num">1</span><span>${isKo ? '위 <strong>코드 복사</strong> 또는 <strong>복원 링크 공유</strong>를 눌러 나에게(메모장·카톡) 저장해 두세요.' : 'Tap <strong>Copy Code</strong> or <strong>Share Link</strong> and save it somewhere safe (Notes or message to yourself).'}</span></div>
-                <div class="cloud-step-row"><span class="cloud-step-num">2</span><span>${isKo ? '새 휴대폰·태블릿·PC에서 앱을 열고 <strong>복원 링크를 열거나</strong> <strong>더보기 → 클라우드 노트 보관</strong>에 코드를 입력하세요.' : 'On your new phone, tablet, or computer, open the <strong>Restore Link</strong> or enter this code under <strong>More → Save Notes Online (Sync)</strong>.'}</span></div>
-                <div class="cloud-step-row"><span class="cloud-step-num">3</span><span>${isKo ? '그때부터 모든 기기의 묵상 노트, 즐겨찾기, Q.T. 진도가 자동으로 동기화됩니다.' : 'Your notes, favorites, and Q.T. progress will stay automatically synced everywhere.'}</span></div>
-              </div>
-              <div style="font-size:0.76rem;color:var(--text-muted);background:var(--surface-alt);border-radius:10px;padding:8px 11px;line-height:1.45;">
-                🔒 ${isKo ? '내 동기화 코드는 기기 암호화 키로만 사용되므로 서버에서도 개인 기도제목이나 노트를 볼 수 없습니다.' : 'Encrypted on your device before upload—even the server cannot read your notes.'}
-              </div>
-              ${googleDeleteBlock}
-              <div style="display:flex;justify-content:center;gap:14px;padding-top:4px;border-top:1px solid var(--border);">
+              <div style="display:flex;justify-content:center;gap:14px;padding-top:6px;border-top:1px solid var(--border);">
                 <button type="button" id="btn-cloud-export-json" style="background:none;border:none;color:var(--text-muted);font-size:0.8rem;text-decoration:underline;cursor:pointer;">💾 ${isKo ? '파일 백업 (.json)' : 'Export File'}</button>
                 <button type="button" id="btn-cloud-import-json" style="background:none;border:none;color:var(--text-muted);font-size:0.8rem;text-decoration:underline;cursor:pointer;">📂 ${isKo ? '파일 복원' : 'Import File'}</button>
               </div>
             </div>
           `;
-          if (!googleUser && !isNativeApp) {
-            mountGoogleSignInButton('bsfa-google-link-slot', { action: 'signin', context: 'signin', text: 'continue_with' });
-          }
-          document.getElementById('btn-cloud-google-delete')?.addEventListener('click', () => {
-            const ok = window.confirm(isKo
-              ? 'Google 계정 연결과 클라우드에 저장된 암호화 노트를 삭제할까요?\n(이 기기에 저장된 로컬 노트는 삭제되지 않습니다.)'
-              : 'Remove your Google link and delete your encrypted cloud vault?\n(Your local notes on this device will not be deleted.)');
-            if (!ok) return;
-            const wrap = document.getElementById('bsfa-google-reauth-wrap');
-            if (wrap) wrap.classList.remove('hidden');
-            mountGoogleSignInButton('bsfa-google-reauth-slot', { action: 'unlink_delete', context: 'use', text: 'continue_with' });
-          });
-          document.getElementById('btn-cloud-copy-code')?.addEventListener('click', async () => {
-            const copied = typeof window.bsfaCopyTextSafely === 'function'
-              ? await window.bsfaCopyTextSafely(code)
-              : false;
-            showToast(copied
-              ? (isKo ? `✓ 코드(${code})가 복사되었습니다!` : `✓ Code (${code}) copied!`)
-              : (isKo ? '복사에 실패했습니다. 직접 선택해 복사해 주세요.' : 'Could not copy automatically. Please select and copy manually.'));
-          });
-          document.getElementById('btn-cloud-share-link')?.addEventListener('click', async () => {
-            const shareText = isKo
-              ? `내 Bible Study For Me 노트 동기화 코드: ${code}
-아래 링크를 열면 내 노트가 자동 복원됩니다:`
-              : `My Bible Study For Me Sync Code: ${code}
-Open this link to restore my notes:`;
-            if (navigator.share) {
-              try {
-                await navigator.share({ title: 'Bible Study For Me Sync', text: shareText, url: magicUrl });
-                return;
-              } catch (err) {
-                if (err && err.name === 'AbortError') return;
-                console.warn('[BSFA:Share]', err);
-              }
-            }
-            const payload = `${shareText}
-${magicUrl}`;
-            const copied = typeof window.bsfaCopyTextSafely === 'function'
-              ? await window.bsfaCopyTextSafely(payload)
-              : false;
-            showToast(copied
-              ? (isKo ? '✓ 복원 링크가 복사되었습니다!' : '✓ Restore link copied!')
-              : (isKo ? '복사에 실패했습니다. 직접 선택해 복사해 주세요.' : 'Could not copy automatically. Please select and copy manually.'));
-          });
           document.getElementById('btn-cloud-sync-now')?.addEventListener('click', async () => {
             showToast(isKo ? '☁️ 동기화 중...' : '☁️ Syncing...');
             await pullAndMergeCloudVault(code, false);
@@ -2057,120 +2026,70 @@ ${magicUrl}`;
             renderCloudSyncModal();
             showToast(r.ok ? (isKo ? '✓ 클라우드 동기화 완료!' : '✓ Cloud sync complete!') : (isKo ? '동기화에 실패했습니다. 잠시 후 다시 시도해 주세요.' : 'Sync failed. Please try again.'));
           });
-          document.getElementById('btn-cloud-disconnect')?.addEventListener('click', () => {
+          document.getElementById('btn-cloud-disconnect')?.addEventListener('click', async () => {
             clearGoogleUser();
+            try {
+              const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SocialLogin;
+              if (plugin && typeof plugin.logout === 'function') await plugin.logout({ provider: 'google' });
+            } catch (_) {}
             localStorage.removeItem(SYNC_CODE_KEY);
             localStorage.removeItem(SYNC_LAST_AT_KEY);
             updateCloudSyncIndicators();
             renderCloudSyncModal();
-            showToast(isKo ? '클라우드 연결이 해제되었습니다. (기기 노트는 유지됩니다)' : 'Disconnected. Local notes are kept.');
+            showToast(isKo ? 'Google 로그아웃되었습니다. (기기 노트는 유지됩니다)' : 'Signed out. Local notes are kept.');
+          });
+          document.getElementById('btn-cloud-google-delete')?.addEventListener('click', () => {
+            const ok = window.confirm(isKo
+              ? 'Google 계정 연결과 클라우드에 저장된 암호화 노트를 삭제할까요?\n(이 기기에 저장된 로컬 노트는 삭제되지 않습니다.)'
+              : 'Remove your Google link and delete your encrypted cloud vault?\n(Your local notes on this device will not be deleted.)');
+            if (!ok) return;
+            const wrap = document.getElementById('bsfa-google-reauth-wrap');
+            if (wrap) wrap.classList.remove('hidden');
+            if (isNativeApp) {
+              document.getElementById('btn-native-google-reauth')?.addEventListener('click', () => {
+                triggerNativeGoogleSignIn('unlink_delete');
+              }, { once: true });
+            } else {
+              mountGoogleSignInButton('bsfa-google-reauth-slot', { action: 'unlink_delete', context: 'use', text: 'continue_with' });
+            }
           });
         } else {
-          let isEmptyDevice = true;
-          try {
-            const existingNotes = JSON.parse(localStorage.getItem('bsfa_notes_v2') || '{}');
-            const existingBms = JSON.parse(localStorage.getItem('bsfa_bookmarks') || localStorage.getItem('bsfa_bookmarks_v1') || '[]');
-            const noteCount = Array.isArray(existingNotes?.notes) ? existingNotes.notes.length : Object.keys(existingNotes || {}).length;
-            isEmptyDevice = noteCount === 0 && (!Array.isArray(existingBms) || existingBms.length === 0);
-          } catch (_) {}
-          const googleSignInBlock = !isNativeApp
-            ? `<div style="padding:13px 13px;border-radius:12px;border:1.5px solid rgba(66,133,244,0.35);background:rgba(66,133,244,0.06);display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;">
-                <div style="font-size:0.9rem;font-weight:800;color:var(--text);">
-                  ☁️ ${isKo ? 'Google로 간편하게 동기화 (선택)' : 'Quick Sync with Google (Optional)'}
-                </div>
-                <p style="margin:0;font-size:0.79rem;color:var(--text-muted);line-height:1.48;">
-                  ${isKo
-                    ? '동기화 코드를 외우지 않아도 Google 계정으로 로그인하면 다른 기기에서 노트를 바로 이어서 볼 수 있습니다.'
-                    : 'Sign in with Google to automatically sync and restore your notes across browsers—no code to memorize.'}
-                </p>
-                <div id="bsfa-google-signin-slot" style="display:flex;justify-content:center;min-height:42px;width:100%;"></div>
-              </div>
-              <div style="display:flex;align-items:center;gap:8px;font-size:0.75rem;color:var(--text-muted);">
-                <span style="flex:1;height:1px;background:var(--border);"></span>
-                <span>${isKo ? '또는 로그인 없이 동기화 코드 사용' : 'Or use a Sync Code (no account needed)'}</span>
-                <span style="flex:1;height:1px;background:var(--border);"></span>
-              </div>`
-            : `<div style="font-size:0.78rem;color:var(--text-muted);background:var(--surface-alt);border-radius:10px;padding:8px 11px;line-height:1.45;">
-                📱 ${isKo ? '앱에서는 회원가입 없이 아래 <strong>동기화 코드</strong>로 모든 기기와 안전하게 동기화할 수 있습니다.' : 'In the mobile app, use a private <strong>Sync Code</strong> below to sync securely across all your devices without signing in.'}
-              </div>`;
-          const restoreBlock = `
-              <div style="padding:12px 13px;border-radius:12px;border:1.5px solid rgba(181,82,57,0.35);background:rgba(181,82,57,0.06);display:flex;flex-direction:column;gap:8px;">
-                <label for="inp-cloud-sync-code" style="display:block;font-size:0.9rem;font-weight:800;color:var(--text);margin:0;">
-                  🔑 ${isKo ? '기존 고유번호(동기화 코드)로 복원' : 'Restore with Existing Sync Code'}
-                </label>
-                <p style="margin:0;font-size:0.8rem;color:var(--text-muted);line-height:1.48;">
-                  ${isKo
-                    ? '이미 사용하던 코드가 있다면 <strong>새 코드를 만들지 말고</strong> 아래에 기존 코드를 입력해 저장된 노트를 복원하세요.'
-                    : 'Returning user or new browser? Enter your existing Sync Code below instead of creating a new empty code.'}
-                </p>
-                <input id="inp-cloud-sync-code" type="text" placeholder="GRACE-4829" autocomplete="off" style="width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:14.5px;font-weight:700;text-transform:uppercase;" />
-                <button type="button" id="btn-cloud-connect-code" class="v31-submit-btn" style="width:100%;padding:12px 16px;font-size:14.5px;font-weight:800;background:#B55239;">
-                  🔑 ${isKo ? '기존 고유번호(동기화 코드)로 복원' : 'Restore with Existing Sync Code'}
-                </button>
-              </div>`;
-          const createBlock = `
-              <div style="padding:12px 13px;border-radius:12px;border:1.5px solid var(--border);background:var(--bg);display:flex;flex-direction:column;gap:8px;">
-                <div style="font-size:0.9rem;font-weight:800;color:var(--text);">
-                  ✨ ${isKo ? '처음 시작하기 · 새 동기화 코드 만들기' : 'First Time? Create a New Sync Code'}
-                </div>
-                <p style="margin:0;font-size:0.8rem;color:var(--text-muted);line-height:1.48;">
-                  ${isKo
-                    ? '기존 코드가 없으신 분만 눌러주세요. 1초 만에 암호화 동기화 코드가 생성됩니다.'
-                    : 'Only choose this if you have never created a Sync Code before. Generates your private code in 1 second.'}
-                </p>
-                <button type="button" id="btn-cloud-create-code" class="v31-submit-btn" style="width:100%;padding:12px 16px;font-size:14.5px;font-weight:800;background:var(--v1-accent);color:var(--v1-accent-contrast);">
-                  ✨ ${isKo ? '새 동기화 코드 만들기 (1초 시작)' : 'Create New Sync Code'}
-                </button>
-              </div>`;
+          const signInActionHtml = isNativeApp
+            ? `<button type="button" id="btn-native-google-signin" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:300px;padding:12px 18px;border-radius:999px;border:1px solid #dadce0;background:#ffffff;color:#1f1f1f;font-size:14.5px;font-weight:700;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+                <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                <span>${isKo ? 'Google로 계속하기' : 'Continue with Google'}</span>
+              </button>`
+            : `<div id="bsfa-google-signin-slot" style="display:flex;justify-content:center;min-height:44px;width:100%;"></div>`;
+
           body.innerHTML = `
-            <div style="display:flex;flex-direction:column;gap:12px;">
-              <p style="margin:0;font-size:0.86rem;color:var(--text-muted);line-height:1.52;">
-                ${isKo ? '<strong>Google 간편 로그인</strong> 또는 회원가입 없는 <strong>동기화 코드</strong> 중 편한 방법으로 어디서나 내 묵상 노트와 Q.T. 진도를 안전하게 이어서 보세요.' : 'Sync your notes and Q.T. progress across devices with <strong>Google Sign-In</strong> or a private <strong>Sync Code</strong>—your choice.'}
-              </p>
-              ${googleSignInBlock}
-              ${isEmptyDevice ? (restoreBlock + createBlock) : (createBlock + restoreBlock)}
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div style="padding:18px 14px;border-radius:14px;border:1.5px solid rgba(66,133,244,0.3);background:rgba(66,133,244,0.06);display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;">
+                <div style="font-size:0.96rem;font-weight:800;color:var(--text);">
+                  ☁️ ${isKo ? 'Google 계정으로 노트 동기화' : 'Sync Your Notes with Google'}
+                </div>
+                <p style="margin:0;font-size:0.83rem;color:var(--text-muted);line-height:1.52;">
+                  ${isKo
+                    ? 'Google 계정으로 로그인하면 휴대폰, 태블릿, PC 어디서나 내 묵상 노트와 즐겨찾기, Q.T. 진도가 자동으로 동기화됩니다.'
+                    : 'Sign in with Google to automatically back up and sync your notes, favorites, and Q.T. progress across all your devices.'}
+                </p>
+                ${signInActionHtml}
+              </div>
+              <div style="font-size:0.76rem;color:var(--text-muted);background:var(--surface-alt);border-radius:10px;padding:9px 11px;line-height:1.45;">
+                🔒 ${isKo ? '모든 노트는 기기에서 암호화되어 저장되므로 서버에서도 개인 기도제목이나 묵상 내용을 볼 수 없습니다.' : 'Encrypted on your device before upload—even the server cannot read your private notes.'}
+              </div>
               <div style="display:flex;justify-content:center;gap:14px;padding-top:6px;border-top:1px solid var(--border);">
                 <button type="button" id="btn-cloud-export-json" style="background:none;border:none;color:var(--text-muted);font-size:0.8rem;text-decoration:underline;cursor:pointer;">💾 ${isKo ? '파일 백업 (.json)' : 'Export File'}</button>
                 <button type="button" id="btn-cloud-import-json" style="background:none;border:none;color:var(--text-muted);font-size:0.8rem;text-decoration:underline;cursor:pointer;">📂 ${isKo ? '파일 복원' : 'Import File'}</button>
               </div>
             </div>
           `;
-          if (!isNativeApp) {
+          if (isNativeApp) {
+            document.getElementById('btn-native-google-signin')?.addEventListener('click', () => {
+              triggerNativeGoogleSignIn('signin');
+            });
+          } else {
             mountGoogleSignInButton('bsfa-google-signin-slot', { action: 'signin', context: 'signin', text: 'continue_with' });
           }
-          document.getElementById('btn-cloud-create-code')?.addEventListener('click', async () => {
-            const newCode = generateSyncCode();
-            _origLocalStorageSetItem(SYNC_CODE_KEY, newCode);
-            updateCloudSyncIndicators();
-            renderCloudSyncModal();
-            const r = await pushCloudVault(newCode, true);
-            renderCloudSyncModal();
-            showToast(r.ok ? (isKo ? `✓ 동기화 코드(${newCode}) 생성 및 저장 완료!` : `✓ Created & synced (${newCode})!`) : (isKo ? '코드가 생성되었습니다. 온라인 시 자동 동기화됩니다.' : 'Code created. Will sync once online.'));
-          });
-          document.getElementById('btn-cloud-connect-code')?.addEventListener('click', async () => {
-            const raw = document.getElementById('inp-cloud-sync-code')?.value || '';
-            const norm = normalizeSyncCode(raw);
-            if (norm.length < 5) {
-              showToast(isKo ? '올바른 동기화 코드(예: GRACE-4829)를 입력해 주세요.' : 'Please enter a valid Sync Code (e.g. GRACE-4829).');
-              return;
-            }
-            showToast(isKo ? '☁️ 클라우드 노트 불러오는 중...' : '☁️ Restoring cloud notes...');
-            const pullRes = await pullAndMergeCloudVault(norm, false);
-            if (!pullRes.ok) {
-              showToast(isKo ? '코드를 확인하거나 잠시 후 다시 시도해 주세요.' : 'Could not connect. Check the code and try again.');
-              return;
-            }
-            _origLocalStorageSetItem(SYNC_CODE_KEY, norm);
-            await pushCloudVault(norm, true);
-            updateCloudSyncIndicators();
-            renderCloudSyncModal();
-            showToast(pullRes.empty
-              ? (isKo ? `✓ 새 코드(${norm})로 클라우드 동기화를 시작했습니다!` : `✓ Started cloud sync with ${norm}!`)
-              : (isKo ? `✓ 클라우드 노트를 성공적으로 복원했습니다!` : `✓ Notes restored & synced!`));
-          });
-          document.getElementById('inp-cloud-sync-code')?.addEventListener('keydown', (ev) => {
-            if (ev.key === 'Enter') { ev.preventDefault(); document.getElementById('btn-cloud-connect-code')?.click(); }
-          });
         }
 
         // Wire offline JSON export / import safety net
@@ -2411,7 +2330,7 @@ ${magicUrl}`;
         if (localStorage.getItem(SYNC_CODE_KEY)) {
           await pullAndMergeCloudVault(null, true);
         } else if (localStorage.getItem('bsfa_tips_tour_done')) {
-          setTimeout(maybePromptCloudSyncOnboarding, 1400);
+          /* v0.5.0: Sync Code onboarding popup removed */
         }
       })();
 
