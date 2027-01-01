@@ -2816,3 +2816,34 @@ html[data-theme="dark"] #bsfa-edge-back-pill {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* =========================================================================
+   v0.4.2: Native Capacitor Safe-Area Top/Bottom Clearance (Android 15/16 + iOS)
+   Zero visual impact on web browsers; prevents status bar overlap on native apps.
+   ========================================================================= */
+:root {
+  --bsfa-safe-top: env(safe-area-inset-top, 0px);
+  --bsfa-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+html.bsfa-native-android {
+  --bsfa-safe-top: max(env(safe-area-inset-top, 0px), 34px);
+  --bsfa-safe-bottom: max(env(safe-area-inset-bottom, 0px), 18px);
+}
+html.bsfa-native #bsfa-v1-topbar {
+  padding-top: var(--bsfa-safe-top);
+  height: calc(var(--v1-topbar-h) + var(--bsfa-safe-top));
+  box-sizing: border-box;
+}
+html.bsfa-native body.bsfa-v1-shell:not(.bsfa-in-reader) #app-main {
+  padding-top: calc(var(--v1-topbar-h) + var(--bsfa-safe-top) + 14px);
+  padding-bottom: calc(var(--v1-bottom-nav-h) + var(--bsfa-safe-bottom) + 44px);
+}
+html.bsfa-native body.bsfa-v1-shell.bsfa-in-reader #topbar {
+  padding-top: var(--bsfa-safe-top);
+}
+html.bsfa-native body.bsfa-v1-shell.bsfa-in-reader #app-main {
+  padding-top: calc(var(--bsfa-safe-top) + 8px);
+}
+html.bsfa-native #bsfa-v1-nav {
+  bottom: calc(10px + var(--bsfa-safe-bottom));
+}
