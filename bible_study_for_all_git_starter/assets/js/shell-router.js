@@ -80,7 +80,7 @@
       moreNoti: '업데이트 알림',
       moreGroupApp: '앱 및 지원',
       moreTips: '앱 사용 가이드',
-      moreUpdates: '업데이트 소식 (v0.4.1)',
+      moreUpdates: '업데이트 소식 (v0.4.2)',
       moreAbout: '앱 소개 및 주석 출처',
       moreFeedback: '피드백 보내기',
       moreInstall: '앱 설치 방법',
@@ -156,7 +156,7 @@
       moreNoti: 'Update Notifications',
       moreGroupApp: 'App & Support',
       moreTips: 'App Guide',
-      moreUpdates: "What's New (v0.4.1)",
+      moreUpdates: "What's New (v0.4.2)",
       moreAbout: 'About & Sources',
       moreFeedback: 'Send Feedback',
       moreInstall: 'Install App Guide',
@@ -1656,7 +1656,7 @@
     if (!el || !body) return;
 
     const isKo = getLang() === 'km';
-    setText('bsfa-ag-badge', 'GUIDE · v0.4.1');
+    setText('bsfa-ag-badge', 'GUIDE · v0.4.2');
     setText('bsfa-ag-title', isKo ? '앱 사용 가이드' : 'App Guide');
     setText('bsfa-ag-sub', isKo ? '1분 만에 핵심 기능을 익히고 바로 사용해 보세요.' : 'Explore key features and jump straight in.');
     setText('bsfa-ag-done-btn', isKo ? '확인' : 'Got it');

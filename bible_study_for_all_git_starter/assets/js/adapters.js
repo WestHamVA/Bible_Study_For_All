@@ -227,6 +227,9 @@
   };
 
   if (isNative && typeof document !== 'undefined') {
+    try {
+      document.documentElement.classList.add('bsfa-native', `bsfa-native-${platformName}`);
+    } catch (_) {}
     const bootNative = () => {
       const th = document.documentElement?.dataset?.theme || 'light';
       platformBridge.syncStatusBar(th);
