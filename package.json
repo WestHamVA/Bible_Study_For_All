@@ -1,0 +1,29 @@
+{
+  "name": "bible-study-for-me",
+  "version": "0.4.0",
+  "private": true,
+  "description": "Bible Study For Me \u2014 Bilingual Korean & English Family Worship, Daily Q.T., and 66-Book Study App",
+  "scripts": {
+    "check:version": "node scripts/bump_version.mjs --check",
+    "check:integrity": "node tests/ci/check_integrity.mjs",
+    "cap:sync": "npx cap sync",
+    "cap:android": "npx cap add android && npx cap sync android",
+    "cap:ios": "npx cap add ios && npx cap sync ios",
+    "cap:open:android": "npx cap open android",
+    "cap:open:ios": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/app": "^6.0.0",
+    "@capacitor/browser": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/haptics": "^6.0.0",
+    "@capacitor/share": "^6.0.0",
+    "@capacitor/splash-screen": "^6.0.0",
+    "@capacitor/status-bar": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/ios": "^6.0.0"
+  }
+}

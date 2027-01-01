@@ -138,8 +138,62 @@
           navigator.vibrate(10);
         }
       } catch (_) {}
+    },
+    async syncStatusBar(theme) {
+      if (!isNative || !cap.Plugins || !cap.Plugins.StatusBar) return false;
+      try {
+        const sb = cap.Plugins.StatusBar;
+        const isDark = theme === 'dark';
+        const bgMap = { dark: '#0A0D14', sepia: '#F3ECD9', light: '#EEF1F7' };
+        if (typeof sb.setStyle === 'function') {
+          await sb.setStyle({ style: isDark ? 'DARK' : 'LIGHT' });
+        }
+        if (platformName === 'android' && typeof sb.setBackgroundColor === 'function') {
+          await sb.setBackgroundColor({ color: bgMap[theme] || '#EEF1F7' });
+        }
+        return true;
+      } catch (_) {
+        return false;
+      }
+    },
+    async hideSplash() {
+      if (!isNative || !cap.Plugins || !cap.Plugins.SplashScreen) return false;
+      try {
+        if (typeof cap.Plugins.SplashScreen.hide === 'function') {
+          await cap.Plugins.SplashScreen.hide();
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    },
+    bindNativeBackButton() {
+      if (!isNative || platformName !== 'android' || !cap.Plugins || !cap.Plugins.App) return false;
+      try {
+        if (typeof cap.Plugins.App.addListener === 'function') {
+          cap.Plugins.App.addListener('backButton', ({ canGoBack }) => {
+            if (window.history && window.history.length > 1 && canGoBack) {
+              window.history.back();
+            } else if (typeof cap.Plugins.App.minimizeApp === 'function') {
+              cap.Plugins.App.minimizeApp();
+            }
+          });
+          return true;
+        }
+      } catch (_) {}
+      return false;
     }
   };
+
+  if (isNative && typeof document !== 'undefined') {
+    const bootNative = () => {
+      const th = document.documentElement?.dataset?.theme || 'light';
+      platformBridge.syncStatusBar(th);
+      platformBridge.bindNativeBackButton();
+      setTimeout(() => platformBridge.hideSplash(), 180);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootNative, { once: true });
+    else bootNative();
+  }
 
   root.bsfaPlatform = platformBridge;
   root.BSFAAdapters = {

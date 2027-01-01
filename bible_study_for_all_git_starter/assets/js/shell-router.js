@@ -80,7 +80,7 @@
       moreNoti: '업데이트 알림',
       moreGroupApp: '앱 및 지원',
       moreTips: '앱 사용 가이드',
-      moreUpdates: '업데이트 소식 (v0.3.31)',
+      moreUpdates: '업데이트 소식 (v0.4.0)',
       moreAbout: '앱 소개 및 주석 출처',
       moreFeedback: '피드백 보내기',
       moreInstall: '앱 설치 방법',
@@ -156,7 +156,7 @@
       moreNoti: 'Update Notifications',
       moreGroupApp: 'App & Support',
       moreTips: 'App Guide',
-      moreUpdates: "What's New (v0.3.31)",
+      moreUpdates: "What's New (v0.4.0)",
       moreAbout: 'About & Sources',
       moreFeedback: 'Send Feedback',
       moreInstall: 'Install App Guide',
@@ -222,9 +222,11 @@
 
   function syncMetaThemeColor(resolvedTheme) {
     const meta = document.getElementById('meta-theme-color');
-    if (!meta) return;
-    const map = { dark: '#121212', sepia: '#F4ECD8', light: '#FAF9F6' };
-    meta.setAttribute('content', map[resolvedTheme] || '#FAF9F6');
+    const map = { dark: '#0A0D14', sepia: '#F3ECD9', light: '#EEF1F7' };
+    if (meta) meta.setAttribute('content', map[resolvedTheme] || '#EEF1F7');
+    if (window.bsfaPlatform && typeof window.bsfaPlatform.syncStatusBar === 'function') {
+      window.bsfaPlatform.syncStatusBar(resolvedTheme);
+    }
   }
 
   function syncTopbarThemeBtn(resolvedTheme, lang) {
@@ -1654,7 +1656,7 @@
     if (!el || !body) return;
 
     const isKo = getLang() === 'km';
-    setText('bsfa-ag-badge', 'GUIDE · v0.3.31');
+    setText('bsfa-ag-badge', 'GUIDE · v0.4.0');
     setText('bsfa-ag-title', isKo ? '앱 사용 가이드' : 'App Guide');
     setText('bsfa-ag-sub', isKo ? '1분 만에 핵심 기능을 익히고 바로 사용해 보세요.' : 'Explore key features and jump straight in.');
     setText('bsfa-ag-done-btn', isKo ? '확인' : 'Got it');
