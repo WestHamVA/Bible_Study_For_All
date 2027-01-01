@@ -14,7 +14,7 @@ const CORE_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => Promise.allSettled(CORE_ASSETS.map((a) => cache.add(a).catch(() => null))))
+      .then((cache) => Promise.allSettled(CORE_ASSETS.map((a) => cache.add(new Request(a, { cache: 'reload' })).catch(() => null))))
       .then(() => self.skipWaiting())
   );
 });
@@ -144,3 +144,5 @@ self.addEventListener('notificationclick', (event) => {
     })
   );
 });
+// v0.4.3-sync-fix-1
+// v0.4.3-revamp-2

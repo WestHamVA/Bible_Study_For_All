@@ -1624,18 +1624,42 @@
       function mergeVaultPayload(remote) {
         if (!remote || typeof remote !== 'object') return false;
         let changed = false;
-        // 1. Merge notes (per-key newest updatedAt wins)
+        // 1. Merge notes — supports canonical bsfa_notes_v2 ({ version: 2, notes: [...] }) AND legacy key-value map
         let localNotes = {};
         try { localNotes = JSON.parse(localStorage.getItem('bsfa_notes_v2') || '{}') || {}; } catch (_) {}
         const remoteNotes = (remote.notes && typeof remote.notes === 'object') ? remote.notes : {};
-        for (const [k, rVal] of Object.entries(remoteNotes)) {
-          if (!rVal || typeof rVal !== 'object') continue;
-          const lVal = localNotes[k];
-          const rTs = Number(rVal.updatedAt || 0);
-          const lTs = lVal ? Number(lVal.updatedAt || 0) : -1;
-          if (!lVal || rTs > lTs || (rTs === lTs && (rVal.text || '').length > (lVal.text || '').length)) {
-            localNotes[k] = rVal;
-            changed = true;
+        if (Array.isArray(remoteNotes.notes) || Array.isArray(localNotes.notes)) {
+          const localArr = Array.isArray(localNotes.notes) ? localNotes.notes : [];
+          const remoteArr = Array.isArray(remoteNotes.notes) ? remoteNotes.notes : [];
+          const byId = new Map();
+          for (const item of localArr) {
+            if (item && typeof item === 'object' && item.id) byId.set(String(item.id), item);
+          }
+          for (const rItem of remoteArr) {
+            if (!rItem || typeof rItem !== 'object' || !rItem.id) continue;
+            const id = String(rItem.id);
+            const lItem = byId.get(id);
+            const rTs = Number(rItem.updatedAt || 0);
+            const lTs = lItem ? Number(lItem.updatedAt || 0) : -1;
+            if (!lItem || rTs > lTs || (rTs === lTs && String(rItem.text || '').length > String(lItem.text || '').length)) {
+              byId.set(id, rItem);
+              changed = true;
+            }
+          }
+          if (changed) {
+            const mergedArr = Array.from(byId.values()).sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
+            localNotes = { version: 2, notes: mergedArr };
+          }
+        } else {
+          for (const [k, rVal] of Object.entries(remoteNotes)) {
+            if (!rVal || typeof rVal !== 'object') continue;
+            const lVal = localNotes[k];
+            const rTs = Number(rVal.updatedAt || 0);
+            const lTs = lVal ? Number(lVal.updatedAt || 0) : -1;
+            if (!lVal || rTs > lTs || (rTs === lTs && (rVal.text || '').length > (lVal.text || '').length)) {
+              localNotes[k] = rVal;
+              changed = true;
+            }
           }
         }
         // 2. Union bookmarks (canonical bsfa_bookmarks + legacy bsfa_bookmarks_v1)
@@ -1688,6 +1712,7 @@
             state.bookmarks = bmSet;
             if (typeof updateBookmarkCount === 'function') updateBookmarkCount();
           }
+          try { window.dispatchEvent(new CustomEvent('bsfa:noteschange', { detail: { fromCloud: true } })); } catch (_) {}
         }
         return changed;
       }
@@ -1733,7 +1758,9 @@
           jPill.classList.toggle('is-offline', isOff);
         }
         if (jLbl) {
+          const gUser = getSavedGoogleUser();
           if (isOff) jLbl.textContent = isKo ? '오프라인' : 'Offline';
+          else if (linked && gUser) jLbl.textContent = isKo ? 'Google 동기화됨' : 'Google Synced';
           else if (linked) jLbl.textContent = isKo ? '동기화됨' : 'Synced';
           else jLbl.textContent = isKo ? '클라우드 연결' : 'Cloud Sync';
         }
@@ -1848,6 +1875,21 @@
             : 'Storage is full. Your notes and bookmarks are protected—please clear unused cache.');
           showToast(msg);
         }
+      });
+      // Always listen to bsfa:noteschange (dispatched by notes.js on every save) so note edits auto-push to cloud
+      window.addEventListener('bsfa:noteschange', (ev) => {
+        if (ev && ev.detail && ev.detail.fromCloud) return;
+        scheduleCloudVaultPush();
+      });
+      // Auto-pull latest cloud notes when returning to this browser tab (throttled to once per 15s)
+      let _lastVisibilityPullAt = 0;
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible') return;
+        if (!localStorage.getItem(SYNC_CODE_KEY)) return;
+        const now = Date.now();
+        if (now - _lastVisibilityPullAt < 15000) return;
+        _lastVisibilityPullAt = now;
+        pullAndMergeCloudVault(null, true);
       });
       if (window.BSFA_Store && typeof window.BSFA_Store.subscribe === 'function') {
         window.BSFA_Store.subscribe(({ key }) => {
@@ -2028,7 +2070,8 @@ ${magicUrl}`;
           try {
             const existingNotes = JSON.parse(localStorage.getItem('bsfa_notes_v2') || '{}');
             const existingBms = JSON.parse(localStorage.getItem('bsfa_bookmarks') || localStorage.getItem('bsfa_bookmarks_v1') || '[]');
-            isEmptyDevice = Object.keys(existingNotes || {}).length === 0 && (!Array.isArray(existingBms) || existingBms.length === 0);
+            const noteCount = Array.isArray(existingNotes?.notes) ? existingNotes.notes.length : Object.keys(existingNotes || {}).length;
+            isEmptyDevice = noteCount === 0 && (!Array.isArray(existingBms) || existingBms.length === 0);
           } catch (_) {}
           const googleSignInBlock = !isNativeApp
             ? `<div style="padding:13px 13px;border-radius:12px;border:1.5px solid rgba(66,133,244,0.35);background:rgba(66,133,244,0.06);display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;">

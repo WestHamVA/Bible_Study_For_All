@@ -298,11 +298,18 @@
 
     try {
       const rawNotes = JSON.parse(localStorage.getItem('bsfa_notes_v2') || '{}');
-      if (rawNotes && typeof rawNotes === 'object') {
-        notesCount = Object.values(rawNotes).filter((v) => {
-          if (!v) return false;
-          if (typeof v === 'string') return v.trim().length > 0;
-          return String(v.text || v.body || v.content || '').trim().length > 0;
+      const isEmptyFn = typeof window.bsfaIsEmptyNoteText === 'function' ? window.bsfaIsEmptyNoteText : null;
+      if (rawNotes && Array.isArray(rawNotes.notes)) {
+        notesCount = rawNotes.notes.filter((n) => {
+          if (!n || typeof n !== 'object') return false;
+          const txt = String(n.text || n.body || n.content || '').trim();
+          return txt.length > 0 && !(isEmptyFn && isEmptyFn(txt));
+        }).length;
+      } else if (rawNotes && typeof rawNotes === 'object') {
+        notesCount = Object.entries(rawNotes).filter(([k, v]) => {
+          if (k === 'version' || k === 'notes' || !v) return false;
+          const txt = typeof v === 'string' ? v.trim() : String(v.text || v.body || v.content || '').trim();
+          return txt.length > 0 && !(isEmptyFn && isEmptyFn(txt));
         }).length;
       }
     } catch (_) {}
@@ -355,7 +362,7 @@
       }
     }
 
-    return { notesCount, favCount, streak, qtDoneToday, completedDates: dateSet };
+    return { notesCount, favCount, streak, qtDone: dateSet.size, qtDoneToday, completedDates: dateSet };
   }
 
   function pickQtEntry(data, todayKey) {
@@ -718,16 +725,23 @@
     setText('bsfa-study-tab-lib', t.studyLibTab);
     setText('bsfa-study-tab-bible', t.studyBibleTab);
 
-    // Journal cards
-    setText('bsfa-journal-notes-stat', `${counts.notesCount}${t.countNotes}`);
+    // Journal quick-action pills (clean badge counts, highlight non-zero)
+    const isKoJ = lang === 'km';
+    const setBadge = (id, text, hasVal) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      el.classList.toggle('is-active', !!hasVal);
+    };
+    setBadge('bsfa-journal-notes-stat', isKoJ ? `${counts.notesCount}개` : `${counts.notesCount}`, counts.notesCount > 0);
     setText('bsfa-journal-notes-title', t.journalNotes);
-    setText('bsfa-journal-notes-sub', t.journalNotesSub);
-    setText('bsfa-journal-favs-stat', `${counts.favCount}${t.countFavs}`);
+    setText('bsfa-journal-notes-sub', '');
+    setBadge('bsfa-journal-favs-stat', isKoJ ? `${counts.favCount}개` : `${counts.favCount}`, counts.favCount > 0);
     setText('bsfa-journal-favs-title', t.journalFavs);
-    setText('bsfa-journal-favs-sub', t.journalFavsSub);
-    setText('bsfa-journal-prog-stat', `${counts.streak}${t.countStreak}`);
-    setText('bsfa-journal-prog-title', t.journalProg);
-    setText('bsfa-journal-prog-sub', t.journalProgSub);
+    setText('bsfa-journal-favs-sub', '');
+    setBadge('bsfa-journal-prog-stat', isKoJ ? `${counts.streak}일` : `${counts.streak}d`, counts.streak > 0);
+    setText('bsfa-journal-prog-title', isKoJ ? 'Q.T. 기록' : 'Progress');
+    setText('bsfa-journal-prog-sub', '');
     renderJournalFeed();
 
     // More tab
@@ -1879,7 +1893,7 @@
     const lang = getLang();
     const isKo = lang === 'km';
 
-    setText('bsfa-jfeed-heading', isKo ? '최근 묵상 노트' : 'Recent Notes');
+    setText('bsfa-jfeed-heading', isKo ? '나의 묵상 기록' : 'My Journal');
     setText('bsfa-jfeed-new-lbl', isKo ? '새 메모' : 'Quick Note');
     setText('bsfa-jf-all', isKo ? '전체' : 'All');
     setText('bsfa-jf-qt', 'Q.T.');
@@ -1894,32 +1908,9 @@
 
     const notes = collectNonEmptyNotesV2();
 
-    // Compact single-row summary strip (Calm Subtraction)
-    let stripEl = document.getElementById('bsfa-journal-stats-strip');
-    const jfeedEl = listEl.closest ? listEl.closest('.bsfa-jfeed') : null;
-    if (!stripEl && jfeedEl && jfeedEl.parentNode) {
-      stripEl = document.createElement('div');
-      stripEl.id = 'bsfa-journal-stats-strip';
-      stripEl.className = 'bsfa-journal-stats-strip';
-      jfeedEl.parentNode.insertBefore(stripEl, jfeedEl);
-    }
-    if (stripEl) {
-      const counts = (typeof computeCounts === 'function') ? computeCounts() : { streak: 0, notes: notes.length, qtDone: 0 };
-      const streakN = Number(counts.streak || 0);
-      const notesN = Number(notes.length || 0);
-      const qtN = Number(counts.qtDone || 0);
-      stripEl.innerHTML = isKo
-        ? `<span class="bsfa-journal-strip-item"><strong class="bsfa-num">${streakN}</strong>일 연속</span>`
-          + `<span class="bsfa-journal-strip-sep" aria-hidden="true"></span>`
-          + `<span class="bsfa-journal-strip-item"><strong class="bsfa-num">${qtN}</strong>회 Q.T.</span>`
-          + `<span class="bsfa-journal-strip-sep" aria-hidden="true"></span>`
-          + `<span class="bsfa-journal-strip-item"><strong class="bsfa-num">${notesN}</strong>개 노트</span>`
-        : `<span class="bsfa-journal-strip-item"><strong class="bsfa-num">${streakN}</strong>d streak</span>`
-          + `<span class="bsfa-journal-strip-sep" aria-hidden="true"></span>`
-          + `<span class="bsfa-journal-strip-item"><strong class="bsfa-num">${qtN}</strong> Q.T.</span>`
-          + `<span class="bsfa-journal-strip-sep" aria-hidden="true"></span>`
-          + `<span class="bsfa-journal-strip-item"><strong class="bsfa-num">${notesN}</strong> notes</span>`;
-    }
+    // Remove legacy redundant summary strip if present
+    const legacyStrip = document.getElementById('bsfa-journal-stats-strip');
+    if (legacyStrip && legacyStrip.parentNode) legacyStrip.parentNode.removeChild(legacyStrip);
 
     const q = journalFeedQuery.trim().toLowerCase();
     const filtered = notes
@@ -1937,9 +1928,20 @@
     if (!filtered.length) {
       const empty = document.createElement('div');
       empty.className = 'bsfa-jfeed-empty';
-      empty.textContent = q
+      const msg = document.createElement('p');
+      msg.className = 'bsfa-jfeed-empty-text';
+      msg.textContent = q
         ? (isKo ? '검색 결과가 없습니다.' : 'No matching notes found.')
-        : (isKo ? '아직 작성된 노트가 없습니다. 위의 [새 메모]를 눌러 첫 묵상을 남겨보세요.' : 'No notes yet. Tap Quick Note above to jot down a reflection or prayer.');
+        : (isKo ? '아직 남겨진 묵상 기록이 없습니다. 오늘 받은 은혜나 기도제목을 가볍게 적어보세요.' : 'No reflections yet. Capture a prayer, verse insight, or daily Q.T. thought.');
+      empty.appendChild(msg);
+      if (!q) {
+        const cta = document.createElement('button');
+        cta.type = 'button';
+        cta.className = 'bsfa-jfeed-empty-cta';
+        cta.textContent = isKo ? '+ 첫 묵상 메모 남기기' : '+ Write Your First Note';
+        cta.addEventListener('click', () => document.getElementById('bsfa-jfeed-new-btn')?.click());
+        empty.appendChild(cta);
+      }
       listEl.appendChild(empty);
       return;
     }
@@ -1949,6 +1951,7 @@
       card.setAttribute('role', 'button');
       card.tabIndex = 0;
       card.className = 'bsfa-jfeed-item';
+      card.setAttribute('data-note-type', n.type || 'general');
 
       const meta = document.createElement('div');
       meta.className = 'bsfa-jfeed-item-meta';
