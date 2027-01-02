@@ -151,6 +151,150 @@
       leaderRevealed: false
     };
 
+    // v1.0.0 Bookmark Custom Sections (Folders) — companion to bsfa_bookmarks
+    const BM_SECTIONS_KEY = 'bsfa_bookmark_sections_v1';
+    function loadBookmarkSections() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(BM_SECTIONS_KEY) || 'null');
+        if (raw && typeof raw === 'object') {
+          return {
+            map: (raw.map && typeof raw.map === 'object') ? { ...raw.map } : {},
+            sections: Array.isArray(raw.sections) ? raw.sections.map(s => String(s || '').trim()).filter(Boolean) : []
+          };
+        }
+      } catch (_) {}
+      return { map: {}, sections: [] };
+    }
+    function saveBookmarkSections(data) {
+      try {
+        const cleanSections = Array.from(new Set((data.sections || []).map(s => String(s || '').trim()).filter(Boolean)));
+        localStorage.setItem(BM_SECTIONS_KEY, JSON.stringify({ map: data.map || {}, sections: cleanSections }));
+      } catch (_) {}
+    }
+    function syncLibFavToggleBtn() {
+      const btn = document.getElementById('btn-lib-fav-toggle');
+      if (!btn) return;
+      const isKo = state.lang === 'km';
+      const cnt = state.bookmarks ? state.bookmarks.size : 0;
+      btn.classList.toggle('active', !!state.showBookmarksOnly);
+      btn.setAttribute('aria-pressed', state.showBookmarksOnly ? 'true' : 'false');
+      const starEl = btn.querySelector('.lib-fav-star');
+      if (starEl) starEl.textContent = state.showBookmarksOnly ? '★' : '☆';
+      const lbl = document.getElementById('lbl-lib-fav-toggle');
+      if (lbl) {
+        const base = isKo ? '즐겨찾기' : 'Favorites';
+        lbl.textContent = cnt > 0 ? `${base} (${cnt})` : base;
+      }
+    }
+    let _bmModalStudyId = null;
+    function closeBookmarkSectionModal() {
+      _bmModalStudyId = null;
+      document.getElementById('bsfa-bm-section-modal')?.classList.add('hidden');
+    }
+    function openBookmarkSectionModal(studyId, opts) {
+      if (!studyId) return;
+      _bmModalStudyId = studyId;
+      const isKo = state.lang === 'km';
+      const modal = document.getElementById('bsfa-bm-section-modal');
+      if (!modal) return;
+      const data = loadBookmarkSections();
+      const currentSec = String(data.map[studyId] || '');
+      const titleEl = document.getElementById('lbl-bm-sec-title');
+      const studyEl = document.getElementById('lbl-bm-sec-study');
+      const chipsEl = document.getElementById('bsfa-bm-sec-chips');
+      const inputEl = document.getElementById('bsfa-bm-sec-input');
+      const addBtn = document.getElementById('btn-bm-sec-add');
+      const remBtn = document.getElementById('btn-bm-sec-remove');
+      const doneBtn = document.getElementById('btn-bm-sec-done');
+      if (titleEl) titleEl.textContent = isKo ? '☆ 즐겨찾기 섹션 선택' : '☆ Favorite Section';
+      if (studyEl) studyEl.textContent = (opts && opts.label) ? opts.label : '';
+      if (inputEl) {
+        inputEl.value = '';
+        inputEl.placeholder = isKo ? '새 섹션 이름 (예: 복음, 믿음, 은혜)' : 'New section (e.g., Gospel, Faith, Grace)';
+      }
+      if (addBtn) addBtn.textContent = isKo ? '추가' : 'Add';
+      if (remBtn) {
+        remBtn.textContent = isKo ? '즐겨찾기 해제' : 'Remove';
+        remBtn.classList.toggle('hidden', !state.bookmarks.has(studyId));
+      }
+      if (doneBtn) doneBtn.textContent = isKo ? '완료' : 'Done';
+
+      const renderChips = () => {
+        if (!chipsEl) return;
+        const d = loadBookmarkSections();
+        const cur = String(d.map[studyId] || '');
+        const list = [''].concat(d.sections);
+        chipsEl.innerHTML = '';
+        list.forEach((sec) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'bsfa-bm-sec-chip' + (cur === sec ? ' is-selected' : '');
+          b.textContent = sec || (isKo ? '미분류' : 'Uncategorized');
+          b.onclick = () => {
+            const next = loadBookmarkSections();
+            if (sec) next.map[studyId] = sec;
+            else delete next.map[studyId];
+            saveBookmarkSections(next);
+            if (!state.bookmarks.has(studyId)) {
+              state.bookmarks.add(studyId);
+              localStorage.setItem('bsfa_bookmarks', JSON.stringify([...state.bookmarks]));
+            }
+            renderChips();
+            syncLibFavToggleBtn();
+            updateDockState();
+            if (state.showBookmarksOnly) renderLibrary();
+          };
+          chipsEl.appendChild(b);
+        });
+      };
+      renderChips();
+      modal.classList.remove('hidden');
+
+      if (addBtn) {
+        addBtn.onclick = () => {
+          const name = String(inputEl?.value || '').trim().slice(0, 24);
+          if (!name) return;
+          const next = loadBookmarkSections();
+          if (!next.sections.includes(name)) next.sections.push(name);
+          next.map[studyId] = name;
+          saveBookmarkSections(next);
+          if (!state.bookmarks.has(studyId)) {
+            state.bookmarks.add(studyId);
+            localStorage.setItem('bsfa_bookmarks', JSON.stringify([...state.bookmarks]));
+          }
+          if (inputEl) inputEl.value = '';
+          renderChips();
+          syncLibFavToggleBtn();
+          updateDockState();
+          if (state.showBookmarksOnly) renderLibrary();
+        };
+      }
+      if (inputEl) {
+        inputEl.onkeydown = (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); addBtn?.click(); }
+        };
+      }
+      if (remBtn) {
+        remBtn.onclick = () => {
+          state.bookmarks.delete(studyId);
+          localStorage.setItem('bsfa_bookmarks', JSON.stringify([...state.bookmarks]));
+          const next = loadBookmarkSections();
+          delete next.map[studyId];
+          saveBookmarkSections(next);
+          closeBookmarkSectionModal();
+          applyThemeAndFont();
+          updateDockState();
+          if (state.showBookmarksOnly) renderLibrary();
+          showToast(UI_TEXT[state.lang].removed);
+        };
+      }
+      if (doneBtn) doneBtn.onclick = closeBookmarkSectionModal;
+      const closeBtn = document.getElementById('btn-close-bm-sec-modal');
+      if (closeBtn) closeBtn.onclick = closeBookmarkSectionModal;
+      modal.onclick = (e) => { if (e.target === modal) closeBookmarkSectionModal(); };
+    }
+    window.bsfaOpenBookmarkSectionModal = openBookmarkSectionModal;
+
     // =========================================================================
     // 3. Debug-Team Single-Verse Disect Sorting Fix
     // =========================================================================
@@ -878,6 +1022,7 @@
         stNt.classList.toggle('active', state.testament === 'NT');
       }
       document.getElementById('btn-bookmarks-filter').classList.toggle('active', state.showBookmarksOnly);
+      syncLibFavToggleBtn();
       const t = UI_TEXT[state.lang];
       document.getElementById('brand-sub').textContent = t.sub;
       document.getElementById('search-input').placeholder = t.searchPlaceholder;
@@ -999,6 +1144,7 @@
 
       // Bookmark filter or search
       if (state.showBookmarksOnly || state.searchQuery.trim()) {
+        const isKo = state.lang === 'km';
         const q = state.searchQuery.trim().toLowerCase();
         let filtered = studies;
         if (state.showBookmarksOnly) filtered = filtered.filter(s => state.bookmarks.has(s.id));
@@ -1011,22 +1157,67 @@
         }
         const favBannerHtml = state.showBookmarksOnly ? `
           <div class="fav-filter-banner" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;margin-bottom:14px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border);">
-            <span style="font-size:0.88rem;font-weight:700;color:var(--text);">☆ ${state.lang === 'km' ? '내 즐겨찾기' : 'My Favorites'} (${filtered.length})</span>
-            <button type="button" id="btn-exit-fav-filter" style="border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:5px 12px;font-size:0.78rem;font-weight:700;cursor:pointer;">${state.lang === 'km' ? '전체 보기 ✕' : 'Show All ✕'}</button>
+            <span style="font-size:0.88rem;font-weight:700;color:var(--text);">★ ${isKo ? '즐겨찾기' : 'Favorites'} (${filtered.length})</span>
+            <button type="button" id="btn-exit-fav-filter" style="border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:5px 12px;font-size:0.78rem;font-weight:700;cursor:pointer;">${isKo ? '전체 공과 보기' : 'Show All'}</button>
           </div>` : '';
         if (filtered.length === 0) {
           container.innerHTML = favBannerHtml + `<p style="color:var(--text-muted);text-align:center;padding:36px 0;">${escapeHtml(state.showBookmarksOnly ? t.bookmarksEmpty : t.noResults)}</p>`;
-          document.getElementById('btn-exit-fav-filter')?.addEventListener('click', () => { state.showBookmarksOnly = false; renderLibrary(); });
+          document.getElementById('btn-exit-fav-filter')?.addEventListener('click', () => { state.showBookmarksOnly = false; applyThemeAndFont(); renderLibrary(); });
           return;
         }
         const slice = filtered.slice(0, 120);
-        container.innerHTML = favBannerHtml + `<div class="result-list">${slice.map(s => `
-          <div class="result-item" data-study-id="${escapeHtml(s.id)}">
-            <div class="result-title">${escapeHtml(s.label)}</div>
-            <span class="result-badge">${escapeHtml(t.modes[(s.mode || '').toLowerCase()] || s.mode)}</span>
-          </div>
-        `).join('')}</div>`;
-        document.getElementById('btn-exit-fav-filter')?.addEventListener('click', () => { state.showBookmarksOnly = false; renderLibrary(); });
+        if (state.showBookmarksOnly) {
+          const secData = loadBookmarkSections();
+          const uncatLabel = isKo ? '미분류' : 'Uncategorized';
+          const groups = new Map();
+          secData.sections.forEach(sec => groups.set(sec, []));
+          slice.forEach(s => {
+            const sec = String(secData.map[s.id] || '').trim();
+            const key = sec || '__uncat__';
+            if (!groups.has(key)) groups.set(key, []);
+            groups.get(key).push(s);
+          });
+          const orderedKeys = [];
+          secData.sections.forEach(sec => {
+            if (groups.get(sec)?.length) orderedKeys.push(sec);
+          });
+          groups.forEach((items, k) => {
+            if (k !== '__uncat__' && !orderedKeys.includes(k) && items.length) orderedKeys.push(k);
+          });
+          if (groups.get('__uncat__')?.length) orderedKeys.push('__uncat__');
+
+          const groupedHtml = orderedKeys.map(k => {
+            const items = groups.get(k) || [];
+            const secTitle = k === '__uncat__' ? uncatLabel : k;
+            return `<div class="bsfa-fav-section-group">
+              <div class="bsfa-fav-section-head"><span>📁 ${escapeHtml(secTitle)} (${items.length})</span></div>
+              <div class="result-list">${items.map(s => `
+                <div class="result-item" data-study-id="${escapeHtml(s.id)}">
+                  <div class="result-title">${escapeHtml(s.label)}</div>
+                  <div class="bsfa-fav-item-right">
+                    <button type="button" class="bsfa-fav-sec-edit-btn" data-edit-bm-sec="${escapeHtml(s.id)}" data-edit-bm-label="${escapeHtml(s.label)}">${isKo ? '섹션' : 'Section'}</button>
+                    <span class="result-badge">${escapeHtml(t.modes[(s.mode || '').toLowerCase()] || s.mode)}</span>
+                  </div>
+                </div>
+              `).join('')}</div>
+            </div>`;
+          }).join('');
+          container.innerHTML = favBannerHtml + groupedHtml;
+        } else {
+          container.innerHTML = favBannerHtml + `<div class="result-list">${slice.map(s => `
+            <div class="result-item" data-study-id="${escapeHtml(s.id)}">
+              <div class="result-title">${escapeHtml(s.label)}</div>
+              <span class="result-badge">${escapeHtml(t.modes[(s.mode || '').toLowerCase()] || s.mode)}</span>
+            </div>
+          `).join('')}</div>`;
+        }
+        document.getElementById('btn-exit-fav-filter')?.addEventListener('click', () => { state.showBookmarksOnly = false; applyThemeAndFont(); renderLibrary(); });
+        container.querySelectorAll('[data-edit-bm-sec]').forEach(btn => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            openBookmarkSectionModal(btn.dataset.editBmSec, { label: btn.dataset.editBmLabel });
+          };
+        });
         container.querySelectorAll('[data-study-id]').forEach(el => {
           el.onclick = () => {
             const st = filtered.find(x => x.id === el.dataset.studyId);
@@ -2274,19 +2465,25 @@
     document.getElementById('dock-aa').onclick = () => {
       document.getElementById('aa-popover').classList.toggle('open');
     };
+    document.getElementById('btn-lib-fav-toggle')?.addEventListener('click', () => {
+      state.showBookmarksOnly = !state.showBookmarksOnly;
+      state.selectedBookOrder = null;
+      applyThemeAndFont();
+      renderLibrary();
+    });
     document.getElementById('dock-bookmark').onclick = () => {
       if (!state.currentStudy) return;
       const t = UI_TEXT[state.lang];
-      if (state.bookmarks.has(state.currentStudy.id)) {
-        state.bookmarks.delete(state.currentStudy.id);
-        showToast(t.removed);
-      } else {
-        state.bookmarks.add(state.currentStudy.id);
+      const sid = state.currentStudy.id;
+      const wasSaved = state.bookmarks.has(sid);
+      if (!wasSaved) {
+        state.bookmarks.add(sid);
+        localStorage.setItem('bsfa_bookmarks', JSON.stringify([...state.bookmarks]));
+        applyThemeAndFont();
+        updateDockState();
         showToast(t.saved);
       }
-      localStorage.setItem('bsfa_bookmarks', JSON.stringify([...state.bookmarks]));
-      applyThemeAndFont();
-      updateDockState();
+      openBookmarkSectionModal(sid, { label: state.currentStudy.label || '' });
     };
     function legacyCopyToClipboard(text) {
       try {

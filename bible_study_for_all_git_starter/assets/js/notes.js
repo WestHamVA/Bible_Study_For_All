@@ -325,6 +325,11 @@
       showToast(isKo ? 'Markdown(.md) 파일로 내보냈습니다.' : 'Exported notes as Markdown (.md).');
     }
     window.bsfaExportNotesMarkdown = exportNotesAsMarkdown;
+    window.bsfaLoadNotesTrash = loadNotesTrash;
+    window.bsfaRestoreNoteFromTrash = restoreNoteFromTrash;
+    window.bsfaPermanentlyDeleteTrashNote = permanentlyDeleteTrashNote;
+    window.bsfaEmptyNotesTrash = emptyNotesTrash;
+    window.bsfaFormatTrashRemaining = formatTrashRemaining;
 
     function restoreNoteFromTrash(noteId) {
       const trash = loadNotesTrash();

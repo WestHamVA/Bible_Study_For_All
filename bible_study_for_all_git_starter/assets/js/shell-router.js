@@ -735,15 +735,10 @@
       el.textContent = text;
       el.classList.toggle('is-active', !!hasVal);
     };
-    setBadge('bsfa-journal-notes-stat', isKoJ ? `${counts.notesCount}개` : `${counts.notesCount}`, counts.notesCount > 0);
-    setText('bsfa-journal-notes-title', t.journalNotes);
-    setText('bsfa-journal-notes-sub', '');
-    setBadge('bsfa-journal-favs-stat', isKoJ ? `${counts.favCount}개` : `${counts.favCount}`, counts.favCount > 0);
-    setText('bsfa-journal-favs-title', t.journalFavs);
-    setText('bsfa-journal-favs-sub', '');
     setBadge('bsfa-journal-prog-stat', isKoJ ? `${counts.streak}일` : `${counts.streak}d`, counts.streak > 0);
-    setText('bsfa-journal-prog-title', isKoJ ? 'Q.T. 기록' : 'Progress');
-    setText('bsfa-journal-prog-sub', '');
+    setText('bsfa-journal-prog-title', isKoJ ? 'Q.T. 기록' : 'Q.T. Calendar');
+    setText('bsfa-more-lbl-bible-progress', isKoJ ? '성경 진도' : 'Bible Progress');
+    setText('bsfa-more-bible-progress-stat', isKoJ ? '66권' : '66 Books');
     renderJournalFeed();
 
     // More tab
@@ -1529,17 +1524,23 @@
       launchLastBible();
     });
 
-    // Journal cards
-    document.getElementById('bsfa-journal-notes-card')?.addEventListener('click', () => {
-      if (typeof openNotesDrawer === 'function') openNotesDrawer();
-      else document.getElementById('btn-fab-notes')?.click();
-    });
-    document.getElementById('bsfa-journal-favs-card')?.addEventListener('click', () => {
-      setTab('study');
-      document.getElementById('left-nav-favorites')?.click();
-    });
+    // Journal Q.T. Calendar card (calendar-only mode)
     document.getElementById('bsfa-journal-prog-card')?.addEventListener('click', () => {
-      document.getElementById('left-nav-progress')?.click();
+      if (typeof window.bsfaOpenProgressModal === 'function') {
+        window.bsfaOpenProgressModal('calendar', { singleMode: 'calendar' });
+      } else {
+        document.getElementById('left-nav-progress')?.click();
+      }
+    });
+    document.getElementById('bsfa-jfeed-export-btn')?.addEventListener('click', () => {
+      exportNotesAsMarkdown();
+    });
+    document.getElementById('bsfa-more-bible-progress-btn')?.addEventListener('click', () => {
+      if (typeof window.bsfaOpenProgressModal === 'function') {
+        window.bsfaOpenProgressModal('bible', { singleMode: 'bible' });
+      } else {
+        document.getElementById('left-nav-progress')?.click();
+      }
     });
 
     // More tab controls
@@ -1843,6 +1844,89 @@
 
   function exportNotesAsMarkdown() {
     const isKo = getLang() === 'km';
+    if (journalFeedFilter === 'trash') {
+      const qTrash = journalFeedQuery.trim().toLowerCase();
+      const filteredTrash = trashItems.filter((n) => {
+        if (!qTrash) return true;
+        return `${n.title || ''} ${n.text || ''} ${n.date || ''}`.toLowerCase().includes(qTrash);
+      });
+      listEl.innerHTML = '';
+      if (!filteredTrash.length) {
+        const empty = document.createElement('div');
+        empty.className = 'bsfa-jfeed-empty';
+        const msg = document.createElement('p');
+        msg.className = 'bsfa-jfeed-empty-text';
+        msg.textContent = isKo ? '휴지통이 비어 있습니다. 삭제한 메모는 72시간 동안 보관됩니다.' : 'Trash is empty. Deleted notes stay here for 72 hours.';
+        empty.appendChild(msg);
+        listEl.appendChild(empty);
+        return;
+      }
+      const bar = document.createElement('div');
+      bar.className = 'bsfa-jfeed-trash-bar';
+      const info = document.createElement('span');
+      info.textContent = isKo ? `72시간 후 영구 삭제 (${filteredTrash.length}개)` : `Auto-deleted after 72h (${filteredTrash.length})`;
+      const emptyBtn = document.createElement('button');
+      emptyBtn.type = 'button';
+      emptyBtn.className = 'bsfa-jfeed-trash-empty-btn';
+      emptyBtn.textContent = isKo ? '휴지통 비우기' : 'Empty Trash';
+      emptyBtn.addEventListener('click', () => {
+        if (typeof window.bsfaEmptyNotesTrash === 'function') window.bsfaEmptyNotesTrash();
+        renderJournalFeed();
+      });
+      bar.appendChild(info);
+      bar.appendChild(emptyBtn);
+      listEl.appendChild(bar);
+
+      filteredTrash.forEach((n) => {
+        const card = document.createElement('div');
+        card.className = 'bsfa-jfeed-item';
+        card.setAttribute('data-note-type', n.type || 'general');
+        const meta = document.createElement('div');
+        meta.className = 'bsfa-jfeed-item-meta';
+        const pill = document.createElement('span');
+        pill.className = 'bsfa-jfeed-type';
+        const t = n.type || 'general';
+        pill.textContent = t === 'qt' ? 'Q.T.' : (t === 'study' ? (isKo ? '공과' : 'Study') : (isKo ? '개인 메모' : 'Personal Notes'));
+        const rem = document.createElement('span');
+        rem.className = 'bsfa-jfeed-date';
+        rem.textContent = typeof window.bsfaFormatTrashRemaining === 'function' ? window.bsfaFormatTrashRemaining(n.deletedAt, isKo) : '';
+        meta.appendChild(pill);
+        meta.appendChild(rem);
+        const title = document.createElement('h3');
+        title.className = 'bsfa-jfeed-item-title';
+        title.textContent = n.title || (isKo ? '개인 메모' : 'Personal Note');
+        const snip = document.createElement('p');
+        snip.className = 'bsfa-jfeed-item-snippet';
+        snip.textContent = String(n.text || '').trim().replace(/\s+/g, ' ');
+        const actions = document.createElement('div');
+        actions.className = 'bsfa-jfeed-trash-actions';
+        const restoreBtn = document.createElement('button');
+        restoreBtn.type = 'button';
+        restoreBtn.className = 'bsfa-jfeed-restore-btn';
+        restoreBtn.textContent = isKo ? '복구' : 'Restore';
+        restoreBtn.addEventListener('click', () => {
+          if (typeof window.bsfaRestoreNoteFromTrash === 'function') window.bsfaRestoreNoteFromTrash(n.id);
+          renderAll();
+        });
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'bsfa-jfeed-perm-del-btn';
+        delBtn.textContent = isKo ? '영구 삭제' : 'Delete';
+        delBtn.addEventListener('click', () => {
+          if (typeof window.bsfaPermanentlyDeleteTrashNote === 'function') window.bsfaPermanentlyDeleteTrashNote(n.id);
+          renderJournalFeed();
+        });
+        actions.appendChild(restoreBtn);
+        actions.appendChild(delBtn);
+        card.appendChild(meta);
+        card.appendChild(title);
+        card.appendChild(snip);
+        card.appendChild(actions);
+        listEl.appendChild(card);
+      });
+      return;
+    }
+
     const notes = collectNonEmptyNotesV2();
     if (!notes.length) {
       if (typeof showToast === 'function') {
@@ -1895,12 +1979,15 @@
     const lang = getLang();
     const isKo = lang === 'km';
 
+    const trashItems = typeof window.bsfaLoadNotesTrash === 'function' ? window.bsfaLoadNotesTrash() : [];
     setText('bsfa-jfeed-heading', isKo ? '나의 묵상 기록' : 'My Journal');
-    setText('bsfa-jfeed-new-lbl', isKo ? '새 메모' : 'Quick Note');
+    setText('bsfa-jfeed-export-lbl', isKo ? '내보내기' : 'Export');
+    setText('bsfa-jfeed-new-lbl', isKo ? '새 메모' : 'New Note');
     setText('bsfa-jf-all', isKo ? '전체' : 'All');
     setText('bsfa-jf-qt', 'Q.T.');
     setText('bsfa-jf-study', isKo ? '공과' : 'Study');
-    setText('bsfa-jf-general', isKo ? '메모' : 'Memo');
+    setText('bsfa-jf-general', isKo ? '개인 메모' : 'Personal Notes');
+    setText('bsfa-jf-trash', trashItems.length > 0 ? (isKo ? `휴지통 (${trashItems.length})` : `Trash (${trashItems.length})`) : (isKo ? '휴지통' : 'Trash'));
     const searchEl = document.getElementById('bsfa-jfeed-search');
     if (searchEl) searchEl.placeholder = isKo ? '제목·내용 검색...' : 'Search notes...';
 
@@ -1961,7 +2048,7 @@
       const pill = document.createElement('span');
       pill.className = 'bsfa-jfeed-type';
       const t = n.type || 'general';
-      pill.textContent = t === 'qt' ? 'Q.T.' : (t === 'study' ? (isKo ? '공과' : 'Study') : (isKo ? '메모' : 'Memo'));
+      pill.textContent = t === 'qt' ? 'Q.T.' : (t === 'study' ? (isKo ? '공과' : 'Study') : (isKo ? '개인 메모' : 'Personal Notes'));
 
       const dt = document.createElement('span');
       dt.className = 'bsfa-jfeed-date';
@@ -1981,7 +2068,7 @@
       title.className = 'bsfa-jfeed-item-title';
       const fallbackTitle = t === 'qt'
         ? (isKo ? 'Q.T. 묵상' : 'Q.T. Reflection')
-        : (t === 'study' ? (isKo ? '말씀 노트' : 'Study Note') : (isKo ? '자유 메모' : 'Quick Memo'));
+        : (t === 'study' ? (isKo ? '공과 메모' : 'Study Note') : (isKo ? '개인 메모' : 'Personal Note'));
       const resolvedTitle = (n.title && !/\.html$/i.test(n.title)) ? n.title : fallbackTitle;
       title.textContent = resolvedTitle;
 

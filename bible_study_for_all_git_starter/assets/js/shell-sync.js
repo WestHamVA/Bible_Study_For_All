@@ -2762,7 +2762,17 @@
         const tBib = document.getElementById('tab-prog-bible');
         const body = document.getElementById('progress-modal-body');
         if (!body) return;
-        if (titleEl) titleEl.textContent = isKo ? '📊 나의 말씀 기록' : '📊 My Progress';
+        const tabsWrap = document.querySelector('#progress-modal .prog-tabs');
+        if (tabsWrap) tabsWrap.classList.toggle('hidden', !!progSingleMode);
+        if (titleEl) {
+          if (progSingleMode === 'calendar') {
+            titleEl.textContent = isKo ? '📅 Q.T. 기록' : '📅 Q.T. Calendar';
+          } else if (progSingleMode === 'bible') {
+            titleEl.textContent = isKo ? '📚 성경 진도' : '📚 Bible Progress';
+          } else {
+            titleEl.textContent = isKo ? '📊 나의 말씀 기록' : '📊 My Progress';
+          }
+        }
         const backBtn = document.getElementById('btn-progress-back');
         if (backBtn) {
           backBtn.textContent = isKo ? '← 돌아가기' : '← Back';
@@ -3095,8 +3105,10 @@
       }
 
       let progressOpenedFromQt = false;
+      let progSingleMode = null;
       function openProgressModal(tab, opts) {
         progressOpenedFromQt = !!(opts && opts.fromQt);
+        progSingleMode = (opts && (opts.singleMode === 'calendar' || opts.singleMode === 'bible')) ? opts.singleMode : null;
         if (tab === 'calendar' || tab === 'bible') progActiveTab = tab;
         if (state && state.mode && ['full', 'chapter', 'disect'].includes(String(state.mode).toLowerCase())) {
           progBibleMode = String(state.mode).toLowerCase();
@@ -3120,6 +3132,7 @@
         if (wasOpen && typeof window.bsfaPopOverlayIfTop === 'function') window.bsfaPopOverlayIfTop('progress', fromPopstate);
       }
       window.closeProgressModal = closeProgressModal;
+      window.bsfaOpenProgressModal = openProgressModal;
 
       document.getElementById('btn-progress-back')?.addEventListener('click', () => {
         const shouldReturnToQt = progressOpenedFromQt;

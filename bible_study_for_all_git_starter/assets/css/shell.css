@@ -987,6 +987,7 @@ html[data-theme="sepia"] .bsfa-worship-card {
    6. Study Tab Header (#bsfa-v1-study-bar)
    ------------------------------------------------------------------------- */
 #bsfa-v1-study-bar {
+  padding-top: 14px;
   margin-bottom: 14px;
 }
 
@@ -1014,9 +1015,9 @@ html[data-theme="sepia"] .bsfa-worship-card {
    ------------------------------------------------------------------------- */
 .bsfa-journal-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 4px;
 }
 
 @media (min-width: 641px) {
@@ -1144,8 +1145,12 @@ html[data-theme="sepia"] .bsfa-worship-card {
   margin: 20px 6px 8px;
 }
 
+#bsfa-v1-more {
+  padding-top: 14px;
+}
+
 .bsfa-more-group-label:first-child {
-  margin-top: 4px;
+  margin-top: 0;
 }
 
 .bsfa-more-group {
@@ -1472,6 +1477,7 @@ body.bsfa-v1-shell #bsfa-wp-s3-leader {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  padding-top: 14px;
 }
 
 .bsfa-jfeed {
@@ -3298,4 +3304,238 @@ html.bsfa-native #weekly-install-modal {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* =========================================================================
+   v1.0.0 UX Hotfix: Unified Journal Utilities, Library Fav Toggle & Sections
+   ========================================================================= */
+.bsfa-journal-card-single {
+  justify-content: space-between;
+  padding: 11px 16px;
+}
+.bsfa-journal-card-single .bsfa-journal-title {
+  margin-right: auto;
+}
+
+.bsfa-jfeed-export-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--v1-border);
+  background: var(--v1-glass);
+  color: var(--v1-text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+.bsfa-jfeed-export-btn:hover {
+  border-color: var(--v1-accent);
+  color: var(--v1-accent);
+}
+.bsfa-jfeed-export-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bsfa-jfeed-trash-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--v1-glass);
+  border: 1px solid var(--v1-border);
+  font-size: 0.8rem;
+  color: var(--v1-muted);
+}
+.bsfa-jfeed-trash-empty-btn {
+  border: 1px solid rgba(196, 69, 54, 0.35);
+  background: rgba(196, 69, 54, 0.08);
+  color: #c44536;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.bsfa-jfeed-trash-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.bsfa-jfeed-restore-btn,
+.bsfa-jfeed-perm-del-btn {
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.bsfa-jfeed-restore-btn {
+  border: 1px solid var(--v1-accent);
+  background: transparent;
+  color: var(--v1-accent);
+}
+.bsfa-jfeed-perm-del-btn {
+  border: 1px solid rgba(196, 69, 54, 0.35);
+  background: transparent;
+  color: #c44536;
+}
+
+/* Study Library Dedicated Favorites Toggle */
+.lib-fav-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--v1-border, var(--border));
+  background: var(--v1-glass, var(--surface));
+  color: var(--v1-text, var(--text));
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+.lib-fav-toggle-btn.active {
+  background: var(--v1-accent, #7A5434);
+  border-color: var(--v1-accent, #7A5434);
+  color: #fff;
+}
+.lib-fav-toggle-btn .lib-fav-star {
+  font-size: 0.92rem;
+  line-height: 1;
+}
+
+/* Grouped Favorites Sections */
+.bsfa-fav-section-group {
+  margin-bottom: 18px;
+}
+.bsfa-fav-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 4px 8px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--v1-accent, var(--accent));
+  letter-spacing: -0.01em;
+}
+.bsfa-fav-item-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.bsfa-fav-sec-edit-btn {
+  border: 1px solid var(--v1-border, var(--border));
+  background: var(--v1-glass, var(--surface));
+  color: var(--v1-muted, var(--text-muted));
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.bsfa-fav-sec-edit-btn:hover {
+  border-color: var(--v1-accent, var(--accent));
+  color: var(--v1-accent, var(--accent));
+}
+
+/* Bookmark Section Picker Modal */
+.bsfa-bm-sec-card {
+  max-width: 400px;
+  padding: 18px 18px 20px;
+}
+.bsfa-bm-sec-sub {
+  margin: 0 0 12px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.bsfa-bm-sec-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.bsfa-bm-sec-chip {
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.bsfa-bm-sec-chip.is-selected {
+  background: var(--accent, #7A5434);
+  border-color: var(--accent, #7A5434);
+  color: #fff;
+}
+.bsfa-bm-sec-create {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.bsfa-bm-sec-input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 8px 11px;
+  font-size: 0.86rem;
+}
+.bsfa-bm-sec-add-btn {
+  border: none;
+  background: var(--accent, #7A5434);
+  color: #fff;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.bsfa-bm-sec-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.bsfa-bm-sec-remove-btn {
+  border: 1px solid rgba(196, 69, 54, 0.35);
+  background: transparent;
+  color: #c44536;
+  border-radius: 10px;
+  padding: 8px 13px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.bsfa-bm-sec-done-btn {
+  margin-left: auto;
+  border: none;
+  background: var(--accent, #7A5434);
+  color: #fff;
+  border-radius: 10px;
+  padding: 8px 18px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
 }
