@@ -50,7 +50,7 @@
       worshipTitle: '오늘 밤 가정예배',
       worshipSub: '오늘의 랜덤 구절로 여는 기도부터 주기도문까지, 온 가족이 4단계로 함께 예배드려요.',
       worshipCta: '가정예배 시작하기',
-      browseAllBooks: '66권 성경·공과 둘러보기 →',
+      browseAllBooks: '66권 성경·공과 둘러보기',
       studyLibTab: '공과 66권',
       studyBibleTab: '성경',
       journalNotes: '내 노트',
@@ -126,7 +126,7 @@
       worshipTitle: "Tonight's Family Worship",
       worshipSub: 'Gather in 4 guided steps with a random passage from opening prayer to closing prayer.',
       worshipCta: 'Start Family Worship',
-      browseAllBooks: 'Browse all 66 books →',
+      browseAllBooks: 'Browse all 66 books',
       studyLibTab: 'Study Library',
       studyBibleTab: 'Holy Bible',
       journalNotes: 'My Notes',
@@ -721,7 +721,7 @@
     setText('bsfa-worship-title', t.worshipTitle);
     setText('bsfa-worship-sub', t.worshipSub);
     setText('bsfa-worship-start-btn', t.worshipCta);
-    setText('bsfa-browse-all-btn', t.browseAllBooks);
+    setText('bsfa-browse-all-label', t.browseAllBooks);
 
     // Study bar
     setText('bsfa-study-tab-lib', t.studyLibTab);

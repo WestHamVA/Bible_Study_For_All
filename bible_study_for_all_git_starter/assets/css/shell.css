@@ -925,21 +925,62 @@ html[data-theme="sepia"] .bsfa-worship-card {
 }
 
 .bsfa-today-footer-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  margin: 12px 0 0;
+  padding: 10px 16px;
+  border: 1px solid var(--v1-border);
+  border-top-color: var(--v1-specular);
+  border-radius: 14px;
+  background: var(--v1-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--v1-shadow-sm);
+  color: var(--v1-text);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.bsfa-today-footer-ico {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  margin: 10px 2px 0;
-  padding: 6px 0;
-  border: 0;
-  background: transparent;
+  justify-content: center;
   color: var(--v1-accent);
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.bsfa-today-footer-label {
+  flex: 1 1 auto;
+  text-align: left;
+}
+
+.bsfa-today-footer-chev {
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--v1-muted);
+  transition: transform 0.15s ease, color 0.15s ease;
 }
 
 .bsfa-today-footer-link:hover {
-  text-decoration: underline;
+  background: var(--v1-glass-strong);
+  border-color: var(--v1-accent);
+  text-decoration: none;
+}
+
+.bsfa-today-footer-link:hover .bsfa-today-footer-chev {
+  color: var(--v1-accent);
+  transform: translateX(2px);
+}
+
+.bsfa-today-footer-link:active {
+  transform: scale(0.985);
 }
 
 /* -------------------------------------------------------------------------
@@ -3109,4 +3150,64 @@ html.bsfa-native #weekly-install-modal {
 .bsfa-nv-insert-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+/* -------------------------------------------------------------------------
+   P2 UX/UI (v0.5.2): Sleek Pill Toggle for #testament-switcher & #mode-switcher
+   Harmonized with .bsfa-v1-seg across Light, Sepia, and Dark themes
+   ------------------------------------------------------------------------- */
+.nav-toggles-row .seg-control#testament-switcher,
+.nav-toggles-row .seg-control#mode-switcher {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  width: auto !important;
+  max-width: 100% !important;
+  padding: 3px !important;
+  border-radius: 999px !important;
+  background: var(--v1-surface-alt) !important;
+  border: 1px solid var(--v1-border) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+}
+
+.nav-toggles-row .nav-toggles-left {
+  display: flex !important;
+  align-items: center !important;
+  width: auto !important;
+}
+
+#testament-switcher .bsfa-seg-indicator,
+#mode-switcher .bsfa-seg-indicator {
+  border-radius: 999px !important;
+  background: var(--v1-glass-strong) !important;
+  box-shadow: var(--v1-shadow-sm) !important;
+}
+
+#testament-switcher .seg-btn,
+#mode-switcher .seg-btn {
+  min-height: 30px !important;
+  padding: 5px 16px !important;
+  border-radius: 999px !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+  color: var(--v1-muted) !important;
+  background: transparent !important;
+  letter-spacing: -0.01em !important;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+#testament-switcher .seg-btn.active,
+#testament-switcher .seg-btn[data-testament="OT"].active,
+#testament-switcher .seg-btn[data-testament="NT"].active,
+#mode-switcher .seg-btn.active {
+  background: var(--v1-glass-strong) !important;
+  color: var(--v1-text) !important;
+  font-weight: 700 !important;
+  box-shadow: var(--v1-shadow-sm) !important;
+}
+
+#testament-switcher.bsfa-seg-enhanced.bsfa-seg-ready > .seg-btn.active,
+#mode-switcher.bsfa-seg-enhanced.bsfa-seg-ready > .seg-btn.active {
+  background: transparent !important;
+  box-shadow: none !important;
 }
