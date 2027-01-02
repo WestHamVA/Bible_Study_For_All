@@ -98,8 +98,11 @@ jobs:
             exit 1
           fi
 
-      - name: Add iOS platform (ephemeral)
-        run: npx cap add ios
+      - name: Add iOS platform (ephemeral) & bump deployment target to iOS 15.0
+        run: |
+          npx cap add ios || true
+          sed -i '' "s/platform :ios, '13.0'/platform :ios, '15.0'/" ios/App/Podfile
+          sed -i '' "s/IPHONEOS_DEPLOYMENT_TARGET = 13.0;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g" ios/App/App.xcodeproj/project.pbxproj
 
       - name: Apply iOS icons and launch splash assets
         run: |
