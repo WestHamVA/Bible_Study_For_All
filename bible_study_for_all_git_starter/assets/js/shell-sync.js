@@ -1501,7 +1501,8 @@
             options: { scopes: ['email', 'name'] }
           });
           const r = res?.result || res || {};
-          const identityToken = r.idToken || r.identityToken || '';
+          const isJwt = (v) => typeof v === 'string' && v.trim().split('.').length === 3;
+          const identityToken = [r.idToken, r.identityToken, r.accessToken?.token, typeof r.accessToken === 'string' ? r.accessToken : ''].find(isJwt) || r.idToken || r.identityToken || '';
           if (!identityToken) {
             pendingGoogleAction = 'signin';
             showToast(isKo ? 'Apple 로그인 토큰을 가져오지 못했습니다. 다시 시도해 주세요.' : 'Could not obtain Apple sign-in token. Please try again.');
