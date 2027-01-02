@@ -1,4 +1,126 @@
-- name: Patch Info.plist & Sign in with Apple Entitlements
+name: iOS Build & TestFlight (Capacitor)
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch or tag to build"
+        required: true
+        default: "main"
+      mode:
+        description: "Build mode"
+        required: true
+        type: choice
+        default: "testflight-upload"
+        options:
+          - unsigned-verify
+          - testflight-upload
+      app_version:
+        description: "Marketing Version (CFBundleShortVersionString)"
+        required: true
+        default: "0.5.1"
+      build_number:
+        description: "iOS Build Number (CFBundleVersion — increment each upload)"
+        required: true
+        default: "2"
+      runner:
+        description: "macOS Runner"
+        required: true
+        type: choice
+        default: "macos-latest"
+        options:
+          - macos-latest
+          - macos-15-intel
+
+jobs:
+  ios-build:
+    runs-on: ${{ inputs.runner }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Node & Capacitor 6 iOS dependencies
+        run: |
+          npm install
+          npm install --no-save @capacitor/ios@6 @capacitor/assets
+
+      - name: Generate Apple-compliant 1024x1024 opaque icon (espresso) & 2732x2732 splashes
+        run: |
+          python3 -m venv /tmp/imgvenv
+          /tmp/imgvenv/bin/pip install -q pillow
+          /tmp/imgvenv/bin/python - << 'PYEOF'
+          import os
+          from PIL import Image
+
+          os.makedirs("assets", exist_ok=True)
+
+          # 1024x1024 opaque RGB icon from seamless espresso icon-adaptive-1024.png
+          adaptive = Image.open("bible_study_for_all_git_starter/icons/icon-adaptive-1024.png").convert("RGBA")
+          icon_bg = Image.new("RGB", (1024, 1024), (46, 34, 26))
+          icon_resized = adaptive.resize((1024, 1024), Image.Resampling.LANCZOS)
+          icon_bg.paste(icon_resized, (0, 0), icon_resized)
+          icon_bg.save("assets/icon-only.png", "PNG")
+
+          # 2732x2732 light & dark splash screens from icon-512.png
+          src = Image.open("bible_study_for_all_git_starter/icons/icon-512.png").convert("RGBA")
+          logo = src.resize((768, 768), Image.Resampling.LANCZOS)
+          offset = (2732 - 768) // 2
+          for fname, rgb in [("splash.png", (247, 243, 235)), ("splash-dark.png", (18, 21, 28))]:
+              canvas = Image.new("RGB", (2732, 2732), rgb)
+              canvas.paste(logo, (offset, offset), logo)
+              canvas.save(f"assets/{fname}", "PNG")
+          print("Generated assets/icon-only.png (espresso 1024x1024 RGB), splash.png, splash-dark.png")
+          PYEOF
+
+      - name: Checkout private 66-book Korean NKRV pack
+        uses: actions/checkout@v4
+        with:
+          repository: WestHamVA/bsfa-private-assets
+          token: ${{ secrets.PRIVATE_ASSETS_TOKEN }}
+          path: _bsfa_private
+
+      - name: Stage private 66-book Korean NKRV pack (km/1.json..66.json)
+        run: |
+          mkdir -p bible_study_for_all_git_starter/data/bible/km
+          cp _bsfa_private/data/bible/km/*.json bible_study_for_all_git_starter/data/bible/km/
+          rm -rf _bsfa_private
+          SRC_COUNT=$(ls -1 bible_study_for_all_git_starter/data/bible/km/*.json | wc -l | tr -d ' ')
+          echo "Staged $SRC_COUNT/66 Korean NKRV JSON files in webDir"
+          if [ "$SRC_COUNT" -ne 66 ]; then
+            echo "ERROR: Expected 66 Korean NKRV JSON files, found $SRC_COUNT"
+            exit 1
+          fi
+
+      - name: Add iOS platform (ephemeral)
+        run: npx cap add ios
+
+      - name: Apply iOS icons and launch splash assets
+        run: |
+          npx capacitor-assets generate --ios \
+            --iconBackgroundColor "#2E221A" \
+            --splashBackgroundColor "#F7F3EB" \
+            --splashBackgroundColorDark "#12151C"
+
+      - name: Sync web assets and Capacitor plugins to iOS
+        run: npx cap sync ios
+
+      - name: Verify 66-book Korean NKRV pack bundled into iOS app
+        run: |
+          IOS_COUNT=$(ls -1 ios/App/App/public/data/bible/km/*.json | wc -l | tr -d ' ')
+          echo "Verified $IOS_COUNT/66 Korean NKRV JSON files inside ios/App/App/public/data/bible/km/"
+          if [ "$IOS_COUNT" -ne 66 ]; then
+            echo "ERROR: Expected 66 bundled NKRV JSON files in iOS public folder, found $IOS_COUNT"
+            exit 1
+          fi
+
+      - name: Patch Info.plist & Sign in with Apple Entitlements
         run: |
           PLIST="ios/App/App/Info.plist"
           /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$PLIST" || \
@@ -44,3 +166,131 @@
           open(p, "w").write(s2)
           print("Wired App/App.entitlements (Sign in with Apple)")
           PYENT
+
+      - name: Stage 1 — Unsigned iOS/iPadOS Simulator Compile Check
+        if: ${{ inputs.mode == 'unsigned-verify' }}
+        run: |
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Stage 2 — Import Apple Signing Certificate & Provisioning Profile
+        if: ${{ inputs.mode == 'testflight-upload' }}
+        env:
+          APPLE_CERT_P12_BASE64: ${{ secrets.APPLE_CERT_P12_BASE64 }}
+          APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+          APPLE_PROVISIONING_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
+        run: |
+          KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db
+          KEYCHAIN_PASS=$(uuidgen)
+          CERT_PATH=$RUNNER_TEMP/build_cert.p12
+          PP_PATH=$RUNNER_TEMP/build_pp.mobileprovision
+
+          echo "$APPLE_CERT_P12_BASE64" | base64 --decode > "$CERT_PATH"
+          echo "$APPLE_PROVISIONING_PROFILE_BASE64" | base64 --decode > "$PP_PATH"
+
+          security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+          security import "$CERT_PATH" -P "$APPLE_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+          security list-keychain -d user -s "$KEYCHAIN_PATH"
+
+          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+          PROFILE_UUID=$(/usr/libexec/PlistBuddy -c 'Print :UUID' /dev/stdin <<< $(security cms -D -i "$PP_PATH"))
+          TEAM_ID=$(/usr/libexec/PlistBuddy -c 'Print :TeamIdentifier:0' /dev/stdin <<< $(security cms -D -i "$PP_PATH"))
+          PROFILE_NAME=$(/usr/libexec/PlistBuddy -c 'Print :Name' /dev/stdin <<< $(security cms -D -i "$PP_PATH"))
+          cp "$PP_PATH" ~/Library/MobileDevice/Provisioning\ Profiles/"$PROFILE_UUID".mobileprovision
+
+          echo "PROFILE_UUID=$PROFILE_UUID" >> "$GITHUB_ENV"
+          echo "TEAM_ID=$TEAM_ID" >> "$GITHUB_ENV"
+          echo "PROFILE_NAME=$PROFILE_NAME" >> "$GITHUB_ENV"
+          echo "Loaded Profile: $PROFILE_NAME (Team: $TEAM_ID)"
+
+      - name: Stage 2 — Configure App Target Manual Signing & Upload to TestFlight
+        if: ${{ inputs.mode == 'testflight-upload' }}
+        env:
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          ASC_API_KEY_P8_BASE64: ${{ secrets.ASC_API_KEY_P8_BASE64 }}
+        run: |
+          python3 - << 'PYEOF'
+          import os, re
+          p = "ios/App/App.xcodeproj/project.pbxproj"
+          s = open(p).read()
+          team = os.environ["TEAM_ID"]
+          prof = os.environ["PROFILE_NAME"]
+
+          def patch_block(m):
+              blk = m.group(0)
+              if "PRODUCT_BUNDLE_IDENTIFIER = me.biblestudyfor.app;" not in blk:
+                  return blk
+              if "CODE_SIGN_STYLE =" in blk:
+                  blk = re.sub(r'CODE_SIGN_STYLE = [^;]+;', 'CODE_SIGN_STYLE = Manual;', blk)
+              else:
+                  blk = blk.replace('PRODUCT_BUNDLE_IDENTIFIER = me.biblestudyfor.app;', 'PRODUCT_BUNDLE_IDENTIFIER = me.biblestudyfor.app;\n\t\t\t\tCODE_SIGN_STYLE = Manual;')
+              if "DEVELOPMENT_TEAM =" in blk:
+                  blk = re.sub(r'DEVELOPMENT_TEAM = [^;]+;', f'DEVELOPMENT_TEAM = {team};', blk)
+              else:
+                  blk = blk.replace('CODE_SIGN_STYLE = Manual;', f'CODE_SIGN_STYLE = Manual;\n\t\t\t\tDEVELOPMENT_TEAM = {team};')
+              inject = (
+                  f'\t\t\t\t"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";\n'
+                  f'\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = "{prof}";\n'
+              )
+              blk = blk.replace('PRODUCT_BUNDLE_IDENTIFIER = me.biblestudyfor.app;', f'PRODUCT_BUNDLE_IDENTIFIER = me.biblestudyfor.app;\n{inject}')
+              return blk
+
+          s2 = re.sub(r'buildSettings = \{[^}]*\};', patch_block, s)
+          assert f'PROVISIONING_PROFILE_SPECIFIER = "{prof}";' in s2, "Failed to patch App target buildSettings"
+          open(p, "w").write(s2)
+          print(f"Patched App target signing: TEAM_ID={team}, PROFILE_NAME={prof}")
+          PYEOF
+
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            archive
+
+          mkdir -p ~/.appstoreconnect/private_keys
+          P8_PATH="$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_API_KEY_ID}.p8"
+          echo "$ASC_API_KEY_P8_BASE64" | base64 --decode > "$P8_PATH"
+          chmod 600 "$P8_PATH"
+
+          cat > "$RUNNER_TEMP/ExportOptions.plist" << PLISTEOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>destination</key>
+            <string>upload</string>
+            <key>method</key>
+            <string>app-store-connect</string>
+            <key>teamID</key>
+            <string>${TEAM_ID}</string>
+            <key>signingStyle</key>
+            <string>manual</string>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>me.biblestudyfor.app</key>
+              <string>${PROFILE_NAME}</string>
+            </dict>
+          </dict>
+          </plist>
+          PLISTEOF
+
+          echo "Uploading directly to TestFlight via xcodebuild -exportArchive..."
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -authenticationKeyPath "$P8_PATH" \
+            -authenticationKeyID "$ASC_API_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_API_ISSUER_ID"
