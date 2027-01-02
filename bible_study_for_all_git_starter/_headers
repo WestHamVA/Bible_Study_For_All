@@ -2,3 +2,7 @@
   Access-Control-Allow-Origin: *
   Access-Control-Allow-Methods: GET, HEAD, OPTIONS
   Access-Control-Allow-Headers: Content-Type
+
+/yt-embed.html
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: frame-ancestors https://biblestudyfor.me https://test.biblestudyfor.me capacitor://biblestudyfor.me capacitor://localhost ionic://localhost
