@@ -1270,6 +1270,259 @@
           persistNote(false);
         });
       });
+      // v0.5.0: Inline Bible Verse Lookup & Insert inside Notes Editor (keeps draft open)
+      let savedSelStart = null;
+      let savedSelEnd = null;
+      const rememberCursor = () => {
+        try {
+          if (typeof ta.selectionStart === 'number') {
+            savedSelStart = ta.selectionStart;
+            savedSelEnd = typeof ta.selectionEnd === 'number' ? ta.selectionEnd : ta.selectionStart;
+          }
+        } catch (_) {}
+      };
+      ['keyup', 'click', 'select', 'blur'].forEach(ev => ta.addEventListener(ev, rememberCursor));
+
+      const verseToolRow = document.createElement('div');
+      verseToolRow.className = 'bsfa-note-verse-toolbar';
+
+      const verseToggleBtn = document.createElement('button');
+      verseToggleBtn.type = 'button';
+      verseToggleBtn.id = 'btn-note-verse-toggle';
+      verseToggleBtn.className = 'bsfa-note-verse-toggle';
+      verseToggleBtn.setAttribute('aria-expanded', 'false');
+      verseToggleBtn.textContent = isKo ? '📖 구절 찾아 넣기' : '📖 Insert Bible Verse';
+      verseToolRow.appendChild(verseToggleBtn);
+
+      const versePanel = document.createElement('div');
+      versePanel.id = 'bsfa-note-verse-panel';
+      versePanel.className = 'bsfa-note-verse-panel hidden';
+
+      let nvLang = isKo ? 'km' : 'em';
+      let nvBookOrder = (typeof bibleState !== 'undefined' && bibleState && Number(bibleState.bookOrder)) || 43;
+      let nvChapter = (typeof bibleState !== 'undefined' && bibleState && Number(bibleState.chapter)) || (nvBookOrder === 43 ? 3 : 1);
+      let nvStartV = (nvBookOrder === 43 && nvChapter === 3) ? 16 : 1;
+      let nvEndV = nvStartV;
+      let nvLastResult = null;
+      let nvLookupSeq = 0;
+
+      const allBooks = (typeof BIBLE_BOOKS !== 'undefined' && Array.isArray(BIBLE_BOOKS)) ? BIBLE_BOOKS : [];
+      const chCounts = (typeof window.BSFA_BIBLE_CHAPTER_COUNTS !== 'undefined' && Array.isArray(window.BSFA_BIBLE_CHAPTER_COUNTS))
+        ? window.BSFA_BIBLE_CHAPTER_COUNTS : [];
+
+      versePanel.innerHTML = `
+        <div class="bsfa-nv-row bsfa-nv-search-row">
+          <input type="text" id="bsfa-nv-search" class="bsfa-nv-search" placeholder="${escapeHtml(isKo ? '예: 요 3:16, 시 23:1-3, 롬 8:28' : 'e.g. John 3:16, Ps 23:1-3, Rom 8:28')}" autocomplete="off" />
+          <button type="button" id="btn-nv-find" class="bsfa-nv-find-btn">${isKo ? '찾기' : 'Find'}</button>
+          <div class="bsfa-nv-trans-group" role="group" aria-label="Translation">
+            <button type="button" class="bsfa-nv-trans-btn${nvLang === 'km' ? ' active' : ''}" data-nv-lang="km">개역개정</button>
+            <button type="button" class="bsfa-nv-trans-btn${nvLang === 'em' ? ' active' : ''}" data-nv-lang="em">ESV</button>
+          </div>
+        </div>
+        <div class="bsfa-nv-row bsfa-nv-select-row">
+          <select id="bsfa-nv-book" class="bsfa-nv-select" aria-label="${isKo ? '성경 권' : 'Book'}"></select>
+          <select id="bsfa-nv-ch" class="bsfa-nv-select bsfa-nv-ch-sel" aria-label="${isKo ? '장' : 'Chapter'}"></select>
+          <div class="bsfa-nv-vrange">
+            <input type="number" id="bsfa-nv-vstart" class="bsfa-nv-vnum" min="1" max="176" value="${nvStartV}" aria-label="${isKo ? '시작 절' : 'Start verse'}" />
+            <span class="bsfa-nv-dash">–</span>
+            <input type="number" id="bsfa-nv-vend" class="bsfa-nv-vnum" min="1" max="176" value="${nvEndV}" aria-label="${isKo ? '끝 절' : 'End verse'}" />
+            <span class="bsfa-nv-vunit">${isKo ? '절' : 'v.'}</span>
+          </div>
+        </div>
+        <div id="bsfa-nv-preview" class="bsfa-nv-preview">${escapeHtml(isKo ? '말씀을 불러오는 중...' : 'Loading verse...')}</div>
+        <div class="bsfa-nv-foot">
+          <span id="bsfa-nv-ref-badge" class="bsfa-nv-ref-badge"></span>
+          <button type="button" id="btn-nv-insert" class="bsfa-nv-insert-btn" disabled>${isKo ? '+ 메모에 넣기' : '+ Insert'}</button>
+        </div>
+      `;
+
+      const nvSearchEl = versePanel.querySelector('#bsfa-nv-search');
+      const nvFindBtn = versePanel.querySelector('#btn-nv-find');
+      const nvBookSel = versePanel.querySelector('#bsfa-nv-book');
+      const nvChSel = versePanel.querySelector('#bsfa-nv-ch');
+      const nvVStartEl = versePanel.querySelector('#bsfa-nv-vstart');
+      const nvVEndEl = versePanel.querySelector('#bsfa-nv-vend');
+      const nvPreviewEl = versePanel.querySelector('#bsfa-nv-preview');
+      const nvRefBadge = versePanel.querySelector('#bsfa-nv-ref-badge');
+      const nvInsertBtn = versePanel.querySelector('#btn-nv-insert');
+
+      const populateNvBooks = () => {
+        if (!nvBookSel || !allBooks.length) return;
+        nvBookSel.innerHTML = allBooks.map(b =>
+          `<option value="${b.order}" ${b.order === nvBookOrder ? 'selected' : ''}>${escapeHtml(nvLang === 'km' ? b.ko : b.en)}</option>`
+        ).join('');
+      };
+      const populateNvChapters = () => {
+        if (!nvChSel) return;
+        const maxCh = chCounts[nvBookOrder - 1] || 1;
+        if (nvChapter > maxCh) nvChapter = 1;
+        nvChSel.innerHTML = Array.from({ length: maxCh }, (_, i) => i + 1).map(c =>
+          `<option value="${c}" ${c === nvChapter ? 'selected' : ''}>${nvLang === 'km' ? `${c}장` : `Ch ${c}`}</option>`
+        ).join('');
+      };
+
+      const runNvLookup = async () => {
+        if (typeof window.bsfaLookupBibleVerses !== 'function') return;
+        const seq = ++nvLookupSeq;
+        nvLastResult = null;
+        if (nvInsertBtn) nvInsertBtn.disabled = true;
+        if (nvPreviewEl) nvPreviewEl.textContent = isKo ? '말씀을 불러오는 중...' : 'Loading verse...';
+        if (nvRefBadge) nvRefBadge.textContent = '';
+
+        const res = await window.bsfaLookupBibleVerses({
+          bookOrder: nvBookOrder,
+          chapter: nvChapter,
+          startVerse: nvStartV,
+          endVerse: nvEndV,
+          lang: nvLang
+        });
+        if (seq !== nvLookupSeq) return;
+
+        if (!res || !res.ok) {
+          if (nvPreviewEl) {
+            nvPreviewEl.textContent = isKo
+              ? '해당 구절을 불러오지 못했습니다. 장·절 번호나 인터넷 연결을 확인해 주세요.'
+              : 'Could not load that verse. Check the reference or connection.';
+          }
+          return;
+        }
+
+        nvStartV = res.startVerse;
+        nvEndV = res.endVerse;
+        if (nvVStartEl) nvVStartEl.value = String(nvStartV);
+        if (nvVEndEl) nvVEndEl.value = String(nvEndV);
+        nvLastResult = res;
+        if (nvPreviewEl) {
+          nvPreviewEl.textContent = res.verses.length === 1
+            ? res.verses[0].text
+            : res.verses.map(p => `${p.vLabel}. ${p.text}`).join(' ');
+        }
+        if (nvRefBadge) nvRefBadge.textContent = res.formattedRef;
+        if (nvInsertBtn) nvInsertBtn.disabled = false;
+      };
+
+      const runNvSearch = () => {
+        const q = (nvSearchEl && nvSearchEl.value || '').trim();
+        if (!q || typeof window.bsfaParseBibleRef !== 'function') return;
+        const parsed = window.bsfaParseBibleRef(q);
+        if (!parsed) {
+          showToast(isKo ? '예: "요 3:16" 또는 "시 23:1-3" 형식으로 입력해 주세요.' : 'Try format like "John 3:16" or "Rom 8:28".');
+          return;
+        }
+        nvBookOrder = parsed.bookOrder;
+        nvChapter = parsed.chapter;
+        nvStartV = parsed.startVerse;
+        nvEndV = parsed.endVerse;
+        populateNvBooks();
+        populateNvChapters();
+        if (nvVStartEl) nvVStartEl.value = String(nvStartV);
+        if (nvVEndEl) nvVEndEl.value = String(nvEndV);
+        runNvLookup();
+      };
+
+      verseToggleBtn.addEventListener('click', () => {
+        rememberCursor();
+        const willOpen = versePanel.classList.contains('hidden');
+        versePanel.classList.toggle('hidden', !willOpen);
+        verseToggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        verseToggleBtn.classList.toggle('is-open', willOpen);
+        if (willOpen) {
+          populateNvBooks();
+          populateNvChapters();
+          runNvLookup();
+          setTimeout(() => nvSearchEl?.focus(), 40);
+        }
+      });
+
+      nvFindBtn?.addEventListener('click', runNvSearch);
+      nvSearchEl?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          runNvSearch();
+        }
+      });
+
+      versePanel.querySelectorAll('[data-nv-lang]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const next = btn.getAttribute('data-nv-lang');
+          if (next !== 'km' && next !== 'em') return;
+          nvLang = next;
+          versePanel.querySelectorAll('[data-nv-lang]').forEach(b => b.classList.toggle('active', b === btn));
+          populateNvBooks();
+          populateNvChapters();
+          runNvLookup();
+        });
+      });
+
+      nvBookSel?.addEventListener('change', () => {
+        nvBookOrder = Number(nvBookSel.value) || 1;
+        nvChapter = 1;
+        nvStartV = 1;
+        nvEndV = 1;
+        populateNvChapters();
+        if (nvVStartEl) nvVStartEl.value = '1';
+        if (nvVEndEl) nvVEndEl.value = '1';
+        runNvLookup();
+      });
+
+      nvChSel?.addEventListener('change', () => {
+        nvChapter = Number(nvChSel.value) || 1;
+        nvStartV = 1;
+        nvEndV = 1;
+        if (nvVStartEl) nvVStartEl.value = '1';
+        if (nvVEndEl) nvVEndEl.value = '1';
+        runNvLookup();
+      });
+
+      let nvVerseTimer = null;
+      const onVerseInput = () => {
+        const s = Math.max(1, parseInt(nvVStartEl?.value || '1', 10) || 1);
+        const eVal = Math.max(s, parseInt(nvVEndEl?.value || String(s), 10) || s);
+        nvStartV = s;
+        nvEndV = Math.min(s + 9, eVal);
+        clearTimeout(nvVerseTimer);
+        nvVerseTimer = setTimeout(runNvLookup, 220);
+      };
+      nvVStartEl?.addEventListener('change', () => {
+        const s = Math.max(1, parseInt(nvVStartEl.value || '1', 10) || 1);
+        if (nvVEndEl && (parseInt(nvVEndEl.value || '1', 10) || 1) < s) nvVEndEl.value = String(s);
+        onVerseInput();
+      });
+      nvVEndEl?.addEventListener('change', onVerseInput);
+
+      nvInsertBtn?.addEventListener('click', () => {
+        if (!nvLastResult || !nvLastResult.formattedBlock) return;
+        const curVal = ta.value || '';
+        const startPos = (typeof savedSelStart === 'number' && savedSelStart >= 0 && savedSelStart <= curVal.length)
+          ? savedSelStart : curVal.length;
+        const endPos = (typeof savedSelEnd === 'number' && savedSelEnd >= startPos && savedSelEnd <= curVal.length)
+          ? savedSelEnd : startPos;
+
+        const before = curVal.slice(0, startPos);
+        const after = curVal.slice(endPos);
+        const leadNl = before.length && !before.endsWith('\n') ? '\n' : '';
+        const trailNl = after.length && !after.startsWith('\n') ? '\n' : '\n';
+        const snippet = `${leadNl}${nvLastResult.formattedBlock}${trailNl}`;
+        let nextVal = before + snippet + after;
+        if (nextVal.length > NOTE_MAX_CHARS) {
+          nextVal = nextVal.slice(0, NOTE_MAX_CHARS);
+        }
+        ta.value = nextVal;
+        const nextCursor = Math.min(nextVal.length, before.length + snippet.length);
+        savedSelStart = nextCursor;
+        savedSelEnd = nextCursor;
+        ta.dataset.bsfaDirty = '1';
+        persistNote(false);
+        versePanel.classList.add('hidden');
+        verseToggleBtn.setAttribute('aria-expanded', 'false');
+        verseToggleBtn.classList.remove('is-open');
+        ta.focus();
+        try { ta.setSelectionRange(nextCursor, nextCursor); } catch (_) {}
+        showToast(isKo ? `📖 ${nvLastResult.formattedRef} 구절을 넣었습니다.` : `📖 Inserted ${nvLastResult.formattedRef}`);
+      });
+
+      bodyEl.appendChild(verseToolRow);
+      bodyEl.appendChild(versePanel);
       bodyEl.appendChild(ta);
       updateCharCount();
       bodyEl.appendChild(charCountEl);

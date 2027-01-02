@@ -146,4 +146,4 @@ self.addEventListener('notificationclick', (event) => {
 });
 // v0.4.3-sync-fix-1
 // v0.4.3-revamp-2
-// v0.5.0-android-google-fix-1
+// v0.5.0-remove-verse-card-1

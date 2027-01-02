@@ -1710,3 +1710,165 @@
       bd.classList.toggle('is-half-sheet');
       syncHalfSheetBtnLabel();
     });
+
+    // =========================================================================
+    // v0.5.0: Inline Bible Reference Parser & Verse Lookup API (for Notes Editor)
+    // =========================================================================
+    window.BSFA_BIBLE_CHAPTER_COUNTS = BIBLE_CHAPTER_COUNTS;
+
+    const BSFA_KO_BOOK_ABBRS = [
+      '창','출','레','민','신','수','삿','룻','삼상','삼하','왕상','왕하','대상','대하','스','느','에','욥','시','잠',
+      '전','아','사','렘','애','겔','단','호','욜','암','옵','욘','미','나','합','습','학','슥','말',
+      '마','막','눅','요','행','롬','고전','고후','갈','엡','빌','골','살전','살후','딤전','딤후','딛','몬','히','약',
+      '벧전','벧후','요일','요이','요삼','유','계'
+    ];
+    const BSFA_EN_BOOK_ALIASES = {
+      1:['gen','ge','gn'], 2:['exod','exo','ex'], 3:['lev','le','lv'], 4:['num','nu','nm','nb'], 5:['deut','deu','dt'],
+      6:['josh','jos','jsh'], 7:['judg','jdg','jg','jdgs'], 8:['ruth','rth','ru'],
+      9:['1sam','1sa','1sm','1s'], 10:['2sam','2sa','2sm','2s'], 11:['1kgs','1ki','1k','1kings'], 12:['2kgs','2ki','2k','2kings'],
+      13:['1chr','1ch','1chron'], 14:['2chr','2ch','2chron'], 15:['ezra','ezr'], 16:['neh','ne'], 17:['esth','est','es'],
+      18:['job','jb'], 19:['ps','psa','psm','pss','psalm','psalms'], 20:['prov','pro','prv','pr'], 21:['eccl','ecc','ec','qoh'],
+      22:['song','sos','so','sng','cant','songofsolomon','songofsongs'], 23:['isa','is'], 24:['jer','je','jr'], 25:['lam','la'],
+      26:['ezek','eze','ezk'], 27:['dan','da','dn'], 28:['hos','ho'], 29:['joel','joe','jl'], 30:['amos','amo','am'],
+      31:['obad','oba','ob'], 32:['jonah','jon','jnh'], 33:['mic','mc'], 34:['nah','na'], 35:['hab','hb'],
+      36:['zeph','zep','zp'], 37:['hag','hg'], 38:['zech','zec','zc'], 39:['mal','ml'],
+      40:['matt','mat','mt'], 41:['mark','mrk','mar','mk','mr'], 42:['luke','luk','lk'], 43:['john','joh','jhn','jn'],
+      44:['acts','act','ac'], 45:['rom','ro','rm'], 46:['1cor','1co'], 47:['2cor','2co'], 48:['gal','ga'],
+      49:['eph','ep'], 50:['phil','php','pp'], 51:['col','co'], 52:['1thess','1thes','1th'], 53:['2thess','2thes','2th'],
+      54:['1tim','1ti'], 55:['2tim','2ti'], 56:['titus','tit','ti'], 57:['phlm','phm','pm'], 58:['heb','he'],
+      59:['jas','jam','jm','james'], 60:['1pet','1pe','1pt','1p'], 61:['2pet','2pe','2pt','2p'],
+      62:['1john','1jn','1jo','1j'], 63:['2john','2jn','2jo','2j'], 64:['3john','3jn','3jo','3j'],
+      65:['jude','jud','jd'], 66:['rev','re','rv','revelation']
+    };
+
+    window.bsfaParseBibleRef = function bsfaParseBibleRef(rawInput) {
+      const cleaned = String(rawInput || '').trim().replace(/[～~–—]/g, '-').replace(/\s+/g, ' ');
+      if (!cleaned) return null;
+
+      // Match: <book name> <chapter> (optional : or 장 <startVerse> (optional - <endVerse>))
+      const m = cleaned.match(/^(.+?)\s*(\d+)\s*(?:(?:장\s*)?[:장.\s]\s*(\d+)(?:\s*[-]\s*(\d+))?\s*절?|(?:장)?)?$/);
+      if (!m) return null;
+
+      const rawBook = (m[1] || '').trim();
+      const chRaw = parseInt(m[2], 10);
+      const vStartRaw = m[3] ? parseInt(m[3], 10) : 1;
+      const vEndRaw = m[4] ? parseInt(m[4], 10) : vStartRaw;
+      if (!rawBook || !chRaw || chRaw < 1) return null;
+
+      const normKo = rawBook.replace(/\s+/g, '');
+      const normEn = rawBook.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+      let matchedBook = null;
+      // 1. Exact Korean full name or standard Korean abbreviation
+      for (let i = 0; i < BIBLE_BOOKS.length; i++) {
+        const b = BIBLE_BOOKS[i];
+        if (b.ko === normKo || BSFA_KO_BOOK_ABBRS[i] === normKo) {
+          matchedBook = b;
+          break;
+        }
+      }
+      // 2. Exact English full name or alias
+      if (!matchedBook && normEn) {
+        for (let i = 0; i < BIBLE_BOOKS.length; i++) {
+          const b = BIBLE_BOOKS[i];
+          const bEnNorm = b.en.toLowerCase().replace(/[^a-z0-9]/g, '');
+          const aliases = BSFA_EN_BOOK_ALIASES[b.order] || [];
+          if (bEnNorm === normEn || aliases.includes(normEn)) {
+            matchedBook = b;
+            break;
+          }
+        }
+      }
+      // 3. Prefix match fallback (KO or EN, >= 2 chars)
+      if (!matchedBook && (normKo.length >= 2 || normEn.length >= 2)) {
+        for (let i = 0; i < BIBLE_BOOKS.length; i++) {
+          const b = BIBLE_BOOKS[i];
+          const bEnNorm = b.en.toLowerCase().replace(/[^a-z0-9]/g, '');
+          if ((normKo.length >= 2 && b.ko.startsWith(normKo)) || (normEn.length >= 2 && bEnNorm.startsWith(normEn))) {
+            matchedBook = b;
+            break;
+          }
+        }
+      }
+      if (!matchedBook) return null;
+
+      const maxCh = BIBLE_CHAPTER_COUNTS[matchedBook.order - 1] || 1;
+      const chapter = Math.min(Math.max(1, chRaw), maxCh);
+      const startVerse = Math.max(1, vStartRaw || 1);
+      const endVerse = Math.min(startVerse + 9, Math.max(startVerse, vEndRaw || startVerse));
+      return { bookOrder: matchedBook.order, bookMeta: matchedBook, chapter, startVerse, endVerse };
+    };
+
+    window.bsfaLookupBibleVerses = async function bsfaLookupBibleVerses(opts = {}) {
+      const bookOrder = Math.min(66, Math.max(1, Number(opts.bookOrder) || 1));
+      const maxCh = BIBLE_CHAPTER_COUNTS[bookOrder - 1] || 1;
+      const chapter = Math.min(maxCh, Math.max(1, Number(opts.chapter) || 1));
+      const startVerse = Math.max(1, Number(opts.startVerse) || 1);
+      const endVerse = Math.min(startVerse + 9, Math.max(startVerse, Number(opts.endVerse) || startVerse));
+      const lang = opts.lang === 'em' ? 'em' : 'km';
+      const bookMeta = BIBLE_BOOKS.find(b => b.order === bookOrder) || BIBLE_BOOKS[0];
+
+      let rawList = null;
+      let transLabel = lang === 'km' ? getActiveKmLabel() : 'ESV';
+      let displayBook = lang === 'km' ? bookMeta.ko : bookMeta.en;
+
+      if (lang === 'km') {
+        rawList = await fetchLocalBibleChapter('km', bookOrder, chapter);
+        transLabel = getActiveKmLabel();
+      } else {
+        const enRes = await fetchEnglishChapterWithFallback(bookOrder, chapter, false);
+        if (enRes && enRes.ok && Array.isArray(enRes.verses)) {
+          rawList = enRes.verses;
+          transLabel = enRes.translation === 'KJV' ? 'KJV' : 'ESV';
+          if (enRes.bookName) displayBook = enRes.bookName;
+        }
+      }
+
+      if (!Array.isArray(rawList) || !rawList.length) {
+        return { ok: false, bookMeta, chapter, startVerse, endVerse, lang, verses: [] };
+      }
+
+      const maxV = rawList.reduce((acc, item, idx) => Math.max(acc, Number(item && item.v != null ? item.v : idx + 1)), 1);
+      const clampedStart = Math.min(startVerse, maxV);
+      const clampedEnd = Math.min(Math.max(clampedStart, endVerse), maxV);
+
+      const picked = [];
+      for (let i = 0; i < rawList.length; i++) {
+        const item = rawList[i];
+        const vNum = Number(item && item.v != null ? item.v : i + 1);
+        if (vNum >= clampedStart && vNum <= clampedEnd) {
+          picked.push({
+            v: vNum,
+            vLabel: (item && item.vLabel) ? String(item.vLabel) : String(vNum),
+            text: String((item && item.text) || '').trim()
+          });
+        }
+      }
+      if (!picked.length) {
+        return { ok: false, bookMeta, chapter, startVerse: clampedStart, endVerse: clampedEnd, maxVerse: maxV, lang, verses: [] };
+      }
+
+      const verseRangeLabel = picked.length === 1
+        ? picked[0].vLabel
+        : `${picked[0].vLabel}-${picked[picked.length - 1].vLabel}`;
+      const formattedRef = `${displayBook} ${chapter}:${verseRangeLabel} (${transLabel})`;
+      const bodyStr = picked.length === 1
+        ? `“${picked[0].text}”`
+        : picked.map(p => `[${p.vLabel}] ${p.text}`).join(' ');
+      const formattedBlock = `${bodyStr}\n— ${formattedRef}`;
+
+      return {
+        ok: true,
+        bookMeta,
+        chapter,
+        startVerse: clampedStart,
+        endVerse: clampedEnd,
+        maxVerse: maxV,
+        lang,
+        translation: transLabel,
+        verses: picked,
+        formattedRef,
+        formattedBlock
+      };
+    };
+
