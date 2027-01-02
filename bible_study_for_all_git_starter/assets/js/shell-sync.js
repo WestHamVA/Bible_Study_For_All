@@ -1062,7 +1062,7 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '0.5.0',
+          version: '0.5.1',
           titleKo: "v0.2.5 — 안정성 및 오류 처리 강화",
           titleEn: "v0.2.5 — Reliability & Error Handling Hardening",
           highlightsKo: [
@@ -1081,7 +1081,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        const cleanVer = String(rel.version || '0.5.0').replace(/^v/i, '');
+        const cleanVer = String(rel.version || '0.5.1').replace(/^v/i, '');
         if (verEl) verEl.textContent = 'v' + cleanVer;
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
@@ -1382,31 +1382,84 @@
       const SYNC_LAST_AT_KEY = 'bsfa_sync_last_at';
       const SYNC_PENDING_KEY = 'bsfa_sync_pending_push';
       const GOOGLE_CLIENT_ID = '749394269948-35cs057rm9eaptn8prtqe6lcqj4h5vh6.apps.googleusercontent.com';
+      const GOOGLE_IOS_CLIENT_ID = '749394269948-kek4vtf8vuu07p3bubukvt20304pqp66.apps.googleusercontent.com';
       const GOOGLE_USER_KEY = 'bsfa_google_user';
       let pendingGoogleAction = 'signin';
       let googleBtnMountTimer = null;
 
       function isNativeCapacitorWebView() {
-        return !!(window.bsfaPlatform && window.bsfaPlatform.isNative);
+        return !!(
+          (window.bsfaPlatform && window.bsfaPlatform.isNative) ||
+          (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())
+        );
+      }
+
+      function isIosCapacitorWebView() {
+        if (!isNativeCapacitorWebView()) return false;
+        const p = (window.bsfaPlatform && window.bsfaPlatform.platform)
+          || (window.Capacitor && typeof window.Capacitor.getPlatform === 'function' && window.Capacitor.getPlatform())
+          || '';
+        return String(p).toLowerCase() === 'ios';
+      }
+
+      let cachedSocialLoginPlugin = null;
+      function getSocialLoginPlugin() {
+        if (cachedSocialLoginPlugin) return cachedSocialLoginPlugin;
+        const cap = window.Capacitor;
+        if (!cap) return null;
+        if (cap.Plugins && cap.Plugins.SocialLogin) {
+          cachedSocialLoginPlugin = cap.Plugins.SocialLogin;
+          return cachedSocialLoginPlugin;
+        }
+        if (typeof cap.registerPlugin === 'function') {
+          try {
+            const p = cap.registerPlugin('SocialLogin');
+            if (p) {
+              cachedSocialLoginPlugin = p;
+              return cachedSocialLoginPlugin;
+            }
+          } catch (_) {}
+        }
+        return null;
+      }
+
+      function getGoogleIosClientId() {
+        const fromGlobal = String(window.BSFA_GOOGLE_IOS_CLIENT_ID || '').trim();
+        if (fromGlobal) return fromGlobal;
+        const meta = document.querySelector('meta[name="bsfa-google-ios-client-id"]');
+        const fromMeta = String((meta && meta.getAttribute('content')) || '').trim();
+        return fromMeta || GOOGLE_IOS_CLIENT_ID;
       }
 
       let nativeSocialLoginInited = false;
+      async function ensureNativeSocialLoginInitialized(plugin) {
+        if (nativeSocialLoginInited || !plugin || typeof plugin.initialize !== 'function') return;
+        const isIos = isIosCapacitorWebView();
+        const googleCfg = { webClientId: GOOGLE_CLIENT_ID, mode: 'online' };
+        if (isIos) {
+          const iosClientId = getGoogleIosClientId();
+          if (iosClientId) {
+            googleCfg.iOSClientId = iosClientId;
+            googleCfg.iOSServerClientId = GOOGLE_CLIENT_ID;
+          }
+        }
+        const initOpts = { google: googleCfg };
+        if (isIos) initOpts.apple = {};
+        await plugin.initialize(initOpts);
+        nativeSocialLoginInited = true;
+      }
+
       async function triggerNativeGoogleSignIn(actionMode = 'signin') {
         const isKo = state.lang === 'km';
-        const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SocialLogin;
+        const plugin = getSocialLoginPlugin();
         if (!plugin || typeof plugin.login !== 'function') {
           showToast(isKo
-            ? '네이티브 Google 로그인 플러그인이 아직 설치되지 않았습니다. 앱을 최신 버전으로 업데이트해 주세요.'
-            : 'Native Google Sign-In plugin is not available in this build yet.');
+            ? '네이티브 로그인 플러그인이 아직 설치되지 않았습니다. 앱을 최신 버전으로 업데이트해 주세요.'
+            : 'Native sign-in plugin is not available in this build yet.');
           return;
         }
         try {
-          if (!nativeSocialLoginInited && typeof plugin.initialize === 'function') {
-            await plugin.initialize({
-              google: { webClientId: GOOGLE_CLIENT_ID, mode: 'online' }
-            });
-            nativeSocialLoginInited = true;
-          }
+          await ensureNativeSocialLoginInitialized(plugin);
           pendingGoogleAction = actionMode;
           const res = await plugin.login({
             provider: 'google',
@@ -1431,6 +1484,119 @@
         }
       }
 
+      async function triggerNativeAppleSignIn(actionMode = 'signin') {
+        const isKo = state.lang === 'km';
+        const plugin = getSocialLoginPlugin();
+        if (!plugin || typeof plugin.login !== 'function') {
+          showToast(isKo
+            ? '네이티브 Apple 로그인 플러그인이 아직 설치되지 않았습니다.'
+            : 'Native Apple Sign-In plugin is not available in this build yet.');
+          return;
+        }
+        try {
+          await ensureNativeSocialLoginInitialized(plugin);
+          pendingGoogleAction = actionMode;
+          const res = await plugin.login({
+            provider: 'apple',
+            options: { scopes: ['email', 'name'] }
+          });
+          const r = res?.result || res || {};
+          const identityToken = r.idToken || r.identityToken || '';
+          if (!identityToken) {
+            pendingGoogleAction = 'signin';
+            showToast(isKo ? 'Apple 로그인 토큰을 가져오지 못했습니다. 다시 시도해 주세요.' : 'Could not obtain Apple sign-in token. Please try again.');
+            return;
+          }
+          const profile = r.profile || {};
+          const fullName = [profile.givenName || r.givenName || '', profile.familyName || r.familyName || ''].filter(Boolean).join(' ').trim();
+          await handleAppleCredentialResponse({
+            identityToken,
+            name: fullName || profile.name || '',
+            email: profile.email || r.email || ''
+          });
+        } catch (err) {
+          pendingGoogleAction = 'signin';
+          const msg = String(err?.message || err || '');
+          if (/cancel|1001/i.test(msg)) return;
+          console.warn('[BSFA:NativeApple]', err);
+          const shortErr = msg.replace(/\s+/g, ' ').trim().slice(0, 72);
+          showToast(isKo
+            ? `Apple 로그인 실패${shortErr ? ` (${shortErr})` : ''}`
+            : `Apple sign-in failed${shortErr ? ` (${shortErr})` : ''}`);
+        }
+      }
+
+      async function handleAppleCredentialResponse(payload) {
+        const isKo = state.lang === 'km';
+        const identityToken = String(payload?.identityToken || '').trim();
+        if (!identityToken) return;
+        const action = pendingGoogleAction;
+        pendingGoogleAction = 'signin';
+
+        if (action === 'unlink_delete') {
+          showToast(isKo ? '☁️ Apple 연결 및 클라우드 데이터 삭제 중...' : '☁️ Removing Apple link & cloud data...');
+          try {
+            const res = await fetch(`${BSFA_VAULT_API}/v1/auth/apple/unlink`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ identityToken, deleteCloudData: true })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.ok) {
+              showToast(isKo ? '삭제 요청에 실패했습니다. 잠시 후 다시 시도해 주세요.' : 'Could not delete cloud data. Please try again.');
+              return;
+            }
+            clearGoogleUser();
+            localStorage.removeItem(SYNC_CODE_KEY);
+            localStorage.removeItem(SYNC_LAST_AT_KEY);
+            updateCloudSyncIndicators();
+            renderCloudSyncModal();
+            showToast(isKo ? '✓ Apple 연결과 클라우드 데이터가 삭제되었습니다. (기기 노트는 유지됩니다)' : '✓ Apple link and cloud data deleted. Local notes are kept.');
+          } catch (err) {
+            console.warn('[BSFA:AppleUnlink]', err);
+            showToast(isKo ? '네트워크 오류가 발생했습니다. 다시 시도해 주세요.' : 'Network error. Please try again.');
+          }
+          return;
+        }
+
+        showToast(isKo ? '☁️ Apple 계정 연결 및 동기화 중...' : '☁️ Connecting Apple account...');
+        try {
+          const existingSyncCode = normalizeSyncCode(localStorage.getItem(SYNC_CODE_KEY) || '');
+          const res = await fetch(`${BSFA_VAULT_API}/v1/auth/apple`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              identityToken,
+              name: payload?.name || '',
+              email: payload?.email || '',
+              existingSyncCode: existingSyncCode.length >= 5 ? existingSyncCode : undefined
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok || !data.syncCode) {
+            const detail = data?.detail || data?.error || '';
+            showToast(isKo
+              ? `Apple 로그인 연결 실패${detail ? ` (${detail})` : ''}`
+              : `Apple sign-in failed${detail ? ` (${detail})` : ''}`);
+            return;
+          }
+          const linkedCode = normalizeSyncCode(data.syncCode);
+          saveGoogleUser({ ...(data.user || {}), provider: 'apple' });
+          await pullAndMergeCloudVault(linkedCode, false);
+          _origLocalStorageSetItem(SYNC_CODE_KEY, linkedCode);
+          await pushCloudVault(linkedCode, true);
+          updateCloudSyncIndicators();
+          closeCloudSyncPromptModal();
+          renderCloudSyncModal();
+          showToast(!data.isNewLink
+            ? (isKo ? '✓ Apple 계정으로 로그인되어 노트를 동기화했습니다!' : '✓ Signed in with Apple and synced your notes!')
+            : (isKo ? '✓ Apple 계정으로 클라우드 동기화를 시작했습니다!' : '✓ Signed in with Apple — cloud sync is active!'));
+        } catch (err) {
+          console.warn('[BSFA:AppleAuth]', err);
+          showToast(isKo ? '네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.' : 'Network error during Apple sign-in. Please try again.');
+        }
+      }
+
       function getSavedGoogleUser() {
         try {
           const raw = localStorage.getItem(GOOGLE_USER_KEY);
@@ -1445,6 +1611,7 @@
       function saveGoogleUser(userObj) {
         try {
           _origLocalStorageSetItem(GOOGLE_USER_KEY, JSON.stringify({
+            provider: userObj?.provider === 'apple' ? 'apple' : 'google',
             name: String(userObj?.name || '').slice(0, 80),
             emailMasked: String(userObj?.emailMasked || '').slice(0, 120)
           }));
@@ -2033,8 +2200,9 @@
           document.getElementById('btn-cloud-disconnect')?.addEventListener('click', async () => {
             clearGoogleUser();
             try {
-              const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SocialLogin;
-              if (plugin && typeof plugin.logout === 'function') await plugin.logout({ provider: 'google' });
+              const plugin = getSocialLoginPlugin();
+              const prov = (googleUser && googleUser.provider === 'apple') ? 'apple' : 'google';
+              if (plugin && typeof plugin.logout === 'function') await plugin.logout({ provider: prov });
             } catch (_) {}
             localStorage.removeItem(SYNC_CODE_KEY);
             localStorage.removeItem(SYNC_LAST_AT_KEY);
@@ -2051,18 +2219,32 @@
             if (wrap) wrap.classList.remove('hidden');
             if (isNativeApp) {
               document.getElementById('btn-native-google-reauth')?.addEventListener('click', () => {
-                triggerNativeGoogleSignIn('unlink_delete');
+                if (googleUser && googleUser.provider === 'apple') {
+                  triggerNativeAppleSignIn('unlink_delete');
+                } else {
+                  triggerNativeGoogleSignIn('unlink_delete');
+                }
               }, { once: true });
             } else {
               mountGoogleSignInButton('bsfa-google-reauth-slot', { action: 'unlink_delete', context: 'use', text: 'continue_with' });
             }
           });
         } else {
-          const signInActionHtml = isNativeApp
-            ? `<button type="button" id="btn-native-google-signin" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:300px;padding:12px 18px;border-radius:999px;border:1px solid #dadce0;background:#ffffff;color:#1f1f1f;font-size:14.5px;font-weight:700;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
-                <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-                <span>${isKo ? 'Google로 계속하기' : 'Continue with Google'}</span>
+          const isIosApp = isIosCapacitorWebView();
+          const appleBtnHtml = isIosApp
+            ? `<button type="button" id="btn-native-apple-signin" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:300px;padding:12px 18px;border-radius:999px;border:1px solid #000000;background:#000000;color:#ffffff;font-size:14.5px;font-weight:700;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,0.16);">
+                <svg width="16" height="18" viewBox="0 0 170 170" fill="currentColor" aria-hidden="true"><path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.13-1.9-14.34-6.08-3.69-3.03-7.61-7.82-11.77-14.37-5.93-9.29-10.72-19.99-14.38-32.1-3.66-12.1-5.49-23.48-5.49-34.14 0-12.63 3.16-23.45 9.48-32.45 6.32-9 14.34-13.62 24.06-13.86 4.71 0 10.22 1.46 16.54 4.38 6.32 2.92 10.39 4.4 12.22 4.44 1.34 0 5.83-1.71 13.45-5.12 7.62-3.41 14.04-4.83 19.26-4.27 14.23 1.15 24.94 6.76 32.12 16.84-12.74 7.73-19.03 18.54-18.88 32.42.15 10.82 4.07 19.83 11.77 27.01 3.51 3.32 7.55 5.89 12.13 7.71-.97 2.86-2.01 5.63-3.13 8.29zM119.22 31.04c0 8.46-3.09 16.36-9.26 23.68-7.44 8.71-16.46 13.73-26.25 12.94-.13-1.02-.2-2.09-.2-3.22 0-8.12 3.53-16.81 10.58-24.79 3.38-3.88 7.68-7.11 12.89-9.69 5.21-2.57 10.14-3.99 14.79-4.26.15 1.79.22 3.57.22 5.34z"/></svg>
+                <span>${isKo ? 'Apple로 계속하기' : 'Continue with Apple'}</span>
               </button>`
+            : '';
+          const signInActionHtml = isNativeApp
+            ? `<div style="display:flex;flex-direction:column;gap:8px;width:100%;align-items:center;">
+                ${appleBtnHtml}
+                <button type="button" id="btn-native-google-signin" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:300px;padding:12px 18px;border-radius:999px;border:1px solid #dadce0;background:#ffffff;color:#1f1f1f;font-size:14.5px;font-weight:700;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+                  <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                  <span>${isKo ? 'Google로 계속하기' : 'Continue with Google'}</span>
+                </button>
+              </div>`
             : `<div id="bsfa-google-signin-slot" style="display:flex;justify-content:center;min-height:44px;width:100%;"></div>`;
 
           body.innerHTML = `
@@ -2088,6 +2270,9 @@
             </div>
           `;
           if (isNativeApp) {
+            document.getElementById('btn-native-apple-signin')?.addEventListener('click', () => {
+              triggerNativeAppleSignIn('signin');
+            });
             document.getElementById('btn-native-google-signin')?.addEventListener('click', () => {
               triggerNativeGoogleSignIn('signin');
             });
@@ -2182,11 +2367,21 @@
         if (!body) return;
         const isNativeApp = isNativeCapacitorWebView();
 
-        const signInControl = isNativeApp
-          ? `<button type="button" id="btn-prompt-native-google" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:300px;padding:12px 18px;border-radius:999px;border:1px solid #dadce0;background:#ffffff;color:#1f1f1f;font-size:14.5px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.08);">
-              <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-              <span>${isKo ? 'Google로 계속하기' : 'Continue with Google'}</span>
+        const isIosApp = isIosCapacitorWebView();
+        const promptAppleBtn = isIosApp
+          ? `<button type="button" id="btn-prompt-native-apple" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:300px;padding:12px 18px;border-radius:999px;border:1px solid #000000;background:#000000;color:#ffffff;font-size:14.5px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.16);">
+              <svg width="16" height="18" viewBox="0 0 170 170" fill="currentColor" aria-hidden="true"><path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.13-1.9-14.34-6.08-3.69-3.03-7.61-7.82-11.77-14.37-5.93-9.29-10.72-19.99-14.38-32.1-3.66-12.1-5.49-23.48-5.49-34.14 0-12.63 3.16-23.45 9.48-32.45 6.32-9 14.34-13.62 24.06-13.86 4.71 0 10.22 1.46 16.54 4.38 6.32 2.92 10.39 4.4 12.22 4.44 1.34 0 5.83-1.71 13.45-5.12 7.62-3.41 14.04-4.83 19.26-4.27 14.23 1.15 24.94 6.76 32.12 16.84-12.74 7.73-19.03 18.54-18.88 32.42.15 10.82 4.07 19.83 11.77 27.01 3.51 3.32 7.55 5.89 12.13 7.71-.97 2.86-2.01 5.63-3.13 8.29zM119.22 31.04c0 8.46-3.09 16.36-9.26 23.68-7.44 8.71-16.46 13.73-26.25 12.94-.13-1.02-.2-2.09-.2-3.22 0-8.12 3.53-16.81 10.58-24.79 3.38-3.88 7.68-7.11 12.89-9.69 5.21-2.57 10.14-3.99 14.79-4.26.15 1.79.22 3.57.22 5.34z"/></svg>
+              <span>${isKo ? 'Apple로 계속하기' : 'Continue with Apple'}</span>
             </button>`
+          : '';
+        const signInControl = isNativeApp
+          ? `<div style="display:flex;flex-direction:column;gap:8px;width:100%;align-items:center;">
+              ${promptAppleBtn}
+              <button type="button" id="btn-prompt-native-google" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:300px;padding:12px 18px;border-radius:999px;border:1px solid #dadce0;background:#ffffff;color:#1f1f1f;font-size:14.5px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.08);">
+                <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                <span>${isKo ? 'Google로 계속하기' : 'Continue with Google'}</span>
+              </button>
+            </div>`
           : `<div id="bsfa-prompt-google-slot" style="display:flex;justify-content:center;min-height:44px;width:100%;"></div>`;
 
         body.innerHTML = `
@@ -2212,6 +2407,9 @@
         `;
 
         if (isNativeApp) {
+          document.getElementById('btn-prompt-native-apple')?.addEventListener('click', () => {
+            triggerNativeAppleSignIn('signin');
+          });
           document.getElementById('btn-prompt-native-google')?.addEventListener('click', () => {
             triggerNativeGoogleSignIn('signin');
           });

@@ -287,41 +287,79 @@
     }
 
     const PROD_DATA_ORIGIN = 'https://biblestudyfor.me';
-    const IS_STAGING_DATA_HOST = /(?:workers\.dev|pages\.dev|localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
-    let ACTIVE_DATA_BASE = '.';
+    const IS_NATIVE_CAPACITOR_HOST = !!(
+      (typeof window !== 'undefined' && window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) ||
+      (typeof window !== 'undefined' && window.location && window.location.protocol === 'capacitor:')
+    );
+    const IS_STAGING_DATA_HOST = /(?:^test\.|workers\.dev$|pages\.dev$|localhost$|127\.0\.0\.1$)/i.test(window.location.hostname);
+    const SHOULD_MIRROR_PROD_DATA = IS_STAGING_DATA_HOST || IS_NATIVE_CAPACITOR_HOST;
+    let ACTIVE_DATA_BASE = IS_NATIVE_CAPACITOR_HOST ? PROD_DATA_ORIGIN : '.';
+    const NATIVE_DATA_CACHE_NAME = 'bsfa-native-data-v1';
+
+    async function fetchJsonWithOfflineCache(url, fetchOpts) {
+      try {
+        const res = await fetch(url, fetchOpts || { cache: 'no-cache' });
+        if (res && res.ok) {
+          if (IS_NATIVE_CAPACITOR_HOST && typeof caches !== 'undefined') {
+            caches.open(NATIVE_DATA_CACHE_NAME).then(c => c.put(url, res.clone())).catch(() => {});
+          }
+          return await res.json();
+        }
+      } catch (_) {}
+      if (IS_NATIVE_CAPACITOR_HOST && typeof caches !== 'undefined') {
+        try {
+          const cached = await caches.match(url);
+          if (cached && cached.ok) return await cached.json();
+        } catch (_) {}
+      }
+      return null;
+    }
+    window.bsfaFetchJsonWithOfflineCache = fetchJsonWithOfflineCache;
+    window.BSFA_IS_NATIVE_DATA_HOST = IS_NATIVE_CAPACITOR_HOST;
 
     async function loadLanguageCatalog(lang) {
       if (state.studiesByLang[lang]) return state.studiesByLang[lang];
 
-      // 1) Try split per-language manifest first (Phase 2 CI/CD optimization)
+      // 1) Try split per-language manifest first (live prod + offline cache on native apps)
       try {
-        const res = await fetch(`${ACTIVE_DATA_BASE}/data/manifest_${lang}.json`, { cache: 'no-cache' });
-        if (res.ok) {
-          const data = normalizeManifestArray(await res.json());
-          if (!IS_STAGING_DATA_HOST || data.length >= 50) {
+        const raw = await fetchJsonWithOfflineCache(`${ACTIVE_DATA_BASE}/data/manifest_${lang}.json`, { cache: 'no-cache' });
+        if (raw) {
+          const data = normalizeManifestArray(raw);
+          if (!SHOULD_MIRROR_PROD_DATA || data.length >= 50) {
             state.studiesByLang[lang] = data.sort(compareStudies);
             return state.studiesByLang[lang];
           }
         }
       } catch (_) {}
 
-      // 2) Fallback to unified data/manifest.json (on staging with <50 starter files, mirror live prod catalog)
+      // 2) Fallback to unified data/manifest.json (on staging or native with <50 starter files, mirror live prod catalog)
       if (!state.fullManifestLoaded) {
         let loadedAll = null;
         try {
-          const res = await fetch(`${ACTIVE_DATA_BASE}/data/manifest.json`, { cache: 'no-cache' });
-          if (res.ok) loadedAll = normalizeManifestArray(await res.json());
+          const raw = await fetchJsonWithOfflineCache(`${ACTIVE_DATA_BASE}/data/manifest.json`, { cache: 'no-cache' });
+          if (raw) loadedAll = normalizeManifestArray(raw);
         } catch (_) {}
 
-        if (IS_STAGING_DATA_HOST && (!loadedAll || loadedAll.length < 50)) {
+        if (SHOULD_MIRROR_PROD_DATA && (!loadedAll || loadedAll.length < 50)) {
           try {
-            const prodRes = await fetch(`${PROD_DATA_ORIGIN}/data/manifest.json`, { cache: 'no-cache' });
-            if (prodRes.ok) {
-              const prodAll = normalizeManifestArray(await prodRes.json());
+            const prodRaw = await fetchJsonWithOfflineCache(`${PROD_DATA_ORIGIN}/data/manifest.json`, { cache: 'no-cache' });
+            if (prodRaw) {
+              const prodAll = normalizeManifestArray(prodRaw);
               if (prodAll.length >= 50) {
                 ACTIVE_DATA_BASE = PROD_DATA_ORIGIN;
                 loadedAll = prodAll;
               }
+            }
+          } catch (_) {}
+        }
+
+        // Offline first-launch fallback for native: read bundled starter manifest if prod unreachable
+        if ((!loadedAll || !loadedAll.length) && ACTIVE_DATA_BASE !== '.') {
+          try {
+            const localRes = await fetch('./data/manifest.json', { cache: 'no-cache' });
+            if (localRes.ok) {
+              loadedAll = normalizeManifestArray(await localRes.json());
+              if (loadedAll.length) ACTIVE_DATA_BASE = '.';
             }
           } catch (_) {}
         }
@@ -357,15 +395,20 @@
 
     async function fetchStudyHtml(study) {
       if (state.studyCache.has(study.id)) return state.studyCache.get(study.id);
-      try {
-        const res = await fetch(`${ACTIVE_DATA_BASE}/data/studies/${encodeURIComponent(study.id)}.json`);
-        if (res.ok) {
-          const payload = await res.json();
-          const html = payload.html || payload.content || payload.body || (payload.mainHtml ? payload.mainHtml + (payload.leaderHtml ? '\n<div data-bsfa-leader-split="1"></div>\n' + payload.leaderHtml : '') : '');
-          state.studyCache.set(study.id, html);
-          return html;
-        }
-      } catch (_) {}
+      const studyPath = `/data/studies/${encodeURIComponent(study.id)}.json`;
+      const bases = ACTIVE_DATA_BASE === PROD_DATA_ORIGIN ? [PROD_DATA_ORIGIN, '.'] : [ACTIVE_DATA_BASE, ...(SHOULD_MIRROR_PROD_DATA ? [PROD_DATA_ORIGIN] : [])];
+      for (const base of bases) {
+        try {
+          const payload = await fetchJsonWithOfflineCache(`${base}${studyPath}`, { cache: 'default' });
+          if (payload) {
+            const html = payload.html || payload.content || payload.body || (payload.mainHtml ? payload.mainHtml + (payload.leaderHtml ? '\n<div data-bsfa-leader-split="1"></div>\n' + payload.leaderHtml : '') : '');
+            if (html) {
+              state.studyCache.set(study.id, html);
+              return html;
+            }
+          }
+        } catch (_) {}
+      }
       const fallback = `<h2>Family Prayer</h2><p>Demo preview for <strong>${escapeHtml(study.label)}</strong>. Deploy to GitHub Pages to load all 10,384 synced guides.</p><div data-bsfa-leader-split="1"></div><h2>Leader's Commentary & Answers</h2><p>Single-verse sorting verified: 15:1-5 → 15:6 → 15:7-21.</p>`;
       state.studyCache.set(study.id, fallback);
       return fallback;

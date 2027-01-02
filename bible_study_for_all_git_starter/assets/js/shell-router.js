@@ -80,7 +80,7 @@
       moreNoti: '업데이트 알림',
       moreGroupApp: '앱 및 지원',
       moreTips: '앱 사용 가이드',
-      moreUpdates: '업데이트 소식 (v0.5.0)',
+      moreUpdates: '업데이트 소식 (v0.5.1)',
       moreAbout: '앱 소개 및 주석 출처',
       moreFeedback: '피드백 보내기',
       moreInstall: '앱 설치 방법',
@@ -156,7 +156,7 @@
       moreNoti: 'Update Notifications',
       moreGroupApp: 'App & Support',
       moreTips: 'App Guide',
-      moreUpdates: "What's New (v0.5.0)",
+      moreUpdates: "What's New (v0.5.1)",
       moreAbout: 'About & Sources',
       moreFeedback: 'Send Feedback',
       moreInstall: 'Install App Guide',
@@ -378,14 +378,16 @@
       ? PROD_DATA_ORIGIN
       : 'https://biblestudyfor.me';
     const todayKey = getTodayKey();
-    const bases = ['.', prodOrigin];
+    const isNativeHost = !!window.BSFA_IS_NATIVE_DATA_HOST;
+    const bases = isNativeHost ? [prodOrigin, '.'] : ['.', prodOrigin];
     let best = null;
     let bestLatest = '';
     for (const base of bases) {
       try {
-        const res = await fetch(`${base}/data/${fileName}`, { cache: 'no-cache' });
-        if (!res.ok) continue;
-        const data = await res.json();
+        const data = typeof window.bsfaFetchJsonWithOfflineCache === 'function'
+          ? await window.bsfaFetchJsonWithOfflineCache(`${base}/data/${fileName}`, { cache: 'no-cache' })
+          : await fetch(`${base}/data/${fileName}`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null);
+        if (!data) continue;
         if (!data || !data.entries) continue;
         const keys = Object.keys(data.entries).sort();
         const latest = keys[keys.length - 1] || '';
@@ -1670,7 +1672,7 @@
     if (!el || !body) return;
 
     const isKo = getLang() === 'km';
-    setText('bsfa-ag-badge', 'GUIDE · v0.5.0');
+    setText('bsfa-ag-badge', 'GUIDE · v0.5.1');
     setText('bsfa-ag-title', isKo ? '앱 사용 가이드' : 'App Guide');
     setText('bsfa-ag-sub', isKo ? '1분 만에 핵심 기능을 익히고 바로 사용해 보세요.' : 'Explore key features and jump straight in.');
     setText('bsfa-ag-done-btn', isKo ? '확인' : 'Got it');
