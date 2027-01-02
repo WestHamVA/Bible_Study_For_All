@@ -223,11 +223,18 @@ jobs:
             -archivePath "$RUNNER_TEMP/App.xcarchive" \
             archive
 
+          mkdir -p ~/.appstoreconnect/private_keys
+          P8_PATH="$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_API_KEY_ID}.p8"
+          echo "$ASC_API_KEY_P8_BASE64" | base64 --decode > "$P8_PATH"
+          chmod 600 "$P8_PATH"
+
           cat > "$RUNNER_TEMP/ExportOptions.plist" << PLISTEOF
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0">
           <dict>
+            <key>destination</key>
+            <string>upload</string>
             <key>method</key>
             <string>app-store-connect</string>
             <key>teamID</key>
@@ -243,18 +250,11 @@ jobs:
           </plist>
           PLISTEOF
 
+          echo "Uploading directly to TestFlight via xcodebuild -exportArchive..."
           xcodebuild -exportArchive \
             -archivePath "$RUNNER_TEMP/App.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
-            -exportPath "$RUNNER_TEMP/export"
-
-          mkdir -p ~/.appstoreconnect/private_keys
-          echo "$ASC_API_KEY_P8_BASE64" | base64 --decode > ~/.appstoreconnect/private_keys/AuthKey_${ASC_API_KEY_ID}.p8
-
-          IPA_FILE=$(find "$RUNNER_TEMP/export" -name "*.ipa" | head -n 1)
-          echo "Uploading $IPA_FILE to TestFlight..."
-          xcrun altool --upload-app \
-            -f "$IPA_FILE" \
-            -t ios \
-            --apiKey "$ASC_API_KEY_ID" \
-            --apiIssuer "$ASC_API_ISSUER_ID"
+            -exportPath "$RUNNER_TEMP/export" \
+            -authenticationKeyPath "$P8_PATH" \
+            -authenticationKeyID "$ASC_API_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_API_ISSUER_ID"
