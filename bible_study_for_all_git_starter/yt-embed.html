@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Bible Study For Me — Hymn Player</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #000;
+    }
+    iframe {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      border: 0;
+    }
+    .err {
+      color: #e5e0d8;
+      font: 14px/1.5 -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100vw;
+      height: 100vh;
+      text-align: center;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var v = String(params.get('v') || '').trim();
+      if (!/^[A-Za-z0-9_-]{11}$/.test(v)) {
+        var err = document.createElement('div');
+        err.className = 'err';
+        err.textContent = 'Invalid video ID.';
+        document.body.appendChild(err);
+        return;
+      }
+
+      var iframe = document.createElement('iframe');
+      iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v)
+        + '?playsinline=1&rel=0&enablejsapi=1&origin=https%3A%2F%2Fbiblestudyfor.me';
+      iframe.title = 'YouTube Hymn Player';
+      iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      iframe.setAttribute('allowfullscreen', '');
+      iframe.allowFullscreen = true;
+      document.body.appendChild(iframe);
+
+      var ALLOWED_PARENT_ORIGINS = {
+        'capacitor://biblestudyfor.me': true,
+        'capacitor://localhost': true,
+        'ionic://localhost': true,
+        'https://biblestudyfor.me': true,
+        'https://test.biblestudyfor.me': true
+      };
+
+      window.addEventListener('message', function (ev) {
+        if (!ev || !ALLOWED_PARENT_ORIGINS[ev.origin]) return;
+        var data = ev.data;
+        if (typeof data === 'string') {
+          try { data = JSON.parse(data); } catch (_) { return; }
+        }
+        if (data && (data.func === 'pauseVideo' || data.type === 'bsfa-pause-yt')) {
+          try {
+            iframe.contentWindow.postMessage(
+              JSON.stringify({ event: 'command', func: 'pauseVideo', args: '' }),
+              'https://www.youtube-nocookie.com'
+            );
+          } catch (_) {}
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

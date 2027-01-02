@@ -50,15 +50,26 @@
   const YT_ID_RE = /^[A-Za-z0-9_-]{11}$/;
   const inlineYtState = { studyOpenId: null, studyMode: null, worshipOpenId: null, worshipMode: null };
 
+  function isIosCapacitorEmbedContext() {
+    try {
+      if (window.location && window.location.protocol === 'capacitor:') return true;
+      if (window.Capacitor && typeof window.Capacitor.getPlatform === 'function') {
+        return String(window.Capacitor.getPlatform() || '').toLowerCase() === 'ios';
+      }
+    } catch (_) {}
+    return false;
+  }
+
   // Phase 1 AudioBus: mutually exclusive playback between Bible TTS and inline YouTube hymn player
   const BSFA_AudioBus = window.BSFA_AudioBus || {
     stopAllYoutube() {
+      const pauseMsg = JSON.stringify({ event: 'command', func: 'pauseVideo', args: '' });
+      const targetOrigin = isIosCapacitorEmbedContext()
+        ? 'https://biblestudyfor.me'
+        : 'https://www.youtube-nocookie.com';
       document.querySelectorAll('iframe.bsfa-yt-iframe').forEach((frame) => {
         try {
-          frame.contentWindow?.postMessage(
-            JSON.stringify({ event: 'command', func: 'pauseVideo', args: '' }),
-            'https://www.youtube-nocookie.com'
-          );
+          frame.contentWindow?.postMessage(pauseMsg, targetOrigin);
         } catch (_) {}
       });
     },
@@ -135,7 +146,9 @@
   }
 
   function buildInlineYtPlayerHtml(ytId, title, isKo, closeAttr) {
-    const embedSrc = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytId)}?playsinline=1&rel=0&enablejsapi=1`;
+    const embedSrc = isIosCapacitorEmbedContext()
+      ? `https://biblestudyfor.me/yt-embed.html?v=${encodeURIComponent(ytId)}`
+      : `https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytId)}?playsinline=1&rel=0&enablejsapi=1`;
     const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(ytId)}`;
     return `
       <div class="bsfa-yt-inline-wrap" role="region" aria-label="${esc(title)}">
