@@ -602,11 +602,11 @@ async function runMobileInteractiveJourneys(page) {
   });
   assert(emptyNoteCount === 0, `J4: Opening & closing Notes without typing leaked ${emptyNoteCount} empty draft(s)`);
 
-  // Journey 5: Progress Modal Book Click -> Switches to Study Tab
-  await page.click("#bsfa-journal-prog-card");
+  // Journey 5: Standalone Bible Progress from More Tab -> Book Click Switches to Study Tab
+  await page.evaluate(() => window.BSFA_Shell?.setTab("more"));
+  await page.waitForTimeout(250);
+  await page.click("#bsfa-more-bible-progress-btn");
   await page.waitForTimeout(350);
-  await page.click("#tab-prog-bible");
-  await page.waitForTimeout(300);
   const progBookBtn = await page.$("#progress-modal [data-prog-book]");
   assert(Boolean(progBookBtn), "J5: Missing [data-prog-book] button in Progress Bible tab");
   if (progBookBtn) {
@@ -697,12 +697,10 @@ async function runMobileInteractiveJourneys(page) {
   );
 
   // v0.2.5 Guard 5 — EM Full (66) Dead-End & "Disect" Typo Guard in Progress Modal
-  await page.evaluate(() => window.BSFA_Shell?.setTab("journal"));
+  await page.evaluate(() => window.BSFA_Shell?.setTab("more"));
   await page.waitForTimeout(250);
-  await page.click("#bsfa-journal-prog-card");
+  await page.click("#bsfa-more-bible-progress-btn");
   await page.waitForTimeout(350);
-  await page.click("#tab-prog-bible");
-  await page.waitForTimeout(300);
   const progEmCheck = await page.evaluate(() => {
     const modal = document.getElementById("progress-modal");
     const fullBtns = modal ? [...modal.querySelectorAll('[data-prog-mode="full"]')].filter(el => {

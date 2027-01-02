@@ -512,31 +512,12 @@
     <!-- v0.1.0 Journal Tab -->
     <section id="bsfa-v1-journal" class="bsfa-v1-screen" aria-label="Journal">
       <div class="bsfa-journal-grid">
-        <button type="button" class="bsfa-journal-card" id="bsfa-journal-notes-card">
-          <span class="bsfa-journal-ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
-          </span>
-          <p class="bsfa-journal-stat" id="bsfa-journal-notes-stat">0개</p>
-          <h3 class="bsfa-journal-title" id="bsfa-journal-notes-title">내 노트</h3>
-          <p class="bsfa-journal-sub" id="bsfa-journal-notes-sub">묵상과 기도 메모 보기</p>
-        </button>
-
-        <button type="button" class="bsfa-journal-card" id="bsfa-journal-favs-card">
-          <span class="bsfa-journal-ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9Z"/></svg>
-          </span>
-          <p class="bsfa-journal-stat" id="bsfa-journal-favs-stat">0개</p>
-          <h3 class="bsfa-journal-title" id="bsfa-journal-favs-title">즐겨찾기</h3>
-          <p class="bsfa-journal-sub" id="bsfa-journal-favs-sub">저장한 구절과 공과</p>
-        </button>
-
-        <button type="button" class="bsfa-journal-card" id="bsfa-journal-prog-card">
+        <button type="button" class="bsfa-journal-card bsfa-journal-card-single" id="bsfa-journal-prog-card">
           <span class="bsfa-journal-ico" aria-hidden="true">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
           </span>
+          <h3 class="bsfa-journal-title" id="bsfa-journal-prog-title">Q.T. 기록</h3>
           <p class="bsfa-journal-stat" id="bsfa-journal-prog-stat">0일</p>
-          <h3 class="bsfa-journal-title" id="bsfa-journal-prog-title">진도·연속 기록</h3>
-          <p class="bsfa-journal-sub" id="bsfa-journal-prog-sub">Q.T. 달력과 66권 기록</p>
         </button>
       </div>
 
@@ -548,6 +529,10 @@
             <button type="button" class="bsfa-jfeed-sync-pill" id="bsfa-journal-sync-pill" aria-label="Cloud Sync Status">
               <span class="bsfa-jfeed-sync-dot" aria-hidden="true"></span>
               <span id="bsfa-journal-sync-lbl">클라우드 연결</span>
+            </button>
+            <button type="button" class="bsfa-jfeed-export-btn" id="bsfa-jfeed-export-btn" aria-label="Export Notes">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              <span id="bsfa-jfeed-export-lbl">내보내기</span>
             </button>
             <button type="button" class="bsfa-jfeed-new-btn" id="bsfa-jfeed-new-btn">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
@@ -564,7 +549,8 @@
             <button type="button" class="bsfa-jfeed-chip is-active" data-jfeed-filter="all" id="bsfa-jf-all">전체</button>
             <button type="button" class="bsfa-jfeed-chip" data-jfeed-filter="qt" id="bsfa-jf-qt">Q.T.</button>
             <button type="button" class="bsfa-jfeed-chip" data-jfeed-filter="study" id="bsfa-jf-study">공과</button>
-            <button type="button" class="bsfa-jfeed-chip" data-jfeed-filter="general" id="bsfa-jf-general">메모</button>
+            <button type="button" class="bsfa-jfeed-chip" data-jfeed-filter="general" id="bsfa-jf-general">개인 메모</button>
+            <button type="button" class="bsfa-jfeed-chip" data-jfeed-filter="trash" id="bsfa-jf-trash">휴지통</button>
           </div>
         </div>
         <div class="bsfa-jfeed-list" id="bsfa-jfeed-list"></div>
@@ -603,6 +589,13 @@
             <span id="bsfa-more-lbl-senior">큰 글씨 · 고대비</span>
           </span>
           <span class="bsfa-more-row-right"><span id="bsfa-more-senior-state">꺼짐</span> <span>›</span></span>
+        </button>
+        <button type="button" class="bsfa-more-row" id="bsfa-more-bible-progress-btn">
+          <span class="bsfa-more-row-left">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span id="bsfa-more-lbl-bible-progress">성경 진도</span>
+          </span>
+          <span class="bsfa-more-row-right"><span id="bsfa-more-bible-progress-stat">66권</span> <span>›</span></span>
         </button>
       </div>
 
@@ -699,7 +692,10 @@
               <button type="button" class="seg-btn active" data-testament="OT" id="btn-sticky-ot">구약</button>
               <button type="button" class="seg-btn" data-testament="NT" id="btn-sticky-nt">신약</button>
             </div>
-
+            <button type="button" class="lib-fav-toggle-btn" id="btn-lib-fav-toggle" aria-pressed="false">
+              <span class="lib-fav-star" aria-hidden="true">☆</span>
+              <span id="lbl-lib-fav-toggle">즐겨찾기</span>
+            </button>
           </div>
           <div class="seg-control" id="mode-switcher" role="group" aria-label="Study Mode"></div>
         </div>
@@ -928,6 +924,26 @@
         </div>
       </div>
       <div id="cloud-sync-prompt-body"></div>
+    </div>
+  </div>
+
+  <!-- v1.0.0 Bookmark Custom Section Picker Modal -->
+  <div class="v31-modal-backdrop hidden" id="bsfa-bm-section-modal" role="dialog" aria-modal="true" aria-labelledby="lbl-bm-sec-title">
+    <div class="v31-modal-card bsfa-bm-sec-card">
+      <div class="v31-modal-head" style="margin-bottom:10px;">
+        <h3 class="v31-modal-title" id="lbl-bm-sec-title">☆ 즐겨찾기 섹션 선택</h3>
+        <button class="v31-close-btn" id="btn-close-bm-sec-modal" type="button" aria-label="Close">✕</button>
+      </div>
+      <p class="bsfa-bm-sec-sub" id="lbl-bm-sec-study"></p>
+      <div class="bsfa-bm-sec-chips" id="bsfa-bm-sec-chips"></div>
+      <div class="bsfa-bm-sec-create">
+        <input type="text" id="bsfa-bm-sec-input" class="bsfa-bm-sec-input" maxlength="24" placeholder="새 섹션 이름 (예: 복음, 믿음, 은혜)" autocomplete="off" />
+        <button type="button" id="btn-bm-sec-add" class="bsfa-bm-sec-add-btn">추가</button>
+      </div>
+      <div class="bsfa-bm-sec-footer">
+        <button type="button" id="btn-bm-sec-remove" class="bsfa-bm-sec-remove-btn hidden">즐겨찾기 해제</button>
+        <button type="button" id="btn-bm-sec-done" class="bsfa-bm-sec-done-btn">완료</button>
+      </div>
     </div>
   </div>
 
