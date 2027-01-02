@@ -1,9 +1,9 @@
 {
-  "version": "0.5.0",
+  "version": "0.5.1",
   "userFacing": false,
   "updatedAt": "2026-12-31T20:55:00Z",
   "date": "2026-12-31",
-  "releasedAt": "2026-12-31",
+  "releasedAt": "2027-01-01",
   "titleKo": "v0.3.21 — Critical Thinking 가이드 복원 및 Q.T. 말씀카드 스튜디오",
   "titleEn": "v0.3.21 — Critical Thinking Guide Hotfix & Q.T. Verse Card Studio",
   "highlightsKo": [
@@ -31,5 +31,9 @@
       "Restored missing Critical Thinking Guide chips across ~70% of studies in the Study Reader, Unified Q.T. Reader, and Family Worship modal.",
       "Added 'Pick a Verse Card' shortcut in the Q.T. Reader and an offline 1080×1350 Verse Card Studio modal with 4 curated themes (Cream/Sepia/Sage/Dark), optional 1-line Q.T. reflection, and one-tap Share/PNG download."
     ]
+  },
+  "notes": {
+    "km": "네이티브(iOS/Android) 전체 공과(10,384개) 및 매일성경·생명의삶 실시간 동기화(오프라인 캐시 포함), iOS Google 및 Apple 로그인 지원 추가",
+    "em": "Full 10,384-study catalog & live Q.T. sync with offline cache on native iOS/Android apps, plus native iOS Google & Sign in with Apple support"
   }
 }

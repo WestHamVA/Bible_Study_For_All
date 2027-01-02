@@ -56,9 +56,10 @@
       let bestLatest = '';
       for (const base of bases) {
         try {
-          const res = await fetch(`${base}/data/living_life.json`, { cache: 'no-cache' });
-          if (res.ok) {
-            const data = await res.json();
+          const data = typeof window.bsfaFetchJsonWithOfflineCache === 'function'
+            ? await window.bsfaFetchJsonWithOfflineCache(`${base}/data/living_life.json`, { cache: 'no-cache' })
+            : await fetch(`${base}/data/living_life.json`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null);
+          if (data) {
             if (data && data.entries) {
               const keys = Object.keys(data.entries).sort();
               const latest = keys[keys.length - 1] || '';
@@ -160,9 +161,10 @@
       let bestLatest = '';
       for (const base of bases) {
         try {
-          const res = await fetch(`${base}/data/maeil_bible.json`, { cache: 'no-cache' });
-          if (res.ok) {
-            const data = await res.json();
+          const data = typeof window.bsfaFetchJsonWithOfflineCache === 'function'
+            ? await window.bsfaFetchJsonWithOfflineCache(`${base}/data/maeil_bible.json`, { cache: 'no-cache' })
+            : await fetch(`${base}/data/maeil_bible.json`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null);
+          if (data) {
             if (data && data.entries) {
               const keys = Object.keys(data.entries).sort();
               const latest = keys[keys.length - 1] || '';
