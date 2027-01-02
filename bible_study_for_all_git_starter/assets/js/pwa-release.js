@@ -3,9 +3,9 @@
     // =========================================================================
     // Configure your hidden endpoint here (e.g. Web3Forms 'https://api.web3forms.com/submit'
     // or a Cloudflare Worker URL) so reports route privately to your Gmail +bsfa-reports label.
-    const REPORT_ENDPOINT = 'https://api.web3forms.com/submit';
-    const REPORT_ACCESS_KEY = 'e20ea7d4-3ad1-43d0-94a3-6e5e3fff502b';
-    const REPORT_COOLDOWN_MS = 120000;
+    const REPORT_ENDPOINT = 'https://bsfa-vault-api.dntrlwlak2929.workers.dev/v1/feedback';
+    const REPORT_MAX_FILES = 3;
+    const REPORT_COOLDOWN_MS = 60000;
 
     const V31_COPY = {
       em: {
@@ -65,6 +65,81 @@
     (function initV31Features() {
       let deferredInstallPrompt = null;
       let selectedReportCat = 'typo';
+      let reportAttachments = []; // [{ name, dataUrl }]
+
+      function updateReportAttachUi() {
+        const isKo = state.lang === 'km';
+        const lbl = document.getElementById('lbl-report-attach');
+        const btn = document.getElementById('btn-report-add-files');
+        const box = document.getElementById('report-file-previews');
+        const cnt = reportAttachments.length;
+        if (lbl) {
+          lbl.textContent = isKo
+            ? `스크린샷 첨부 (${cnt}/${REPORT_MAX_FILES}, 선택)`
+            : `Attach Screenshots (${cnt}/${REPORT_MAX_FILES}, optional)`;
+        }
+        if (btn) btn.disabled = cnt >= REPORT_MAX_FILES;
+        if (!box) return;
+        box.classList.toggle('hidden', cnt === 0);
+        box.innerHTML = '';
+        reportAttachments.forEach((att, idx) => {
+          const item = document.createElement('div');
+          item.className = 'v31-attach-thumb';
+          const img = document.createElement('img');
+          img.src = att.dataUrl;
+          img.alt = att.name || `Screenshot ${idx + 1}`;
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'v31-attach-remove';
+          rm.setAttribute('aria-label', isKo ? '이미지 삭제' : 'Remove screenshot');
+          rm.textContent = '✕';
+          rm.addEventListener('click', () => {
+            reportAttachments.splice(idx, 1);
+            updateReportAttachUi();
+          });
+          item.appendChild(img);
+          item.appendChild(rm);
+          box.appendChild(item);
+        });
+      }
+
+      function compressScreenshotFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('read_failed'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('decode_failed'));
+            img.onload = () => {
+              try {
+                const maxDim = 1280;
+                let w = img.naturalWidth || img.width || 800;
+                let h = img.naturalHeight || img.height || 800;
+                if (w > maxDim || h > maxDim) {
+                  if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                  else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                }
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, w);
+                canvas.height = Math.max(1, h);
+                const ctx2d = canvas.getContext('2d');
+                ctx2d.fillStyle = '#ffffff';
+                ctx2d.fillRect(0, 0, canvas.width, canvas.height);
+                ctx2d.drawImage(img, 0, 0, canvas.width, canvas.height);
+                let dataUrl = canvas.toDataURL('image/jpeg', 0.76);
+                if (dataUrl.length > 480000) {
+                  dataUrl = canvas.toDataURL('image/jpeg', 0.56);
+                }
+                resolve({ name: String(file.name || 'screenshot.jpg').slice(0, 80), dataUrl });
+              } catch (err) {
+                reject(err);
+              }
+            };
+            img.src = String(reader.result || '');
+          };
+          reader.readAsDataURL(file);
+        });
+      }
 
       const isStandalone = Boolean((window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || window.matchMedia('(display-mode: minimal-ui)').matches || window.matchMedia('(display-mode: window-controls-overlay)').matches)) || window.navigator.standalone === true || (typeof document !== 'undefined' && typeof document.referrer === 'string' && document.referrer.startsWith('android-app://')) || Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()));
       const ua = navigator.userAgent || '';
@@ -162,6 +237,7 @@
         setTxt('lbl-dock-print', isKo ? '인쇄' : 'Print');
         setTxt('lbl-dock-prev', isKo ? '이전 본문' : 'Previous');
         setTxt('lbl-dock-next', isKo ? '다음 본문' : 'Next');
+        updateReportAttachUi();
       }
 
       const aaPop = document.getElementById('aa-popover');
@@ -263,6 +339,33 @@
         document.getElementById('report-saved-email-bar').classList.add('hidden');
       });
 
+      const reportFileInput = document.getElementById('report-files');
+      document.getElementById('btn-report-add-files')?.addEventListener('click', () => {
+        if (reportAttachments.length >= REPORT_MAX_FILES) return;
+        reportFileInput?.click();
+      });
+      reportFileInput?.addEventListener('change', async () => {
+        const isKo = state.lang === 'km';
+        const files = Array.from(reportFileInput.files || []);
+        reportFileInput.value = '';
+        if (!files.length) return;
+        const remaining = REPORT_MAX_FILES - reportAttachments.length;
+        if (files.length > remaining) {
+          showToast(isKo ? `스크린샷은 최대 ${REPORT_MAX_FILES}장까지 첨부할 수 있습니다.` : `You can attach up to ${REPORT_MAX_FILES} screenshots.`);
+        }
+        const toProcess = files.slice(0, remaining);
+        for (const f of toProcess) {
+          if (!/^image\//i.test(f.type || '')) continue;
+          try {
+            const compressed = await compressScreenshotFile(f);
+            reportAttachments.push(compressed);
+          } catch (_) {
+            showToast(isKo ? '이미지를 불러오지 못했습니다.' : 'Could not process one of the images.');
+          }
+        }
+        updateReportAttachUi();
+      });
+
       document.getElementById('report-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const c = V31_COPY[state.lang] || V31_COPY.em;
@@ -287,30 +390,40 @@
         }
 
         const study = state.currentStudy;
-        const formData = new FormData();
-        if (REPORT_ACCESS_KEY) formData.append('access_key', REPORT_ACCESS_KEY);
-        formData.append('from_name', 'Bible Study For Me');
-        formData.append('subject', `[BSFA ${selectedReportCat.toUpperCase()}] ${study ? study.label : 'General Feedback'}`);
-        formData.append('category', selectedReportCat);
-        formData.append('passage', study ? study.label : 'Library Home');
-        formData.append('study_id', study ? study.id : '');
-        formData.append('language', state.lang);
-        formData.append('url', window.location.href);
-        formData.append('contributor_email', email || '(anonymous)');
-        formData.append('message', message);
-        if (email) formData.append('email', email);
+        const capPlat = (window.Capacitor && typeof window.Capacitor.getPlatform === 'function')
+          ? String(window.Capacitor.getPlatform() || '').toLowerCase()
+          : '';
+        const platformTag = (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())
+          ? `${capPlat || 'native'}-app`
+          : (isStandalone ? 'web-pwa' : 'web-browser');
+        const payload = {
+          category: selectedReportCat,
+          passage: study ? study.label : 'Library Home',
+          studyId: study ? study.id : '',
+          lang: state.lang || 'km',
+          appVersion: '1.1.0',
+          platform: platformTag,
+          contributorEmail: email || '',
+          message,
+          pageUrl: window.location.href,
+          website_url: '',
+          attachments: reportAttachments.slice(0, REPORT_MAX_FILES)
+        };
 
         const btn = document.getElementById('btn-submit-report');
         btn.disabled = true;
         try {
           const res = await fetch(REPORT_ENDPOINT, {
             method: 'POST',
-            body: formData
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
           });
           const resData = await res.json().catch(() => ({}));
-          if (!res.ok || resData.success === false) throw new Error(resData.message || ('HTTP ' + res.status));
+          if (!res.ok || !resData.ok) throw new Error(resData.error || resData.message || ('HTTP ' + res.status));
           try { localStorage.setItem('bsfa_last_report_at', String(Date.now())); } catch (_) {}
           document.getElementById('report-msg').value = '';
+          reportAttachments = [];
+          updateReportAttachUi();
           showToast(c.sentOk);
           closeReport();
         } catch (err) {

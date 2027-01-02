@@ -611,6 +611,20 @@
         else mainNodes.push(node);
       });
 
+      // v0.5.2: When leader commentary (해설) exists, remove redundant inline 힌트 / Hint: blocks from mainHtml
+      if (leaderNodes.length > 0) {
+        const HINT_BLOCK_RE = /^(?:\[\s*)?(?:힌트|Hint)\s*[:：\-\]]/i;
+        for (let i = mainNodes.length - 1; i >= 0; i -= 1) {
+          const n = mainNodes[i];
+          if (n && n.nodeType === 1) {
+            const t = (n.tagName || '').toLowerCase();
+            if ((t === 'blockquote' || t === 'p') && HINT_BLOCK_RE.test((n.textContent || '').trim())) {
+              mainNodes.splice(i, 1);
+            }
+          }
+        }
+      }
+
       const frag = document.createDocumentFragment();
       let currentCard = null;
 

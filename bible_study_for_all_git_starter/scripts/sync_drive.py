@@ -483,7 +483,7 @@ def process_file(task):
         "label": label,
         "subtitle": title or label,
         "title": title or label,
-        "mainHtml": main_html,
+        "mainHtml": (re.sub(r'<blockquote>\s*<p>\s*(?:<em>|<strong>)?\s*(?:힌트|Hint)\s*[:：].*?</p>\s*</blockquote>', '', main_html, flags=re.I | re.S).strip() if (leader_html and leader_html.strip()) else main_html),
         "leaderHtml": leader_html,
         "driveFileId": f["id"],
         "modifiedTime": mod_time,

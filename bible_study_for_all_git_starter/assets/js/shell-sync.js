@@ -1062,9 +1062,9 @@
       function openWhatsNewSheet() {
         const isKo = state.lang === 'km';
         const rel = window.__bsfaLatestRelease || {
-          version: '0.5.1',
-          titleKo: "v0.2.5 — 안정성 및 오류 처리 강화",
-          titleEn: "v0.2.5 — Reliability & Error Handling Hardening",
+          version: '1.0.0',
+          titleKo: "v1.1 — Cloudflare 피드백(스크린샷 3장) 및 공과 힌트 정리",
+          titleEn: "v1.1 — Cloudflare Feedback with Screenshots & Study Hint Cleanup",
           highlightsKo: [
             "클립보드 복사 실패 시 수동 복사 안내 메시지를 정확하게 표시하도록 개선했습니다.",
             "클라우드 동기화·음성 재생·공유·업데이트 오류를 구조화된 로그로 기록하고 사용자에게 간결하게 안내합니다."
@@ -1081,7 +1081,7 @@
         const msgEl = document.getElementById('lbl-release-msg');
         const listEl = document.getElementById('release-changelog-list');
         const okBtn = document.getElementById('btn-release-okay');
-        const cleanVer = String(rel.version || '0.5.1').replace(/^v/i, '');
+        const cleanVer = String(rel.version || '1.0.0').replace(/^v/i, '');
         if (verEl) verEl.textContent = 'v' + cleanVer;
         if (titleEl) titleEl.textContent = window.__bsfaHasPendingUpdate
           ? (isKo ? '새 업데이트가 준비되었습니다' : 'New Update Available')
@@ -1501,7 +1501,7 @@
             options: { scopes: ['email', 'name'] }
           });
           const r = res?.result || res || {};
-          const identityToken = r.idToken || r.identityToken || '';
+          const identityToken = [r.idToken, r.identityToken, r.accessToken && r.accessToken.token].find((t) => typeof t === 'string' && t.split('.').length === 3) || r.idToken || r.identityToken || (r.accessToken && r.accessToken.token) || '';
           if (!identityToken) {
             pendingGoogleAction = 'signin';
             showToast(isKo ? 'Apple 로그인 토큰을 가져오지 못했습니다. 다시 시도해 주세요.' : 'Could not obtain Apple sign-in token. Please try again.');
