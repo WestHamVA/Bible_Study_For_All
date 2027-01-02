@@ -2945,3 +2945,168 @@ html.bsfa-native #bsfa-web-install-nudge,
 html.bsfa-native #weekly-install-modal {
   display: none !important;
 }
+
+/* v0.5.0: Inline Bible Verse Lookup & Insert inside Notes Editor */
+.bsfa-note-verse-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  margin: 0 0 8px;
+  flex-shrink: 0;
+}
+.bsfa-note-verse-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2, var(--surface));
+  color: var(--accent);
+  font-size: 0.79rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+.bsfa-note-verse-toggle.is-open,
+.bsfa-note-verse-toggle:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.bsfa-note-verse-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 11px;
+  margin: 0 0 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2, var(--surface));
+  flex-shrink: 0;
+}
+.bsfa-note-verse-panel.hidden {
+  display: none !important;
+}
+.bsfa-nv-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.bsfa-nv-search {
+  flex: 1 1 130px;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.82rem;
+}
+.bsfa-nv-find-btn {
+  padding: 7px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.bsfa-nv-trans-group {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.bsfa-nv-trans-btn {
+  padding: 6px 8px;
+  border: none;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.73rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.bsfa-nv-trans-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.bsfa-nv-select {
+  flex: 1 1 110px;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.8rem;
+}
+.bsfa-nv-ch-sel {
+  flex: 0 1 78px;
+}
+.bsfa-nv-vrange {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.bsfa-nv-vnum {
+  width: 46px;
+  padding: 6px 5px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.8rem;
+  text-align: center;
+}
+.bsfa-nv-dash,
+.bsfa-nv-vunit {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.bsfa-nv-preview {
+  max-height: 92px;
+  overflow-y: auto;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+.bsfa-nv-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bsfa-nv-ref-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bsfa-nv-insert-btn {
+  padding: 7px 13px;
+  border-radius: 9px;
+  border: none;
+  background: #2E7D5B;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.bsfa-nv-insert-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
