@@ -3153,27 +3153,41 @@ html.bsfa-native #weekly-install-modal {
 }
 
 /* -------------------------------------------------------------------------
-   P2 UX/UI (v0.5.2): Sleek Pill Toggle for #testament-switcher & #mode-switcher
-   Harmonized with .bsfa-v1-seg across Light, Sepia, and Dark themes
+   P2 UX/UI (v0.5.2): Transparent .nav-bar & Sleek Pill Toggles
+   Harmonized seamlessly with .bsfa-v1-seg across Light, Sepia, and Dark themes
    ------------------------------------------------------------------------- */
-.nav-toggles-row .seg-control#testament-switcher,
-.nav-toggles-row .seg-control#mode-switcher {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 2px !important;
-  width: auto !important;
-  max-width: 100% !important;
-  padding: 3px !important;
-  border-radius: 999px !important;
-  background: var(--v1-surface-alt) !important;
-  border: 1px solid var(--v1-border) !important;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+#view-library .nav-bar {
+  background: transparent !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+  padding: 4px 0 8px !important;
+  margin-bottom: 10px !important;
+}
+
+#view-library .nav-toggles-row {
+  align-items: flex-start !important;
+  gap: 8px !important;
 }
 
 .nav-toggles-row .nav-toggles-left {
   display: flex !important;
   align-items: center !important;
   width: auto !important;
+}
+
+.nav-toggles-row .seg-control#testament-switcher,
+.nav-toggles-row .seg-control#mode-switcher {
+  display: inline-flex !important;
+  align-items: center !important;
+  align-self: flex-start !important;
+  gap: 2px !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  padding: 3px !important;
+  border-radius: 999px !important;
+  background: var(--v1-surface-alt) !important;
+  border: 1px solid var(--v1-border) !important;
+  box-shadow: none !important;
 }
 
 #testament-switcher .bsfa-seg-indicator,
@@ -3186,7 +3200,7 @@ html.bsfa-native #weekly-install-modal {
 #testament-switcher .seg-btn,
 #mode-switcher .seg-btn {
   min-height: 30px !important;
-  padding: 5px 16px !important;
+  padding: 5px 14px !important;
   border-radius: 999px !important;
   font-size: 0.8rem !important;
   font-weight: 600 !important;
